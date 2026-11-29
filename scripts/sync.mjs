@@ -257,6 +257,7 @@ const rd = f => readFileSync(join(root, f), "utf8");
 const logo = rd("logo.svg");
 const page = rd("template.html")
   .replace("/*__APP__*/", () => rd("app.js"))
+  .replace("/*__PRO__*/", () => rd("pro.js"))
   .replace("/*__LOGO__*/", () => JSON.stringify(logo))
   .replace("/*__SQL__*/", () => JSON.stringify(rd("usage/hub-stats.sql")))
   .replace("/*__DATA__*/null", () => JSON.stringify(data).replace(/</g, "\\u003c"));
