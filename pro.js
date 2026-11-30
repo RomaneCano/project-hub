@@ -6,7 +6,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 const pad2 = n => String(n).padStart(2, "0"), ymd = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()), today = () => ymd(new Date());
 const evT = s => (s || "").length > 10 ? fmtT(s) : "";
 const J = (k, d) => { try { return JSON.parse(lsGet(k, "")) ?? d; } catch { return d; } };
-const fmtD = s => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
+const fmtD = s => { if (!s) return ""; const d = new Date(s); return isNaN(d) ? esc(s) : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }); };
 const fmtT = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
 
@@ -346,7 +346,8 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 #pmain .tg{max-width:100%}#pmain .tags,#pmain .row{min-width:0}
 #pmain .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:760px){#pmain input,#pmain select{min-width:0;max-width:100%}}
-.post{white-space:pre-wrap;line-height:1.55;max-height:260px;overflow:auto}.grp{margin:18px 0 8px}.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.step{padding:12px 0}.step .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c);flex:none}.step .t b{font-size:16px}.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}details.tpl{margin:8px 0}details.tpl summary{cursor:pointer;font-weight:700;color:var(--violet)}details.tpl .tplbody{max-height:none;overflow:visible;margin-top:8px}
+.post{white-space:pre-wrap;line-height:1.65;font-size:15px;max-height:none;overflow:visible}.grp{margin:18px 0 8px}.cards2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1000px}
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 @media(max-width:900px){.cal-wrap{grid-template-columns:1fr}.twocol{grid-template-columns:minmax(0,1fr)}.dayp{position:static}.set-wrap{grid-template-columns:1fr}.set-nav{position:static;grid-auto-flow:column;overflow:auto}}
 @media(max-width:760px){#pv{grid-template-columns:1fr;grid-template-rows:auto 1fr}#pnav{flex-direction:row;overflow:auto;border-right:0;border-bottom:2px solid var(--line);padding:8px}#pnav .gl,#pnav .proj{display:none}#pnav button{white-space:nowrap}
@@ -381,7 +382,7 @@ document.head.appendChild(css2);
 
 const css3 = document.createElement("style");
 css3.textContent = `
-.ctr{display:grid;grid-template-columns:40px minmax(170px,1.3fr) minmax(0,1.2fr) 150px 128px 108px;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.ctr{display:grid;grid-template-columns:40px minmax(170px,1.3fr) minmax(0,1.2fr) 150px 250px 108px;gap:12px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
 .ctr:hover,.ctr:focus-visible{background:var(--bg2);outline:none}.ctr .nm{display:grid;font-weight:700;min-width:0}.ctr .nm .m{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctr .org{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ctr .ra{display:flex;gap:2px}.ctr .tg-col{min-width:0;display:flex;justify-content:flex-start;align-items:center}.ctr .ra{display:grid;grid-template-columns:repeat(3,32px);gap:2px;justify-content:end}.ib0{width:32px;height:32px}.tg{vertical-align:middle;white-space:nowrap}
 .fiche{background:var(--solid);border:1px solid var(--line);border-top:4px solid var(--c,var(--violet));border-radius:14px;width:min(860px,100%);max-height:92dvh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45)}
@@ -643,7 +644,17 @@ const V = {
     const md = of("mail").filter(inProj).filter(m => m.data.status === "draft").length, hasCash = of("cash").filter(inProj).length;
     const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["all", "À faire", open.length], ["late", "En retard", late.length], ["today", "Aujourd'hui", open.filter(t => t.data.due === td).length], ["week", "7 jours", open.filter(t => t.data.due && dd(t.data.due) >= 0 && dd(t.data.due) <= 7).length], ["nodate", "Sans date", open.filter(t => !t.data.due).length], ["done", "Faites", ts.length - open.length]];
     const ne = evs[0], nd = dls[0];
+    const steps = [], pubs = of("doc").filter(d => d.data.type === "post" && (d.data.status || "brouillon") === "brouillon").length, rel7 = of("contact").filter(c => c.data.stage && isLate(c)).length;
+    [...late].sort((a, b) => a.data.due.localeCompare(b.data.due)).slice(0, 2).forEach(t => steps.push({ ic: "alert", c: "bad", t: t.data.title, s: "En retard depuis le " + fmtD(t.data.due), act: "otask", id: t.id, l: "Ouvrir" }));
+    open.filter(t => t.data.due === td).slice(0, 1).forEach(t => steps.push({ ic: "checkc", c: "violet", t: t.data.title, s: "À faire aujourd'hui", act: "otask", id: t.id, l: "Ouvrir" }));
+    const ready = of("mail").filter(inProj).filter(m => m.data.status === "draft" && !noTo(m.id) && !hasHoles(m.id)).length;
+    if (ready) steps.push({ ic: "mail", c: "gold", t: "Valider " + ready + " mail" + (ready > 1 ? "s" : "") + " prêt" + (ready > 1 ? "s" : "") + " à partir", s: md > ready ? (md - ready) + " autres attendent une adresse de destinataire" : "Un clic pour lire, un clic pour valider", go: "pros", l: "Voir les mails" });
+    if (pubs) steps.push({ ic: "chat", c: "violet", t: "Valider " + pubs + " publication" + (pubs > 1 ? "s" : ""), s: "Préparées par l'agent", go: "com", l: "Voir" });
+    if (rel7) steps.push({ ic: "send", c: "warn", t: rel7 + " prospect" + (rel7 > 1 ? "s" : "") + " à relancer", s: "Sans nouvelle depuis plus de 7 jours", go: "pipe", l: "Voir" });
+    if (ne && dd(ne.data.start.slice(0, 10)) <= 3) steps.push({ ic: "calendar", c: "blue", t: ne.data.title, s: fmtD(ne.data.start.slice(0, 10)) + " · " + rel(ne.data.start.slice(0, 10)), go: "plan", l: "Planning" });
+    const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 4).map((x, i) => `<div class="row step" style="--c:var(--${x.c})"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="pb pri noprint" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`}>${x.l}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
+    ${plan}
     <div class="tiles"><button class="tile" data-go="today" style="--c:var(--violet)"><span class="ti">${I("checkc", 18)}</span><b>${open.length}</b><span>tâches à faire</span></button>
     <button class="tile" data-act="tfset" data-v="late" style="--c:var(--${late.length ? "bad" : "mint"})"><span class="ti">${I("alert", 18)}</span><b>${late.length}</b><span>en retard</span></button>
     <button class="tile" data-go="pros" style="--c:var(--gold)"><span class="ti">${I("mail", 18)}</span><b>${md}</b><span>mails à valider</span></button>
@@ -767,13 +778,13 @@ const V = {
     const AC = { institution: "blue", décideur: "violet", partenaire: "mint", "partenaire de terrain": "mint", "éditeur, industriel": "gold", tous: "muted", accompagnateur: "mint", transporteur: "coral" };
     return `${head("mail", "gold", "Modèles de mails", "Vos mails réels, adaptés à chaque interlocuteur. Un clic crée un brouillon à valider dans Prospection.")}
     ${guide ? `<details class="pc wide" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center">${I("doc", 17)}Guide de style et règles d'adaptation</summary><div style="white-space:pre-wrap;margin-top:12px;line-height:1.55">${esc(guide.data.body)}</div></details>` : ""}
-    ${tpl.length ? `<div class="pcards" style="grid-template-columns:repeat(auto-fill,minmax(340px,1fr))">${tpl.sort((a, b) => (a.data.title || "").localeCompare(b.data.title || "", "fr")).map(t => `<div class="pc"><h3 style="color:var(--${AC[t.data.audience] || "violet"})">${I("mail", 15)}${esc(t.data.title)}</h3><div class="tags">${tg(t.data.audience, AC[t.data.audience] || "muted", "user")}${tg(t.data.tone, "muted", "chat")}${tg(t.data.length, "blue", "clock")}</div><div class="m"><b>Objet :</b> ${esc(t.data.subject)}</div><div class="tplbody">${esc(t.data.body).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`)}</div><div class="m">${esc(t.data.notes || "")}</div><div class="noprint"><button class="pb pri" data-act="usetpl" data-id="${t.id}">${I("edit", 15)}Utiliser ce modèle</button> ${ib("copy", "copy", t.id, "Copier le texte")}</div></div>`).join("")}</div>` : '<div class="empty">Aucun modèle. Ils se synchronisent depuis la base.</div>'}`;
+    ${tpl.length ? `<div class="pcards" style="grid-template-columns:repeat(auto-fill,minmax(420px,1fr))">${tpl.sort((a, b) => (/^pilote/i.test(b.data.title || "") - /^pilote/i.test(a.data.title || "")) || (a.data.title || "").localeCompare(b.data.title || "", "fr")).map(t => `<div class="pc"><h3 style="color:var(--${AC[t.data.audience] || "violet"})">${I("mail", 15)}${esc(t.data.title)}</h3><div class="tags">${tg(t.data.audience, AC[t.data.audience] || "muted", "user")}</div><div class="m"><b>Objet :</b> ${esc(t.data.subject)}</div><details class="tpl"><summary>Lire le modèle</summary><div class="tplbody">${esc(t.data.body).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`)}</div>${t.data.notes ? `<div class="m">${esc(t.data.notes)}</div>` : ""}</details><div class="noprint"><button class="pb pri" data-act="usetpl" data-id="${t.id}">${I("edit", 15)}Utiliser ce modèle</button> ${ib("copy", "copy", t.id, "Copier le texte")}</div></div>`).join("")}</div>` : '<div class="empty">Aucun modèle. Ils se synchronisent depuis la base.</div>'}`;
   },
   veille() {
     const cs = of("competitor").filter(inProj).sort((a, b) => UI.ws === "recent" ? b.ts - a.ts : (a.data.name || "").localeCompare(b.data.name || "", "fr"));
     return `${head("eye", "blue", "Veille concurrentielle", `${cs.length} acteurs suivis. Mise à jour en continu par l'agent.`)}
     <div class="bar noprint"><span style="flex:1"></span>${sortSel("ws", [["name", "Nom"], ["recent", "Mis à jour"]])}</div>
-    ${cs.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Concurrent</th><th>Positionnement et tarifs</th><th>Mis à jour</th><th></th></tr></thead><tbody>${paged("vl", cs, c => `<tr><td><b>${safeUrl(c.data.url) ? `<a target="_blank" rel="noopener" href="${esc(c.data.url)}" style="text-decoration:none">${esc(c.data.name)} ${I("ext", 12)}</a>` : esc(c.data.name)}</b></td><td>${esc(c.data.note || "")}${c.data.pricing ? `<div class="tags">${tg(c.data.pricing, "gold", "dollar")}</div>` : ""}</td><td>${tg(rel(new Date(c.ts).toISOString()), "muted", "clock")}</td><td style="white-space:nowrap">${ib("edit", "edit", c.id, "Modifier")}${ib("trash", "rm", c.id, "Supprimer", "no")}</td></tr>`, 8)}</tbody></table></div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}`;
+    ${cs.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Concurrent</th><th>À retenir</th><th>Tarif</th><th></th></tr></thead><tbody>${paged("vl", cs, c => `<tr data-act="ocomp" data-id="${c.id}" style="cursor:pointer" title="Lire la fiche complète"><td><b>${safeUrl(c.data.url) ? `<a target="_blank" rel="noopener" href="${esc(c.data.url)}" style="text-decoration:none">${esc(c.data.name)} ${I("ext", 12)}</a>` : esc(c.data.name)}</b></td><td><div class="clamp2">${esc(c.data.note || "")}</div></td><td>${c.data.pricing ? `<span class="clamp2 m">${esc(c.data.pricing)}</span>` : '<span class="m">Non renseigné</span>'}</td><td style="white-space:nowrap">${ib("edit", "edit", c.id, "Modifier")}${ib("trash", "rm", c.id, "Supprimer", "no")}</td></tr>`, 8)}</tbody></table></div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}`;
   },
   treso() {
     const p = PREF(), td = today(), allc = of("cash").filter(inProj), all = allc.filter(c => !c.data.pending), pend = allc.filter(c => c.data.pending).sort((a, b) => String(a.data.date).localeCompare(String(b.data.date))), asc = [...all].sort((a, b) => a.data.date.localeCompare(b.data.date)), mk = td.slice(0, 7);
@@ -868,7 +879,7 @@ function ctList() {
   const q = nrm(CT.q), all = of("contact").filter(inProj).filter(c => (CT.g === "all" || ctGroup(c) === CT.g) && (!q || nrm([c.data.name, c.data.org, c.data.role, c.data.notes].join(" ")).includes(q)));
   const byName = (a, b) => (a.data.name || "").localeCompare(b.data.name || "", "fr");
   const cmp = UI.cs === "org" ? (a, b) => (a.data.org || "").localeCompare(b.data.org || "", "fr") || byName(a, b) : UI.cs === "group" ? (a, b) => ctGroup(a).localeCompare(ctGroup(b)) || byName(a, b) : UI.cs === "recent" ? (a, b) => b.ts - a.ts : byName;
-  const row = c => { const d = c.data, g = ctGroup(c), col = CT_COL[g], nt = d.nextAction ? tg(d.nextActionDate ? rel(d.nextActionDate) : "à planifier", d.nextActionDate ? urg(d.nextActionDate) : "violet", "flag") : "";
+  const row = c => { const d = c.data, g = ctGroup(c), col = CT_COL[g], nt = d.nextAction ? tg(d.nextActionDate ? fmtD(d.nextActionDate) + " · " + rel(d.nextActionDate) : "à planifier", d.nextActionDate ? urg(d.nextActionDate) : "violet", "flag") : "";
     return `<div class="ctr" data-act="fiche" data-id="${c.id}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${esc(d.name)}"><span class="av2" style="--c:var(--${col})">${esc(initials(d.name))}</span><span class="nm">${esc(fullName(d))}<span class="m">${esc(d.role || "")}</span></span><span class="m org">${esc(d.org || "")}</span><span class="tg-col">${tg(CT_GROUPS[g], col)}</span><span class="tg-col">${nt}</span><span class="ra">${d.email ? `<a class="ib" data-noact href="mailto:${esc(d.email)}" title="Écrire" aria-label="Écrire">${I("mail", 16)}</a>` : "<span class=\"ib0\"></span>"}${d.phone ? `<a class="ib" data-noact href="tel:${esc(d.phone)}" title="Appeler" aria-label="Appeler">${I("link", 16)}</a>` : "<span class=\"ib0\"></span>"}${ib("edit", "edit", c.id, "Modifier")}</span></div>`; };
   if (!all.length) return '<div class="empty">Aucun interlocuteur trouvé.</div>';
   if (CT.g !== "all" || q || UI.cs !== "name") return paged("ct", all.sort(cmp), row, 12);
@@ -1026,6 +1037,17 @@ function openMail(id) {
     else if (f === "no") { put("mail", { status: "rejected" }, id); close(); render(true); } };
 }
 
+function openComp(id) {
+  const c = items.find(i => i.id === id); if (!c) return; const d = c.data;
+  const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="max-width:760px" role="dialog" aria-label="${esc(d.name)}"><header><span class="av2 big">${I("eye", 22)}</span><div class="fh"><h3>${esc(d.name)}</h3><div class="tags">${d.pricing ? tg(d.pricing, "gold", "dollar") : tg("Tarif non renseigné", "muted", "dollar")}${tg("mis à jour " + rel(new Date(c.ts).toISOString()), "muted", "clock")}</div></div><div class="fx noprint">${ib("edit", "c-edit", id, "Modifier")}${ib("x", "c-close", id, "Fermer")}</div></header><div class="fgrid"><section class="wide"><h4>${I("doc", 14)}Fiche</h4><p style="white-space:pre-wrap;line-height:1.6">${lk(d.note || "Aucune note.")}</p></section>${safeUrl(d.url) ? `<section class="wide"><h4>${I("link", 14)}Site</h4><p><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url)}</a></p></section>` : ""}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act; if (a === "c-close") close(); else if (a === "c-edit") { close(); openEditor(null, id); } };
+}
+
 const AST = { queued: ["Confiée", "gold"], doing: ["En cours", "violet"], done: ["Terminée", "mint"] };
 function delegateTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1158,6 +1180,7 @@ pv.addEventListener("click", e => {
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
+  else if (a === "ocomp") { openComp(id); return; }
   else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
