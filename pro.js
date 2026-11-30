@@ -168,7 +168,7 @@ const KC = { ev: "violet", tk: "coral", dl: "gold" }, KL = { ev: "Rendez-vous", 
 const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrain", institution: "Institutions", interop: "Interopérabilité", industrie: "Industrie", recherche: "Recherche", financement: "Financement", mail: "Repérés dans vos mails", manuel: "Ajoutés à la main" };
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", mail: "muted", manuel: "muted" };
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; return c.data.source === "mail" ? "mail" : "manuel"; };
-const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "mint", "check"], sent: ["brouillon créé", "blue", "mail"], rejected: ["refusé", "bad", "x"] };
+const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "mint", "check"], sent: ["envoyé", "blue", "send"], rejected: ["refusé", "bad", "x"] };
 const GM = "https://mail.google.com/mail/?authuser=carewaypro@gmail.com#all/";
 const srcChip = x => !x ? "" : x.url && /^https:\/\/(www\.)?google\.com\/calendar\//.test(x.url) ? `<a class="tg src" href="${esc(x.url)}" target="_blank" rel="noopener" title="Ouvrir l'événement dans Google Agenda">${I("calendar", 12)}${esc(x.label || "Google Agenda")}</a>` : x.id ? `<a class="tg src" href="${GM}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}${esc(x.label || "mail d'origine")}</a>` : "";
 const PRIO = { high: ["Haute", "bad"], normal: ["Normale", "muted"], low: ["Basse", "blue"] };
@@ -451,7 +451,7 @@ function parseCash(text) {
 }
 
 // ---------- données dérivées ----------
-const cashBal = () => of("cash").filter(inProj).filter(c => c.data.date <= today()).reduce((a, c) => a + (+c.data.amount || 0), 0);
+const cashBal = () => of("cash").filter(inProj).filter(c => !c.data.pending && c.data.date <= today()).reduce((a, c) => a + (+c.data.amount || 0), 0);
 const PRN = { high: 3, normal: 2, low: 1 };
 const taskSort = { due: (a, b) => (a.data.due || "9999").localeCompare(b.data.due || "9999") || b.ts - a.ts, recent: (a, b) => b.ts - a.ts, prio: (a, b) => PRN[b.data.prio || "normal"] - PRN[a.data.prio || "normal"] || taskSort.due(a, b), title: (a, b) => (a.data.title || "").localeCompare(b.data.title || "", "fr") };
 const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
@@ -697,8 +697,8 @@ const V = {
     <div class="tiles">${["draft", "approved", "sent", "rejected"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${MS[s][0]}</span></button>`).join("")}</div>
     <div class="bar noprint"><button class="pb${MAIL_FILTER === "all" ? " pri" : ""}" data-act="mfilter" data-v="all">Tous (${all.length})</button><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
     <button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
-    ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th style="width:30px"></th><th>Destinataire</th><th>Objet</th><th>Statut</th><th></th></tr></thead><tbody>${paged("ml", shown, m => `<tr><td><input type="checkbox" data-act="msel1" data-id="${m.id}"${MAIL_SEL.has(m.id) ? " checked" : ""} aria-label="Sélectionner"></td><td><b>${esc(m.data.name || m.data.to)}</b><div class="m">${m.data.org ? tg(m.data.org, hue(m.data.org), "brief") + " " : ""}${esc(m.data.to || "")}</div></td><td>${esc(m.data.subject)}</td><td>${tg(MS[m.data.status]?.[0] || m.data.status, MS[m.data.status]?.[1] || "muted", MS[m.data.status]?.[2])}</td><td style="white-space:nowrap;text-align:right">${ib("edit", "medit", m.id, "Lire ou modifier")}${m.data.status !== "approved" && m.data.status !== "sent" ? ib("check", "mset", m.id, "Valider", "ok", 'data-v="approved"') : ""}${m.data.status !== "rejected" && m.data.status !== "sent" ? ib("x", "mset", m.id, "Refuser", "no", 'data-v="rejected"') : ""}</td></tr>`, 10)}</tbody></table></div>` : '<div class="empty">Aucun mail dans cette liste.</div>'}
-    <p class="m noprint">${I("lock", 13)} Les mails validés deviennent des brouillons Gmail créés par l'agent : vous gardez le clic sur « Envoyer ».</p>`;
+    ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th style="width:30px"></th><th>Destinataire</th><th>Objet</th><th>Statut</th><th></th></tr></thead><tbody>${paged("ml", shown, m => `<tr data-act="omail" data-id="${m.id}" style="cursor:pointer" title="Ouvrir le mail"><td><input type="checkbox" data-act="msel1" data-id="${m.id}"${MAIL_SEL.has(m.id) ? " checked" : ""} aria-label="Sélectionner"></td><td><b>${esc(m.data.name || m.data.to)}</b><div class="m">${m.data.org ? tg(m.data.org, hue(m.data.org), "brief") + " " : ""}${esc(m.data.to || "")}</div></td><td>${esc(m.data.subject)}</td><td>${tg(MS[m.data.status]?.[0] || m.data.status, MS[m.data.status]?.[1] || "muted", MS[m.data.status]?.[2])}</td><td style="white-space:nowrap;text-align:right">${ib("edit", "medit", m.id, "Lire ou modifier")}${m.data.status !== "approved" && m.data.status !== "sent" ? ib("check", "mset", m.id, "Valider", "ok", 'data-v="approved"') : ""}${m.data.status !== "rejected" && m.data.status !== "sent" ? ib("x", "mset", m.id, "Refuser", "no", 'data-v="rejected"') : ""}</td></tr>`, 10)}</tbody></table></div>` : '<div class="empty">Aucun mail dans cette liste.</div>'}
+    <p class="m noprint">${I("lock", 13)} Cliquez sur une ligne pour lire le mail. Un mail validé est envoyé automatiquement par l'agent au prochain passage horaire.</p>`;
   },
   com() {
     const ps = of("doc").filter(d => d.data.type === "post").sort((a, b) => b.ts - a.ts), ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] };
@@ -771,7 +771,7 @@ const V = {
     ${cs.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Concurrent</th><th>Positionnement et tarifs</th><th>Mis à jour</th><th></th></tr></thead><tbody>${paged("vl", cs, c => `<tr><td><b>${safeUrl(c.data.url) ? `<a target="_blank" rel="noopener" href="${esc(c.data.url)}" style="text-decoration:none">${esc(c.data.name)} ${I("ext", 12)}</a>` : esc(c.data.name)}</b></td><td>${esc(c.data.note || "")}${c.data.pricing ? `<div class="tags">${tg(c.data.pricing, "gold", "dollar")}</div>` : ""}</td><td>${tg(rel(new Date(c.ts).toISOString()), "muted", "clock")}</td><td style="white-space:nowrap">${ib("edit", "edit", c.id, "Modifier")}${ib("trash", "rm", c.id, "Supprimer", "no")}</td></tr>`, 8)}</tbody></table></div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}`;
   },
   treso() {
-    const p = PREF(), td = today(), all = of("cash").filter(inProj), asc = [...all].sort((a, b) => a.data.date.localeCompare(b.data.date)), mk = td.slice(0, 7);
+    const p = PREF(), td = today(), allc = of("cash").filter(inProj), all = allc.filter(c => !c.data.pending), pend = allc.filter(c => c.data.pending).sort((a, b) => String(a.data.date).localeCompare(String(b.data.date))), asc = [...all].sort((a, b) => a.data.date.localeCompare(b.data.date)), mk = td.slice(0, 7);
     const bal = cashBal(), flow = c => c.data.cat !== "Solde initial";
     const months = []; for (let k = 5; k >= 0; k--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); months.push(ymd(d).slice(0, 7)); }
     const inM = m => asc.filter(c => flow(c) && c.data.date.slice(0, 7) === m && c.data.amount > 0).reduce((a, c) => a + +c.data.amount, 0);
@@ -784,6 +784,7 @@ const V = {
     const shown = all.filter(c => UI.yc === "all" || (c.data.cat || "") === UI.yc).sort((a, b) => UI.ys === "amount" ? Math.abs(b.data.amount) - Math.abs(a.data.amount) : UI.ys === "cat" ? (a.data.cat || "").localeCompare(b.data.cat || "", "fr") : UI.ys === "date-asc" ? a.data.date.localeCompare(b.data.date) : b.data.date.localeCompare(a.data.date)).slice(0, 300);
     return `${head("dollar", "mint", "Trésorerie", "Vos entrées et sorties d'argent, calculées dans le Hub.")}
     ${alerts.map(a => `<div class="alertb">${I("alert", 18)}${esc(a)}</div>`).join("")}
+    ${pend.length ? `<div class="pc" style="margin-bottom:16px"><h3>${I("dollar", 16)}Prix gagnés à recevoir : ${eur(pend.reduce((a, c) => a + (+c.data.amount || 0), 0))}</h3><p class="m">Montants annoncés, non encore versés. Ils ne comptent pas dans le solde.</p>${pend.map(c => `<div class="row"><span class="dot" style="--c:var(--gold)"></span><div class="t"><b>${esc(c.data.label)}</b><div class="tags">${tg(eur(c.data.amount), "mint", "dollar")}${c.data.date ? tg("échéance " + fmtD(c.data.date), "blue", "calendar") : ""}${c.data.dest ? tg(c.data.dest, "violet", "user") : ""}${srcChip(c.data.src)}</div>${c.data.note ? `<span class="m">${esc(c.data.note)}</span>` : ""}</div>${ib("edit", "edit", c.id, "Modifier")}</div>`).join("")}</div>` : ""}
     <div class="tiles"><div class="tile" style="--c:var(--${bal < 0 ? "bad" : "mint"});cursor:default"><span class="ti">${I("dollar", 18)}</span><b>${eur(bal)}</b><span>solde au ${fmtD(td)}</span></div>
     <div class="tile" style="--c:var(--mint);cursor:default"><span class="ti">${I("trend", 18)}</span><b>${eur(inM(mk))}</b><span>entrées ce mois-ci</span></div>
     <div class="tile" style="--c:var(--coral);cursor:default"><span class="ti">${I("download", 18)}</span><b>${eur(outM(mk))}</b><span>sorties ce mois-ci</span></div>
@@ -999,6 +1000,27 @@ function copyTxt(t, done) {
   try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
 }
 
+function openMail(id) {
+  const m = items.find(i => i.id === id); if (!m) return; const d = m.data, st = MS[d.status || "draft"] || MS.draft, holes = hasHoles(id), noAddr = noTo(id);
+  const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="--c:var(--${st[1]});max-width:760px" role="dialog" aria-label="Mail à ${esc(d.name || d.org || "")}">
+  <header><span class="av2 big">${I("mail", 22)}</span><div class="fh"><h3>${esc(d.name || "Destinataire")}</h3><div class="m">${esc(d.org || "")}</div><div class="tags">${tg(st[0], st[1], st[2])}${noAddr ? tg("adresse à trouver", "bad", "alert") : ""}${holes ? tg("champs à compléter", "warn", "edit") : ""}</div></div><div class="fx noprint">${ib("print", "m-print", id, "Imprimer")}${ib("x", "m-close", id, "Fermer")}</div></header>
+  <div class="fgrid"><section class="wide"><h4>${I("send", 14)}À</h4><p>${noAddr ? '<span class="m">Aucune adresse officielle trouvée : le mail ne peut pas partir.</span>' : esc(d.to)}</p></section>
+  <section class="wide"><h4>${I("doc", 14)}Objet</h4><p><b>${esc(d.subject || "")}</b></p></section>
+  <section class="wide"><h4>${I("mail", 14)}Message</h4><p class="post" style="max-height:none">${esc(d.body || "")}</p></section>
+  ${d.why ? `<section class="wide"><h4>${I("link", 14)}Pourquoi cette cible et sources</h4><p>${lk(d.why)}</p></section>` : ""}</div>
+  <div class="bar noprint" style="padding:0 18px 18px">${d.status === "sent" ? "" : `<button class="pb ok" data-f="ok"${noAddr || holes ? " disabled" : ""}>${I("check", 15)}Valider et envoyer</button><button class="pb" data-f="edit">${I("edit", 15)}Modifier</button><button class="pb no" data-f="no">${I("x", 15)}Refuser</button>`}${noAddr || holes ? '<span class="m">Complétez l\'adresse et les champs entre crochets pour pouvoir valider.</span>' : ""}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
+    if (a === "m-close") close(); else if (a === "m-print") window.print();
+    else if (f === "edit") { close(); mailModal(id); }
+    else if (f === "ok") { put("mail", { status: "approved" }, id); close(); render(true); toast("Mail validé : envoi au prochain passage"); }
+    else if (f === "no") { put("mail", { status: "rejected" }, id); close(); render(true); } };
+}
+
 const AST = { queued: ["Confiée", "gold"], doing: ["En cours", "violet"], done: ["Terminée", "mint"] };
 function delegateTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1095,6 +1117,7 @@ function openFiche(id) {
     else if (f === "task") { close(); openEditor("task", null, "", { title: "Relancer " + nm }); }
   };
 }
+const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
 const hasHoles = id => /\[[^\]]{2,}\]/.test((items.find(i => i.id === id)?.data.body || "") + (items.find(i => i.id === id)?.data.subject || ""));
 function mailModal(id) {
   const m = items.find(i => i.id === id); if (!m) return;
@@ -1129,6 +1152,7 @@ pv.addEventListener("click", e => {
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
+  else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
   else if (a === "relancer") { const c = items.find(i => i.id === id), d = c.data; const it = put("msg", { role: "user", text: "Prépare une relance courte pour " + fullName(d) + (d.org ? " (" + d.org + ")" : "") + ", sans nouvelle depuis " + lateDays(c) + " jours. Dernier échange : " + (d.lastAction || "non renseigné") + ". Utilise mon style, propose un créneau précis, crée un brouillon à valider.", status: "pending", project: d.project }); put("contact", { stage: "relance" }, id); toast("Relance demandée à l'agent"); render(true); askNow(it); return; }
@@ -1141,7 +1165,7 @@ pv.addEventListener("click", e => {
   else if (a === "mfilter") MAIL_FILTER = b.dataset.v;
   else if (a === "msel") { const ids = of("mail").filter(inProj).filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).map(m => m.id); MAIL_SEL = MAIL_SEL.size === ids.length ? new Set() : new Set(ids); }
   else if (a === "msel1") { b.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); }
-  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
+  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(noTo)) { toast("Certains mails n'ont pas d'adresse : ajoutez-la avant de valider."); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
   else if (a === "usedeck") { newDeck(id); return; }
   else if (a === "gomodels") { goSec("sup:models"); }
   else if (a === "askdeck") { const t = TEMPLATES.find(x => x.id === id); const it = put("msg", { role: "user", text: "Prépare un support de présentation" + (t ? " à partir du modèle « " + t.name + " »" : "") + ". Public : [à préciser]. Objectif : [à préciser].", status: "pending", project: curProj() }); goSec("agent"); render(true); toast("Précisez le public et l'objectif dans le message, puis envoyez"); const inp = document.querySelector("form[data-form=msg] input[name=text]"); if (inp) { inp.value = it.data.text; inp.focus(); } return; }
@@ -1161,7 +1185,7 @@ pv.addEventListener("click", e => {
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:sources"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
   else if (a === "simsc") { CFG.plan = { ...(CFG.plan || {}), ...SIM_PRE[b.dataset.v], sc: b.dataset.v }; saveCfg(); }
-  else if (a === "mset") { if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } put("mail", { status: b.dataset.v }, id); }
+  else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } put("mail", { status: b.dataset.v }, id); }
   else if (a === "medit") { mailModal(id); return; }
   else if (a === "mcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("prospection.csv", "text/csv", "﻿" + ["nom,organisation,email,objet,statut,message", ...of("mail").filter(inProj).map(m => [m.data.name, m.data.org, m.data.to, m.data.subject, m.data.status, m.data.body].map(q).join(","))].join("\n")); return; }
   else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "﻿" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
