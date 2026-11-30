@@ -1,7 +1,7 @@
 // Espace « Pro » du Hub : tâches, planning, prospection, contacts, stratégie, veille, échéances, trésorerie, agent.
 // Stockage local par défaut (aucune donnée dans le dépôt) ; synchronisation Supabase facultative (table pro_items, voir pro/schema.sql).
 (() => {
-const KINDS = ["task", "event", "contact", "mail", "strategy", "deadline", "msg", "competitor", "doc"];
+const KINDS = ["task", "event", "contact", "mail", "strategy", "deadline", "msg", "competitor", "doc", "cash"];
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 const today = () => new Date().toISOString().slice(0, 10);
 const J = (k, d) => { try { return JSON.parse(lsGet(k, "")) ?? d; } catch { return d; } };
@@ -171,6 +171,26 @@ function chart(c) {
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${V.map((v, i) => { const h = (H - 2 * p) * v / max; return `<rect x="${p + bw * i + 6}" y="${H - p - h}" width="${bw - 12}" height="${h}" rx="5" fill="${col[i % 6]}"/><text x="${p + bw * (i + .5)}" y="${H - 8}" font-size="11" text-anchor="middle" fill="currentColor">${esc(L[i])}</text><text x="${p + bw * (i + .5)}" y="${H - p - h - 5}" font-size="11" text-anchor="middle" fill="currentColor">${v}</text>`; }).join("")}</svg>`;
 }
 
+
+function parseCash(text) {
+  const t = text.replace(/^\ufeff/, "").trim(), first = t.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let cur = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true; else if (c === sep) { cur.push(cell); cell = ""; }
+    else if (c === "\n") { cur.push(cell.replace(/\r$/, "")); rows.push(cur); cur = []; cell = ""; } else cell += c; }
+  if (cell || cur.length) { cur.push(cell.replace(/\r$/, "")); rows.push(cur); }
+  const norm = h => h.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim(), H = (rows.shift() || []).map(norm);
+  const ix = re => H.findIndex(h => re.test(h)), iD = ix(/date/), iL = ix(/libell|label|description|intitule|objet|nom/), iM = ix(/^montant|amount|somme|valeur/), iC = ix(/categ|type|poste/), iIn = ix(/entree|credit|recette/), iOut = ix(/sortie|debit|depense/);
+  const num = v => { let x = String(v ?? "").replace(/[€\s\u00a0]/g, ""); if (!x) return NaN; if (x.includes(",") && x.includes(".")) x = x.replace(/\./g, "").replace(",", "."); else x = x.replace(",", "."); return parseFloat(x); };
+  const dt = v => { v = String(v || "").trim(); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0]; m = v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/); if (m) return (m[3].length === 2 ? "20" + m[3] : m[3]) + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0"); return ""; };
+  const out = []; let skipped = 0;
+  if (iD < 0 || (iM < 0 && iIn < 0 && iOut < 0)) return { rows: [], skipped: rows.length };
+  rows.forEach(r => { if (r.every(c => !String(c).trim())) return; const date = dt(r[iD]); let amount = iM >= 0 ? num(r[iM]) : (num(r[iIn]) || 0) - Math.abs(num(r[iOut]) || 0);
+    if (!date || !isFinite(amount)) { skipped++; return; } out.push({ date, label: (iL >= 0 ? r[iL] : "") || "Sans libellé", amount: Math.round(amount * 100) / 100, cat: iC >= 0 ? r[iC] || "" : "" }); });
+  return { rows: out, skipped };
+}
+
 // ---------- sections ----------
 const taskRow = t => `<div class="row${t.data.done ? " done" : ""}"><input type="checkbox" data-act="tdone" data-id="${t.id}"${t.data.done ? " checked" : ""} aria-label="Fait"><div class="t"><b>${esc(t.data.title)}</b><span class="m">${esc(pname(t.data.project))}${t.data.due ? " · " + fmtD(t.data.due) : ""}${t.data.from === "agent" ? " · proposée par l'agent" : ""}</span></div>${t.data.delegated ? `<span class="tag ${esc(t.data.agentStatus || "queued")}">${esc({ queued: "confiée à l'agent", doing: "en cours", done: "faite par l'agent" }[t.data.agentStatus || "queued"] || "agent")}</span>` : t.data.done ? "" : `<button class="pb sm" data-act="delegate" data-id="${t.id}">Déléguer</button>`}<button class="pb sm no" data-act="rm" data-id="${t.id}" aria-label="Supprimer">✕</button></div>`;
 
@@ -226,9 +246,28 @@ const V = {
     ${ds.length ? `<div class="pc wide">${ds.map(d => { const n = Math.round((Date.parse(d.data.date) - Date.parse(td)) / 864e5); return `<div class="row"><div class="t"><b>${esc(d.data.label)}</b><span class="m">${fmtD(d.data.date)} · ${n < 0 ? "dépassée" : n === 0 ? "aujourd'hui" : "dans " + n + " j"}</span></div><button class="pb sm no" data-act="rm" data-id="${d.id}">✕</button></div>`; }).join("")}</div>` : '<div class="empty">Aucune échéance.</div>'}`;
   },
   treso() {
-    const u = safeUrl(CFG.treso);
-    return `<h2>Trésorerie</h2><p class="sub">Votre application de trésorerie.</p>
-    ${u ? `<div class="bar noprint"><a class="pb pri" target="_blank" rel="noopener" href="${esc(u)}">Ouvrir dans un nouvel onglet</a><span class="m">Si le cadre ci-dessous reste vide, Google refuse l'affichage intégré : utilisez le bouton.</span></div><iframe src="${esc(u)}" title="Trésorerie" style="width:100%;height:70vh;border:1.5px solid var(--line);border-radius:12px;background:#fff" referrerpolicy="no-referrer"></iframe>` : `<div class="empty">Ajoutez l'adresse de votre application dans <button class="pb sm" data-go="set">Réglages</button> (elle reste sur cet appareil, jamais dans le dépôt).</div>`}`;
+    const eur = n => (+n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+    const all = of("cash").filter(inProj), asc = [...all].sort((a, b) => a.data.date.localeCompare(b.data.date)), td = today(), mk = td.slice(0, 7);
+    const bal = asc.filter(c => c.data.date <= td).reduce((a, c) => a + (+c.data.amount || 0), 0), flow = c => c.data.cat !== "Solde initial";
+    const months = []; for (let k = 5; k >= 0; k--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); months.push(d.toISOString().slice(0, 7)); }
+    const inM = m => asc.filter(c => flow(c) && c.data.date.slice(0, 7) === m && c.data.amount > 0).reduce((a, c) => a + +c.data.amount, 0);
+    const outM = m => -asc.filter(c => flow(c) && c.data.date.slice(0, 7) === m && c.data.amount < 0).reduce((a, c) => a + +c.data.amount, 0);
+    const endBal = m => asc.filter(c => c.data.date.slice(0, 7) <= m && c.data.date <= td).reduce((a, c) => a + (+c.data.amount || 0), 0);
+    const burn = [1, 2, 3].map(k => months[5 - k]).map(outM).reduce((a, b) => a + b, 0) / 3, runway = burn > 0 && bal > 0 ? Math.floor(bal / burn) : null;
+    const cats = {}; asc.filter(c => flow(c) && c.data.amount < 0 && c.data.date.slice(0, 7) === mk).forEach(c => { const k = c.data.cat || "Autre"; cats[k] = (cats[k] || 0) + -c.data.amount; });
+    const catKeys = Object.keys(cats).sort((a, b) => cats[b] - cats[a]).slice(0, 6);
+    const shown = [...all].sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 200);
+    return `<h2>Trésorerie</h2><p class="sub">Vos entrées et sorties d'argent, calculées dans le Hub.</p>
+    <div class="pcards"><div class="pc"><h3>Solde</h3><div style="font:800 28px var(--body)">${eur(bal)}</div><div class="m">au ${fmtD(td)}</div></div>
+    <div class="pc"><h3>Ce mois-ci</h3><div>Entrées : <b>${eur(inM(mk))}</b></div><div>Sorties : <b>${eur(outM(mk))}</b></div></div>
+    <div class="pc"><h3>Autonomie</h3><div style="font:800 28px var(--body)">${runway === null ? "—" : runway + " mois"}</div><div class="m">${burn > 0 ? "dépense moyenne " + eur(burn) + " / mois (3 derniers mois)" : "pas assez de dépenses pour estimer"}</div></div></div>
+    ${all.length ? `<div class="pcards" style="margin-top:14px"><div class="pc"><h3>Solde fin de mois</h3>${chart({ type: "line", labels: months.map(m => m.slice(5)), values: months.map(m => Math.round(endBal(m))) })}</div>
+    <div class="pc"><h3>Entrées / sorties par mois</h3>${chart({ type: "bar", labels: months.map(m => m.slice(5)), values: months.map(m => Math.round(inM(m) - outM(m))) })}<div class="m">Net du mois (entrées moins sorties)</div></div>
+    ${catKeys.length ? `<div class="pc"><h3>Dépenses du mois par catégorie</h3>${chart({ type: "donut", labels: catKeys, values: catKeys.map(k => Math.round(cats[k])) })}</div>` : ""}</div>` : ""}
+    <h3 style="margin:20px 0 8px">Ajouter un mouvement</h3>
+    <form class="bar noprint" data-form="cash"><input name="date" type="date" value="${td}" required><input name="label" placeholder="Libellé" required style="min-width:180px"><input name="amount" type="number" step="0.01" min="0" placeholder="Montant €" required style="width:120px"><select name="sign"><option value="-1">Sortie</option><option value="1">Entrée</option></select><input name="cat" placeholder="Catégorie" list="cashcats" style="width:150px"><datalist id="cashcats">${[...new Set(all.map(c => c.data.cat).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join("")}</datalist><button class="pb pri">Ajouter</button></form>
+    <div class="bar noprint"><label class="pb">Importer un CSV<input type="file" accept=".csv,text/csv,text/plain" data-act="cashimport" hidden></label><button class="pb" data-act="cashcsv">Exporter CSV</button><button class="pb" data-act="print">Imprimer / PDF</button><span class="m">CSV : colonnes date, libellé, montant (négatif = sortie), catégorie. Séparateur , ou ; accepté.</span></div>
+    ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th style="text-align:right">Montant</th><th></th></tr></thead><tbody>${shown.map(c => `<tr><td>${fmtD(c.data.date)}</td><td>${esc(c.data.label)}</td><td class="m">${esc(c.data.cat || "")}</td><td style="text-align:right;font-weight:800;color:${c.data.amount < 0 ? "var(--bad)" : "var(--mint)"}">${eur(c.data.amount)}</td><td><button class="pb sm no noprint" data-act="rm" data-id="${c.id}">✕</button></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Aucun mouvement. Ajoutez-en un ou importez un CSV exporté de votre ancienne trésorerie.</div>'}`;
   },
   agent() {
     const ms = of("msg").sort((a, b) => a.ts - b.ts).slice(-60);
@@ -239,7 +278,6 @@ const V = {
   },
   set() {
     return `<h2>Réglages</h2><p class="sub">Tout reste sur cet appareil sauf si vous activez la synchronisation.</p><div class="pcards">
-    <div class="pc"><h3>Trésorerie</h3><form data-form="treso"><input name="u" class="pin" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.treso || "")}" style="width:100%"><br><br><button class="pb pri">Enregistrer</button></form></div>
     <div class="pc"><h3>Synchronisation Supabase</h3><form data-form="sb"><input name="url" placeholder="https://xxxx.supabase.co" value="${esc(CFG.sb?.url || "")}" style="width:100%"><input name="anon" placeholder="Clé publique (anon / publishable)" value="${esc(CFG.sb?.anon || "")}" style="width:100%"><input name="email" type="email" placeholder="E-mail du compte" style="width:100%"><input name="pass" type="password" placeholder="Mot de passe" style="width:100%"><button class="pb pri">Se connecter et synchroniser</button></form><div class="m">${esc(syncMsg || (SESSION ? "Connecté" : "Non connecté : mode local"))}</div>${SESSION ? '<button class="pb sm" data-act="syncnow">Synchroniser maintenant</button> <button class="pb sm no" data-act="logout">Se déconnecter</button>' : ""}<div class="m">Le script <code>pro/schema.sql</code> crée la table à exécuter une fois dans Supabase.</div></div>
     <div class="pc"><h3>Données</h3><button class="pb" data-act="export">Exporter tout (JSON)</button><label class="pb">Importer<input type="file" accept="application/json" data-act="import" hidden></label></div></div>`;
   },
@@ -274,7 +312,7 @@ pv.addEventListener("submit", e => {
   else if (k === "competitor") put("competitor", { ...fd, project: proj });
   else if (k === "deadline") put("deadline", { ...fd, project: proj });
   else if (k === "msg") put("msg", { role: "user", text: fd.text, status: "pending", project: proj });
-  else if (k === "treso") { CFG.treso = fd.u.trim(); saveCfg(); }
+  else if (k === "cash") { const n = Math.abs(parseFloat(fd.amount)) * (+fd.sign || -1); if (!isFinite(n)) return; put("cash", { date: fd.date, label: fd.label, amount: Math.round(n * 100) / 100, cat: fd.cat || "", project: proj }); }
   else if (k === "sb") {
     CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true);
     sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return;
@@ -295,6 +333,7 @@ pv.addEventListener("click", e => {
   else if (a === "mbulk") { if (!MAIL_SEL.size) return; MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); }
   else if (a === "medit") { mailModal(id); return; }
   else if (a === "mcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("prospection.csv", "text/csv", "﻿" + ["nom,organisation,email,objet,statut,message", ...of("mail").filter(inProj).map(m => [m.data.name, m.data.org, m.data.to, m.data.subject, m.data.status, m.data.body].map(q).join(","))].join("\n")); return; }
+  else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "\ufeff" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
   else if (a === "print") { window.print(); return; }
   else if (a === "export") { dl("hub-pro.json", "application/json", JSON.stringify(items, null, 1)); return; }
   else if (a === "copy") { navigator.clipboard?.writeText(items.find(i => i.id === id)?.data.body || ""); return; }
@@ -307,6 +346,7 @@ pv.addEventListener("click", e => {
 pv.addEventListener("change", e => {
   if (e.target.id === "pproj") { CFG.project = e.target.value; saveCfg(); render(); }
   else if (e.target.dataset?.act === "import") { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const a = JSON.parse(t), m = new Map(items.map(i => [i.id, i])); a.filter(i => i?.id && KINDS.includes(i.kind)).forEach(i => { const c = m.get(i.id); if (!c || c.ts < i.ts) m.set(i.id, i); }); items = [...m.values()]; saveLocal(); render(); } catch { alert("Fichier invalide"); } }); }
+  else if (e.target.dataset?.act === "cashimport") { const f = e.target.files[0]; if (!f) return; f.text().then(t => { const r = parseCash(t); if (!r.rows.length) { alert("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } if (confirm(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?")) { r.rows.forEach(x => put("cash", { ...x, project: curProj() })); } render(true); }); }
   else if (e.target.dataset?.act === "msel1") { const id = e.target.dataset.id; e.target.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); render(true); }
   else if (e.target.dataset?.act === "tdone") { put("task", { done: e.target.checked, doneAt: e.target.checked ? new Date().toISOString() : null }, e.target.dataset.id); render(true); }
 });
