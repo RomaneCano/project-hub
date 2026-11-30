@@ -330,6 +330,7 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 .sw i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}.sw input:checked+i{background:var(--mint)}.sw input:checked+i::after{transform:translateX(20px)}.sw input:disabled+i{opacity:.6;cursor:not-allowed}
 .chips{display:flex;gap:7px;flex-wrap:wrap}.chips label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);padding:5px 11px;border-radius:99px;border:1.5px solid var(--line);cursor:pointer;background:var(--bg2)}.chips label:has(input:checked){background:color-mix(in srgb,var(--violet) 18%,transparent);border-color:var(--violet)}.chips input{accent-color:var(--violet)}
 .stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:4px 12px}.stat.on{color:var(--mint);background:color-mix(in srgb,var(--mint) 15%,transparent)}.stat.off{color:var(--muted);background:var(--bg2)}
+.tl{list-style:none;display:flex;gap:18px;flex-wrap:wrap;padding:0;margin:6px 0}.tl li{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:700}.tl li span{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.tl li.on{color:var(--fg)}.tl li.on span{background:var(--mint);border-color:var(--mint)}.how{padding-left:20px;display:grid;gap:6px}
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 @media(max-width:900px){.cal-wrap{grid-template-columns:1fr}.twocol{grid-template-columns:minmax(0,1fr)}.dayp{position:static}.set-wrap{grid-template-columns:1fr}.set-nav{position:static;grid-auto-flow:column;overflow:auto}}
 @media(max-width:760px){#pv{grid-template-columns:1fr;grid-template-rows:auto 1fr}#pnav{flex-direction:row;overflow:auto;border-right:0;border-bottom:2px solid var(--line);padding:8px}#pnav .gl,#pnav .proj{display:none}#pnav button{white-space:nowrap}
@@ -452,7 +453,7 @@ function calItems() {
 const sortSel = (key, opts) => `<label class="sortb noprint">${I("sort", 15)}<select data-sort="${key}" aria-label="Trier">${opts.map(([v, l]) => `<option value="${v}"${UI[key] === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
 const head = (ic, c, title, sub) => `<div class="ph"><div><h2><span class="hi" style="--c:var(--${c})">${I(ic, 22)}</span>${title}</h2><p class="sub">${sub}</p></div><div class="phr noprint"><button class="pb" data-act="print" title="Imprimer cette page">${I("print", 15)}Imprimer</button></div></div>`;
 const taskRow = t => { const d = t.data, td = today(), late = !d.done && d.due && d.due < td, c = d.done ? "var(--line)" : d.prio === "high" ? "var(--bad)" : d.due ? `var(--${urg(d.due)})` : "var(--line)";
-  return `<div class="row trow${d.done ? " done" : ""}" style="--c:${c}"><input type="checkbox" data-act="tdone" data-id="${t.id}"${d.done ? " checked" : ""} aria-label="Fait"><div class="t"><b>${esc(d.title)}</b><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : ""}${d.delegated ? tg({ queued: "confiée à l'agent", doing: "en cours", done: "faite par l'agent" }[d.agentStatus || "queued"] || "agent", "violet", "send") : ""}${late ? tg("en retard", "bad", "alert") : ""}</div></div>${!d.done && !d.delegated ? ib("send", "delegate", t.id, "Déléguer à l'agent") : ""}${ib("edit", "edit", t.id, "Modifier")}${ib("trash", "rm", t.id, "Supprimer", "no")}</div>`; };
+  return `<div class="row trow${d.done ? " done" : ""}" style="--c:${c}"><input type="checkbox" data-act="tdone" data-id="${t.id}"${d.done ? " checked" : ""} aria-label="Fait"><div class="t" data-act="otask" data-id="${t.id}" style="cursor:pointer" title="Ouvrir la fiche de la tâche"><b>${esc(d.title)}</b><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : ""}${d.delegated ? tg({ queued: "confiée à l'agent", doing: "en cours", done: "faite par l'agent" }[d.agentStatus || "queued"] || "agent", "violet", "send") : ""}${late ? tg("en retard", "bad", "alert") : ""}</div></div>${!d.done && !d.delegated ? ib("send", "delegate", t.id, "Déléguer à l'agent") : ""}${ib("edit", "edit", t.id, "Modifier")}${ib("trash", "rm", t.id, "Supprimer", "no")}</div>`; };
 
 
 // ---------- rapports de stratégie ----------
@@ -768,6 +769,7 @@ const V = {
     <div class="tile" style="--c:var(--${pend ? "gold" : "mint"});cursor:default"><span class="ti">${I("chat", 18)}</span><b>${pend}</b><span>message(s) en attente de réponse</span></div>
     <div class="tile" style="--c:var(--${ago !== null && ago > 150 ? "warn" : "mint"});cursor:default"><span class="ti">${I("bolt", 18)}</span><b>${ago === null ? "—" : ago < 90 ? ago + " min" : Math.round(ago / 60) + " h"}</b><span>depuis la dernière activité de l'agent</span></div>
     <div class="tile" style="--c:var(--gold);cursor:default"><span class="ti">${I("mail", 18)}</span><b>${of("mail").filter(m => m.data.status === "draft").length}</b><span>mails à valider</span></div></div>
+    ${(() => { const dl = of("task").filter(x => x.data.delegated).sort((x, y) => y.ts - x.ts).slice(0, 12); return `<div class="pc wide"><h3>${I("send", 16)}Délégations (${dl.length})</h3>${dl.length ? dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}${dueTag(x.data.due, x.data.done)}</div>${x.data.agentNote ? `<span class="m">${esc(x.data.agentNote)}</span>` : ""}</div></div>`).join("") : '<p class="m">Aucune tâche déléguée. Ouvrez une tâche et choisissez Déléguer à l\'agent.</p>'}</div>`; })()}
     ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage de l'agent.</div>` : ""}${!live && ag.instant !== "off" && CFG.sb && SESSION ? `<div class="pc wide" style="border-left:4px solid var(--gold)"><h3 style="color:var(--gold)">${I("bolt", 15)}Activer la réponse instantanée</h3><div>Aujourd'hui l'agent répond à son passage horaire. Pour qu'il réponde à la seconde, il faut une clé API Anthropic, que vous ajoutez vous-même dans Supabase (je ne la vois jamais).</div><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Créez une clé sur console.anthropic.com, rubrique API Keys.</li><li>Dans Supabase, projet « hub » : Edge Functions, puis Secrets.</li><li>Ajoutez le secret <code>ANTHROPIC_API_KEY</code> avec votre clé.</li><li>Revenez ici et cliquez sur le bouton ci-dessous.</li></ol><div class="noprint"><button class="pb pri" data-act="pingagent">${I("refresh", 15)}Tester la connexion</button></div></div>` : ""}
     <div class="pc wide"><div class="m">${I("clock", 13)} ${live ? "Réponse instantanée active. Les recherches sur le web et la lecture de vos mails sont confiées à l'agent de fond, qui passe à la minute " + esc(String(ag.passMin)) + " de chaque heure." : "L'agent est une routine automatique : il passe à la minute " + esc(String(ag.passMin)) + " de chaque heure. Une réponse n'est donc pas instantanée (au plus une heure)."}</div>
     <div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}"><span class="av">${I(m.data.role === "agent" ? "bolt" : "user", 15)}</span><div class="bub ${m.data.role}">${esc(m.data.text)}<small>${new Date(m.ts).toLocaleString("fr-FR")}${m.data.instant ? " · réponse instantanée" : ""}${m.data.status === "pending" ? ` · en attente, réponse attendue vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent"><span class="av">${I("bolt", 15)}</span><div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : '<div class="empty">Écrivez votre première consigne : « Prépare le business plan », « Cherche 30 prospects EHPAD en Occitanie »…</div>'}</div>
@@ -917,6 +919,65 @@ function openEditor(kind, id, dateDef, carry) {
 
 const nameParts = d => { if (d.first || d.last) return [d.first || "", d.last || ""]; const t = String(d.name || "").trim().split(/\s+/); return [t[0] || "", t.slice(1).join(" ")]; };
 const fullName = d => { const [f, l] = nameParts(d); return (f + " " + (l ? l.toUpperCase() : "")).trim(); };
+const AST = { queued: ["Confiée", "gold"], doing: ["En cours", "violet"], done: ["Terminée", "mint"] };
+function delegateTask(id) {
+  const t = items.find(i => i.id === id); if (!t) return;
+  put("task", { delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString() }, id);
+  const it = put("msg", { role: "user", text: "Tâche déléguée (id " + id + ") : " + t.data.title + (t.data.due ? ", pour le " + t.data.due : "") + (t.data.notes ? ". Notes : " + t.data.notes : "") + ". Traite-la si tu peux avec les données du Hub, puis mets à jour la tâche avec update_item {agentStatus:'done', agentNote:'résumé de ce que tu as fait'}. Si elle exige le web ou la boîte mail, utilise queue_for_background_agent et mets agentStatus:'doing'. Ne marque jamais un mail comme validé.", status: "pending", taskId: id, project: t.data.project });
+  toast("Confiée à l'agent"); render(true); askNow(it);
+}
+function taskLinks(t) {
+  const txt = nrm([t.data.title, t.data.notes].join(" ")), out = [], seen = new Set();
+  const add = i => { const k = i.kind + ":" + nrm(i.data.name || i.data.title || i.data.label || i.data.subject); if (!seen.has(k)) { seen.add(k); out.push(i); } };
+  (t.data.refs || []).forEach(r => { const i = items.find(x => x.id === r && !x.deleted); if (i) add(i); });
+  for (const i of items) {
+    if (i.deleted || i.id === t.id || !inProj(i)) continue;
+    if (i.kind === "contact") { const [fn, ln] = nameParts(i.data), k = nrm(ln || fn), o = nrm(i.data.org); if ((k.length > 3 && txt.includes(k)) || (o.length > 5 && txt.includes(o))) add(i); }
+    else if (i.kind === "mail") { const k = nrm(i.data.name), o = nrm(i.data.org); if ((k.length > 4 && txt.includes(k)) || (o.length > 5 && txt.includes(o))) add(i); }
+    else if (["event", "deadline"].includes(i.kind)) { const k = nrm(i.data.title || i.data.label); const w = k.split(/\W+/).filter(x => x.length > 5); if (w.length && w.filter(x => txt.includes(x)).length >= 2) add(i); }
+  }
+  return out.slice(0, 8);
+}
+function openTask(id) {
+  const t = items.find(i => i.id === id); if (!t) return;
+  const d = t.data, links = taskLinks(t), st = d.delegated ? (d.agentStatus || "queued") : null;
+  const dm = items.filter(i => !i.deleted && i.kind === "msg" && i.data.taskId === id).sort((a, b) => a.ts - b.ts)[0];
+  const reply = dm ? items.filter(i => !i.deleted && i.kind === "msg" && i.data.role === "agent" && i.ts > dm.ts).sort((a, b) => a.ts - b.ts)[0] : null;
+  const KL = { contact: ["Interlocuteur", "user"], mail: ["Mail", "mail"], event: ["Rendez-vous", "calendar"], deadline: ["Échéance", "flag"] };
+  const step = (k, label, on) => `<li class="${on ? "on" : ""}"><span></span>${label}</li>`;
+  const ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="--c:var(--${d.done ? "mint" : d.due ? urg(d.due) : "violet"})" role="dialog" aria-label="Fiche de la tâche">
+  <header><span class="av2 big">${I("checkc", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : tg("créée par vous", "muted", "user")}${st ? tg(AST[st][0], AST[st][1], "send") : ""}${d.done ? tg("faite", "mint", "check") : ""}</div></div>
+  <div class="fx noprint">${ib("print", "t-print", id, "Imprimer")}${ib("edit", "t-edit", id, "Modifier")}${ib("x", "t-close", id, "Fermer")}</div></header>
+  <div class="fgrid">
+   <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4><p>${esc(d.notes || "Aucune précision enregistrée. Utilisez Modifier pour ajouter le contexte : pourquoi, pour qui, ce qui est attendu.")}</p></section>
+   <section class="wide"><h4>${I("link", 14)}Éléments concernés (${links.length})</h4>${links.length ? links.map(r => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(r.data.title || r.data.label || r.data.subject || fullName(r.data) || r.data.name)}</b><span class="m">${KL[r.kind][0]}${r.data.org ? " · " + esc(r.data.org) : ""}${r.data.date ? " · " + fmtD(r.data.date) : ""}${r.data.start ? " · " + fmtD(r.data.start) : ""}${r.data.status === "draft" ? " · à valider" : ""}</span></div><button class="pb sm" data-f="open" data-k="${r.kind}" data-i="${r.id}">Ouvrir</button></div>`).join("") : '<p class="m">Aucun élément repéré automatiquement (interlocuteur, mail, rendez-vous ou échéance cités dans la tâche).</p>'}</section>
+   <section class="wide"><h4>${I("send", 14)}Délégation à l'agent</h4>
+   ${st ? `<ol class="tl">${step("q", "Confiée à l'agent", true)}${step("d", "En cours de traitement", st === "doing" || st === "done")}${step("f", "Terminée", st === "done")}</ol>
+     ${d.agentNote ? `<p><b>Résultat de l'agent :</b> ${esc(d.agentNote)}</p>` : reply ? `<p><b>Réponse de l'agent :</b> ${esc(reply.data.text)}</p>` : `<p class="m">Pas encore de retour. ${live ? "L'agent instantané traite les demandes en quelques secondes ; les recherches web et mails attendent son passage horaire (minute " + esc(String(ag.passMin)) + ")." : "Prochain passage de l'agent : minute " + esc(String(ag.passMin)) + " de chaque heure."}</p>`}
+     <p class="m">Suivi : ici, et dans l'onglet Agent, rubrique Délégations.</p>
+     <div class="bar noprint"><button class="pb" data-f="undel">${I("undo" in ICONS ? "undo" : "x", 15)}Reprendre la main</button><button class="pb" data-f="chat">${I("chat", 15)}Voir la conversation</button></div>`
+   : `<p>Si vous déléguez, voici ce qui se passe :</p><ol class="how"><li>La tâche passe en « Confiée » et l'agent reçoit son titre, son échéance et ses notes.</li><li>${live ? "L'agent instantané la traite tout de suite avec les données du Hub : brouillon de mail, échéance, résumé, fiche interlocuteur." : "L'agent la traite à son prochain passage (minute " + esc(String(ag.passMin)) + " de chaque heure)."} Ce qui demande le web ou vos mails est confié à l'agent de fond.</li><li>Les mails sont toujours des brouillons à valider dans Prospection : rien ne part sans votre validation.</li><li>Le résultat s'affiche ici et dans Agent, Délégations. Vous pouvez reprendre la main à tout moment.</li></ol>
+     ${d.done ? "" : `<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}Déléguer à l'agent</button></div>`}`}</section>
+  </div>
+  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button>`}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => {
+    if (e.target === w) return close();
+    const a = e.target.closest("[data-act]")?.dataset.act, b = e.target.closest("[data-f]"), f = b?.dataset.f;
+    if (a === "t-close") close(); else if (a === "t-print") window.print(); else if (a === "t-edit") { close(); openEditor(null, id); }
+    else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else openEditor(null, i); }
+    else if (f === "del") { close(); delegateTask(id); }
+    else if (f === "undel") { put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
+    else if (f === "chat") { close(); goSec("agent"); render(true); }
+    else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
+    else if (f === "reopen") { put("task", { done: false }, id); close(); render(true); }
+  };
+}
+
 function openFiche(id) {
   const c = items.find(i => i.id === id); if (!c) return;
   const d = c.data, [fn, ln] = nameParts(d), g = ctGroup(c), col = CT_COL[g], nm = fullName(d), key = nrm(ln || fn);
@@ -982,7 +1043,8 @@ pv.addEventListener("click", e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "tdone") put("task", { done: b.checked, doneAt: b.checked ? new Date().toISOString() : null }, id);
   else if (a === "rm") { if (confirm("Supprimer cet élément ?")) del(id); }
-  else if (a === "delegate") { const t = items.find(i => i.id === id); put("task", { delegated: true, agentStatus: "queued" }, id); put("msg", { role: "user", text: "Tâche déléguée : " + t.data.title + (t.data.due ? " (pour le " + t.data.due + ")" : ""), status: "pending", taskId: id, project: t.data.project }); toast("Confiée à l'agent"); }
+  else if (a === "delegate") { delegateTask(id); return; }
+  else if (a === "otask") { openTask(id); return; }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
   else if (a === "fab") { openEditor(b.dataset.k, null, b.dataset.d); return; }
