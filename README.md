@@ -72,3 +72,8 @@ Ce dépôt ne contient **que du code**. Aucune donnée de projet n'y est stocké
 node scripts/sync.mjs --gh    # lit les dépôts avec la CLI gh, écrit dist/index.html (non chiffré, ne pas publier)
 ```
 Sources : `template.html` (structure et styles), `app.js` (application), `unlock.html` (connexion et chargement), `logo.svg`.
+
+## Espace Pro (agents, prospection, planning)
+Onglet **Pro** : tâches du jour (avec bouton « Déléguer » à l'agent), planning avec liens de réunion, prospection (valider, modifier ou refuser les mails un par un, par sélection ou en masse, export CSV), interlocuteurs, stratégie avec graphiques (impression / PDF), veille concurrentielle, échéances, trésorerie (adresse saisie dans les Réglages, jamais dans le dépôt) et discussion avec l'agent.
+- Les données restent sur l'appareil par défaut. Pour les partager avec l'agent : exécuter `pro/schema.sql` dans Supabase, créer un utilisateur, puis renseigner l'URL, la clé publique et le compte dans Pro > Réglages.
+- Les consignes de l'agent commercial sont dans `agents/commercial.md`. L'agent ne fait que préparer : les mails validés deviennent des brouillons Gmail, jamais des envois.
