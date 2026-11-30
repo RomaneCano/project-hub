@@ -81,3 +81,7 @@ Sources : `template.html` (structure et styles), `app.js` (application), `unlock
 Onglet **Pro** : tâches du jour (avec bouton « Déléguer » à l'agent), planning avec liens de réunion, prospection (valider, modifier ou refuser les mails un par un, par sélection ou en masse, export CSV), interlocuteurs, stratégie avec graphiques (impression / PDF), veille concurrentielle, échéances, trésorerie (adresse saisie dans les Réglages, jamais dans le dépôt) et discussion avec l'agent.
 - Les données restent sur l'appareil par défaut. Pour les partager avec l'agent : exécuter `pro/schema.sql` dans Supabase, créer un utilisateur, puis renseigner l'URL, la clé publique et le compte dans Pro > Réglages.
 - Les consignes de l'agent commercial sont dans `agents/commercial.md`. L'agent ne fait que préparer : les mails validés deviennent des brouillons Gmail, jamais des envois.
+
+### Supports et réponse instantanée
+- Onglet Supports : modèles de présentation, éditeur, mode présentation, impression (voir `agents/supports.md`).
+- Réponse instantanée de l'agent : fonction Edge `agent-chat` (secret `ANTHROPIC_API_KEY` à définir dans Supabase). Les recherches web et la lecture des mails restent traitées par la routine horaire.

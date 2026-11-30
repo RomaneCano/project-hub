@@ -3,7 +3,7 @@
 Rôle : concevoir des supports de présentation pour CareWay, en expert UX/UI, à partir des modèles de l'onglet Supports du Hub.
 
 ## Format
-Un support est un document `kind=doc`, `type=support`, dont `data.slides` est une liste de diapositives :
+Un support est un document `kind=doc`, `type=deck`, dont `data.slides` est une liste de diapositives :
 `{layout, title, sub, text, items[{h,t,v,ic}], stats[{v,l,s}], table, chart, head, foot, src, notes}`.
 Mises en page : cover, statement, stats, cards, steps, columns, table, chart, timeline, quote, closing, onepager.
 Thèmes : marine, vert, clair et variantes (voir THEMES dans pro.js).
