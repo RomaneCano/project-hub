@@ -266,7 +266,7 @@ function layout() {
     const nT = Math.max(DETAIL ? 3 : 2, Math.round(PW * (PH - hz) / (DETAIL ? 2600 : 6000)));
     for (let j = 0, g = 0; j < nT && g < 90; g++) { const x = 8 + rnd() * (PW - 16), y = hz + 26 + rnd() * (PH - hz - 34); if (Math.abs(x - cx) < hw / 2 + 16 && y < hy + 36) continue; if (Math.abs(x - cx) < 9) continue; trees.push({ x: Math.round(x), y: Math.round(y), s: rnd() < .3 ? 1 : 0, v: Math.floor(rnd() * 4) }); j++; }
     for (let j = 0; j < Math.round(PW * (PH - hz) / (DETAIL ? 150 : 420)); j++) tufts.push({ x: rnd() * PW, y: hz + 4 + rnd() * (PH - hz - 6), f: rnd() < (DETAIL ? .22 : .05) ? Math.floor(rnd() * 6) : -1 });
-    let pond = null; if (DETAIL && rnd() < .65) { const sx = rnd() < .5 ? -1 : 1; pond = { x: Math.max(26, Math.min(PW - 26, Math.round(cx + sx * (hw / 2 + 34 + rnd() * 8)))), y: Math.round(hy + 46 + rnd() * 18) }; }
+    let pond = null; if (false && rnd() < .65) { const sx = rnd() < .5 ? -1 : 1; pond = { x: Math.max(26, Math.min(PW - 26, Math.round(cx + sx * (hw / 2 + 34 + rnd() * 8)))), y: Math.round(hy + 46 + rnd() * 18) }; }
     return { p, i, ox: (i % cols) * PW, oy: Math.floor(i / cols) * PH, hw, cx, hx: cx - Math.round(hw / 2), hy, trees, tufts, pond, born: i * 10, flies: Array.from({ length: 7 }, () => ({ x: rnd() * PW, y: hy + rnd() * (PH - hy), p: rnd() * 6 })) };
   });
   chars = [];
@@ -278,12 +278,12 @@ function layout() {
         skin: ["#f5c9a0", "#e0a97a", "#b9784a", "#8a5a3a"][Math.floor(rnd() * 4)], hair: HAIR[Math.floor(rnd() * HAIR.length)],
         tone: [-0.2, 0.15, 0, 0.3][ri % 4], pause: rnd() * 30, f: Math.floor(rnd() * 20), dir: 1, moving: false, hop: 0 });
     });
-    (DETAIL ? (p.exts || []).slice(0, 3) : []).forEach(a => {
+    (DETAIL ? (p.exts || []).slice(0, 1) : []).forEach(a => {
       const rnd = mulberry(hashStr("v" + (a.login || a.name))), age = ageDays(a.last);
       chars.push({ p, pi, r: { name: a.name || a.login, ci: null, sessions: [], pushed: a.last, full: "v:" + (a.login || a.name) }, vis: a, rnd, mode: age < 2 ? "work" : "stroll", x: 14 + rnd() * (PW - 28), y: hy0() + rnd() * (PH - hy0() - 10), tx: 14 + rnd() * (PW - 28), ty: hy0() + rnd() * (PH - hy0() - 10),
         skin: ["#f5c9a0", "#e0a97a", "#b9784a", "#8a5a3a"][Math.floor(rnd() * 4)], hair: ["#2b1d12", "#6b3f1d", "#d6a73a", "#222"][Math.floor(rnd() * 4)], tone: 0, pause: rnd() * 30, f: Math.floor(rnd() * 20), dir: 1, moving: false, hop: 0 });
     });
-    const us = usageOf(p), nU = DETAIL && us && us.st !== "none" && us.st !== "na" ? us.crowd : 0;
+    const us = usageOf(p), nU = DETAIL && us && us.st !== "none" && us.st !== "na" ? Math.min(3, us.crowd) : 0;
     for (let ui = 0; ui < nU; ui++) {   // utilisateurs du site, d'après la base de l'application
       const rnd = mulberry(hashStr("u" + p.id + ui));
       chars.push({ p, pi, r: { name: "Utilisateur", ci: null, sessions: [], pushed: null, full: "u:" + p.id + ui }, usr: true, rnd, mode: "stroll", x: 14 + rnd() * (PW - 28), y: hy0() + rnd() * (PH - hy0() - 10), tx: 14 + rnd() * (PW - 28), ty: hy0() + rnd() * (PH - hy0() - 10),
@@ -302,10 +302,10 @@ function buildPlates() {
       <button class="plate${SEL && SEL.p === p && !SEL.r ? " sel" : ""}" data-id="${esc(p.id)}" style="--c:${p.col};max-width:${PW * k * .94}px" aria-label="Projet ${esc(p.name)}, niveau ${p.lvl}">
         ${p.news ? '<span class="nw" title="Nouveautés depuis votre dernière visite">NEW</span>' : ""}
         <span class="row"><span class="st s-${p.status}" title="${STATUS[p.status]} · dernière activité ${rel(p.pushed)}"></span>${emb(p, 20)}<span class="nm">${esc(p.name)}</span>${!DETAIL ? "" : `<span class="lv" title="Niveau ${p.lvl} : 1 + racine carrée du nombre de commits des 12 dernières semaines">NIV ${p.lvl}</span>`}</span>
-        ${p.pending ? '<span class="pend">EN CONSTRUCTION</span>' : !DETAIL ? "" : `<i class="xp" title="Progression vers le niveau ${p.lvl + 1}"><b style="width:${Math.round(p.xp * 100)}%"></b></i>`}
+        ${p.pending ? '<span class="pend">EN CONSTRUCTION</span>' : true ? "" : `<i class="xp" title="Progression vers le niveau ${p.lvl + 1}"><b style="width:${Math.round(p.xp * 100)}%"></b></i>`}
         ${DETAIL && us ? `<span class="ut" style="--uc:${UST[us.st][1]}" title="Usage du site mesuré dans la base de l'application">● ${UST[us.st][0]}${us.a7 != null ? ` · ${us.a7} actifs` : ""}</span>` : ""}
-        ${dl != null && dl <= (DETAIL ? 60 : 14) ? `<span class="dl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">📅 ${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
-        ${DETAIL && nx ? `<span class="xt" title="Personnes extérieures à l'équipe qui ont écrit du code">👥 ${nx} contributeur${nx > 1 ? "s" : ""} externe${nx > 1 ? "s" : ""}</span>` : ""}</button>
+        ${dl != null && dl <= (DETAIL ? 60 : 14) ? `<span class="dl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
+        ${false && nx ? `<span class="xt" title="Personnes extérieures à l'équipe qui ont écrit du code">👥 ${nx} contributeur${nx > 1 ? "s" : ""} externe${nx > 1 ? "s" : ""}</span>` : ""}</button>
       ${m ? `<a class="plmini plchat" ${ext(m.url)} title="Conversation principale de ${esc(p.name)}" aria-label="Ouvrir la conversation principale de ${esc(p.name)}">${ic("chat")}</a>` : ""}</div>`;
   }).join("");
   $("#plates").insertAdjacentHTML("beforeend", plots.filter(pl => !pl.p.pending).map(pl => `<button class="mbx" data-req="${esc(pl.p.id)}" style="left:${(pl.ox + pl.hx - 23) * k}px;top:${(pl.oy + pl.hy - 8) * k}px;width:${13 * k}px;height:${22 * k}px" title="Boîte aux lettres de ${esc(pl.p.name)} : ${pl.p.prs} proposition(s), ${pl.p.issues} tâche(s). Cliquez pour répondre." aria-label="Ouvrir la boîte aux lettres de ${esc(pl.p.name)}">${pl.p.prs ? `<b>${pl.p.prs}</b>` : ""}</button>`).join(""));
@@ -316,7 +316,7 @@ function buildPlates() {
 /* --- dessin --- */
 const AMBC = { leaf: ["#ff9f43", "#e0562a", "#ffd34a", "#c1581a"], petal: ["#ffb7d5", "#ffffff", "#ff8fbf"], snow: ["#ffffff", "#e8f4ff"] };
 function drawAmb(pal) {   // feuilles, pétales ou neige selon la saison
-  if (!pal.amb || !DETAIL) return; const a = pal.amb, n = Math.round(LW / (DETAIL ? 6 : 20)), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
+  if (true) return; const a = pal.amb, n = Math.round(LW / (DETAIL ? 6 : 20)), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
   for (let i = 0; i < n; i++) { const x = (i * 97.3 + Math.sin(T / 28 + i) * (a === "snow" ? 4 : 10) + LW) % LW, y = (T * sp + i * 53.7) % LH; R(x, y, a === "snow" ? 1 : 2, a === "snow" ? 1 : 2, cols[i % cols.length]); }
   ctx.globalAlpha = 1;
 }
@@ -328,7 +328,7 @@ function band(r, pal, ph) {
   DYN.push({ x: sx + 6, y: oy + sy + 6, r: 10, tipHtml: hotTip(ph === "night" ? "🌙 Lune" : "☀️ Soleil", `l'heure du village suit celle de votre appareil (ambiance : ${PHN[PHASE]}). Cliquez pour dire bonjour et changer d'ambiance.`), act: m => { egg("sun", "☀️ Coucou !", m); PHASE = PHASES[(PHASES.indexOf(PHASE) + 1) % PHASES.length]; lsSet("rph.phase", PHASE); phaseBtn(); } });
   if (ph === "night") { R(sx, oy + sy, 12, 12, "#fdf3c4"); R(sx + 4, oy + sy, 8, 12, pal.sky[1]); } else { R(sx - 2, oy + sy - 2, 16, 16, ph === "day" ? "rgba(255,230,120,.3)" : "rgba(255,150,100,.35)"); R(sx, oy + sy, 12, 12, ph === "day" ? "#ffe27a" : "#ff9a52"); }
   for (let i = 0; i < Math.max(2, Math.round(LW / 130)); i++) { const x = ((T * .1 + i * 140 + r * 40) % (LW + 60)) - 30, y = oy + 12 + (i * 17) % 30; ctx.globalAlpha = pal.lit && ph === "night" ? .5 : .92; R(x, y, 24, 5, pal.cloud); R(x + 4, y - 3, 14, 4, pal.cloud); ctx.globalAlpha = 1; }
-  if (DETAIL && (ph === "day" || ph === "dawn")) for (let i = 0; i < 3; i++) { const x = ((T * .35 + i * 90 + r * 20) % (LW + 30)) - 15, y = oy + 16 + i * 9 + Math.sin(T / 9 + i) * 2, fl = Math.floor(T / 5) % 2; R(x, y, 2, 1, "#2a2f45"); R(x + 2, y + (fl ? -1 : 1), 2, 1, "#2a2f45"); R(x + 4, y, 2, 1, "#2a2f45"); DYN.push({ x: x + 3, y, r: 6, tipHtml: hotTip("Oiseau", "il survole le village. Qui sait ce qu'il pense ?"), act: m => { spawn("feather", x + 3, y, 6); egg("bird", "🐦 Piou !", m); } }); }
+  if (false) for (let i = 0; i < 3; i++) { const x = ((T * .35 + i * 90 + r * 20) % (LW + 30)) - 15, y = oy + 16 + i * 9 + Math.sin(T / 9 + i) * 2, fl = Math.floor(T / 5) % 2; R(x, y, 2, 1, "#2a2f45"); R(x + 2, y + (fl ? -1 : 1), 2, 1, "#2a2f45"); R(x + 4, y, 2, 1, "#2a2f45"); DYN.push({ x: x + 3, y, r: 6, tipHtml: hotTip("Oiseau", "il survole le village. Qui sait ce qu'il pense ?"), act: m => { spawn("feather", x + 3, y, 6); egg("bird", "🐦 Piou !", m); } }); }
   for (let x = 0; x < LW; x += 2) { const c = 19 + 8 * Math.sin(x / 41 + r * 2) + 3 * Math.sin(x / 13); R(x, oy + hz - c, 2, c + 2, pal.hill[2]); }
   for (let x = 0; x < LW; x += 2) { const a = 11 + 6 * Math.sin(x / 23 + r) + 4 * Math.sin(x / 9); R(x, oy + hz - a, 2, a + 2, pal.hill[0]); const b = 5 + 4 * Math.sin(x / 15 + 2 + r); R(x, oy + hz - b, 2, b + 1, pal.hill[1]); }
   R(0, oy + hz, LW, PH - hz, pal.grass); R(0, oy + PH - 1, LW, 1, "rgba(0,0,0,.18)");
@@ -356,11 +356,11 @@ function drawHouse(pl, pal, ph) {
   drawEmblem(p, X(cx - 7), Y(hy - 51));
   R(X(cx - 5), Y(hy - 17), 10, 17, p.door); R(X(cx - 4), Y(hy - 18), 8, 1, p.door); R(X(cx - 3), Y(hy - 14), 6, 5, shade(p.door, .18)); R(X(cx + 2), Y(hy - 9), 1, 1, "#ffd34a"); R(X(cx - 7), Y(hy - 1), 14, 2, "#9a8a6a");
   [hx + 6, hx + hw - 16].forEach(wx => { R(X(wx), Y(hy - 30), 10, 9, "#3a2c20"); R(X(wx + 1), Y(hy - 29), 8, 7, lit ? "#ffe58a" : pal.glass); R(X(wx + 4), Y(hy - 29), 1, 7, "#3a2c20"); if (lit && pal.lit) { ctx.globalAlpha = .16; R(X(wx - 3), Y(hy - 33), 16, 15, "#ffe58a"); ctx.globalAlpha = 1; } });
-  if (DETAIL) [hx + 6, hx + hw - 16].forEach((wx, wi) => {   // volets colorés et jardinières fleuries
+  if (false) [hx + 6, hx + hw - 16].forEach((wx, wi) => {   // volets colorés et jardinières fleuries
     R(X(wx - 2), Y(hy - 30), 2, 9, p.shut); R(X(wx + 10), Y(hy - 30), 2, 9, p.shut);
     R(X(wx - 1), Y(hy - 21), 12, 2, shade(p.door, -.1)); for (let j = 0; j < 4; j++) R(X(wx) + j * 3, Y(hy - 23), 2, 2, pal.flower[(hashStr(p.id) + j + wi * 2) % 6]);
   });
-  if (DETAIL && age < 7) {   // guirlande : projet actif cette semaine
+  if (false && age < 7) {   // guirlande : projet actif cette semaine
     for (let j = 0; j <= 12; j++) { const gx = hx - 1 + j * ((hw + 2) / 12), gy = hy - 37 + Math.sin(j / 12 * Math.PI) * 5 + Math.sin(T / 9 + j) * .6; R(X(gx), Y(gy), 1, 1, "#e8e0f0"); R(X(gx) - 1, Y(gy) + 1, 3, 2, RAINBOW[j % 6]); R(X(gx), Y(gy) + 3, 1, 1, RAINBOW[j % 6]); }
   }
   ctx.restore();
@@ -374,8 +374,8 @@ function drawHouse(pl, pal, ph) {
   // boîte aux lettres (PR) et colis (issues)
   const mx = X(hx - 24), my = Y(hy + 14); R(mx, my - 8, 2, 8, "#6b5a45"); R(mx - 3, my - 13, 8, 5, p.mail); R(mx - 3, my - 13, 8, 1, shade(p.mail, .35));
   if (p.prs > 0) { R(mx + 5, my - 17, 2, 7, "#ff4d6a"); R(mx + 5, my - 17, 4, 2, "#ff4d6a"); }
-  if (DETAIL && p.prs >= 10) { R(mx - 2, my - 16, 3, 3, "#fff"); R(mx + 1, my - 17, 3, 3, "#ffe9a8"); R(mx - 1, my - 18, 3, 2, "#fff"); }
-  const nc = DETAIL ? Math.min(6, Math.ceil(p.issues / 3)) : 0; for (let j = 0; j < nc; j++) { const bx = X(hx + hw + 6) + (j % 3) * 7, by = Y(hy + 3) - Math.floor(j / 3) * 6; R(bx, by - 6, 6, 6, "#b9824a"); R(bx, by - 6, 6, 1, "#d9a366"); R(bx + 2, by - 6, 1, 6, "#8a5a2c"); }
+  if (false && p.prs >= 10) { R(mx - 2, my - 16, 3, 3, "#fff"); R(mx + 1, my - 17, 3, 3, "#ffe9a8"); R(mx - 1, my - 18, 3, 2, "#fff"); }
+  const nc = 0; for (let j = 0; j < nc; j++) { const bx = X(hx + hw + 6) + (j % 3) * 7, by = Y(hy + 3) - Math.floor(j / 3) * 6; R(bx, by - 6, 6, 6, "#b9824a"); R(bx, by - 6, 6, 1, "#d9a366"); R(bx + 2, by - 6, 1, 6, "#8a5a2c"); }
   if (p.ciFail) { ctx.globalAlpha = .95; R(X(cx - 12), Y(hy - 70), 24, 6, "#6b7391"); R(X(cx - 8), Y(hy - 73), 16, 4, "#6b7391"); ctx.globalAlpha = 1; for (let j = 0; j < 6; j++) R(X(cx - 10 + j * 4), Y(hy - 63) + ((T + j * 3) % 10), 1, 3, "#7fb2ff"); }
   if (SEL && SEL.p === p && !SEL.r) { ctx.strokeStyle = Math.floor(T / 8) % 2 ? "#ffc857" : "#fff"; ctx.lineWidth = 1; ctx.strokeRect(X(hx) - 3.5, Y(hy - 56) - .5, hw + 7, 60); }
   if (f < 1) for (let j = 0; j < 8; j++) R(X(hx) + ((j * 37 + T * 3) % hw), Y(hy) - ((T + j * 5) % 12), 2, 2, "rgba(255,255,255,.7)");
@@ -587,12 +587,12 @@ function frame() {
     drawRainbow(pl, pal, ph);
     drawHouse(pl, pal, ph);
     const items = pl.trees.map(t => ({ y: t.y, d: () => tree(ox + t.x, oy + t.y, t.s, pal, t.v) }));
-    if (DETAIL) items.push({ y: hy + 30, d: () => lamp(ox + cx + 13, oy + hy + 30, pal.lit && !(LAMPOFF[pl.i] > T && Math.floor(T / 4) % 2), pl.p.lampc) });
+    if (false) items.push({ y: hy + 30, d: () => lamp(ox + cx + 13, oy + hy + 30, pal.lit && !(LAMPOFF[pl.i] > T && Math.floor(T / 4) % 2), pl.p.lampc) });
     const alive = T >= pl.born + 36;
     if (alive) chars.filter(c => c.pi === pl.i).forEach(c => items.push({ y: c.y, d: () => { ctx.save(); ctx.translate(ox, oy); drawChar(c, T, pal.lit); ctx.restore(); } }));
     items.sort((a, b) => a.y - b.y).forEach(it => it.d());
     drawFx(pl, pal, ph);
-    if (pal.lit && DETAIL) pl.flies.forEach((f, j) => {
+    if (false) pl.flies.forEach((f, j) => {
       const key = pl.i + "-" + j; if (CAUGHT[key] > T) return; const fx_ = ox + f.x + Math.sin(T / 17 + f.p) * 9, fy_ = oy + f.y + Math.cos(T / 13 + f.p) * 6;
       if (Math.floor(T / 5 + j * 3) % 4) R(fx_, fy_, 1, 1, ["#d8ff7a", "#8ff0ff", "#ffb5e0"][j % 3]);
       DYN.push({ x: fx_, y: fy_, r: 4, tipHtml: hotTip("Luciole", "elles apparaissent à la tombée de la nuit. Essayez d'en attraper une."), act: m => { CAUGHT[key] = T + 500; const n = (+lsGet("rph.flies", "0")) + 1; lsSet("rph.flies", String(n)); spawn("heart", fx_, fy_, 2); egg("firefly", `✨ ${n} luciole${n > 1 ? "s" : ""} attrapée${n > 1 ? "s" : ""}`, m); } });
@@ -678,7 +678,7 @@ function convList(p) {
   const m = mainOf(p);
   return `<h3>Conversations avec Claude (${p.sessions.length})</h3>${p.sessions.length ? `<ul class="list">${p.sessions.map(s => `<li class="two"><a ${ext(s.url)}><span class="t"><b>${esc(s.title)}</b><small>${esc(s.repo)} · ${rel(s.date)}${s.n ? ` · ${s.n} commit${s.n > 1 ? "s" : ""}` : ""}</small></span>${ic("ext")}</a><button class="mini" data-setmain="${esc(s.url)}">${m?.url === s.url ? "★ Principale" : "☆ Principale"}</button></li>`).join("")}</ul>` : '<p class="hint">Aucune trouvée dans les commits des 12 dernières semaines.</p>'}`;
 }
-const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, "0") === "1" ? " open" : ""}><summary><span class="ai">${icon}</span><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
+const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, "0") === "1" ? " open" : ""}><summary><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
 function openSec(id) { const a = $(`details.acc[data-sec="${id}"]`); if (a) { a.open = true; setTimeout(() => a.scrollIntoView({ block: "start", behavior: "smooth" }), 40); } }
 const repoList = p => `<ul class="list">${p.repos.map(r => { const nx = (r.authors || []).filter(a => kindOf(a, p) === "ext").length; return `<li><button data-r="${esc(r.full)}"><span class="st s-${ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"}"></span><span class="t"><b>${esc(r.name)}${nx ? ` <span class="xt">👥 ${nx}</span>` : ""}</b><small>${rel(r.pushed)} · ${esc(r.recent?.[0]?.msg || "—")}</small></span></button></li>`; }).join("")}</ul>`;
 function projHTML(p) {
@@ -688,21 +688,18 @@ function projHTML(p) {
   <p class="hint">${esc(p.description)}</p>
   <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : `<button class="btn main" data-opensec="conv">${ic("chat")}Choisir la conversation</button>`}${p.sites[0] ? `<a class="btn" ${ext(p.sites[0])}>${ic("ext")}Ouvrir le site</a>` : ""}${main ? `<a class="btn" ${ext(main.url)}>${ic("repo")}Code</a>` : ""}${(p.links || []).map(l => `<a class="btn" ${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>
   <div class="tiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(p.prs, "Propositions en attente")}</div>
-  ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</a>` : `<div class="al ${a.sev}">${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
+  ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${esc(a.title)}</a>` : `<div class="al ${a.sev}">${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
   <div class="accs">
     ${sec("req", "📬", "Demandes en attente", p.prs + p.issues ? `${p.prs} · ${p.issues}` : "", reqBlock(p, p.pulls, p.issuesL, p.prs, p.issues))}
-    ${DETAIL ? `
+    ${false ? `
     ${sec("health", "❤️", "Santé du projet", `${h.score}/100`, healthBlock(p))}
     ${p.sites.length ? sec("site", "🌐", "Disponibilité du site", up, sitesBlock(p)) : ""}
     ${sec("usage", "📈", "Usage et fiabilité", us ? UST[us.st][0] : "", usageBlock(p))}
     ${sec("act", "📊", "Activité", "", `<div class="spark">${bars(p.series, p.col)}</div><div class="badges">${badgesOf(p)}</div>`)}` : sec("health", "❤️", "Santé et usage", `${h.score}/100`, `<div class="sub">Santé</div>${healthBlock(p)}${p.sites.length ? `<div class="sub">Site</div>${sitesBlock(p)}` : ""}${us ? `<div class="sub">Usage</div>${usageBlock(p)}` : ""}<div class="sub">Activité</div><div class="spark">${bars(p.series, p.col)}</div>`)}
     ${sec("repos", "🧑‍💻", "Dépôts de code", `${p.repos.length}`, repoList(p))}
     ${sec("conv", "💬", "Conversations", `${p.sessions.length}`, mainBlock(p) + convList(p))}
-    ${DETAIL ? `
-    ${sec("code", "👥", "Qui écrit le code", p.exts.length ? `${p.exts.length} externe${p.exts.length > 1 ? "s" : ""}` : "", contribHTML(p.authors, p))}
-    ${sec("dates", "📅", "Échéances", nd ? `${nd}` : "", datesBlock(p))}
-    ${sec("todo", "✅", "Mes tâches", nt ? `${nt}` : "", todoBlock(p))}
-    ${sec("note", "📝", "Ma note", noteV ? "écrite" : "", `<div class="field"><label for="note">Ma prochaine étape (enregistrée sur cet appareil)</label><textarea id="note" rows="3" placeholder="Ex. finir la page de paiement, relancer un client…">${esc(noteV)}</textarea></div>`)}` : sec("note", "📝", "Mes notes et échéances", nt + nd ? `${nt + nd}` : "", `<div class="sub">Échéances</div>${datesBlock(p)}<div class="sub">Tâches</div>${todoBlock(p)}<div class="sub">Note</div><div class="field"><textarea id="note" rows="3" aria-label="Ma note" placeholder="Ma prochaine étape…">${esc(noteV)}</textarea></div>`)}
+    ${DETAIL && p.exts.length ? sec("code", "👥", "Collaborateurs externes", `${p.exts.length}`, contribHTML(p.authors, p)) : ""}
+    ${sec("note", "📝", "Mes notes et échéances", nt + nd ? `${nt + nd}` : "", `<div class="sub">Échéances</div>${datesBlock(p)}<div class="sub">Tâches</div>${todoBlock(p)}<div class="sub">Note</div><div class="field"><textarea id="note" rows="3" aria-label="Ma note" placeholder="Ma prochaine étape…">${esc(noteV)}</textarea></div>`)}
   </div>`;
 }
 function repoHTML(p, r) {
@@ -1315,20 +1312,22 @@ function renderStats() {
   const all = REAL().flatMap(p => p.repos.map(r => ({ ...r, p }))), top = [...all].sort((a, b) => cP(b.days) - cP(a.days)).slice(0, 8), mx = Math.max(1, cP(top[0]?.days) || 1);
   const lg = {}; all.forEach(r => { const l = r.language || "Autre"; lg[l] = (lg[l] || 0) + 1; }); const lgs = Object.entries(lg).sort((a, b) => b[1] - a[1]);
   const prs = REAL().reduce((s, p) => s + p.prs, 0), iss = REAL().reduce((s, p) => s + p.issues, 0), conv = SESS().length, gd = gDays(), cur = cP(gd), ex = extHumans(), UU = REAL().map(usageOf).filter(Boolean), uAct = UU.some(u => u.a7 != null) ? UU.reduce((s, u) => s + (u.a7 || 0), 0) : null;
-  $("#sv").innerHTML = `<div class="wrap">
-    <p class="hint" style="margin:0">Période affichée : <b>${PLABEL[PERIOD]}</b>. Elle se change avec les boutons « Période » en haut de la page et s'applique aux commits, au classement, à l'usage, aux contributeurs et au calendrier.</p>
-    ${alertsPanel()}
-    <div class="kpis">${kpi("commit", "var(--gold)", cur, `commits sur ${PLABEL[PERIOD]}`, trendHTML(cur, cPrev(gd)), gd.slice(-Math.max(PERIOD, 14)))}${kpi("pulse", "var(--mint)", `${nActive}/${REAL().length}`, "projets actifs")}${kpi("repo", "var(--violet)", all.length, "dépôts suivis")}
-      ${kpi("pr", "var(--coral)", prs, "propositions en attente")}${kpi("box", "var(--warn)", iss, "tâches ouvertes")}${kpi("users", "var(--mint)", uAct != null ? uAct : "—", "utilisateurs actifs (7 j)")}${kpi("chat", "var(--violet)", conv, "conversations liées")}</div>
-    <div class="g2"><section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="legend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
-      <section class="panel"><h2>Calendrier d'activité</h2>${heatmap()}</section></div>
-    <div class="g2"><section class="panel"><h2>Dépôts les plus actifs sur ${PLABEL[PERIOD]}</h2><div class="bars">${top.map(r => `<div class="bar"><span class="n" title="${esc(r.name)}">${esc(r.name)}</span><span class="tr"><b style="width:${cP(r.days) / mx * 100}%;background:${r.p.col}"></b></span><span class="v">${cP(r.days)}</span></div>`).join("")}</div></section>
-      <section class="panel"><h2>Qui écrit le code ?</h2><div class="bars2">${REAL().map(whoBar).join("")}</div>
-        <div class="legend">${Object.keys(KIND).map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join("")}</div>
-        ${ex.length ? `<p class="hint" style="margin-top:8px">Externes : ${ex.sort((a, b) => b.c - a.c).slice(0, 5).map(a => `<b>${esc(a.name || a.login)}</b> (${a.c})`).join(", ")}. <button class="mini" id="stc">Voir et classer</button></p>` : '<p class="hint" style="margin-top:8px">✅ Aucun contributeur externe au code détecté.</p>'}</section></div>
+  const nA = alerts().length, more = `
+    <div class="g2"><section class="panel"><h2>Calendrier d'activité</h2>${heatmap()}</section>
+      <section class="panel"><h2>Dépôts les plus actifs sur ${PLABEL[PERIOD]}</h2><div class="bars">${top.map(r => `<div class="bar"><span class="n" title="${esc(r.name)}">${esc(r.name)}</span><span class="tr"><b style="width:${cP(r.days) / mx * 100}%;background:${r.p.col}"></b></span><span class="v">${cP(r.days)}</span></div>`).join("")}</div></section></div>
+    <section class="panel"><h2>Qui écrit le code ?</h2><div class="bars2">${REAL().map(whoBar).join("")}</div>
+      <div class="legend">${Object.keys(KIND).map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join("")}</div>
+      ${ex.length ? `<p class="hint" style="margin-top:8px">Externes : ${ex.sort((a, b) => b.c - a.c).slice(0, 5).map(a => `<b>${esc(a.name || a.login)}</b> (${a.c})`).join(", ")}. <button class="mini" id="stc">Voir et classer</button></p>` : '<p class="hint" style="margin-top:8px">✅ Aucun contributeur externe au code détecté.</p>'}</section>
     <section class="panel"><h2>Usage des sites</h2>${usageTable()}</section>
     <section class="panel"><h2>Langages (par dépôt)</h2><div class="langs">${lgs.map(([l, n], i) => `<span title="${esc(l)} : ${n}" style="width:${n / all.length * 100}%;background:${LCOL[i % LCOL.length]}"></span>`).join("")}</div><div class="legend">${lgs.map(([l, n], i) => `<span><i style="background:${LCOL[i % LCOL.length]}"></i>${esc(l)} · ${n}</span>`).join("")}</div></section>
-    <div class="cards">${REAL().map(projCard).join("")}</div></div>`;
+    ${DETAIL ? `<div class="cards">${REAL().map(projCard).join("")}</div>` : ""}`;
+  $("#sv").innerHTML = `<div class="wrap">
+    ${alertsPanel()}
+    <div class="kpis">${kpi("commit", "var(--gold)", cur, `commits sur ${PLABEL[PERIOD]}`, trendHTML(cur, cPrev(gd)), gd.slice(-Math.max(PERIOD, 14)))}${kpi("pulse", "var(--mint)", `${nActive}/${REAL().length}`, "projets actifs")}${kpi("pr", "var(--coral)", prs, "propositions en attente")}${uAct != null ? kpi("users", "var(--mint)", uAct, "utilisateurs actifs (7 j)") : kpi("repo", "var(--violet)", all.length, "dépôts suivis")}</div>
+    <section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="legend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
+    <div class="mini-cards">${REAL().map(miniCard).join("")}</div>
+    <details class="acc more" data-sec="statsmore"><summary><span class="at">Plus de statistiques</span><span class="ab">calendrier, classement, équipe, usage, langages</span></summary><div class="abody">${more}</div></details></div>`;
+  { const d = $("#sv details.more"); if (d) { d.open = lsGet("rph.open.statsmore", "0") === "1"; d.addEventListener("toggle", () => lsSet("rph.open.statsmore", d.open ? "1" : "0")); } }
   $$("[data-go]", $("#sv")).forEach(b => b.onclick = () => { $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.go), null); });
   const st = $("#stc"); if (st) st.onclick = openContrib;
   $$("[data-usage]", $("#sv")).forEach(b => b.onclick = () => openUsageChoice(P.find(p => p.id === b.dataset.usage)));
@@ -1337,7 +1336,13 @@ function renderStats() {
 }
 function alertsPanel() {
   const A = alerts();
-  return `<section class="panel"><h2>À surveiller (${A.length})</h2>${A.length ? `<ul class="list">${A.slice(0, 5).map(a => `<li><div class="who"><span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></div></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
+  return `<section class="panel"><h2>À surveiller (${A.length})</h2>${A.length ? `<ul class="list">${A.slice(0, 3).map(a => `<li><div class="who"><span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></div></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
+}
+function miniCard(p) {
+  const m = mainOf(p), cur = cP(p.days);
+  return `<article class="mc" style="--c:${p.col}"><div class="mh">${emb(p, 34)}<div style="min-width:0"><h3>${esc(p.name)}</h3><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]}</span></div></div>
+    <div class="mn"><span><b>${cur}</b> commits</span><span><b>${p.prs}</b> demandes</span><span><b>${rel(p.pushed)}</b></span></div>
+    <div class="acts"><button class="btn" data-go="${esc(p.id)}">Voir au village</button>${m ? `<a class="btn" ${ext(m.url)}>${ic("chat")}Conversation</a>` : ""}</div></article>`;
 }
 function projCard(p) {
   const m = mainOf(p), cur = cP(p.days);
@@ -1371,17 +1376,17 @@ function setDetail(v) { DETAIL = !!v; lsSet("rph.detail", DETAIL ? "1" : "0"); d
 function openSettings() {
   const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
   const sh = modal(`${shead("Réglages")}
-    <div class="field"><label>Affichage du village</label>${seg("stDetail", [["0", "Simple"], ["1", "Détaillé"]], DETAIL ? 1 : 0)}<p class="hint">Simple : l'essentiel (maisons, projets, demandes). Détaillé : tous les petits éléments (arc-en-ciel, camion, ballon, guirlandes, lampadaires, mares, utilisateurs…).</p></div>
+    <div class="field"><label>Affichage du village</label>${seg("stDetail", [["0", "Simple"], ["1", "Détaillé"]], DETAIL ? 1 : 0)}<p class="hint">Simple : l'essentiel. Détaillé : ajoute les repères liés aux données (niveau, usage du site, arc-en-ciel, camion, ballon, utilisateurs, collaborateurs externes).</p></div>
     <div class="field"><label>Heure du village</label>${seg("stPhase", [["auto", "Auto"], ["dawn", "Aube"], ["day", "Jour"], ["dusk", "Soir"], ["night", "Nuit"]], PHASE)}</div>
     <div class="field"><label>Saison</label>${seg("stSeason", [["auto", "Auto"], ["spring", "Printemps"], ["summer", "Été"], ["autumn", "Automne"], ["winter", "Hiver"]], SEASON)}</div>
     <div class="field"><label>Thème de l'interface</label>${seg("stTheme", [["auto", "Auto"], ["dark", "Sombre"], ["light", "Clair"]], THEME)}</div>
-    <div class="acts"><button class="btn" id="stEggs">🏆 Trophées</button><button class="btn" id="stBk">Sauvegarder mes réglages</button><button class="btn" id="stOut">${ic("out")}Se déconnecter</button></div>`);
+    <div class="acts"><button class="btn" id="stAdd">Ajouter un projet</button><button class="btn" id="stHub">Modifier le hub avec Claude</button><button class="btn" id="stEggs">Trophées</button><button class="btn" id="stBk">Sauvegarder mes réglages</button><button class="btn" id="stOut">${ic("out")}Se déconnecter</button></div>`);
   const bind = (id, fn) => $$(`#${id} button`, sh).forEach(b => b.onclick = () => { $$(`#${id} button`, sh).forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); });
   bind("stDetail", v => setDetail(v === "1"));
   bind("stPhase", v => { PHASE = v; lsSet("rph.phase", v); phaseBtn(); frame(); });
   bind("stSeason", v => { SEASON = v; lsSet("rph.season", v); seasonBtn(); frame(); });
   bind("stTheme", v => { THEME = v; lsSet("rph.theme", v); applyTheme(); });
-  $("#stEggs", sh).onclick = openEggs; $("#stBk", sh).onclick = openBackup;
+  $("#stEggs", sh).onclick = openEggs; $("#stAdd", sh).onclick = () => { closeModal && closeModal(); openAdd(); }; $("#stHub", sh).onclick = () => { closeModal && closeModal(); openHubMenu(); }; $("#stBk", sh).onclick = openBackup;
   $("#stOut", sh).onclick = () => { try { const r = indexedDB.deleteDatabase("rph"); r.onsuccess = r.onerror = r.onblocked = () => location.reload(); } catch { location.reload(); } };
 }
 function refreshAll() { renderHud(); buildPlates(); if (!$("#sv").hidden) renderStats(); if (SEL) renderDrawer(); if (REDUCE) frame(); }
