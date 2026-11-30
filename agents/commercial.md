@@ -30,3 +30,11 @@ Table `pro_items` (Supabase, voir `pro/schema.sql`) : `id uuid, user_id, kind, d
 - Faits sourcés (URL) ; écrire « non vérifié » plutôt qu'inventer. Chiffres du business plan présentés comme hypothèses, avec leur base.
 - Ton : professionnel, chaleureux, vouvoiement, français.
 - Ne jamais écrire de secret, mot de passe ou clé dans `pro_items`.
+
+## Règle de sources (obligatoire)
+Toute recherche, tout chiffre et toute affirmation de marché doivent être sourcés et vérifiés.
+- Sources acceptées : documents de l'État et des organismes publics (Journal officiel, Légifrance, Assurance Maladie, DREES, Cour des comptes, ARS, HAS, ANS), textes réglementaires, ou documents explicitement vérifiés et de source sûre fournis par Romane.
+- Chaque donnée porte : intitulé du document, éditeur, date, lien, et la page ou l'article quand c'est possible.
+- Une source secondaire (presse, site d'entreprise, réseau social) n'est jamais citée seule comme preuve : elle est marquée « non vérifié » ou « déclaratif » tant qu'un document officiel ne la confirme pas.
+- Si aucune source sûre n'est trouvée, écrire « non vérifié » et ne pas présenter la donnée comme un fait. Ne rien inventer, ne rien arrondir sans le dire.
+- Les chiffres issus des anciens supports de Romane sans source (taux de rejet, ponctualité, 50 M€ par an, chiffres Occitanie) restent « à vérifier » jusqu'à preuve.
