@@ -3,7 +3,7 @@
 create table if not exists public.pro_items (
   id uuid primary key,
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('task','event','contact','mail','strategy','deadline','msg','competitor','doc')),
+  kind text not null check (kind in ('task','event','contact','mail','strategy','deadline','msg','competitor','doc','cash')),
   data jsonb not null default '{}'::jsonb,
   deleted boolean not null default false,
   updated_at timestamptz not null default now()
