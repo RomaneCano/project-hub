@@ -993,6 +993,12 @@ function ask(msg, yes, label = "Confirmer") {
   w.querySelector('[data-r="1"]').focus();
 }
 
+function copyTxt(t, done) {
+  const ok = () => { toast("Texte copié"); done && done(); };
+  const fb = () => { try { const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select(); const r = document.execCommand("copy"); a.remove(); r ? ok() : toast("Copie impossible : sélectionnez le texte à la main"); } catch { toast("Copie impossible : sélectionnez le texte à la main"); } };
+  try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
+}
+
 const AST = { queued: ["Confiée", "gold"], doing: ["En cours", "violet"], done: ["Terminée", "mint"] };
 function delegateTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1082,7 +1088,7 @@ function openFiche(id) {
     if (a === "f-close") close();
     else if (a === "f-edit") { close(); openEditor("contact", id); }
     else if (a === "f-print") { document.body.classList.add("pm"); const done = () => { document.body.classList.remove("pm"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); window.print(); }
-    else if (f === "copy") { navigator.clipboard?.writeText([nm, d.role, d.org, d.email, d.phone, "Contexte : " + (d.context || d.notes || ""), "Dernière action : " + (d.lastAction || "") + " " + (d.lastActionDate || ""), "Prochaine action : " + (d.nextAction || "") + " " + (d.nextActionDate || "")].filter(Boolean).join("\n")); toast("Fiche copiée"); }
+    else if (f === "copy") { copyTxt([nm, d.role, d.org, d.email, d.phone, "Contexte : " + (d.context || d.notes || ""), "Dernière action : " + (d.lastAction || "") + " " + (d.lastActionDate || ""), "Prochaine action : " + (d.nextAction || "") + " " + (d.nextActionDate || "")].filter(Boolean).join("\n")); }
     else if (f === "agent") { const it = put("msg", { role: "user", text: "Prépare un mail pour " + nm + (d.org ? " (" + d.org + ")" : "") + (d.nextAction ? ". Contexte : " + d.nextAction : ""), status: "pending", project: curProj() }); toast("Demande envoyée à l'agent"); askNow(it); }
     else if (f === "draft") { const m = put("mail", { name: nm, org: d.org || "", to: d.email || "", subject: "", body: "", status: "draft", project: curProj() }); close(); render(true); mailModal(m.id); }
     else if (f === "rdv") { close(); openEditor("event", null, today(), { title: "RDV " + nm }); }
@@ -1121,7 +1127,7 @@ pv.addEventListener("click", e => {
   else if (a === "rm") { ask("Supprimer cet élément ?", () => del(id)); return; }
   else if (a === "more") { PG[b.dataset.k] = (PG[b.dataset.k] || +b.dataset.step) + +b.dataset.step; render(true); return; }
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
-  else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) { navigator.clipboard?.writeText(x.text || "").then(() => toast("Texte copié"), () => toast("Copie impossible")); } return; }
+  else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
@@ -1161,7 +1167,7 @@ pv.addEventListener("click", e => {
   else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "﻿" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
   else if (a === "print") { window.print(); return; }
   else if (a === "export") { dl("hub-pro.json", "application/json", JSON.stringify(items, null, 1)); return; }
-  else if (a === "copy") { navigator.clipboard?.writeText(items.find(i => i.id === id)?.data.body || ""); toast("Copié"); return; }
+  else if (a === "copy") { copyTxt(items.find(i => i.id === id)?.data.body || ""); return; }
   else if (a === "quick") { const it = put("msg", { role: "user", text: b.dataset.v, status: "pending", project: curProj() }); render(true); askNow(it); return; }
   else if (a === "pingagent") { toast("Test en cours…"); pingAgent().then(() => toast(INSTANT?.hasKey ? "Réponse instantanée active" : "Clé API absente")); return; }
   else if (a === "syncnow") { sbPull().then(() => render(true)); return; }
