@@ -11,7 +11,7 @@ const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
 
 // ---------- stockage ----------
 let items = J("rph.pro.items", []);
-let CFG = J("rph.pro.cfg", { sb: null, treso: "", project: "all" });
+let CFG = J("rph.pro.cfg", { sb: null, treso: "", project: "" });
 const saveLocal = () => lsSet("rph.pro.items", JSON.stringify(items));
 const saveCfg = () => lsSet("rph.pro.cfg", JSON.stringify(CFG));
 const of = k => items.filter(i => i.kind === k && !i.deleted);
@@ -66,8 +66,13 @@ const del = id => { const it = items.find(i => i.id === id); if (it) { it.delete
 // ---------- interface ----------
 const SECTIONS = [["today", "Aujourd'hui"], ["plan", "Planning"], ["pros", "Prospection"], ["contacts", "Interlocuteurs"], ["strat", "Stratégie"], ["veille", "Veille"], ["dead", "Échéances"], ["treso", "Trésorerie"], ["agent", "Agent"], ["set", "Réglages"]];
 let SEC = "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft";
-const projects = () => { const p = (typeof D !== "undefined" && D?.projects ? D.projects : []).map(x => ({ id: x.id, name: x.name })); return p.length ? p : [{ id: "careway", name: "CareWay Transport" }]; };
-const inProj = x => CFG.project === "all" || !x.data.project || x.data.project === CFG.project;
+const allProjects = () => (typeof D !== "undefined" && D?.projects ? D.projects : []).map(x => ({ id: x.id, name: x.name }));
+// L'espace Pro ne concerne pour l'instant que CareWay : pour ajouter un projet, ajouter son nom dans PRO_NAMES.
+const PRO_NAMES = [/careway/i];
+const projects = () => { const a = allProjects(), p = a.filter(x => PRO_NAMES.some(r => r.test(x.name) || r.test(x.id))); return p.length ? p : a.length ? [a[0]] : [{ id: "careway", name: "CareWay" }]; };
+const curProj = () => { const p = projects(); return p.some(x => x.id === CFG.project) ? CFG.project : p[0].id; };
+// un élément sans projet appartient au premier projet de l'espace Pro (CareWay)
+const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const pname = id => projects().find(p => p.id === id)?.name || "";
 
 const css = document.createElement("style");
@@ -143,7 +148,7 @@ $("#brand").onclick = () => { showView("village"); deselect(); };
 const pendingMsgs = () => of("msg").filter(m => m.data.role === "user" && m.data.status === "pending").length;
 function nav() {
   const badge = { pros: of("mail").filter(m => m.data.status === "draft").length, agent: pendingMsgs(), today: of("task").filter(t => !t.data.done && t.data.due && t.data.due <= today()).length };
-  return `<select id="pproj" aria-label="Projet"><option value="all">Tous les projets</option>${projects().map(p => `<option value="${esc(p.id)}"${CFG.project === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` +
+  return (projects().length > 1 ? `<select id="pproj" aria-label="Projet">${projects().map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<div class="m" style="padding:2px 12px 10px;font-weight:800">${esc(projects()[0].name)}</div>`) +
     SECTIONS.map(([k, l]) => `<button data-sec="${k}"${SEC === k ? ' aria-current="page"' : ""}>${l}${badge[k] ? `<span class="n">${badge[k]}</span>` : ""}</button>`).join("");
 }
 
@@ -262,7 +267,7 @@ function mailModal(id) {
 // ---------- événements ----------
 pv.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
-  const fd = Object.fromEntries(new FormData(f)), k = f.dataset.form, proj = CFG.project === "all" ? "" : CFG.project;
+  const fd = Object.fromEntries(new FormData(f)), k = f.dataset.form, proj = curProj();
   if (k === "task") put("task", { title: fd.title, due: fd.due, project: proj, done: false, from: "me" });
   else if (k === "event") put("event", { title: fd.title, start: fd.start, link: fd.link, project: proj });
   else if (k === "contact") put("contact", { ...fd, project: proj, source: "manuel" });
@@ -293,7 +298,7 @@ pv.addEventListener("click", e => {
   else if (a === "print") { window.print(); return; }
   else if (a === "export") { dl("hub-pro.json", "application/json", JSON.stringify(items, null, 1)); return; }
   else if (a === "copy") { navigator.clipboard?.writeText(items.find(i => i.id === id)?.data.body || ""); return; }
-  else if (a === "quick") { put("msg", { role: "user", text: b.dataset.v, status: "pending", project: CFG.project === "all" ? "" : CFG.project }); }
+  else if (a === "quick") { put("msg", { role: "user", text: b.dataset.v, status: "pending", project: curProj() }); }
   else if (a === "syncnow") { sbPull().then(() => render(true)); return; }
   else if (a === "logout") { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = ""; }
   else return;
