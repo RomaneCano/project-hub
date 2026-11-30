@@ -265,7 +265,7 @@ function layout() {
     const trees = [], tufts = [];
     const nT = Math.max(DETAIL ? 3 : 2, Math.round(PW * (PH - hz) / (DETAIL ? 2600 : 6000)));
     for (let j = 0, g = 0; j < nT && g < 90; g++) { const x = 8 + rnd() * (PW - 16), y = hz + 26 + rnd() * (PH - hz - 34); if (Math.abs(x - cx) < hw / 2 + 16 && y < hy + 36) continue; if (Math.abs(x - cx) < 9) continue; trees.push({ x: Math.round(x), y: Math.round(y), s: rnd() < .3 ? 1 : 0, v: Math.floor(rnd() * 4) }); j++; }
-    for (let j = 0; j < Math.round(PW * (PH - hz) / (DETAIL ? 150 : 420)); j++) tufts.push({ x: rnd() * PW, y: hz + 4 + rnd() * (PH - hz - 6), f: rnd() < .22 ? Math.floor(rnd() * 6) : -1 });
+    for (let j = 0; j < Math.round(PW * (PH - hz) / (DETAIL ? 150 : 420)); j++) tufts.push({ x: rnd() * PW, y: hz + 4 + rnd() * (PH - hz - 6), f: rnd() < (DETAIL ? .22 : .05) ? Math.floor(rnd() * 6) : -1 });
     let pond = null; if (DETAIL && rnd() < .65) { const sx = rnd() < .5 ? -1 : 1; pond = { x: Math.max(26, Math.min(PW - 26, Math.round(cx + sx * (hw / 2 + 34 + rnd() * 8)))), y: Math.round(hy + 46 + rnd() * 18) }; }
     return { p, i, ox: (i % cols) * PW, oy: Math.floor(i / cols) * PH, hw, cx, hx: cx - Math.round(hw / 2), hy, trees, tufts, pond, born: i * 10, flies: Array.from({ length: 7 }, () => ({ x: rnd() * PW, y: hy + rnd() * (PH - hy), p: rnd() * 6 })) };
   });
@@ -316,7 +316,7 @@ function buildPlates() {
 /* --- dessin --- */
 const AMBC = { leaf: ["#ff9f43", "#e0562a", "#ffd34a", "#c1581a"], petal: ["#ffb7d5", "#ffffff", "#ff8fbf"], snow: ["#ffffff", "#e8f4ff"] };
 function drawAmb(pal) {   // feuilles, pétales ou neige selon la saison
-  if (!pal.amb) return; const a = pal.amb, n = Math.round(LW / (DETAIL ? 6 : 20)), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
+  if (!pal.amb || !DETAIL) return; const a = pal.amb, n = Math.round(LW / (DETAIL ? 6 : 20)), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
   for (let i = 0; i < n; i++) { const x = (i * 97.3 + Math.sin(T / 28 + i) * (a === "snow" ? 4 : 10) + LW) % LW, y = (T * sp + i * 53.7) % LH; R(x, y, a === "snow" ? 1 : 2, a === "snow" ? 1 : 2, cols[i % cols.length]); }
   ctx.globalAlpha = 1;
 }
@@ -691,16 +691,18 @@ function projHTML(p) {
   ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</a>` : `<div class="al ${a.sev}">${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
   <div class="accs">
     ${sec("req", "📬", "Demandes en attente", p.prs + p.issues ? `${p.prs} · ${p.issues}` : "", reqBlock(p, p.pulls, p.issuesL, p.prs, p.issues))}
+    ${DETAIL ? `
     ${sec("health", "❤️", "Santé du projet", `${h.score}/100`, healthBlock(p))}
     ${p.sites.length ? sec("site", "🌐", "Disponibilité du site", up, sitesBlock(p)) : ""}
     ${sec("usage", "📈", "Usage et fiabilité", us ? UST[us.st][0] : "", usageBlock(p))}
-    ${sec("act", "📊", "Activité", "", `<div class="spark">${bars(p.series, p.col)}</div><div class="badges">${badgesOf(p)}</div>`)}
+    ${sec("act", "📊", "Activité", "", `<div class="spark">${bars(p.series, p.col)}</div><div class="badges">${badgesOf(p)}</div>`)}` : sec("health", "❤️", "Santé et usage", `${h.score}/100`, `<div class="sub">Santé</div>${healthBlock(p)}${p.sites.length ? `<div class="sub">Site</div>${sitesBlock(p)}` : ""}${us ? `<div class="sub">Usage</div>${usageBlock(p)}` : ""}<div class="sub">Activité</div><div class="spark">${bars(p.series, p.col)}</div>`)}
     ${sec("repos", "🧑‍💻", "Dépôts de code", `${p.repos.length}`, repoList(p))}
     ${sec("conv", "💬", "Conversations", `${p.sessions.length}`, mainBlock(p) + convList(p))}
+    ${DETAIL ? `
     ${sec("code", "👥", "Qui écrit le code", p.exts.length ? `${p.exts.length} externe${p.exts.length > 1 ? "s" : ""}` : "", contribHTML(p.authors, p))}
     ${sec("dates", "📅", "Échéances", nd ? `${nd}` : "", datesBlock(p))}
     ${sec("todo", "✅", "Mes tâches", nt ? `${nt}` : "", todoBlock(p))}
-    ${sec("note", "📝", "Ma note", noteV ? "écrite" : "", `<div class="field"><label for="note">Ma prochaine étape (enregistrée sur cet appareil)</label><textarea id="note" rows="3" placeholder="Ex. finir la page de paiement, relancer un client…">${esc(noteV)}</textarea></div>`)}
+    ${sec("note", "📝", "Ma note", noteV ? "écrite" : "", `<div class="field"><label for="note">Ma prochaine étape (enregistrée sur cet appareil)</label><textarea id="note" rows="3" placeholder="Ex. finir la page de paiement, relancer un client…">${esc(noteV)}</textarea></div>`)}` : sec("note", "📝", "Mes notes et échéances", nt + nd ? `${nt + nd}` : "", `<div class="sub">Échéances</div>${datesBlock(p)}<div class="sub">Tâches</div>${todoBlock(p)}<div class="sub">Note</div><div class="field"><textarea id="note" rows="3" aria-label="Ma note" placeholder="Ma prochaine étape…">${esc(noteV)}</textarea></div>`)}
   </div>`;
 }
 function repoHTML(p, r) {
@@ -1364,7 +1366,7 @@ function ensureNav() {
   stage.addEventListener("wheel", e => { if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && stage.scrollWidth > stage.clientWidth && stage.scrollHeight <= stage.clientHeight + 2) { stage.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   updateNav();
 }
-function detailBtn() { const b = $("#btnDetail"); if (!b) return; $("span", b).textContent = DETAIL ? "Mode détaillé" : "Mode simple"; b.setAttribute("aria-pressed", DETAIL); }
+function detailBtn() { document.body.classList.toggle("simple", !DETAIL); const b = $("#btnDetail"); if (!b) return; $("span", b).textContent = DETAIL ? "Mode détaillé" : "Mode simple"; b.setAttribute("aria-pressed", DETAIL); }
 function setDetail(v) { DETAIL = !!v; lsSet("rph.detail", DETAIL ? "1" : "0"); detailBtn(); layout(); refreshAll(); frame(); }
 function openSettings() {
   const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
