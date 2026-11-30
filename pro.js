@@ -248,7 +248,7 @@ table.rt.res td{text-align:right}table.rt.res td.fc{text-align:left}table.rt tr.
 .reco{--c:var(--violet);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:14px 16px;background:var(--bg);display:grid;gap:9px;align-content:start}
 .reco .rh{display:flex;gap:10px;align-items:flex-start}.reco .rp{background:var(--c);color:#fff;font-weight:700;font-size:12px;border-radius:7px;padding:3px 8px}.reco .rh b{line-height:1.35}
 .reco .rw{display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:13.5px;line-height:1.5}.reco .rw span{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
-a.cite,span.cite{display:inline-grid;place-items:center;min-width:26px;height:19px;padding:0 5px;margin:0 1px;border-radius:6px;font-size:10.5px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);text-decoration:none;vertical-align:1px}
+a.cite,span.cite{display:inline-grid;place-items:center;min-width:26px;height:19px;padding:0 5px;margin:0 1px;border-radius:6px;font-size:11px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);text-decoration:none;vertical-align:1px}
 a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(in srgb,var(--gold) 30%,transparent)!important;transition:background 2s}
 .legend2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media print{.rsec,.rsum,.reco{break-inside:avoid;box-shadow:none}.tscroll{overflow:visible}.tscroll table{min-width:0}}
@@ -334,12 +334,19 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 .stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:4px 12px}.stat.on{color:var(--mint);background:color-mix(in srgb,var(--mint) 15%,transparent)}.stat.off{color:var(--muted);background:var(--bg2)}
 .tl{list-style:none;display:flex;gap:18px;flex-wrap:wrap;padding:0;margin:6px 0}.tl li{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:700}.tl li span{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.tl li.on{color:var(--fg)}.tl li.on span{background:var(--mint);border-color:var(--mint)}.how{padding-left:20px;display:grid;gap:6px}
 .pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.more{text-align:center;padding:8px 0}.pcol{background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}.pcol h4{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.pcard{background:var(--solid);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:10px;display:grid;gap:6px}
-.tg.src{max-width:300px;text-decoration:none;cursor:pointer}.tg.src:hover{border-color:var(--violet)}.tg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg.src{max-width:min(300px,100%);text-decoration:none;cursor:pointer}.tg.src:hover{border-color:var(--violet)}.tg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pmain .cal-wrap>*,#pmain .twocol>*,#pmain .pc,#pmain .tile,#pmain .row .t{min-width:0}
+#pmain .bar{flex-wrap:wrap}
+#pmain .rep,#pmain .rep>*{min-width:0;max-width:100%}
+@media(max-width:760px){#pmain table.rt{display:block;overflow-x:auto;max-width:100%}}
+#pmain .tg{max-width:100%}#pmain .tags,#pmain .row{min-width:0}
+#pmain .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(max-width:760px){#pmain input,#pmain select{min-width:0;max-width:100%}}
 .post{white-space:pre-wrap;line-height:1.55;max-height:260px;overflow:auto}.grp{margin:18px 0 8px}.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 @media(max-width:900px){.cal-wrap{grid-template-columns:1fr}.twocol{grid-template-columns:minmax(0,1fr)}.dayp{position:static}.set-wrap{grid-template-columns:1fr}.set-nav{position:static;grid-auto-flow:column;overflow:auto}}
 @media(max-width:760px){#pv{grid-template-columns:1fr;grid-template-rows:auto 1fr}#pnav{flex-direction:row;overflow:auto;border-right:0;border-bottom:2px solid var(--line);padding:8px}#pnav .gl,#pnav .proj{display:none}#pnav button{white-space:nowrap}
-.cd{min-height:56px}.cch{font-size:0;height:5px;padding:0;border-left-width:0;border-radius:99px}.cal .dh{font-size:10px}.ct summary{grid-template-columns:40px 1fr auto}.ct summary .m,.ct summary .tg{grid-column:2/-1}.ct .bd{padding-left:12px}.fab{right:16px;bottom:16px}.srow{grid-template-columns:1fr}.sc{justify-content:flex-start}}
+.cd{min-height:56px}.cch{font-size:0;height:5px;padding:0;border-left-width:0;border-radius:99px}.cal .dh{font-size:11px}.ct summary{grid-template-columns:40px 1fr auto}.ct summary .m,.ct summary .tg{grid-column:2/-1}.ct .bd{padding-left:12px}.fab{right:16px;bottom:16px}.srow{grid-template-columns:1fr}.sc{justify-content:flex-start}}
 @media print{body{overflow:visible}#top,#pnav,.noprint,#layer,.fab,.ib{display:none!important}#app{display:block;height:auto}#pv{display:block;background:#fff;color:#000}#pmain{overflow:visible;padding:0}.pc,.tile{break-inside:avoid;border-color:#bbb;background:#fff;color:#000;box-shadow:none}}
 `;
 document.head.appendChild(css);
@@ -938,7 +945,7 @@ function openEditor(kind, id, dateDef, carry) {
   document.body.appendChild(w);
   const f = w.querySelector("form"), close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd); setTimeout(() => f.querySelector("input,textarea")?.focus(), 30);
-  f.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.t) { const cur = Object.fromEntries(new FormData(f)); close(); openEditor(b.dataset.t, null, cur.date || dateDef, { title: cur.title, notes: cur.notes, date: cur.date }); } else if (b.dataset.x) close(); else if (b.dataset.del && confirm("Supprimer cet élément ?")) { del(id); close(); render(true); } };
+  f.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.t) { const cur = Object.fromEntries(new FormData(f)); close(); openEditor(b.dataset.t, null, cur.date || dateDef, { title: cur.title, notes: cur.notes, date: cur.date }); } else if (b.dataset.x) close(); else if (b.dataset.del) { ask("Supprimer cet élément ?", () => { del(id); close(); render(true); }); } };
   w.onclick = e => { if (e.target === w) close(); };
   f.onsubmit = e => {
     e.preventDefault(); const v = Object.fromEntries(new FormData(f)), data = fromForm[kind](v);
@@ -974,6 +981,16 @@ function paged(key, arr, fn, step = 8) {
   if (arr.length > n) return html + `<div class="more noprint"><button class="pb sm" data-act="more" data-k="${key}" data-step="${step}">Afficher ${Math.min(step, arr.length - n)} de plus (${arr.length - n} restants)</button></div>`;
   return html + (n > step && arr.length > step && !PGALL ? `<div class="more noprint"><button class="pb sm" data-act="less" data-k="${key}">Réduire la liste</button></div>` : "");
 }
+function ask(msg, yes, label = "Confirmer") {
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" role="alertdialog" aria-label="Confirmation" style="max-width:440px"><div style="padding:22px;display:grid;gap:16px"><p style="font-weight:700;font-size:16px;line-height:1.4">${esc(msg)}</p><div class="bar"><button class="pb" data-r="0">Annuler</button><button class="pb pri" data-r="1">${esc(label)}</button></div></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w) return close(); const r = e.target.closest("[data-r]")?.dataset.r; if (r === "1") { close(); yes(); } else if (r === "0") close(); };
+  w.querySelector('[data-r="1"]').focus();
+}
+
 const AST = { queued: ["Confiée", "gold"], doing: ["En cours", "violet"], done: ["Terminée", "mint"] };
 function delegateTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1077,7 +1094,7 @@ function mailModal(id) {
   w.innerHTML = `<form style="--c:var(--gold)"><h3><span class="hi" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)">${I("mail", 19)}</span>Mail pour ${esc(m.data.name || m.data.to)}</h3><label>À<input name="to" value="${esc(m.data.to || "")}"></label><label>Objet<input name="subject" value="${esc(m.data.subject || "")}"></label><label>Message<textarea name="body" style="min-height:240px">${esc(m.data.body || "")}</textarea></label>${m.data.why ? `<div class="m">${I("target", 13)} Pourquoi cette cible : ${esc(m.data.why)}</div>` : ""}<div class="bar" style="margin:0"><button class="pb ok" data-s="approved">${I("check", 15)}Valider</button><button class="pb" data-s="draft">Enregistrer</button><button class="pb no" type="button" data-s="rejected">${I("x", 15)}Refuser</button><button class="pb" type="button" data-s="x">Fermer</button></div></form>`;
   document.body.appendChild(w);
   const f = w.querySelector("form");
-  f.onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; e.preventDefault(); const s = b.dataset.s; if (s === "approved" && /\[[^\]]{2,}\]/.test(f.body.value + f.subject.value) && !confirm("Ce mail contient encore des champs entre crochets à compléter. Valider quand même ?")) return; if (s !== "x") { const fd = new FormData(f); put("mail", { to: fd.get("to"), subject: fd.get("subject"), body: fd.get("body"), status: s }, id); } w.remove(); render(true); };
+  f.onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; e.preventDefault(); const s = b.dataset.s; if (s === "approved" && /\[[^\]]{2,}\]/.test(f.body.value + f.subject.value)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (s !== "x") { const fd = new FormData(f); put("mail", { to: fd.get("to"), subject: fd.get("subject"), body: fd.get("body"), status: s }, id); } w.remove(); render(true); };
   w.onclick = e => { if (e.target === w) w.remove(); };
 }
 function dl(name, type, text) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
@@ -1099,7 +1116,7 @@ pv.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.tagName === "INPUT" && b.type === "file") return;
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "tdone") put("task", { done: b.checked, doneAt: b.checked ? new Date().toISOString() : null }, id);
-  else if (a === "rm") { if (confirm("Supprimer cet élément ?")) del(id); }
+  else if (a === "rm") { ask("Supprimer cet élément ?", () => del(id)); return; }
   else if (a === "more") { PG[b.dataset.k] = (PG[b.dataset.k] || +b.dataset.step) + +b.dataset.step; render(true); return; }
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) { navigator.clipboard?.writeText(x.text || "").then(() => toast("Texte copié"), () => toast("Copie impossible")); } return; }
@@ -1116,7 +1133,7 @@ pv.addEventListener("click", e => {
   else if (a === "mfilter") MAIL_FILTER = b.dataset.v;
   else if (a === "msel") { const ids = of("mail").filter(inProj).filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).map(m => m.id); MAIL_SEL = MAIL_SEL.size === ids.length ? new Set() : new Set(ids); }
   else if (a === "msel1") { b.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); }
-  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles) && !confirm("Certains mails contiennent encore des champs [à compléter]. Valider quand même ?")) return; MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
+  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
   else if (a === "usedeck") { newDeck(id); return; }
   else if (a === "gomodels") { goSec("sup:models"); }
   else if (a === "askdeck") { const t = TEMPLATES.find(x => x.id === id); const it = put("msg", { role: "user", text: "Prépare un support de présentation" + (t ? " à partir du modèle « " + t.name + " »" : "") + ". Public : [à préciser]. Objectif : [à préciser].", status: "pending", project: curProj() }); goSec("agent"); render(true); toast("Précisez le public et l'objectif dans le message, puis envoyez"); const inp = document.querySelector("form[data-form=msg] input[name=text]"); if (inp) { inp.value = it.data.text; inp.focus(); } return; }
@@ -1130,13 +1147,13 @@ pv.addEventListener("click", e => {
   else if (a === "deckadd") { const d = items.find(x => x.id === DECK.id), sls = [...d.data.slides]; sls.splice(DECK.i + 1, 0, { layout: "statement", title: "Nouveau titre", text: "Votre message clé en une phrase." }); put("doc", { slides: sls }, d.id); DECK.i++; slideEditor(DECK.id, DECK.i); render(true); return; }
   else if (a === "deckdup") { const d = items.find(x => x.id === DECK.id), sls = [...d.data.slides]; sls.splice(DECK.i + 1, 0, JSON.parse(JSON.stringify(sls[DECK.i]))); put("doc", { slides: sls }, d.id); DECK.i++; }
   else if (a === "deckup") { const d = items.find(x => x.id === DECK.id), sls = [...d.data.slides]; if (DECK.i > 0) { [sls[DECK.i - 1], sls[DECK.i]] = [sls[DECK.i], sls[DECK.i - 1]]; DECK.i--; put("doc", { slides: sls }, d.id); } }
-  else if (a === "deckdel") { const d = items.find(x => x.id === DECK.id); if (d.data.slides.length > 1 && confirm("Supprimer cette diapositive ?")) { const sls = d.data.slides.filter((_, k) => k !== DECK.i); DECK.i = Math.max(0, DECK.i - 1); put("doc", { slides: sls }, d.id); } }
+  else if (a === "deckdel") { const d = items.find(x => x.id === DECK.id); if (d.data.slides.length > 1) { ask("Supprimer cette diapositive ?", () => { const sls = d.data.slides.filter((_, k) => k !== DECK.i); DECK.i = Math.max(0, DECK.i - 1); put("doc", { slides: sls }, d.id); render(true); }); return; } }
   else if (a === "deckpresent") { presentDeck(DECK.id, DECK.i); return; }
   else if (a === "deckprint") { printDeck(DECK.id); return; }
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:sources"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
   else if (a === "simsc") { CFG.plan = { ...(CFG.plan || {}), ...SIM_PRE[b.dataset.v], sc: b.dataset.v }; saveCfg(); }
-  else if (a === "mset") { if (b.dataset.v === "approved" && hasHoles(id) && !confirm("Ce mail contient encore des champs à compléter entre crochets. Valider quand même ?")) return; put("mail", { status: b.dataset.v }, id); }
+  else if (a === "mset") { if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } put("mail", { status: b.dataset.v }, id); }
   else if (a === "medit") { mailModal(id); return; }
   else if (a === "mcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("prospection.csv", "text/csv", "﻿" + ["nom,organisation,email,objet,statut,message", ...of("mail").filter(inProj).map(m => [m.data.name, m.data.org, m.data.to, m.data.subject, m.data.status, m.data.body].map(q).join(","))].join("\n")); return; }
   else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "﻿" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
@@ -1147,7 +1164,7 @@ pv.addEventListener("click", e => {
   else if (a === "pingagent") { toast("Test en cours…"); pingAgent().then(() => toast(INSTANT?.hasKey ? "Réponse instantanée active" : "Clé API absente")); return; }
   else if (a === "syncnow") { sbPull().then(() => render(true)); return; }
   else if (a === "logout") { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = ""; }
-  else if (a === "wipe") { if (confirm("Effacer les données de cet appareil ?")) { items = []; saveLocal(); toast("Appareil vidé"); } }
+  else if (a === "wipe") { ask("Effacer les données de cet appareil ?", () => { items = []; saveLocal(); toast("Appareil vidé"); render(true); }); return; }
   else if (a === "setgo") { document.getElementById(b.dataset.v)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   else if (a === "setp") { setPref(b.dataset.k, b.dataset.v); return; }
   else if (a === "agp") { saveAgent({ [b.dataset.k]: b.dataset.v }); toast("Enregistré"); }
@@ -1171,8 +1188,8 @@ pv.addEventListener("change", e => {
   else if (d.set) setPref(d.set, t.type === "checkbox" ? t.checked : t.value);
   else if (d.ag) { saveAgent({ [d.ag]: t.type === "checkbox" ? (t.checked ? "on" : "off") : t.value }); toast("Enregistré"); render(true); }
   else if (d.agseg) { const cur = new Set(agentCfg().segments); t.checked ? cur.add(d.agseg) : cur.delete(d.agseg); saveAgent({ segments: [...cur] }); toast("Enregistré"); }
-  else if (d.act === "import") { const f = t.files[0]; if (!f) return; f.text().then(x => { try { const arr = JSON.parse(x), m = new Map(items.map(i => [i.id, i])); arr.filter(i => i?.id && KINDS.includes(i.kind)).forEach(i => { const c = m.get(i.id); if (!c || c.ts < i.ts) m.set(i.id, i); }); items = [...m.values()]; saveLocal(); toast("Importé"); render(); } catch { alert("Fichier invalide"); } }); }
-  else if (d.act === "cashimport") { const f = t.files[0]; if (!f) return; f.text().then(x => { const r = parseCash(x); if (!r.rows.length) { alert("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } if (confirm(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?")) r.rows.forEach(y => put("cash", { ...y, project: curProj() })); render(true); }); }
+  else if (d.act === "import") { const f = t.files[0]; if (!f) return; f.text().then(x => { try { const arr = JSON.parse(x), m = new Map(items.map(i => [i.id, i])); arr.filter(i => i?.id && KINDS.includes(i.kind)).forEach(i => { const c = m.get(i.id); if (!c || c.ts < i.ts) m.set(i.id, i); }); items = [...m.values()]; saveLocal(); toast("Importé"); render(); } catch { toast("Fichier invalide"); } }); }
+  else if (d.act === "cashimport") { const f = t.files[0]; if (!f) return; f.text().then(x => { const r = parseCash(x); if (!r.rows.length) { toast("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } ask(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?", () => { r.rows.forEach(y => put("cash", { ...y, project: curProj() })); render(true); }, "Importer"); }); }
 });
 pv.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList?.contains("ctr")) openFiche(e.target.dataset.id); });
 window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); } });
