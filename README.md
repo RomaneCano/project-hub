@@ -11,6 +11,10 @@ Activité, niveau, liens, conversations avec Claude, statistiques, recherche, no
 - **?** : visite guidée et explication de chaque symbole du village.
 - **Connexion** : la case « Garder cet appareil connecté » mémorise une clé non exportable dans le navigateur. Le bouton de sortie l'efface.
 
+## Mode simple et mode détaillé
+Par défaut, le village est **simple** : trois chiffres en haut (commits, demandes, alertes), des plaques sobres, peu de décors. Le bouton « Mode simple / Mode détaillé » (en bas à gauche) ou le menu ⚙ **Réglages** (aussi : moment de la journée, saison, thème, trophées, sauvegarde, déconnexion) affiche tous les éléments. Le choix est mémorisé sur l'appareil.
+La fiche d'un projet ne montre que l'essentiel (état, trois chiffres, alertes, boutons conversation, site et code). Le reste (demandes, santé, usage, activité, dépôts, conversations, équipe, échéances, tâches, notes) est dans des sections repliables dont l'état est mémorisé. Le sélecteur de période n'apparaît que dans **Stats**.
+
 ## Conversations, demandes et collaborateurs externes
 - **Conversation principale** : le bouton à droite de chaque plaque l'ouvre en un clic. Elle se choisit dans la fiche du projet (« Choisir ou changer », ou « ☆ Principale » sur une conversation), sinon la plus active est retenue. Pour la rendre permanente, ajoutez `"main": "https://claude.ai/code/session_…"` au projet dans `HUB_PROJECTS` (le bouton « Rendre permanent » prépare le JSON).
 - **Demandes en attente** : le bouton à gauche de la plaque, le bouton « Demandes » en haut, la boîte aux lettres et les colis du village ouvrent la liste des propositions (pull requests) et des tâches (issues). Un clic ouvre la demande sur GitHub, dans un nouvel onglet, pour y répondre.

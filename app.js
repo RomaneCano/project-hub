@@ -40,7 +40,7 @@ const IC = {
   commit: '<circle cx="12" cy="12" r="3.5"/><path d="M3 12h5.5M15.5 12H21"/>',
   flame: '<path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.4 1 2 1.6 2.2C10.3 8 10.5 5.5 12 3z"/>',
   pr: '<circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V10a3 3 0 0 0-3-3h-3"/>',
-  pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>', users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14.5c1.8.8 3 2.6 3 5.5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>', alert: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  pulse: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>', users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14.5c1.8.8 3 2.6 3 5.5"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', alert: '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>', chat: '<path d="M4 5h16v11H9l-5 4z"/>',
   box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>', repo: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>', play: '<path d="M8 5v14l11-7z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
@@ -179,6 +179,7 @@ const PHASES = ["auto", "dawn", "day", "dusk", "night"], PHN = { auto: "Auto (se
 let PHASE = lsGet("rph.phase", "auto"); if (!PHASES.includes(PHASE)) PHASE = "auto";
 const curPhase = () => { if (PHASE !== "auto") return PHASE; const h = new Date().getHours(); return h >= 6 && h < 9 ? "dawn" : h >= 9 && h < 18 ? "day" : h >= 18 && h < 21 ? "dusk" : "night"; };
 /* ---------- saisons : les couleurs du village suivent la date ---------- */
+let DETAIL = lsGet("rph.detail", "0") === "1";   // « simple » par défaut : l'essentiel seulement
 const SEASONS = ["auto", "spring", "summer", "autumn", "winter"], SEAN = { auto: "Auto (selon la date)", spring: "Printemps", summer: "Été", autumn: "Automne", winter: "Hiver" }, SEAI = { spring: "🌸", summer: "☀️", autumn: "🍂", winter: "❄️" };
 let SEASON = lsGet("rph.season", "auto"); if (!SEASONS.includes(SEASON)) SEASON = "auto";
 const curSeason = () => { if (SEASON !== "auto") return SEASON; const d = new Date(), v = (d.getMonth() + 1) * 100 + d.getDate(); return v >= 321 && v < 621 ? "spring" : v >= 621 && v < 923 ? "summer" : v >= 923 && v < 1221 ? "autumn" : "winter"; };
@@ -220,19 +221,16 @@ $("#tools").innerHTML = `
   <button class="tb" id="btnInbox" title="Demandes en attente : propositions et tâches">${ic("pr")}<span>Demandes</span><i class="badge2" id="inboxN" hidden></i></button>
   <button class="tb" id="btnAdd">${ic("plus")}<span>Projet</span></button>
   <button class="tb ico" id="btnSearch" aria-label="Rechercher (Ctrl+K)" title="Rechercher (Ctrl+K)">${ic("search")}</button>
-  <button class="tb ico" id="btnPhase"></button>
-  <button class="tb ico" id="btnSeason"></button>
-  <button class="tb ico" id="btnTheme" aria-label="Thème de l'interface" title="Thème de l'interface">${ic("palette")}</button>
   <button class="tb" id="btnHub" title="Modifier ce hub avec Claude">${ic("spark")}<span>Modifier le hub</span></button>
-  <button class="tb ico" id="btnHelp" aria-label="Aide et tutoriel" title="Aide et tutoriel">${ic("help")}</button>
-  <button class="tb ico" id="btnOut" aria-label="Se déconnecter" title="Se déconnecter de cet appareil">${ic("out")}</button>`;
+  <button class="tb ico" id="btnSettings" aria-label="Réglages" title="Réglages : affichage, heure, saison, thème, déconnexion">${ic("gear")}</button>
+  <button class="tb ico" id="btnHelp" aria-label="Aide et tutoriel" title="Aide et tutoriel">${ic("help")}</button>`;
 $("#per").innerHTML = `<span class="pl">Période</span>` + [[7, "7 j"], [30, "30 j"], [84, "12 sem."]].map(([n, l]) => `<button data-p="${n}" aria-pressed="${n === PERIOD}" title="Statistiques sur ${PLABEL[n]}">${l}</button>`).join("");
-function phaseBtn() { const b = $("#btnPhase"); b.innerHTML = ic(PHICON[PHASE === "auto" ? curPhase() : PHASE]); b.title = b.ariaLabel = "Ambiance du village : " + PHN[PHASE]; }
+function phaseBtn() { const b = $("#btnPhase"); if (!b) return; b.innerHTML = ic(PHICON[PHASE === "auto" ? curPhase() : PHASE]); b.title = b.ariaLabel = "Ambiance du village : " + PHN[PHASE]; }
 phaseBtn(); seasonBtn();
-$("#helpfab").innerHTML = `<button class="tb" id="btnGuide">${ic("help")}<span>Comment lire le village ?</span></button><button class="tb" id="btnWalk" aria-pressed="false" title="Marcher dans le village">🚶<span>Me balader</span></button><button class="tb ico" id="btnEggs" title="Trophées cachés" aria-label="Trophées cachés">🏆</button>`;
+$("#helpfab").innerHTML = `<button class="tb" id="btnGuide">${ic("help")}<span>Comment lire le village ?</span></button><button class="tb" id="btnWalk" aria-pressed="false" title="Marcher dans le village">🚶<span>Me balader</span></button><button class="tb" id="btnDetail" aria-pressed="false" title="Basculer entre l'affichage simple et détaillé"><span></span></button>`;
 
 /* ---------- HUD ---------- */
-function chip(icon, col, val, label, extra = "", title = "", act = "") { const tag = act ? "button" : "div"; return `<${tag} class="chip" ${act ? `data-act="${act}"` : ""} style="--a:${col}" title="${esc(title)}"><div class="bub">${ic(icon)}</div><div><b>${val}${extra}</b><small>${label}</small></div></${tag}>`; }
+function chip(icon, col, val, label, extra = "", title = "", act = "") { const tag = act ? "button" : "div"; return `<${tag} class="chip" data-k="${icon}" ${act ? `data-act="${act}"` : ""} style="--a:${col}" title="${esc(title)}"><div class="bub">${ic(icon)}</div><div><b>${val}${extra}</b><small>${label}</small></div></${tag}>`; }
 const gDays = () => Array.from({ length: 84 }, (_, i) => REAL().reduce((s, p) => s + p.days[i], 0));
 function extHumans() { const m = new Map(); REAL().forEach(p => p.exts.forEach(a => { const k = lower(a.login || a.name), e = m.get(k); if (!e) m.set(k, { ...a, projects: [p.name], c: sum(a.days, PERIOD) }); else { e.projects.push(p.name); e.c += sum(a.days, PERIOD); } })); return [...m.values()]; }
 function renderHud() {
@@ -243,6 +241,7 @@ function renderHud() {
     + chip("alert", al ? (A[0].sev === "high" ? "var(--bad)" : "var(--warn)") : "var(--mint)", al, al ? "à surveiller" : "rien à signaler", "", "Tests en échec, site injoignable, propositions qui traînent, échéances, usage…", "alerts")
     + (uConn ? chip("users", "var(--mint)", uConn ? (uAct != null ? uAct : fmtN(uEv)) : "—", uConn ? (uAct != null ? "utilisateurs actifs (7 j)" : `événements mesurés (${PLABEL[PERIOD]})`) : "usage non connecté", "", "Qui utilise vos sites : utilisateurs actifs et données saisies. Cliquez pour le détail.", "usage") : "")
     + chip("flame", "var(--violet)", streak, "semaines d'affilée", "", "Semaines consécutives avec au moins un commit");
+  if (!DETAIL) $$("#hud .chip").forEach(c => { if (!["commit", "pr", "alert"].includes(c.dataset.k)) c.remove(); });
   const n = $("#inboxN"); n.textContent = prs; n.hidden = !prs;
   $$("#hud [data-act]").forEach(b => b.onclick = () => b.dataset.act === "inbox" ? openInbox() : b.dataset.act === "alerts" ? openAlerts() : openUsage());
 }
@@ -264,27 +263,27 @@ function layout() {
   plots = P.map((p, i) => {
     const rnd = mulberry(hashStr(p.id + "x")), hw = 40 + Math.min(p.repos.length || 3, 13) * 2, cx = Math.round(PW / 2), hy = hz + 14;
     const trees = [], tufts = [];
-    const nT = Math.max(3, Math.round(PW * (PH - hz) / 2600));
+    const nT = Math.max(DETAIL ? 3 : 2, Math.round(PW * (PH - hz) / (DETAIL ? 2600 : 6000)));
     for (let j = 0, g = 0; j < nT && g < 90; g++) { const x = 8 + rnd() * (PW - 16), y = hz + 26 + rnd() * (PH - hz - 34); if (Math.abs(x - cx) < hw / 2 + 16 && y < hy + 36) continue; if (Math.abs(x - cx) < 9) continue; trees.push({ x: Math.round(x), y: Math.round(y), s: rnd() < .3 ? 1 : 0, v: Math.floor(rnd() * 4) }); j++; }
-    for (let j = 0; j < Math.round(PW * (PH - hz) / 150); j++) tufts.push({ x: rnd() * PW, y: hz + 4 + rnd() * (PH - hz - 6), f: rnd() < .22 ? Math.floor(rnd() * 6) : -1 });
-    let pond = null; if (rnd() < .65) { const sx = rnd() < .5 ? -1 : 1; pond = { x: Math.max(26, Math.min(PW - 26, Math.round(cx + sx * (hw / 2 + 34 + rnd() * 8)))), y: Math.round(hy + 46 + rnd() * 18) }; }
+    for (let j = 0; j < Math.round(PW * (PH - hz) / (DETAIL ? 150 : 420)); j++) tufts.push({ x: rnd() * PW, y: hz + 4 + rnd() * (PH - hz - 6), f: rnd() < .22 ? Math.floor(rnd() * 6) : -1 });
+    let pond = null; if (DETAIL && rnd() < .65) { const sx = rnd() < .5 ? -1 : 1; pond = { x: Math.max(26, Math.min(PW - 26, Math.round(cx + sx * (hw / 2 + 34 + rnd() * 8)))), y: Math.round(hy + 46 + rnd() * 18) }; }
     return { p, i, ox: (i % cols) * PW, oy: Math.floor(i / cols) * PH, hw, cx, hx: cx - Math.round(hw / 2), hy, trees, tufts, pond, born: i * 10, flies: Array.from({ length: 7 }, () => ({ x: rnd() * PW, y: hy + rnd() * (PH - hy), p: rnd() * 6 })) };
   });
   chars = [];
   P.forEach((p, pi) => {
-    const list = p.pending ? [FAKEREPO] : p.repos;
+    const list = p.pending ? [FAKEREPO] : (DETAIL ? p.repos : p.repos.slice(0, 5));
     list.forEach((r, ri) => {
       const rnd = mulberry(hashStr(r.full || r.name)), age = ageDays(r.pushed);
       chars.push({ p, pi, r, rnd, mode: age < 2 ? "work" : age < 14 ? "stroll" : "sleep", x: 14 + rnd() * (PW - 28), y: hy0() + rnd() * (PH - hy0() - 10), tx: 14 + rnd() * (PW - 28), ty: hy0() + rnd() * (PH - hy0() - 10),
         skin: ["#f5c9a0", "#e0a97a", "#b9784a", "#8a5a3a"][Math.floor(rnd() * 4)], hair: HAIR[Math.floor(rnd() * HAIR.length)],
         tone: [-0.2, 0.15, 0, 0.3][ri % 4], pause: rnd() * 30, f: Math.floor(rnd() * 20), dir: 1, moving: false, hop: 0 });
     });
-    (p.exts || []).slice(0, 3).forEach(a => {
+    (DETAIL ? (p.exts || []).slice(0, 3) : []).forEach(a => {
       const rnd = mulberry(hashStr("v" + (a.login || a.name))), age = ageDays(a.last);
       chars.push({ p, pi, r: { name: a.name || a.login, ci: null, sessions: [], pushed: a.last, full: "v:" + (a.login || a.name) }, vis: a, rnd, mode: age < 2 ? "work" : "stroll", x: 14 + rnd() * (PW - 28), y: hy0() + rnd() * (PH - hy0() - 10), tx: 14 + rnd() * (PW - 28), ty: hy0() + rnd() * (PH - hy0() - 10),
         skin: ["#f5c9a0", "#e0a97a", "#b9784a", "#8a5a3a"][Math.floor(rnd() * 4)], hair: ["#2b1d12", "#6b3f1d", "#d6a73a", "#222"][Math.floor(rnd() * 4)], tone: 0, pause: rnd() * 30, f: Math.floor(rnd() * 20), dir: 1, moving: false, hop: 0 });
     });
-    const us = usageOf(p), nU = us && us.st !== "none" && us.st !== "na" ? us.crowd : 0;
+    const us = usageOf(p), nU = DETAIL && us && us.st !== "none" && us.st !== "na" ? us.crowd : 0;
     for (let ui = 0; ui < nU; ui++) {   // utilisateurs du site, d'après la base de l'application
       const rnd = mulberry(hashStr("u" + p.id + ui));
       chars.push({ p, pi, r: { name: "Utilisateur", ci: null, sessions: [], pushed: null, full: "u:" + p.id + ui }, usr: true, rnd, mode: "stroll", x: 14 + rnd() * (PW - 28), y: hy0() + rnd() * (PH - hy0() - 10), tx: 14 + rnd() * (PW - 28), ty: hy0() + rnd() * (PH - hy0() - 10),
@@ -302,11 +301,11 @@ function buildPlates() {
       ${p.prs > 0 ? `<button class="plmini plreq" data-req="${esc(p.id)}" title="${p.prs} proposition(s) en attente : cliquer pour répondre" aria-label="Répondre aux ${p.prs} demandes de ${esc(p.name)}">${ic("pr")}<b>${p.prs}</b></button>` : ""}
       <button class="plate${SEL && SEL.p === p && !SEL.r ? " sel" : ""}" data-id="${esc(p.id)}" style="--c:${p.col};max-width:${PW * k * .94}px" aria-label="Projet ${esc(p.name)}, niveau ${p.lvl}">
         ${p.news ? '<span class="nw" title="Nouveautés depuis votre dernière visite">NEW</span>' : ""}
-        <span class="row"><span class="st s-${p.status}" title="${STATUS[p.status]} · dernière activité ${rel(p.pushed)}"></span>${emb(p, 20)}<span class="nm">${esc(p.name)}</span><span class="lv" title="Niveau ${p.lvl} : 1 + racine carrée du nombre de commits des 12 dernières semaines">NIV ${p.lvl}</span></span>
-        ${p.pending ? '<span class="pend">EN CONSTRUCTION</span>' : `<i class="xp" title="Progression vers le niveau ${p.lvl + 1}"><b style="width:${Math.round(p.xp * 100)}%"></b></i>`}
-        ${us ? `<span class="ut" style="--uc:${UST[us.st][1]}" title="Usage du site mesuré dans la base de l'application">● ${UST[us.st][0]}${us.a7 != null ? ` · ${us.a7} actifs` : ""}</span>` : ""}
-        ${dl != null && dl <= 60 ? `<span class="dl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">📅 ${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
-        ${nx ? `<span class="xt" title="Personnes extérieures à l'équipe qui ont écrit du code">👥 ${nx} contributeur${nx > 1 ? "s" : ""} externe${nx > 1 ? "s" : ""}</span>` : ""}</button>
+        <span class="row"><span class="st s-${p.status}" title="${STATUS[p.status]} · dernière activité ${rel(p.pushed)}"></span>${emb(p, 20)}<span class="nm">${esc(p.name)}</span>${!DETAIL ? "" : `<span class="lv" title="Niveau ${p.lvl} : 1 + racine carrée du nombre de commits des 12 dernières semaines">NIV ${p.lvl}</span>`}</span>
+        ${p.pending ? '<span class="pend">EN CONSTRUCTION</span>' : !DETAIL ? "" : `<i class="xp" title="Progression vers le niveau ${p.lvl + 1}"><b style="width:${Math.round(p.xp * 100)}%"></b></i>`}
+        ${DETAIL && us ? `<span class="ut" style="--uc:${UST[us.st][1]}" title="Usage du site mesuré dans la base de l'application">● ${UST[us.st][0]}${us.a7 != null ? ` · ${us.a7} actifs` : ""}</span>` : ""}
+        ${dl != null && dl <= (DETAIL ? 60 : 14) ? `<span class="dl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">📅 ${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
+        ${DETAIL && nx ? `<span class="xt" title="Personnes extérieures à l'équipe qui ont écrit du code">👥 ${nx} contributeur${nx > 1 ? "s" : ""} externe${nx > 1 ? "s" : ""}</span>` : ""}</button>
       ${m ? `<a class="plmini plchat" ${ext(m.url)} title="Conversation principale de ${esc(p.name)}" aria-label="Ouvrir la conversation principale de ${esc(p.name)}">${ic("chat")}</a>` : ""}</div>`;
   }).join("");
   $("#plates").insertAdjacentHTML("beforeend", plots.filter(pl => !pl.p.pending).map(pl => `<button class="mbx" data-req="${esc(pl.p.id)}" style="left:${(pl.ox + pl.hx - 23) * k}px;top:${(pl.oy + pl.hy - 8) * k}px;width:${13 * k}px;height:${22 * k}px" title="Boîte aux lettres de ${esc(pl.p.name)} : ${pl.p.prs} proposition(s), ${pl.p.issues} tâche(s). Cliquez pour répondre." aria-label="Ouvrir la boîte aux lettres de ${esc(pl.p.name)}">${pl.p.prs ? `<b>${pl.p.prs}</b>` : ""}</button>`).join(""));
@@ -317,7 +316,7 @@ function buildPlates() {
 /* --- dessin --- */
 const AMBC = { leaf: ["#ff9f43", "#e0562a", "#ffd34a", "#c1581a"], petal: ["#ffb7d5", "#ffffff", "#ff8fbf"], snow: ["#ffffff", "#e8f4ff"] };
 function drawAmb(pal) {   // feuilles, pétales ou neige selon la saison
-  if (!pal.amb) return; const a = pal.amb, n = Math.round(LW / 6), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
+  if (!pal.amb) return; const a = pal.amb, n = Math.round(LW / (DETAIL ? 6 : 20)), cols = AMBC[a], sp = a === "snow" ? .35 : a === "petal" ? .3 : .45; ctx.globalAlpha = .85;
   for (let i = 0; i < n; i++) { const x = (i * 97.3 + Math.sin(T / 28 + i) * (a === "snow" ? 4 : 10) + LW) % LW, y = (T * sp + i * 53.7) % LH; R(x, y, a === "snow" ? 1 : 2, a === "snow" ? 1 : 2, cols[i % cols.length]); }
   ctx.globalAlpha = 1;
 }
@@ -329,7 +328,7 @@ function band(r, pal, ph) {
   DYN.push({ x: sx + 6, y: oy + sy + 6, r: 10, tipHtml: hotTip(ph === "night" ? "🌙 Lune" : "☀️ Soleil", `l'heure du village suit celle de votre appareil (ambiance : ${PHN[PHASE]}). Cliquez pour dire bonjour et changer d'ambiance.`), act: m => { egg("sun", "☀️ Coucou !", m); PHASE = PHASES[(PHASES.indexOf(PHASE) + 1) % PHASES.length]; lsSet("rph.phase", PHASE); phaseBtn(); } });
   if (ph === "night") { R(sx, oy + sy, 12, 12, "#fdf3c4"); R(sx + 4, oy + sy, 8, 12, pal.sky[1]); } else { R(sx - 2, oy + sy - 2, 16, 16, ph === "day" ? "rgba(255,230,120,.3)" : "rgba(255,150,100,.35)"); R(sx, oy + sy, 12, 12, ph === "day" ? "#ffe27a" : "#ff9a52"); }
   for (let i = 0; i < Math.max(2, Math.round(LW / 130)); i++) { const x = ((T * .1 + i * 140 + r * 40) % (LW + 60)) - 30, y = oy + 12 + (i * 17) % 30; ctx.globalAlpha = pal.lit && ph === "night" ? .5 : .92; R(x, y, 24, 5, pal.cloud); R(x + 4, y - 3, 14, 4, pal.cloud); ctx.globalAlpha = 1; }
-  if (ph === "day" || ph === "dawn") for (let i = 0; i < 3; i++) { const x = ((T * .35 + i * 90 + r * 20) % (LW + 30)) - 15, y = oy + 16 + i * 9 + Math.sin(T / 9 + i) * 2, fl = Math.floor(T / 5) % 2; R(x, y, 2, 1, "#2a2f45"); R(x + 2, y + (fl ? -1 : 1), 2, 1, "#2a2f45"); R(x + 4, y, 2, 1, "#2a2f45"); DYN.push({ x: x + 3, y, r: 6, tipHtml: hotTip("Oiseau", "il survole le village. Qui sait ce qu'il pense ?"), act: m => { spawn("feather", x + 3, y, 6); egg("bird", "🐦 Piou !", m); } }); }
+  if (DETAIL && (ph === "day" || ph === "dawn")) for (let i = 0; i < 3; i++) { const x = ((T * .35 + i * 90 + r * 20) % (LW + 30)) - 15, y = oy + 16 + i * 9 + Math.sin(T / 9 + i) * 2, fl = Math.floor(T / 5) % 2; R(x, y, 2, 1, "#2a2f45"); R(x + 2, y + (fl ? -1 : 1), 2, 1, "#2a2f45"); R(x + 4, y, 2, 1, "#2a2f45"); DYN.push({ x: x + 3, y, r: 6, tipHtml: hotTip("Oiseau", "il survole le village. Qui sait ce qu'il pense ?"), act: m => { spawn("feather", x + 3, y, 6); egg("bird", "🐦 Piou !", m); } }); }
   for (let x = 0; x < LW; x += 2) { const c = 19 + 8 * Math.sin(x / 41 + r * 2) + 3 * Math.sin(x / 13); R(x, oy + hz - c, 2, c + 2, pal.hill[2]); }
   for (let x = 0; x < LW; x += 2) { const a = 11 + 6 * Math.sin(x / 23 + r) + 4 * Math.sin(x / 9); R(x, oy + hz - a, 2, a + 2, pal.hill[0]); const b = 5 + 4 * Math.sin(x / 15 + 2 + r); R(x, oy + hz - b, 2, b + 1, pal.hill[1]); }
   R(0, oy + hz, LW, PH - hz, pal.grass); R(0, oy + PH - 1, LW, 1, "rgba(0,0,0,.18)");
@@ -357,11 +356,11 @@ function drawHouse(pl, pal, ph) {
   drawEmblem(p, X(cx - 7), Y(hy - 51));
   R(X(cx - 5), Y(hy - 17), 10, 17, p.door); R(X(cx - 4), Y(hy - 18), 8, 1, p.door); R(X(cx - 3), Y(hy - 14), 6, 5, shade(p.door, .18)); R(X(cx + 2), Y(hy - 9), 1, 1, "#ffd34a"); R(X(cx - 7), Y(hy - 1), 14, 2, "#9a8a6a");
   [hx + 6, hx + hw - 16].forEach(wx => { R(X(wx), Y(hy - 30), 10, 9, "#3a2c20"); R(X(wx + 1), Y(hy - 29), 8, 7, lit ? "#ffe58a" : pal.glass); R(X(wx + 4), Y(hy - 29), 1, 7, "#3a2c20"); if (lit && pal.lit) { ctx.globalAlpha = .16; R(X(wx - 3), Y(hy - 33), 16, 15, "#ffe58a"); ctx.globalAlpha = 1; } });
-  [hx + 6, hx + hw - 16].forEach((wx, wi) => {   // volets colorés et jardinières fleuries
+  if (DETAIL) [hx + 6, hx + hw - 16].forEach((wx, wi) => {   // volets colorés et jardinières fleuries
     R(X(wx - 2), Y(hy - 30), 2, 9, p.shut); R(X(wx + 10), Y(hy - 30), 2, 9, p.shut);
     R(X(wx - 1), Y(hy - 21), 12, 2, shade(p.door, -.1)); for (let j = 0; j < 4; j++) R(X(wx) + j * 3, Y(hy - 23), 2, 2, pal.flower[(hashStr(p.id) + j + wi * 2) % 6]);
   });
-  if (age < 7) {   // guirlande : projet actif cette semaine
+  if (DETAIL && age < 7) {   // guirlande : projet actif cette semaine
     for (let j = 0; j <= 12; j++) { const gx = hx - 1 + j * ((hw + 2) / 12), gy = hy - 37 + Math.sin(j / 12 * Math.PI) * 5 + Math.sin(T / 9 + j) * .6; R(X(gx), Y(gy), 1, 1, "#e8e0f0"); R(X(gx) - 1, Y(gy) + 1, 3, 2, RAINBOW[j % 6]); R(X(gx), Y(gy) + 3, 1, 1, RAINBOW[j % 6]); }
   }
   ctx.restore();
@@ -375,8 +374,8 @@ function drawHouse(pl, pal, ph) {
   // boîte aux lettres (PR) et colis (issues)
   const mx = X(hx - 24), my = Y(hy + 14); R(mx, my - 8, 2, 8, "#6b5a45"); R(mx - 3, my - 13, 8, 5, p.mail); R(mx - 3, my - 13, 8, 1, shade(p.mail, .35));
   if (p.prs > 0) { R(mx + 5, my - 17, 2, 7, "#ff4d6a"); R(mx + 5, my - 17, 4, 2, "#ff4d6a"); }
-  if (p.prs >= 10) { R(mx - 2, my - 16, 3, 3, "#fff"); R(mx + 1, my - 17, 3, 3, "#ffe9a8"); R(mx - 1, my - 18, 3, 2, "#fff"); }
-  const nc = Math.min(6, Math.ceil(p.issues / 3)); for (let j = 0; j < nc; j++) { const bx = X(hx + hw + 6) + (j % 3) * 7, by = Y(hy + 3) - Math.floor(j / 3) * 6; R(bx, by - 6, 6, 6, "#b9824a"); R(bx, by - 6, 6, 1, "#d9a366"); R(bx + 2, by - 6, 1, 6, "#8a5a2c"); }
+  if (DETAIL && p.prs >= 10) { R(mx - 2, my - 16, 3, 3, "#fff"); R(mx + 1, my - 17, 3, 3, "#ffe9a8"); R(mx - 1, my - 18, 3, 2, "#fff"); }
+  const nc = DETAIL ? Math.min(6, Math.ceil(p.issues / 3)) : 0; for (let j = 0; j < nc; j++) { const bx = X(hx + hw + 6) + (j % 3) * 7, by = Y(hy + 3) - Math.floor(j / 3) * 6; R(bx, by - 6, 6, 6, "#b9824a"); R(bx, by - 6, 6, 1, "#d9a366"); R(bx + 2, by - 6, 1, 6, "#8a5a2c"); }
   if (p.ciFail) { ctx.globalAlpha = .95; R(X(cx - 12), Y(hy - 70), 24, 6, "#6b7391"); R(X(cx - 8), Y(hy - 73), 16, 4, "#6b7391"); ctx.globalAlpha = 1; for (let j = 0; j < 6; j++) R(X(cx - 10 + j * 4), Y(hy - 63) + ((T + j * 3) % 10), 1, 3, "#7fb2ff"); }
   if (SEL && SEL.p === p && !SEL.r) { ctx.strokeStyle = Math.floor(T / 8) % 2 ? "#ffc857" : "#fff"; ctx.lineWidth = 1; ctx.strokeRect(X(hx) - 3.5, Y(hy - 56) - .5, hw + 7, 60); }
   if (f < 1) for (let j = 0; j < 8; j++) R(X(hx) + ((j * 37 + T * 3) % hw), Y(hy) - ((T + j * 5) % 12), 2, 2, "rgba(255,255,255,.7)");
@@ -423,18 +422,19 @@ function stepChar(c) {
 /* --- éléments visuels dont chacun reflète une vraie donnée --- */
 const RAINBOW = ["#ff5a5a", "#ff9f43", "#ffd84a", "#46e6a8", "#4aa8ff", "#8b6bff"];
 function fxGeom(pl) {   // où sont le camion (pipeline réussi) et le ballon (version publiée)
-  const p = pl.p, g = {}, { cx, hx, hw, hy } = pl;
+  const p = pl.p, g = {}, { cx, hx, hw, hy } = pl; if (!DETAIL) return g;
   if (p.ciRun && Date.now() - new Date(p.ciRun) < 864e5 && p.repos.some(r => r.ci?.status === "success")) g.van = { x: cx + 20, y: hy + 26, w: 20, h: 10, text: `Dernier pipeline automatique réussi il y a ${rel(p.ciRun).replace("il y a ", "")}` };
   if (p.rel && ageDays(p.rel.date) < 3) g.balloon = { x: hx + hw + 6, y: hy - 84, r: 7, text: `Version ${p.rel.v} publiée ${rel(p.rel.date)}` };
   return g;
 }
 function drawRainbow(pl, pal, ph) {   // arc-en-ciel : tests au vert et projet actif cette semaine
-  const p = pl.p; if (ph === "night" || p.pending || !p.ciOk || ageDays(p.pushed) > 7) return;
+  const p = pl.p; if (!DETAIL || ph === "night" || p.pending || !p.ciOk || ageDays(p.pushed) > 7) return;
   ctx.globalAlpha = ph === "day" ? .36 : .28;
   RAINBOW.forEach((c, k) => { const r = 58 + k * 2.4; for (let x = -r; x <= r; x += 1) R(pl.ox + pl.cx + x, pl.oy + hz + 8 - Math.sqrt(r * r - x * x), 1, 3, c); });
   ctx.globalAlpha = 1;
 }
 function drawFx(pl, pal, ph) {
+  if (!DETAIL) return;
   const p = pl.p, g = fxGeom(pl), { ox, oy } = pl;
   if ((ph === "day" || ph === "dawn") && (pal.season === "spring" || pal.season === "summer")) {   // papillons
     for (let b = 0; b < 3; b++) { const bx = ox + (pl.i * 53 + b * 61 + Math.sin(T / 17 + b) * 20 + T * .12) % PW, by = oy + pl.hy + 16 + ((b * 29 + Math.cos(T / 13 + b) * 10 + 60) % Math.max(20, PH - pl.hy - 28)), fl = Math.floor(T / 3 + b) % 2, c = ["#ff9f43", "#ff7ab6", "#5cb6ff"][b]; R(bx - fl, by, 1, 2, c); R(bx + 1, by, 1, 2, c); R(bx, by, 1, 2, "#2a2f45"); }
@@ -499,7 +499,7 @@ function statics(pl, pal) {
   out.push({ x: cx - 7, y: hy - 51, w: 14, h: 14, tip: hotTip("Logo du projet", "affiché sur le toit. Modifiable avec le crayon de la fiche du projet.") });
   out.push({ x: cx - 5, y: hy - 17, w: 10, h: 17, tip: hotTip("Porte", `cliquez pour ouvrir la fiche de ${esc(p.name)}.`), act: () => select(p, null) });
   if (p.ciFail) out.push({ x: cx - 12, y: hy - 74, w: 24, h: 11, tip: hotTip("Nuage de pluie", `les tests automatiques échouent sur ${p.ciFail} dépôt(s) de ce projet.`) });
-  out.push({ x: cx + 11, y: hy + 13, w: 5, h: 18, tip: hotTip("Lampadaire", "s'allume au crépuscule et la nuit, selon l'heure de votre appareil."), act: (m) => { LAMPOFF[pl.i] = T + 50; egg("lamp", "💡 Clac !", m); } });
+  if (DETAIL) out.push({ x: cx + 11, y: hy + 13, w: 5, h: 18, tip: hotTip("Lampadaire", "s'allume au crépuscule et la nuit, selon l'heure de votre appareil."), act: (m) => { LAMPOFF[pl.i] = T + 50; egg("lamp", "💡 Clac !", m); } });
   if (pl.pond) out.push({ x: pl.pond.x - 13, y: pl.pond.y - 2, w: 26, h: 10, tip: hotTip("Mare", "pur décor… mais quelque chose y vit peut-être."), act: (m) => { FISH = { x: pl.ox + pl.pond.x - 8, y: pl.oy + pl.pond.y + 2, t0: T }; spawn("splash", pl.ox + pl.pond.x, pl.oy + pl.pond.y + 2, 8); egg("fish", "🐟 Plouf !", m); } });
   pl.trees.forEach(t => out.push({ x: t.x - 5, y: t.y - 18, w: 10, h: 18, tip: "", act: (m) => { spawn("leaf", pl.ox + t.x, pl.oy + t.y - 14, 14); egg("tree", "🍃", m); } }));
   return out;
@@ -521,7 +521,7 @@ function interactives() {
     L.push({ x: ox + pl.cx, y: oy + pl.hy + 6, label: `Entrer chez ${p.name}`, act: () => select(p, null) });
     if (!p.pending) { L.push({ x: ox + pl.hx - 22, y: oy + pl.hy + 14, label: `Boîte aux lettres : ${p.prs} proposition(s)`, act: () => openInbox(p.id, "pr") });
       if (p.issues) L.push({ x: ox + pl.hx + pl.hw + 14, y: oy + pl.hy + 2, label: `Colis : ${p.issues} tâche(s)`, act: () => openInbox(p.id, "is") }); }
-    L.push({ x: ox + pl.cx + 13, y: oy + pl.hy + 30, label: "Allumer ou éteindre le lampadaire", act: () => { LAMPOFF[pl.i] = T + 50; egg("lamp", "💡 Clac !", { x: ox + pl.cx + 13, y: oy + pl.hy + 14 }); } });
+    if (DETAIL) L.push({ x: ox + pl.cx + 13, y: oy + pl.hy + 30, label: "Allumer ou éteindre le lampadaire", act: () => { LAMPOFF[pl.i] = T + 50; egg("lamp", "💡 Clac !", { x: ox + pl.cx + 13, y: oy + pl.hy + 14 }); } });
     if (pl.pond) L.push({ x: ox + pl.pond.x, y: oy + pl.pond.y + 12, label: "Regarder dans la mare", act: () => { FISH = { x: ox + pl.pond.x - 8, y: oy + pl.pond.y + 2, t0: T }; spawn("splash", ox + pl.pond.x, oy + pl.pond.y + 2, 8); egg("fish", "🐟 Plouf !", { x: ox + pl.pond.x, y: oy + pl.pond.y }); } });
     pl.trees.forEach(t => L.push({ x: ox + t.x, y: oy + t.y + 2, label: "Secouer l'arbre", act: () => { spawn("leaf", ox + t.x, oy + t.y - 14, 14); egg("tree", "🍃", { x: ox + t.x, y: oy + t.y - 18 }); } }));
   });
@@ -583,16 +583,16 @@ function frame() {
     const { ox, oy, cx, hy, hw } = pl; ctx.save(); ctx.translate(ox, oy); ctx.beginPath(); ctx.rect(0, 0, PW, PH); ctx.clip(); ctx.translate(-ox, -oy);
     pl.tufts.forEach(u => { R(ox + u.x, oy + u.y, 2, 1, pal.tuft); if (u.f >= 0) { R(ox + u.x, oy + u.y - 1, 1, 1, "#2f9e57"); R(ox + u.x - 1, oy + u.y - 3, 3, 2, pal.flower[u.f]); R(ox + u.x, oy + u.y - 2, 1, 1, "#ffe9a8"); } });
     R(ox + cx - 5, oy + hy, 10, PH - hy, pal.path); R(ox + cx - 5, oy + hy, 1, PH - hy, "rgba(0,0,0,.08)"); for (let j = 0; j < 14; j++) R(ox + cx - 4 + ((j * 7) % 8), oy + hy + 6 + j * ((PH - hy - 8) / 14), 2, 1, ["#c9b27a", "#b5a384", "#d9c08e", "#c98f7a"][j % 4]);
-    if (pl.pond) { const { x, y } = pl.pond; [[-2, 14], [0, 22], [2, 26], [4, 22], [6, 14]].forEach(([dy, w]) => R(ox + x - w / 2, oy + y + dy, w, 2, pal.water)); R(ox + x - 6, oy + y + 1, 6, 1, "rgba(255,255,255,.5)"); }
+    if (pl.pond && DETAIL) { const { x, y } = pl.pond; [[-2, 14], [0, 22], [2, 26], [4, 22], [6, 14]].forEach(([dy, w]) => R(ox + x - w / 2, oy + y + dy, w, 2, pal.water)); R(ox + x - 6, oy + y + 1, 6, 1, "rgba(255,255,255,.5)"); }
     drawRainbow(pl, pal, ph);
     drawHouse(pl, pal, ph);
     const items = pl.trees.map(t => ({ y: t.y, d: () => tree(ox + t.x, oy + t.y, t.s, pal, t.v) }));
-    items.push({ y: hy + 30, d: () => lamp(ox + cx + 13, oy + hy + 30, pal.lit && !(LAMPOFF[pl.i] > T && Math.floor(T / 4) % 2), pl.p.lampc) });
+    if (DETAIL) items.push({ y: hy + 30, d: () => lamp(ox + cx + 13, oy + hy + 30, pal.lit && !(LAMPOFF[pl.i] > T && Math.floor(T / 4) % 2), pl.p.lampc) });
     const alive = T >= pl.born + 36;
     if (alive) chars.filter(c => c.pi === pl.i).forEach(c => items.push({ y: c.y, d: () => { ctx.save(); ctx.translate(ox, oy); drawChar(c, T, pal.lit); ctx.restore(); } }));
     items.sort((a, b) => a.y - b.y).forEach(it => it.d());
     drawFx(pl, pal, ph);
-    if (pal.lit) pl.flies.forEach((f, j) => {
+    if (pal.lit && DETAIL) pl.flies.forEach((f, j) => {
       const key = pl.i + "-" + j; if (CAUGHT[key] > T) return; const fx_ = ox + f.x + Math.sin(T / 17 + f.p) * 9, fy_ = oy + f.y + Math.cos(T / 13 + f.p) * 6;
       if (Math.floor(T / 5 + j * 3) % 4) R(fx_, fy_, 1, 1, ["#d8ff7a", "#8ff0ff", "#ffb5e0"][j % 3]);
       DYN.push({ x: fx_, y: fy_, r: 4, tipHtml: hotTip("Luciole", "elles apparaissent à la tombée de la nuit. Essayez d'en attraper une."), act: m => { CAUGHT[key] = T + 500; const n = (+lsGet("rph.flies", "0")) + 1; lsSet("rph.flies", String(n)); spawn("heart", fx_, fy_, 2); egg("firefly", `✨ ${n} luciole${n > 1 ? "s" : ""} attrapée${n > 1 ? "s" : ""}`, m); } });
@@ -634,7 +634,7 @@ cv.onpointermove = e => {
 cv.onpointerleave = () => { tip.style.display = "none"; };
 cv.onclick = e => { const m = cpos(e), h = hit(m); if (!h) { if (WALK && HERO) { HERO.goal = { x: clampN(m.x, 6, LW - 6), y: m.y }; return; } if (SEL) deselect(); return; } if (h.act) { h.act(m); return; } if (h.inbox) { openInbox(h.p.id, h.inbox); return; } if (h.c) h.c.hop = 12; if (h.c?.mode === "sleep") { h.c.wake = T + 60; egg("snooze", "😴 Encore 5 minutes…", m); }
   if (!h.c && !h.r) { const now = Date.now(); DOORC = DOORC.filter(t => now - t < 700); DOORC.push(now); if (DOORC.length >= 3) { DOORC = []; spawn("heart", m.x, m.y, 5); egg("door", "👋 Coucou !", m); } }
-  select(h.p, h.r); if (h.c?.vis) setTimeout(() => { const c = $("#contrib"); if (c) c.scrollIntoView({ block: "start" }); }, 60); };
+  select(h.p, h.r); if (h.c?.vis) setTimeout(() => openSec("code"), 60); };
 function select(p, r) { SEL = { p, r }; $$(".plate").forEach(b => b.classList.toggle("sel", !r && b.dataset.id === p.id)); renderDrawer(); if (REDUCE) frame(); }
 function deselect() { SEL = null; $$(".plate").forEach(b => b.classList.remove("sel")); $("#drawer").hidden = true; if (REDUCE) frame(); }
 
@@ -678,38 +678,45 @@ function convList(p) {
   const m = mainOf(p);
   return `<h3>Conversations avec Claude (${p.sessions.length})</h3>${p.sessions.length ? `<ul class="list">${p.sessions.map(s => `<li class="two"><a ${ext(s.url)}><span class="t"><b>${esc(s.title)}</b><small>${esc(s.repo)} · ${rel(s.date)}${s.n ? ` · ${s.n} commit${s.n > 1 ? "s" : ""}` : ""}</small></span>${ic("ext")}</a><button class="mini" data-setmain="${esc(s.url)}">${m?.url === s.url ? "★ Principale" : "☆ Principale"}</button></li>`).join("")}</ul>` : '<p class="hint">Aucune trouvée dans les commits des 12 dernières semaines.</p>'}`;
 }
+const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, "0") === "1" ? " open" : ""}><summary><span class="ai">${icon}</span><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
+function openSec(id) { const a = $(`details.acc[data-sec="${id}"]`); if (a) { a.open = true; setTimeout(() => a.scrollIntoView({ block: "start", behavior: "smooth" }), 40); } }
+const repoList = p => `<ul class="list">${p.repos.map(r => { const nx = (r.authors || []).filter(a => kindOf(a, p) === "ext").length; return `<li><button data-r="${esc(r.full)}"><span class="st s-${ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"}"></span><span class="t"><b>${esc(r.name)}${nx ? ` <span class="xt">👥 ${nx}</span>` : ""}</b><small>${rel(r.pushed)} · ${esc(r.recent?.[0]?.msg || "—")}</small></span></button></li>`; }).join("")}</ul>`;
 function projHTML(p) {
-  const main = p.repos[0], noteV = lsGet("rph.note." + p.id, p.next || ""), cur = cP(p.days);
+  const m = mainOf(p), main = p.repos[0], cur = cP(p.days), h = health(p), al = alerts().filter(a => a.p === p), us = usageOf(p), nt = todoGet(p.id).filter(x => !x.d).length, noteV = lsGet("rph.note." + p.id, p.next || "");
+  const nd = (p.deadline?.date ? 1 : 0) + (p.renewals || []).length, up = p.checks?.length ? (p.checks.every(c => c.ok) ? "en ligne" : "problème") : "";
   return `<div class="dh"><div class="dt">${emb(p, 46)}<div style="min-width:0"><h2>${esc(p.name)}</h2><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]} · Niveau ${p.lvl}</span></div></div><div class="dbtn"><button class="x" id="dedit" aria-label="Modifier le projet" title="Modifier le nom, le logo, les dépôts">${ic("edit")}</button><button class="x" id="dx" aria-label="Fermer">${ic("close")}</button></div></div>
   <p class="hint">${esc(p.description)}</p>
-  ${mainBlock(p)}
-  ${usageBlock(p)}
-  ${healthBlock(p)}
-  ${sitesBlock(p)}
-  <div class="tiles">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits sur ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "Propositions · tâches")}${tile(fdate(p.created), "Créé le")}</div>
-  <div class="spark"><h3>Activité, 12 dernières semaines</h3>${bars(p.series, p.col)}</div>
-  <div class="badges">${badgesOf(p)}</div>
-  <div class="acts">${main ? `<a class="btn" ${ext(main.url)}>${ic("repo")}${esc(main.name)}</a>` : ""}${p.sites.map(u => `<a class="btn" ${ext(u)}>${ic("ext")}Ouvrir le site</a>`).join("")}${(p.links || []).map(l => `<a class="btn" ${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>
-  ${reqBlock(p, p.pulls, p.issuesL, p.prs, p.issues)}
-  ${contribHTML(p.authors, p)}
-  ${datesBlock(p)}
-  ${todoBlock(p)}
-  <div class="field"><label for="note">Ma prochaine étape (enregistrée sur cet appareil)</label><textarea id="note" rows="3" placeholder="Ex. finir la page de paiement, relancer un client…">${esc(noteV)}</textarea></div>
-  <h3>Dépôts de code (${p.repos.length})</h3><ul class="list">${p.repos.map(r => { const nx = (r.authors || []).filter(a => kindOf(a, p) === "ext").length; return `<li><button data-r="${esc(r.full)}"><span class="st s-${ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"}"></span><span class="t"><b>${esc(r.name)}${nx ? ` <span class="xt">👥 ${nx}</span>` : ""}</b><small>${rel(r.pushed)} · ${esc(r.recent?.[0]?.msg || "—")}</small></span></button></li>`; }).join("")}</ul>
-  ${convList(p)}`;
+  <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : `<button class="btn main" data-opensec="conv">${ic("chat")}Choisir la conversation</button>`}${p.sites[0] ? `<a class="btn" ${ext(p.sites[0])}>${ic("ext")}Ouvrir le site</a>` : ""}${main ? `<a class="btn" ${ext(main.url)}>${ic("repo")}Code</a>` : ""}${(p.links || []).map(l => `<a class="btn" ${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>
+  <div class="tiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(p.prs, "Propositions en attente")}</div>
+  ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</a>` : `<div class="al ${a.sev}">${a.sev === "high" ? "🚨" : "⚠️"} ${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
+  <div class="accs">
+    ${sec("req", "📬", "Demandes en attente", p.prs + p.issues ? `${p.prs} · ${p.issues}` : "", reqBlock(p, p.pulls, p.issuesL, p.prs, p.issues))}
+    ${sec("health", "❤️", "Santé du projet", `${h.score}/100`, healthBlock(p))}
+    ${p.sites.length ? sec("site", "🌐", "Disponibilité du site", up, sitesBlock(p)) : ""}
+    ${sec("usage", "📈", "Usage et fiabilité", us ? UST[us.st][0] : "", usageBlock(p))}
+    ${sec("act", "📊", "Activité", "", `<div class="spark">${bars(p.series, p.col)}</div><div class="badges">${badgesOf(p)}</div>`)}
+    ${sec("repos", "🧑‍💻", "Dépôts de code", `${p.repos.length}`, repoList(p))}
+    ${sec("conv", "💬", "Conversations", `${p.sessions.length}`, mainBlock(p) + convList(p))}
+    ${sec("code", "👥", "Qui écrit le code", p.exts.length ? `${p.exts.length} externe${p.exts.length > 1 ? "s" : ""}` : "", contribHTML(p.authors, p))}
+    ${sec("dates", "📅", "Échéances", nd ? `${nd}` : "", datesBlock(p))}
+    ${sec("todo", "✅", "Mes tâches", nt ? `${nt}` : "", todoBlock(p))}
+    ${sec("note", "📝", "Ma note", noteV ? "écrite" : "", `<div class="field"><label for="note">Ma prochaine étape (enregistrée sur cet appareil)</label><textarea id="note" rows="3" placeholder="Ex. finir la page de paiement, relancer un client…">${esc(noteV)}</textarea></div>`)}
+  </div>`;
 }
 function repoHTML(p, r) {
   const c = chars.find(c => c.r === r), cur = cP(r.days), m = mainOf(p);
   const au = (r.authors || []).map(a => ({ ...a, kind: kindOf(a, p) }));
   return `<div class="dh"><div class="dt">${emb(p, 46)}<div style="min-width:0"><h2>${esc(r.name)}</h2><span class="pill" style="--pc:${STCOL[ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"]}">${esc(MODE[c?.mode] || "")} · ${esc(p.name)}</span></div></div><div class="dbtn"><button class="x" id="dx" aria-label="Fermer">${ic("close")}</button></div></div>
   <p class="hint">${esc(r.description || "Dépôt de code du projet " + p.name)}</p>
-  <div class="tiles">${tile(rel(r.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(r.days))}`, `Commits sur ${PLABEL[PERIOD]}`)}${tile(`${r.prs ?? 0} · ${r.issues ?? 0}`, "Propositions · tâches")}${tile(esc(r.language || "—"), "Langage principal")}</div>
-  <div class="spark"><h3>Activité, 12 dernières semaines</h3>${bars(r.series, p.col)}</div>
-  <div class="badges"><span class="badge ${r.ci?.status === "failure" ? "ko" : ""}">${r.ci ? (r.ci.status === "success" ? "✅ Tests automatiques OK" : r.ci.status === "failure" ? "❗ Tests automatiques en échec" : "⏳ Tests en cours") : "Pas de tests automatiques"}</span>${r.private ? '<span class="badge">🔒 Privé</span>' : '<span class="badge">🌍 Public</span>'}</div>
   <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : ""}<a class="btn ${m ? "" : "main"}" ${ext(r.url)}>${ic("repo")}Ouvrir le dépôt</a>${r.site ? `<a class="btn" ${ext(r.site)}>${ic("ext")}Site</a>` : ""}${r.ci?.url ? `<a class="btn" ${ext(r.ci.url)}>Tests</a>` : ""}</div>
-  ${reqBlock(p, (r.pulls || []).map(x => ({ ...x, repo: r.name })), (r.issuesList || []).map(x => ({ ...x, repo: r.name })), r.prs ?? 0, r.issues ?? 0)}
-  ${contribHTML(au, p, "Qui contribue à ce dépôt ?")}
-  <h3>Derniers commits</h3><ul class="list">${(r.recent || []).map(mm => `<li><a ${ext(mm.url)}><span class="t"><b>${esc(mm.msg)}</b><small>${esc(mm.author)} · ${rel(mm.date)}</small></span></a></li>`).join("") || '<li><span class="hint">Aucun commit récent.</span></li>'}</ul>
+  <div class="tiles tiles3">${tile(rel(r.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(r.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${r.prs ?? 0} · ${r.issues ?? 0}`, "Propositions · tâches")}</div>
+  <div class="badges"><span class="badge ${r.ci?.status === "failure" ? "ko" : ""}">${r.ci ? (r.ci.status === "success" ? "✅ Tests OK" : r.ci.status === "failure" ? "❗ Tests en échec" : "⏳ Tests en cours") : "Pas de tests automatiques"}</span>${r.private ? '<span class="badge">🔒 Privé</span>' : '<span class="badge">🌍 Public</span>'}${r.language ? `<span class="badge">${esc(r.language)}</span>` : ""}</div>
+  <div class="accs">
+    ${sec("rreq", "📬", "Demandes en attente", (r.prs ?? 0) + (r.issues ?? 0) ? `${r.prs ?? 0} · ${r.issues ?? 0}` : "", reqBlock(p, (r.pulls || []).map(x => ({ ...x, repo: r.name })), (r.issuesList || []).map(x => ({ ...x, repo: r.name })), r.prs ?? 0, r.issues ?? 0))}
+    ${sec("rcom", "📝", "Derniers commits", "", `<ul class="list">${(r.recent || []).map(mm => `<li><a ${ext(mm.url)}><span class="t"><b>${esc(mm.msg)}</b><small>${esc(mm.author)} · ${rel(mm.date)}</small></span></a></li>`).join("") || '<li><span class="hint">Aucun commit récent.</span></li>'}</ul>`)}
+    ${sec("rcode", "👥", "Qui écrit le code", "", contribHTML(au, p, "Qui écrit le code de ce dépôt ?"))}
+    ${sec("ract", "📊", "Activité", "", `<div class="spark">${bars(r.series, p.col)}</div>`)}
+  </div>
   <button class="btn" data-back>← Retour à ${esc(p.name)}</button>`;
 }
 function pendingHTML(p) {
@@ -732,6 +739,8 @@ function renderDrawer() {
   $$("[data-inbox]", d).forEach(b => b.onclick = () => openInbox(b.dataset.inbox, "pr"));
   $$("[data-team]", d).forEach(b => b.onclick = () => { if (!LOCALTEAM.includes(b.dataset.team)) LOCALTEAM.push(b.dataset.team); lsSet("rph.team", JSON.stringify(LOCALTEAM)); reclassify(); });
   $$("[data-unteam]", d).forEach(b => b.onclick = () => { LOCALTEAM = LOCALTEAM.filter(x => x !== b.dataset.unteam); lsSet("rph.team", JSON.stringify(LOCALTEAM)); reclassify(); });
+  $$("details.acc", d).forEach(x => x.addEventListener("toggle", () => lsSet("rph.open." + x.dataset.sec, x.open ? "1" : "0")));
+  $$("[data-opensec]", d).forEach(b => b.onclick = () => openSec(b.dataset.opensec));
   bindTodo(d, p); $$("[data-usage]", d).forEach(b => b.onclick = () => openUsageChoice(p));
   const ms = $("#mainsave", d);
   if (ms) {
@@ -820,6 +829,8 @@ function startTour() {
     { sel: "#btnConvs", t: "Toutes les conversations", x: "La conversation principale de chaque projet, et les dernières de tous les agents, en un seul endroit." },
     { sel: "#btnSearch", t: "Tout retrouver vite", x: "Cherchez un projet, un dépôt, une proposition ou une conversation. Raccourci : Ctrl+K." },
     { sel: "#tabStats", t: "Les statistiques", x: "Calendrier d'activité, classement des dépôts, qui alimente chaque projet, langages et fiches détaillées." },
+    { sel: "#btnDetail", t: "Simple ou détaillé", x: "Le village s'ouvre en mode simple : l'essentiel. Passez en mode détaillé pour voir tous les petits éléments (arc-en-ciel, camion, ballon, guirlandes…)." },
+    { sel: "#btnSettings", t: "Réglages", x: "Affichage, heure du village, saison, thème, trophées, sauvegarde et déconnexion." },
     { sel: "#btnWalk", t: "Se balader", x: "Marchez dans le village avec les flèches ou en cliquant au sol. Approchez d'une porte, d'une boîte aux lettres, d'un arbre : Entrée pour interagir. Certaines choses sont cachées, regardez les trophées." },
     { sel: "#btnHub", t: "Modifier le hub", x: "Ce bouton ouvre la conversation avec Claude dédiée au hub, plus des raccourcis vers le code, la mise à jour et les secrets." },
     { sel: "#btnAdd", t: "Ajouter un projet", x: "Choisissez vos dépôts dans une liste ou collez un lien : la page prépare la configuration, et un chantier apparaît dans le village." },
@@ -832,7 +843,7 @@ function startTour() {
   document.addEventListener("keydown", key, true);
   function go(d) { i = Math.max(0, Math.min(steps.length - 1, i + d)); show(); }
   function show() {
-    while (steps[i].sel && !$(steps[i].sel) && i < steps.length - 1) i++;
+    while (steps[i].sel && !($(steps[i].sel)?.getClientRects().length) && i < steps.length - 1) i++;
     const s = steps[i], el = s.sel && $(s.sel), last = i === steps.length - 1;
     card.innerHTML = `<h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="tnav"><div class="dots">${steps.map((_, n) => `<i class="${n === i ? "on" : ""}"></i>`).join("")}</div>${i ? '<button class="btn" id="tp">Précédent</button>' : '<button class="btn" id="ts">Passer</button>'}<button class="btn main" id="tn">${last ? "Terminer" : "Suivant"}</button></div>`;
     $("#tn", card).onclick = () => last ? end() : go(1); const p = $("#tp", card); if (p) p.onclick = () => go(-1); const sk = $("#ts", card); if (sk) sk.onclick = end;
@@ -898,7 +909,7 @@ function openConvs() {
       return `<li class="two">${m ? `<a ${ext(m.url)} style="--c:${p.col}">${inner}</a>` : `<button data-def="${esc(p.id)}" style="--c:${p.col}">${inner}</button>`}<button class="mini" data-def="${esc(p.id)}">Changer</button></li>`; }).join("")}</ul>
     <h3>Dernières conversations, tous agents</h3>
     <ul class="list">${SESS().slice(0, 6).map(s => `<li><a ${ext(s.url)} style="--c:${s.p.col}">${emb(s.p, 22)}<span class="t"><b>${esc(s.title)}</b><small>${esc(s.p.name)} · ${rel(s.date)}</small></span>${ic("ext")}</a></li>`).join("") || '<li><span class="hint">Aucune conversation détectée.</span></li>'}</ul>`);
-  $$("[data-def]", sh).forEach(b => b.onclick = () => { closeModal(); $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.def), null); setTimeout(() => { const m = $("#mainc"); if (m) { m.scrollIntoView({ block: "start" }); const dt = $("details", m); if (dt) dt.open = true; } }, 60); });
+  $$("[data-def]", sh).forEach(b => b.onclick = () => { closeModal(); $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.def), null); setTimeout(() => { const m = $("#mainc"); if (m) { const ac = m.closest("details.acc"); if (ac) ac.open = true; m.scrollIntoView({ block: "start" }); const dt = $("details", m); if (dt) dt.open = true; } }, 80); });
 }
 
 /* --- configuration (rendre permanent) --- */
@@ -1353,20 +1364,34 @@ function ensureNav() {
   stage.addEventListener("wheel", e => { if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && stage.scrollWidth > stage.clientWidth && stage.scrollHeight <= stage.clientHeight + 2) { stage.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   updateNav();
 }
+function detailBtn() { const b = $("#btnDetail"); if (!b) return; $("span", b).textContent = DETAIL ? "Mode détaillé" : "Mode simple"; b.setAttribute("aria-pressed", DETAIL); }
+function setDetail(v) { DETAIL = !!v; lsSet("rph.detail", DETAIL ? "1" : "0"); detailBtn(); layout(); refreshAll(); frame(); }
+function openSettings() {
+  const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
+  const sh = modal(`${shead("Réglages")}
+    <div class="field"><label>Affichage du village</label>${seg("stDetail", [["0", "Simple"], ["1", "Détaillé"]], DETAIL ? 1 : 0)}<p class="hint">Simple : l'essentiel (maisons, projets, demandes). Détaillé : tous les petits éléments (arc-en-ciel, camion, ballon, guirlandes, lampadaires, mares, utilisateurs…).</p></div>
+    <div class="field"><label>Heure du village</label>${seg("stPhase", [["auto", "Auto"], ["dawn", "Aube"], ["day", "Jour"], ["dusk", "Soir"], ["night", "Nuit"]], PHASE)}</div>
+    <div class="field"><label>Saison</label>${seg("stSeason", [["auto", "Auto"], ["spring", "Printemps"], ["summer", "Été"], ["autumn", "Automne"], ["winter", "Hiver"]], SEASON)}</div>
+    <div class="field"><label>Thème de l'interface</label>${seg("stTheme", [["auto", "Auto"], ["dark", "Sombre"], ["light", "Clair"]], THEME)}</div>
+    <div class="acts"><button class="btn" id="stEggs">🏆 Trophées</button><button class="btn" id="stBk">Sauvegarder mes réglages</button><button class="btn" id="stOut">${ic("out")}Se déconnecter</button></div>`);
+  const bind = (id, fn) => $$(`#${id} button`, sh).forEach(b => b.onclick = () => { $$(`#${id} button`, sh).forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset.v); });
+  bind("stDetail", v => setDetail(v === "1"));
+  bind("stPhase", v => { PHASE = v; lsSet("rph.phase", v); phaseBtn(); frame(); });
+  bind("stSeason", v => { SEASON = v; lsSet("rph.season", v); seasonBtn(); frame(); });
+  bind("stTheme", v => { THEME = v; lsSet("rph.theme", v); applyTheme(); });
+  $("#stEggs", sh).onclick = openEggs; $("#stBk", sh).onclick = openBackup;
+  $("#stOut", sh).onclick = () => { try { const r = indexedDB.deleteDatabase("rph"); r.onsuccess = r.onerror = r.onblocked = () => location.reload(); } catch { location.reload(); } };
+}
 function refreshAll() { renderHud(); buildPlates(); if (!$("#sv").hidden) renderStats(); if (SEL) renderDrawer(); if (REDUCE) frame(); }
 function showView(v) {
-  const vil = v === "village"; $("#vv").hidden = !vil; $("#sv").hidden = vil; $("#tabVillage").setAttribute("aria-pressed", vil); $("#tabStats").setAttribute("aria-pressed", !vil);
+  const vil = v === "village"; $("#per").hidden = vil; $("#vv").hidden = !vil; $("#sv").hidden = vil; $("#tabVillage").setAttribute("aria-pressed", vil); $("#tabStats").setAttribute("aria-pressed", !vil);
   try { history.replaceState(null, "", "#" + v); } catch {}
   if (vil) { layout(); ensureNav(); frame(); } else renderStats();
 }
 $("#tabVillage").onclick = () => showView("village"); $("#tabStats").onclick = () => showView("stats"); $("#brand").onclick = () => { showView("village"); deselect(); };
 $$("#per [data-p]").forEach(b => b.onclick = () => { PERIOD = +b.dataset.p; lsSet("rph.period", String(PERIOD)); $$("#per [data-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); refreshAll(); });
-$("#btnConvs").onclick = openConvs; $("#btnHub").onclick = openHubMenu; $("#btnWalk").onclick = () => WALK ? stopWalk() : startWalk(); $("#btnEggs").onclick = openEggs; $("#btnInbox").onclick = () => openInbox();
+$("#btnConvs").onclick = openConvs; $("#btnHub").onclick = openHubMenu; $("#btnWalk").onclick = () => WALK ? stopWalk() : startWalk(); $("#btnSettings").onclick = openSettings; $("#btnDetail").onclick = () => setDetail(!DETAIL); detailBtn(); $("#btnInbox").onclick = () => openInbox();
 $("#btnAdd").onclick = () => openAdd(); $("#btnSearch").onclick = openSearch; $("#btnHelp").onclick = openHelp; $("#btnGuide").onclick = openHelp;
-$("#btnSeason").onclick = () => { SEASON = SEASONS[(SEASONS.indexOf(SEASON) + 1) % SEASONS.length]; lsSet("rph.season", SEASON); seasonBtn(); frame(); };
-$("#btnPhase").onclick = () => { PHASE = PHASES[(PHASES.indexOf(PHASE) + 1) % PHASES.length]; lsSet("rph.phase", PHASE); phaseBtn(); frame(); };
-$("#btnTheme").onclick = () => { THEME = THEME === "auto" ? "dark" : THEME === "dark" ? "light" : "auto"; lsSet("rph.theme", THEME); applyTheme(); $("#btnTheme").title = "Thème de l'interface : " + { auto: "automatique", dark: "sombre", light: "clair" }[THEME]; };
-$("#btnOut").onclick = () => { try { const r = indexedDB.deleteDatabase("rph"); r.onsuccess = r.onerror = r.onblocked = () => location.reload(); } catch { location.reload(); } };
 document.addEventListener("keydown", e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
