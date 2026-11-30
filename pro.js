@@ -1198,5 +1198,5 @@ pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target
 
 // synchro périodique + ouverture directe
 if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true)).catch(() => {}); }, 60000); }
-if (location.hash === "#pro") showView("pro");
+showView("pro");
 })();
