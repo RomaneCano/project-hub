@@ -346,6 +346,7 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 #pmain .tg{max-width:100%}#pmain .tags,#pmain .row{min-width:0}
 #pmain .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:760px){#pmain input,#pmain select{min-width:0;max-width:100%}}
+details.rsec>summary{cursor:pointer;list-style:none}details.rsec>summary::-webkit-details-marker{display:none}details.rsec>summary h3{display:flex;align-items:center;gap:10px;margin:0}details.rsec>summary h3::after{content:"▾";margin-left:auto;color:var(--muted);font-size:14px}details.rsec[open]>summary h3::after{content:"▴"}details.rsec{border:1px solid var(--line);border-radius:12px;padding:12px 18px;background:var(--solid);margin-bottom:10px}details.rsec[open]{padding-bottom:18px}
 .step{padding:12px 0}.step .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c);flex:none}.step .t b{font-size:16px}.clamp2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}details.tpl{margin:8px 0}details.tpl summary{cursor:pointer;font-weight:700;color:var(--violet)}details.tpl .tplbody{max-height:none;overflow:visible;margin-top:8px}
 .post{white-space:pre-wrap;line-height:1.65;font-size:15px;max-height:none;overflow:visible}.grp{margin:18px 0 8px}.cards2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1000px}
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
@@ -481,19 +482,20 @@ const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
   .replace(/\{H\}/g, tg("Confiance haute", "mint")).replace(/\{M\}/g, tg("Confiance moyenne", "gold")).replace(/\{L\}/g, tg("Confiance faible", "bad"));
 const PRIOC = { 1: "bad", 2: "gold", 3: "blue" }, IMPC = { Fort: "mint", Moyen: "gold", Faible: "muted" }, EFFC = { Faible: "mint", Moyen: "gold", Élevé: "bad" };
 function reportHtml(r) {
-  const d = r.data, sec = (x, i) => `<section class="rsec"><h3><i>${i + 1}</i>${esc(x.h)}</h3>${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<ul>${x.bullets.map(b => `<li>${fmt(b)}</li>`).join("")}</ul>` : ""}
+  const d = r.data, sec = (x, i) => `<details class="rsec"><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<ul>${x.bullets.map(b => `<li>${fmt(b)}</li>`).join("")}</ul>` : ""}
     ${x.canvas ? `<div class="canvas">${x.canvas.map(c => `<div class="cv" style="--c:var(--${c.c || "violet"})"><h4>${esc(c.h)}</h4><ul>${c.items.map(b => `<li>${fmt(b)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}
     ${x.table ? `<div class="tscroll"><table class="pt rt"><thead><tr>${x.table.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${x.table.rows.map(rw => `<tr>${rw.map((c, j) => `<td${j === 0 ? ' class="fc"' : ""}>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
     ${x.chart ? `<div class="pc" style="max-width:640px">${x.chartTitle ? `<h3>${esc(x.chartTitle)}</h3>` : ""}${chart(x.chart)}</div>` : ""}
     ${x.sim ? simHtml() : ""}
-    ${x.note ? `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : ""}</section>`;
+    ${x.note ? `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : ""}</details>`;
   const rec = c => `<div class="reco" style="--c:var(--${PRIOC[c.prio] || "violet"})"><div class="rh"><span class="rp">P${c.prio || "?"}</span><b>${fmt(c.t)}</b></div><div class="tags">${tg("Impact " + c.impact, IMPC[c.impact] || "muted", "trend")}${tg("Effort " + c.effort, EFFC[c.effort] || "muted", "clock")}</div><div class="rw"><span>Pourquoi</span><div>${fmt(c.why)}</div></div>${c.risk ? `<div class="rw"><span>Risque</span><div>${fmt(c.risk)}</div></div>` : ""}<div class="rw"><span>Prochaine étape</span><div>${fmt(c.next)}</div></div></div>`;
   return `<article class="rep">
     <div class="rmeta noprint">${tg(d.status || "À jour", d.status === "À vérifier" ? "gold" : "mint", d.status === "À vérifier" ? "alert" : "check")}${tg("Mis à jour le " + (d.asof || ""), "muted", "clock")}${d.next ? tg("Prochaine révision : " + d.next, "blue", "refresh") : ""}</div>
     ${d.summary ? `<div class="rsum"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(x => `<li>${fmt(x)}</li>`).join("")}</ol></div>` : ""}
     ${d.kpis ? `<div class="tiles">${d.kpis.map(k => `<div class="tile" style="--c:var(--${k.tone || "violet"});cursor:default"><b>${esc(k.v)}</b><span style="white-space:normal">${fmt(k.l)}</span></div>`).join("")}</div>` : ""}
+    ${(d.sections || []).length ? `<div class="bar noprint"><span class="m">Détail du rapport : cliquez sur un titre pour l'ouvrir.</span><button class="pb sm" data-act="rep-all" data-v="1">Tout déplier</button><button class="pb sm" data-act="rep-all" data-v="0">Tout replier</button></div>` : ""}
     ${(d.sections || []).map(sec).join("")}
-    ${d.recos ? `<section class="rsec"><h3><i>${I("check", 14)}</i>Recommandations</h3><div class="recos">${d.recos.map(rec).join("")}</div></section>` : ""}
+    ${d.recos ? `<details class="rsec" open><summary><h3><i>${I("check", 14)}</i>Recommandations</h3></summary><div class="recos">${d.recos.map(rec).join("")}</div></details>` : ""}
     <p class="m legend2">Lecture : ${tg("Fait", "mint")} source lue, ${tg("Déclaratif", "blue")} affirmation de l'émetteur, ${tg("Estimation", "gold")} jugement à valider. Les numéros entre crochets renvoient à l'onglet Sources.</p></article>`;
 }
 const SIM_PRE = {
@@ -1181,6 +1183,7 @@ pv.addEventListener("click", e => {
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
   else if (a === "ocomp") { openComp(id); return; }
+  else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
   else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
@@ -1254,7 +1257,7 @@ pv.addEventListener("change", e => {
   else if (d.act === "cashimport") { const f = t.files[0]; if (!f) return; f.text().then(x => { const r = parseCash(x); if (!r.rows.length) { toast("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } ask(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?", () => { r.rows.forEach(y => put("cash", { ...y, project: curProj() })); render(true); }, "Importer"); }); }
 });
 pv.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList?.contains("ctr")) openFiche(e.target.dataset.id); });
-window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); } });
+window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); document.querySelectorAll("#pmain details").forEach(x => { x.open = true; }); } });
 window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render(true); } });
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = ctList(); } });
 
