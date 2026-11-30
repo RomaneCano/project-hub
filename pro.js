@@ -170,7 +170,7 @@ const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue",
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; return c.data.source === "mail" ? "mail" : "manuel"; };
 const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "mint", "check"], sent: ["brouillon créé", "blue", "mail"], rejected: ["refusé", "bad", "x"] };
 const GM = "https://mail.google.com/mail/?authuser=carewaypro@gmail.com#all/";
-const srcChip = x => x && x.id ? `<a class="tg src" href="${GM}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}${esc(x.label || "mail d'origine")}</a>` : "";
+const srcChip = x => !x ? "" : x.url && /^https:\/\/(www\.)?google\.com\/calendar\//.test(x.url) ? `<a class="tg src" href="${esc(x.url)}" target="_blank" rel="noopener" title="Ouvrir l'événement dans Google Agenda">${I("calendar", 12)}${esc(x.label || "Google Agenda")}</a>` : x.id ? `<a class="tg src" href="${GM}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}${esc(x.label || "mail d'origine")}</a>` : "";
 const PRIO = { high: ["Haute", "bad"], normal: ["Normale", "muted"], low: ["Basse", "blue"] };
 
 // ---------- styles ----------
