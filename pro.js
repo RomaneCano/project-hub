@@ -307,8 +307,8 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 .cd{min-height:108px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden;min-width:0}
 .cd.out{opacity:.4}.cd.we{background:color-mix(in srgb,var(--muted) 7%,transparent)}.cd.sel{outline:2px solid var(--violet);outline-offset:-2px}
 .cd .n{font-size:12px;font-weight:700;align-self:flex-start;padding:1px 7px}.cd.today .n{background:var(--violet);color:#fff;border-radius:99px}
-.chip{--c:var(--violet);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 17%,transparent);line-height:1.55}
-.chip.done{text-decoration:line-through;opacity:.5}.more{font-size:11px;color:var(--muted);font-weight:700;padding-left:4px}
+.cch{--c:var(--violet);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 17%,transparent);line-height:1.55}
+.cch.done{text-decoration:line-through;opacity:.5}.more{font-size:11px;color:var(--muted);font-weight:700;padding-left:4px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:700;flex-wrap:wrap;margin-bottom:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .dayp{position:sticky;top:0}.dot{width:10px;height:10px;border-radius:3px;flex:none;background:var(--c)}
 /* interlocuteurs */
@@ -333,7 +333,7 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 @media(max-width:900px){.cal-wrap{grid-template-columns:1fr}.twocol{grid-template-columns:minmax(0,1fr)}.dayp{position:static}.set-wrap{grid-template-columns:1fr}.set-nav{position:static;grid-auto-flow:column;overflow:auto}}
 @media(max-width:760px){#pv{grid-template-columns:1fr;grid-template-rows:auto 1fr}#pnav{flex-direction:row;overflow:auto;border-right:0;border-bottom:2px solid var(--line);padding:8px}#pnav .gl,#pnav .proj{display:none}#pnav button{white-space:nowrap}
-.cd{min-height:56px}.chip{font-size:0;height:5px;padding:0;border-left-width:0;border-radius:99px}.cal .dh{font-size:10px}.ct summary{grid-template-columns:40px 1fr auto}.ct summary .m,.ct summary .tg{grid-column:2/-1}.ct .bd{padding-left:12px}.fab{right:16px;bottom:16px}.srow{grid-template-columns:1fr}.sc{justify-content:flex-start}}
+.cd{min-height:56px}.cch{font-size:0;height:5px;padding:0;border-left-width:0;border-radius:99px}.cal .dh{font-size:10px}.ct summary{grid-template-columns:40px 1fr auto}.ct summary .m,.ct summary .tg{grid-column:2/-1}.ct .bd{padding-left:12px}.fab{right:16px;bottom:16px}.srow{grid-template-columns:1fr}.sc{justify-content:flex-start}}
 @media print{body{overflow:visible}#top,#pnav,.noprint,#layer,.fab,.ib{display:none!important}#app{display:block;height:auto}#pv{display:block;background:#fff;color:#000}#pmain{overflow:visible;padding:0}.pc,.tile{break-inside:avoid;border-color:#bbb;background:#fff;color:#000;box-shadow:none}}
 `;
 document.head.appendChild(css);
@@ -642,7 +642,7 @@ const V = {
   plan() {
     const td = today(), by = calItems(), mon = new Date(CAL.y, CAL.m, 1), title = mon.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), p = PREF(), ws = p.weekStart === "0";
     const nosd = of("task").filter(inProj).filter(t => !t.data.due && !t.data.done);
-    const chipH = x => `<div class="chip${x.done ? " done" : ""}" style="--c:var(--${KC[x.k]})" data-act="edit" data-id="${x.id}" title="${esc((x.t ? x.t + " " : "") + x.label)}">${esc((x.t ? x.t + " " : "") + x.label)}</div>`;
+    const chipH = x => `<div class="cch${x.done ? " done" : ""}" style="--c:var(--${KC[x.k]})" data-act="edit" data-id="${x.id}" title="${esc((x.t ? x.t + " " : "") + x.label)}">${esc((x.t ? x.t + " " : "") + x.label)}</div>`;
     let grid = "";
     if (CAL.view === "month") {
       const off = ws ? mon.getDay() : (mon.getDay() + 6) % 7, names = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."], hdr = ws ? [names[6], ...names.slice(0, 6)] : names;
