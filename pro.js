@@ -331,6 +331,7 @@ a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(
 .chips{display:flex;gap:7px;flex-wrap:wrap}.chips label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--fg);padding:5px 11px;border-radius:99px;border:1.5px solid var(--line);cursor:pointer;background:var(--bg2)}.chips label:has(input:checked){background:color-mix(in srgb,var(--violet) 18%,transparent);border-color:var(--violet)}.chips input{accent-color:var(--violet)}
 .stat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:99px;padding:4px 12px}.stat.on{color:var(--mint);background:color-mix(in srgb,var(--mint) 15%,transparent)}.stat.off{color:var(--muted);background:var(--bg2)}
 .tl{list-style:none;display:flex;gap:18px;flex-wrap:wrap;padding:0;margin:6px 0}.tl li{display:flex;align-items:center;gap:7px;color:var(--muted);font-weight:700}.tl li span{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.tl li.on{color:var(--fg)}.tl li.on span{background:var(--mint);border-color:var(--mint)}.how{padding-left:20px;display:grid;gap:6px}
+.pipe{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}.pcol{background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}.pcol h4{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.pcard{background:var(--solid);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:10px;display:grid;gap:6px}
 .twocol{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 @media(max-width:900px){.cal-wrap{grid-template-columns:1fr}.twocol{grid-template-columns:minmax(0,1fr)}.dayp{position:static}.set-wrap{grid-template-columns:1fr}.set-nav{position:static;grid-auto-flow:column;overflow:auto}}
 @media(max-width:760px){#pv{grid-template-columns:1fr;grid-template-rows:auto 1fr}#pnav{flex-direction:row;overflow:auto;border-right:0;border-bottom:2px solid var(--line);padding:8px}#pnav .gl,#pnav .proj{display:none}#pnav button{white-space:nowrap}
@@ -685,6 +686,19 @@ const V = {
     ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th style="width:30px"></th><th>Destinataire</th><th>Objet</th><th>Statut</th><th></th></tr></thead><tbody>${shown.map(m => `<tr><td><input type="checkbox" data-act="msel1" data-id="${m.id}"${MAIL_SEL.has(m.id) ? " checked" : ""} aria-label="Sélectionner"></td><td><b>${esc(m.data.name || m.data.to)}</b><div class="m">${m.data.org ? tg(m.data.org, hue(m.data.org), "brief") + " " : ""}${esc(m.data.to || "")}</div></td><td>${esc(m.data.subject)}</td><td>${tg(MS[m.data.status]?.[0] || m.data.status, MS[m.data.status]?.[1] || "muted", MS[m.data.status]?.[2])}</td><td style="white-space:nowrap;text-align:right">${ib("edit", "medit", m.id, "Lire ou modifier")}${m.data.status !== "approved" && m.data.status !== "sent" ? ib("check", "mset", m.id, "Valider", "ok", 'data-v="approved"') : ""}${m.data.status !== "rejected" && m.data.status !== "sent" ? ib("x", "mset", m.id, "Refuser", "no", 'data-v="rejected"') : ""}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Aucun mail dans cette liste.</div>'}
     <p class="m noprint">${I("lock", 13)} Les mails validés deviennent des brouillons Gmail créés par l'agent : vous gardez le clic sur « Envoyer ».</p>`;
   },
+  pipe() {
+    const all = of("contact"), cs = all.filter(c => c.data.stage), out = all.length - cs.length;
+    const n = k => cs.filter(c => c.data.stage === k).length, contacted = cs.filter(c => c.data.stage !== "a-contacter").length, resp = cs.filter(c => ["reponse", "rdv", "pilote", "partenaire"].includes(c.data.stage)).length, late = cs.filter(isLate).sort((a, b) => lateDays(b) - lateDays(a));
+    const card = c => `<div class="pcard" style="--c:var(--${STAGES[stageIdx(c)][2]})"><b data-act="ofiche" data-id="${c.id}" style="cursor:pointer">${esc(fullName(c.data) || c.data.name)}</b><span class="m">${esc(c.data.org || "")}${c.data.role ? " · " + esc(c.data.role) : ""}</span><div class="tags">${c.data.lastActionDate ? tg("dernier échange " + fmtD(c.data.lastActionDate), isLate(c) ? "warn" : "muted", "clock") : ""}${isLate(c) ? tg("relance J+" + lateDays(c), "warn", "alert") : ""}</div>${c.data.nextAction ? `<span class="m">Suite : ${esc(c.data.nextAction)}</span>` : ""}<div class="bar noprint"><button class="pb sm" data-act="stgp" data-id="${c.id}"${stageIdx(c) === 0 ? " disabled" : ""}>Précédent</button><button class="pb sm" data-act="stgn" data-id="${c.id}"${stageIdx(c) === STAGES.length - 1 ? " disabled" : ""}>Suivant</button></div></div>`;
+    return `${head("target", "violet", "Pipeline de prospection", "Chaque prospect, son étape, et ce qu'il faut relancer.")}
+    <div class="tiles"><div class="tile" style="--c:var(--violet);cursor:default"><span class="ti">${I("users", 18)}</span><b>${cs.length}</b><span>prospects dans le pipeline</span></div>
+    <div class="tile" style="--c:var(--blue);cursor:default"><span class="ti">${I("mail", 18)}</span><b>${contacted}</b><span>déjà contactés</span></div>
+    <div class="tile" style="--c:var(--mint);cursor:default"><span class="ti">${I("chat", 18)}</span><b>${contacted ? Math.round(resp / contacted * 100) + " %" : "Non renseigné"}</b><span>ont répondu (${resp} sur ${contacted})</span></div>
+    <div class="tile" style="--c:var(--${late.length ? "warn" : "mint"});cursor:default"><span class="ti">${I("alert", 18)}</span><b>${late.length}</b><span>à relancer (sans nouvelle depuis 7 jours)</span></div></div>
+    ${late.length ? `<div class="pc"><h3>${I("alert", 16)}À relancer</h3>${late.map(c => `<div class="row"><div class="t"><b>${esc(fullName(c.data) || c.data.name)}</b><span class="m">${esc(c.data.org || "")} · sans nouvelle depuis ${lateDays(c)} jours</span></div><button class="pb sm pri noprint" data-act="relancer" data-id="${c.id}">${I("edit", 14)}Préparer la relance</button></div>`).join("")}</div>` : ""}
+    <div class="pipe">${STAGES.map(([k, l, col]) => `<section class="pcol" style="--c:var(--${col})"><h4>${l} <span class="n">${n(k)}</span></h4>${cs.filter(c => c.data.stage === k).map(card).join("") || '<p class="m">Aucun prospect.</p>'}</section>`).join("")}</div>
+    <p class="m">${out} interlocuteur(s) hors pipeline. Pour en ajouter un, ouvrez sa fiche, puis Modifier, champ « Étape du pipeline ».</p>`;
+  },
   contacts() {
     const cs = of("contact").filter(inProj), cnt = g => cs.filter(c => g === "all" || ctGroup(c) === g).length;
     return `${head("users", "mint", "Interlocuteurs", `${cs.length} personnes. Cherchez par nom, organisation ou fonction, ou filtrez par catégorie.`)}
@@ -835,9 +849,14 @@ function ctList() {
 
 // ---------- menu, rendu ----------
 const pendingMsgs = () => of("msg").filter(m => m.data.role === "user" && m.data.status === "pending").length;
+
+const STAGES = [["a-contacter", "À contacter", "muted"], ["contacte", "Contacté", "blue"], ["relance", "À relancer", "warn"], ["reponse", "Réponse reçue", "violet"], ["rdv", "Rendez-vous", "violet"], ["pilote", "Pilote", "mint"], ["partenaire", "Partenaire", "mint"], ["perdu", "Perdu", "bad"]];
+const stageIdx = c => STAGES.findIndex(x => x[0] === c.data.stage);
+const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
+const isLate = c => ["contacte", "relance"].includes(c.data.stage) && lateDays(c) !== null && lateDays(c) >= 7;
 const TABS = [
   { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["plan", "Planning"], ["dead", "Échéances"]] },
-  { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Prospection"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
+  { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Prospection"], ["pipe", "Pipeline"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
   { id: "fin", label: "Finance", icon: "dollar", subs: [["treso", "Trésorerie"]] },
@@ -850,7 +869,7 @@ const LAST = {};
 function goSec(sec) { const t = TABS.find(t => t.subs.some(([id]) => id === sec || leafOf(id) === sec)); const e = t && t.subs.find(([id]) => id === sec || leafOf(id) === sec); SEC = e ? e[0] : sec; if (t) LAST[t.id] = SEC; }
 goSec(SEC);
 const FAB = { today: ["task", "Ajouter une tâche"], plan: ["event", "Ajouter un événement"], dead: ["deadline", "Ajouter une échéance"], contacts: ["contact", "Ajouter un interlocuteur"], veille: ["competitor", "Ajouter un concurrent"], treso: ["cash", "Ajouter un mouvement"] };
-const TITLES = { today: "Aujourd'hui", plan: "Planning", dead: "Échéances", pros: "Prospection", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
+const TITLES = { today: "Aujourd'hui", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft").length, "gold"]; if (l === "agent") return [pendingMsgs(), "violet"]; return [0, ""]; }
 function nav() {
   const cur = tabOf(SEC), pr = projects();
@@ -872,7 +891,7 @@ const FORMS = {
   event: [["title", "Titre", "text", 1], ["date", "Date", "date", 1], ["time", "Heure (vide = journée entière)", "time"], ["link", "Lien de réunion", "url"], ["notes", "Remarques", "area"]],
   task: [["title", "Tâche", "text", 1], ["date", "Échéance (facultatif)", "date"], ["prio", "Priorité", "sel:high=Haute|normal=Normale|low=Basse"], ["notes", "Remarques", "area"]],
   deadline: [["title", "Échéance", "text", 1], ["date", "Date", "date", 1], ["notes", "Remarques", "area"]],
-  contact: [["first", "Prénom", "text", 1], ["last", "Nom", "text", 1], ["role", "Fonction", "text"], ["org", "Entreprise ou structure", "text"], ["email", "E-mail", "email"], ["phone", "Téléphone", "tel"], ["context", "Contexte de rencontre (résumé)", "area"], ["lastAction", "Dernière action", "text"], ["lastActionDate", "Date de la dernière action", "date"], ["nextAction", "Prochaine action prévue", "text"], ["nextActionDate", "Date de la prochaine action", "date"], ["notes", "Notes", "area"]],
+  contact: [["first", "Prénom", "text", 1], ["last", "Nom", "text", 1], ["role", "Fonction", "text"], ["org", "Entreprise ou structure", "text"], ["email", "E-mail", "email"], ["phone", "Téléphone", "tel"], ["context", "Contexte de rencontre (résumé)", "area"], ["stage", "Étape du pipeline", "sel:=Hors pipeline|a-contacter=À contacter|contacte=Contacté|relance=À relancer|reponse=Réponse reçue|rdv=Rendez-vous|pilote=Pilote|partenaire=Partenaire|perdu=Perdu"], ["lastAction", "Dernière action", "text"], ["lastActionDate", "Date de la dernière action", "date"], ["nextAction", "Prochaine action prévue", "text"], ["nextActionDate", "Date de la prochaine action", "date"], ["notes", "Notes", "area"]],
   competitor: [["name", "Concurrent", "text", 1], ["url", "Site web", "url"], ["pricing", "Tarifs", "text"], ["note", "Positionnement, remarques", "area"]],
   cash: [["label", "Libellé", "text", 1], ["date", "Date", "date", 1], ["amount", "Montant (€)", "number", 1], ["sign", "Type", "sel:-1=Sortie|1=Entrée"], ["cat", "Catégorie", "text"]],
 };
@@ -1043,6 +1062,9 @@ pv.addEventListener("click", e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === "tdone") put("task", { done: b.checked, doneAt: b.checked ? new Date().toISOString() : null }, id);
   else if (a === "rm") { if (confirm("Supprimer cet élément ?")) del(id); }
+  else if (a === "ofiche") { openFiche(id); return; }
+  else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
+  else if (a === "relancer") { const c = items.find(i => i.id === id), d = c.data; const it = put("msg", { role: "user", text: "Prépare une relance courte pour " + fullName(d) + (d.org ? " (" + d.org + ")" : "") + ", sans nouvelle depuis " + lateDays(c) + " jours. Dernier échange : " + (d.lastAction || "non renseigné") + ". Utilise mon style, propose un créneau précis, crée un brouillon à valider.", status: "pending", project: d.project }); put("contact", { stage: "relance" }, id); toast("Relance demandée à l'agent"); render(true); askNow(it); return; }
   else if (a === "delegate") { delegateTask(id); return; }
   else if (a === "otask") { openTask(id); return; }
   else if (a === "edit") { openEditor(null, id); return; }
