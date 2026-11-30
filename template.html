@@ -271,6 +271,22 @@ details.more>.abody{display:grid;gap:14px;padding:4px 12px 12px}
 
 body.simple #btnAdd,body.simple #btnHub{display:none}
 .acc>summary .ai{display:none}
+
+.sgrid{gap:14px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.srow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.srow .panel{margin:0}.srow svg{max-height:190px}
+.mini-cards{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.mc{text-align:center;justify-items:center;align-content:space-between}
+.mc .mh{flex-direction:column;text-align:center;gap:6px}.mc h3{max-width:100%}
+.mc .mn{justify-content:center;gap:4px 10px}
+.mc .acts{justify-content:center;flex-wrap:nowrap}
+.smore{display:flex;justify-content:center}
+.morebody{display:grid;gap:14px;max-width:100%}
+@media(max-width:1000px){.mini-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}.srow{grid-template-columns:minmax(0,1fr)}.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mc h3{text-transform:none;letter-spacing:0;font-size:14px;max-width:100%}
+.sheet:has(.morebody){max-width:880px;width:min(880px,94vw)}
+.morebody .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <div id="app">

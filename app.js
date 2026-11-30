@@ -1321,28 +1321,31 @@ function renderStats() {
     <section class="panel"><h2>Usage des sites</h2>${usageTable()}</section>
     <section class="panel"><h2>Langages (par dépôt)</h2><div class="langs">${lgs.map(([l, n], i) => `<span title="${esc(l)} : ${n}" style="width:${n / all.length * 100}%;background:${LCOL[i % LCOL.length]}"></span>`).join("")}</div><div class="legend">${lgs.map(([l, n], i) => `<span><i style="background:${LCOL[i % LCOL.length]}"></i>${esc(l)} · ${n}</span>`).join("")}</div></section>
     ${DETAIL ? `<div class="cards">${REAL().map(projCard).join("")}</div>` : ""}`;
-  $("#sv").innerHTML = `<div class="wrap">
-    ${alertsPanel()}
-    <div class="kpis">${kpi("commit", "var(--gold)", cur, `commits sur ${PLABEL[PERIOD]}`, trendHTML(cur, cPrev(gd)), gd.slice(-Math.max(PERIOD, 14)))}${kpi("pulse", "var(--mint)", `${nActive}/${REAL().length}`, "projets actifs")}${kpi("pr", "var(--coral)", prs, "propositions en attente")}${uAct != null ? kpi("users", "var(--mint)", uAct, "utilisateurs actifs (7 j)") : kpi("repo", "var(--violet)", all.length, "dépôts suivis")}</div>
-    <section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="legend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
+  $("#sv").innerHTML = `<div class="wrap sgrid">
+    <div class="kpis k4">${kpi("commit", "var(--gold)", cur, `commits sur ${PLABEL[PERIOD]}`, trendHTML(cur, cPrev(gd)), gd.slice(-Math.max(PERIOD, 14)))}${kpi("pulse", "var(--mint)", `${nActive}/${REAL().length}`, "projets actifs")}${kpi("pr", "var(--coral)", prs, "propositions en attente")}${uAct != null ? kpi("users", "var(--mint)", uAct, "utilisateurs actifs (7 j)") : kpi("repo", "var(--violet)", all.length, "dépôts suivis")}</div>
+    <div class="srow"><section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="legend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
+      ${alertsPanel()}</div>
     <div class="mini-cards">${REAL().map(miniCard).join("")}</div>
-    <details class="acc more" data-sec="statsmore"><summary><span class="at">Plus de statistiques</span><span class="ab">calendrier, classement, équipe, usage, langages</span></summary><div class="abody">${more}</div></details></div>`;
-  { const d = $("#sv details.more"); if (d) { d.open = lsGet("rph.open.statsmore", "0") === "1"; d.addEventListener("toggle", () => lsSet("rph.open.statsmore", d.open ? "1" : "0")); } }
+    <div class="smore"><button class="btn" id="stMore">Plus de statistiques</button></div></div>`;
+  $("#stMore").onclick = () => {
+    const sh = modal(`${shead("Plus de statistiques")}<div class="morebody">${more}</div>`);
+    $$("[data-usage]", sh).forEach(b => b.onclick = () => openUsageChoice(P.find(p => p.id === b.dataset.usage)));
+    const st = $("#stc", sh); if (st) st.onclick = openContrib;
+  };
   $$("[data-go]", $("#sv")).forEach(b => b.onclick = () => { $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.go), null); });
-  const st = $("#stc"); if (st) st.onclick = openContrib;
   $$("[data-usage]", $("#sv")).forEach(b => b.onclick = () => openUsageChoice(P.find(p => p.id === b.dataset.usage)));
   const aa = $("#alall"); if (aa) aa.onclick = openAlerts;
   $$("[data-inb]", $("#sv")).forEach(b => b.onclick = () => openInbox(b.dataset.inb, "pr"));
 }
 function alertsPanel() {
   const A = alerts();
-  return `<section class="panel"><h2>À surveiller (${A.length})</h2>${A.length ? `<ul class="list">${A.slice(0, 3).map(a => `<li><div class="who"><span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></div></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
+  return `<section class="panel"><h2>À surveiller${A.length ? ` · ${A.length}` : ""}</h2>${A.length ? `<ul class="list">${A.slice(0, 3).map(a => `<li><div class="who"><span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></div></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
 }
 function miniCard(p) {
   const m = mainOf(p), cur = cP(p.days);
   return `<article class="mc" style="--c:${p.col}"><div class="mh">${emb(p, 34)}<div style="min-width:0"><h3>${esc(p.name)}</h3><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]}</span></div></div>
     <div class="mn"><span><b>${cur}</b> commits</span><span><b>${p.prs}</b> demandes</span><span><b>${rel(p.pushed)}</b></span></div>
-    <div class="acts"><button class="btn" data-go="${esc(p.id)}">Voir au village</button>${m ? `<a class="btn" ${ext(m.url)}>${ic("chat")}Conversation</a>` : ""}</div></article>`;
+    <div class="acts"><button class="btn" data-go="${esc(p.id)}">Voir</button>${m ? `<a class="btn ico" ${ext(m.url)} title="Conversation principale" aria-label="Conversation principale">${ic("chat")}</a>` : ""}</div></article>`;
 }
 function projCard(p) {
   const m = mainOf(p), cur = cP(p.days);
