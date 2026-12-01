@@ -76,6 +76,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  clip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
   mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
@@ -165,6 +166,7 @@ const curProj = () => { const p = projects(); return p.some(x => x.id === CFG.pr
 const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const HIST = [];
 let LASTSIG = "";
+let ATT = [];
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", MAIL_TYPE = "pro";
 const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo;
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
@@ -304,6 +306,10 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .fsl{margin:4px 0 0;padding-left:18px}.fsl li{margin:3px 0}.hrow{margin:6px 0}.hrow b{font-size:12px;color:var(--muted)}
 .dch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dcb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-left:4px solid var(--gold)}.dcb:hover{background:color-mix(in srgb,var(--gold) 14%,var(--card,#fff))}
 .chls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chl{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--violet,#6b46e5);color:var(--violet,#6b46e5);background:#fff;border-radius:999px;padding:4px 10px;font:700 12px var(--body);cursor:pointer}.chl:hover{background:var(--violet,#6b46e5);color:#fff}
+.pwrap:has(.agw){max-width:1560px}.pwrap:has(.agw) .ph{margin-bottom:8px}.pwrap:has(.agw) .ph .sub{display:none}.pwrap:has(.agw) .ph h2{font-size:20px}
+.agw{grid-template-columns:230px minmax(0,1fr)!important;height:calc(100dvh - 232px)!important;max-height:none!important;min-height:520px}.agw .agt{padding:14px 18px}.agw .agt .chat{font-size:15px}.agw .agt .bub{max-width:78%}
+.agw .agi{padding:6px 10px}.agw .agh{padding-bottom:6px;margin-bottom:4px}
+@media(max-width:760px){.agw{height:calc(100dvh - 330px)!important}}
 .sl{position:absolute;inset:0;font-size:1.55cqw;display:flex;flex-direction:column;padding:5cqw 6cqw 3.4cqw;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.35;--ico:var(--ac)}
 .sl h1,.sl h2,.sl h3,.sl p,.sl ul{margin:0}.sl h2{font:var(--fhw) 2.4em/1.1 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls);margin-bottom:.9em}
 .sl h1{font:var(--fhw) 4.1em/1.05 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls)}.sl h3{font:700 1.18em/1.2 var(--fh2);color:var(--c3)}
@@ -1111,9 +1117,9 @@ const V = {
     ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage.</div>` : ""}
     <div class="agw"><div class="agl noprint" role="tablist">${lst}</div>
     <div class="agt pc"><div class="agh">${faceSvg(sel, 56)}<div style="flex:1"><b>${A.name}</b><span class="m">${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div><span class="noprint" style="display:inline-flex;gap:6px">${ib("upload", "agphoto", sel, "Choisir une photo pour " + A.name)}${agPhoto(sel) ? ib("trash", "agphotodel", sel, "Retirer la photo", "no") : ""}</span></div>
-    ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String(m.data.text || "").replace(/\*\*/g, ""))}${m.data.role === "agent" ? chatLinks(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
+    ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String((m.data.files && m.data.files.length ? (m.data.shown || "Fichiers envoyés") : m.data.text) || "").replace(/\*\*/g, ""))}${(m.data.files || []).length ? `<div class="chls">${m.data.files.map(f => `<span class="chl" style="cursor:default">${I("doc", 13)}${esc(f.name)}</span>`).join("")}</div>` : ""}${m.data.role === "agent" ? chatLinks(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
     <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>
-    <form class="bar noprint" data-form="msg" style="margin:8px 0 0"><input name="text" placeholder="Écrire à ${A.name}…" required style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
+    ${ATT.length ? `<div class="chls noprint" style="margin-top:8px">${ATT.map((f, k) => `<button type="button" class="chl" data-act="attdel" data-id="${k}" title="Retirer ce fichier">${I("doc", 13)}${esc(f.name)}<b>×</b></button>`).join("")}</div>` : ""}<form class="bar noprint" data-form="msg" style="margin:8px 0 0">${ib("clip", "attadd", "x", "Joindre un fichier")}<input name="text" placeholder="Écrire à ${A.name}…"${ATT.length ? "" : " required"} style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
     ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
   },
 
@@ -1559,7 +1565,14 @@ pv.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)), k = f.dataset.form, proj = curProj();
   if (k === "qtask") put("task", { title: fd.title, due: fd.due, project: proj, done: false, from: "me" });
-  else if (k === "msg") { const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia" }); render(true); askNow(it); return; }
+  else if (k === "msg") {
+    if (ATT.length) {
+      const files = ATT.map(a => { const d = put("doc", { type: "agent-file", title: a.name, name: a.name, mime: a.mime, size: a.size, b64: a.b64, agent: UI.ag || "lia", project: proj }); return { id: d.id, name: a.name }; });
+      const note = "Fichiers joints (" + files.map(x => x.name + ", doc id " + x.id).join(" ; ") + "). Pour les lire, ouvre ces lignes de pro_items (kind='doc', data type 'agent-file') : le contenu est dans data.b64 en base64, avec data.mime. Lis-les, exploite-les pour répondre, et n'envoie jamais un fichier à un tiers sans validation.";
+      put("msg", { role: "user", text: (fd.text || "").trim() ? fd.text.trim() + " " + note : "Voici des fichiers. " + note, shown: (fd.text || "").trim() || "", status: "pending", urgent: true, files, project: proj, agent: UI.ag || "lia" });
+      ATT = []; render(true); toast("Fichiers envoyés : l'agent les lit à son prochain passage, dans l'heure"); return;
+    }
+    const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia" }); render(true); askNow(it); return; }
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
 });
@@ -1597,6 +1610,8 @@ pv.addEventListener("click", e => {
   else if (a === "rhagent") { UI.ag = "camille"; goSec("agent"); render(true); return; }
   else if (a === "rhf") { (UI.rhf = UI.rhf || {})[b.dataset.k] = b.dataset.v; render(true); return; }
   else if (a === "agphoto") { const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = () => { const f = inp.files[0]; if (!f) return; const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = c.height = 192; const x = c.getContext("2d"), m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = Math.max(0, (im.height - m) / 4); x.drawImage(im, sx, Math.min(sy, im.height - m), m, m, 0, 0, 192, 192); const old = agPhoto(id); put("doc", { type: "agent-photo", agent: id, title: "Photo de " + agOf(id).name, img: c.toDataURL("image/jpeg", 0.85) }, old && old.id); render(true); toast("Photo enregistrée"); URL.revokeObjectURL(im.src); }; im.src = URL.createObjectURL(f); }; inp.click(); return; }
+  else if (a === "attadd") { const inp = document.createElement("input"); inp.type = "file"; inp.multiple = true; inp.onchange = async () => { for (const f of inp.files) { if (f.size > 4 * 1024 * 1024) { toast(f.name + " dépasse 4 Mo"); continue; } if (ATT.reduce((t, x) => t + x.size, 0) + f.size > 8 * 1024 * 1024) { toast("Total limité à 8 Mo"); break; } const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1] || ""); fr.readAsDataURL(f); }); ATT.push({ name: f.name, mime: f.type || "application/octet-stream", size: f.size, b64 }); } render(true); }; inp.click(); return; }
+  else if (a === "attdel") { ATT.splice(+id, 1); render(true); return; }
   else if (a === "agphotodel") { const old = agPhoto(id); if (old) { del(old.id); render(true); } return; }
   else if (a === "relire") { const pend = of("msg").some(m => m.data.role === "user" && m.data.status === "pending" && m.data.urgent); if (pend) { toast("Déjà demandé : prise en charge au prochain passage"); return; } put("msg", { role: "user", text: "Relis mes mails maintenant et mets le Hub à jour : contacts, tâches, rendez-vous, échéances.", status: "pending", urgent: true, agent: "lia", project: curProj() }); render(true); toast("Demande envoyée : prise en charge au prochain passage, dans l'heure au plus tard"); return; }
   else if (a === "back") { const prev = HIST.pop(); if (prev) { SEC = prev; LAST[tabOf(SEC).id] = SEC; render(); const m = $("#pmain"); if (m) m.scrollTop = 0; } return; }
