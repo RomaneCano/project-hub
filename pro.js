@@ -163,7 +163,7 @@ const inProj = x => (x.data.project || projects()[0].id) === curProj();
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft";
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
-const UI = { tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
+const UI = { ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
 const KC = { ev: "violet", tk: "coral", dl: "gold" }, KL = { ev: "Rendez-vous", tk: "Tâche", dl: "Échéance" };
 const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrain", institution: "Institutions", interop: "Interopérabilité", industrie: "Industrie", recherche: "Recherche", financement: "Financement", mail: "Repérés dans vos mails", manuel: "Ajoutés à la main" };
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", mail: "muted", manuel: "muted" };
@@ -391,6 +391,11 @@ css3.textContent = `
 .fiche>header{display:flex;gap:16px;align-items:center;padding:20px 22px 12px}.fiche .fh{flex:1;min-width:0}.fiche h3{margin:0;font:600 22px var(--body);letter-spacing:-.01em;text-transform:none;color:var(--fg)}.fiche h3 b{font-weight:800}
 .av2.big{width:64px;height:64px;font-size:22px}.fx{display:flex;gap:2px}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 4px 4px}.pgb{display:inline-flex;gap:6px;align-items:center}.pgb .pb{min-width:34px;justify-content:center;padding:6px 8px}.pgb .pb:disabled{opacity:.4;cursor:default}.pgr td{padding:6px 10px!important;border:0!important}
+.agw{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}.agl{display:grid;gap:6px}
+.agi{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--solid);cursor:pointer;text-align:left;color:var(--fg)}.agi.on{background:color-mix(in srgb,var(--c) 14%,var(--solid));border-color:var(--c)}
+.agn{display:grid;flex:1;min-width:0}.agn .m{font-size:12px}.agh{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}.agh div{display:grid}
+.face{flex:none;border-radius:50%}.agq{margin:8px 0 0;gap:6px}.agq .pb{font-weight:500}
+@media(max-width:760px){.agw{grid-template-columns:1fr}.agl{display:flex;overflow-x:auto;gap:8px}.agi{min-width:190px}}
 .snz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.snz .pb{flex-direction:column;align-items:flex-start;gap:2px}.hzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:16px}
 .hzc{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--c) 5%,var(--bg))}.hzc h3{margin:0 0 2px;font:700 14px var(--body);display:flex;justify-content:space-between;color:var(--c)}
 .hzr{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line)}.hzr .m{grid-column:2}.hzr b{cursor:pointer;font-size:13px}.hzi{color:var(--c);display:inline-flex}
@@ -648,6 +653,16 @@ const TEMPLATES = [
 ];
 
 // ---------- vues ----------
+const AGENTS = [
+  { id: "lia", name: "Lia", role: "Assistante générale", c: "violet", q: ["Quelles sont mes priorités cette semaine ?", "Prépare ma journée", "Qu'est-ce qui est en retard ?"] },
+  { id: "marc", name: "Marc", role: "Prospection pilote", c: "coral", q: ["Propose 10 établissements pilotes", "Prépare 5 mails pour des DSI", "Qui dois-je relancer ?"] },
+  { id: "sofia", name: "Sofia", role: "Stratégie et business plan", c: "blue", q: ["Fais le point sur la stratégie pilote", "Quels sont les 3 risques majeurs ?", "Prépare le business plan"] },
+  { id: "jules", name: "Jules", role: "Communication et LinkedIn", c: "gold", q: ["Propose un post LinkedIn", "Prépare la lettre d'information", "Quelles idées de contenu cette semaine ?"] },
+  { id: "ines", name: "Inès", role: "Veille et réglementaire", c: "mint", q: ["Quoi de neuf chez les concurrents ?", "Résume les textes officiels récents", "Quelles échéances réglementaires arrivent ?"] },
+  { id: "noe", name: "Noé", role: "Finance et prix", c: "warn", q: ["Où en est ma trésorerie ?", "Compare nos prix au marché", "Quels prix sont à venir ?"] },
+];
+const agOf = id => AGENTS.find(a => a.id === id) || AGENTS[0];
+const faceSvg = (id, z = 40) => { const a = agOf(id), x = { lia: '<path d="M10 17c0-8 5-11 10-11s10 3 10 11" fill="#3b2a52"/><circle cx="20" cy="5" r="3" fill="#3b2a52"/>', marc: '<path d="M9 17c1-9 6-11 11-11s10 2 11 11c-3-4-7-5-11-5s-8 1-11 5z" fill="#2b2233"/>', sofia: '<circle cx="14.5" cy="21" r="4.4" fill="none" stroke="#2b2233" stroke-width="1.4"/><circle cx="25.5" cy="21" r="4.4" fill="none" stroke="#2b2233" stroke-width="1.4"/><path d="M18.9 21h2.2" stroke="#2b2233" stroke-width="1.4"/>', jules: '<path d="M8 17c0-7 5-10 12-10s12 3 12 10z" fill="#2b2233"/><path d="M8 17h-4" stroke="#2b2233" stroke-width="2.4" stroke-linecap="round"/>', ines: '<path d="M8 28V17c0-8 5-11 12-11s12 3 12 11v11c-2-3-3-6-3-10-4-1-9-3-12-6-1 5-3 8-6 9 0 3-1 6-3 10z" fill="#5b3a29"/>', noe: '<path d="M8 20v-3c0-8 5-11 12-11s12 3 12 11v3" fill="none" stroke="#2b2233" stroke-width="2.4"/><rect x="5.5" y="17" width="4" height="8" rx="2" fill="#2b2233"/><rect x="30.5" y="17" width="4" height="8" rx="2" fill="#2b2233"/>' }[a.id] || ""; return `<svg class="face" width="${z}" height="${z}" viewBox="0 0 40 40" role="img" aria-label="${esc(a.name)}" style="--c:var(--${a.c})"><circle cx="20" cy="20" r="20" fill="var(--c)"/><circle cx="20" cy="22" r="13" fill="#ffe3cf"/>${x}<circle cx="15" cy="22" r="1.6" fill="#2b2233"/><circle cx="25" cy="22" r="1.6" fill="#2b2233"/><path d="M15.5 27.5q4.5 3.6 9 0" fill="none" stroke="#2b2233" stroke-width="1.6" stroke-linecap="round"/></svg>`; };
 const V = {
   hz() {
     const td = today(), D = (x) => dd(String(x).slice(0, 10));
@@ -842,22 +857,21 @@ const V = {
     ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th style="text-align:right">Montant</th><th></th></tr></thead><tbody>${shown.map(c => `<tr><td>${fmtD(c.data.date)}${c.data.date > td ? " " + tg("à venir", "blue") : ""}</td><td><b>${esc(c.data.label)}</b></td><td>${c.data.cat ? tg(c.data.cat, hue(c.data.cat)) : ""}</td><td style="text-align:right;font-weight:700;color:var(--${c.data.amount < 0 ? "bad" : "mint"})">${eur(c.data.amount)}</td><td style="white-space:nowrap">${ib("edit", "edit", c.id, "Modifier")}${ib("trash", "rm", c.id, "Supprimer", "no")}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Aucun mouvement. Ajoutez-en un avec le bouton + ou importez un CSV.</div>'}`;
   },
   agent() {
-    const ms = of("msg").sort((a, b) => a.ts - b.ts).slice(-(PG.chat || 12)), pend = pendingMsgs(), np = nextPass(), ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
-    const lastAg = Math.max(0, ...items.filter(i => !i.deleted && ((i.kind === "msg" && i.data.role === "agent") || i.data.from === "agent" || i.data.source === "mail")).map(i => i.ts));
+    const sel = AGENTS.some(a => a.id === UI.ag) ? UI.ag : "lia", A = agOf(sel), mine = m => (m.data.agent || "lia") === sel;
+    const all = of("msg"), ms = all.filter(mine).sort((a, b) => a.ts - b.ts).slice(-(PG.chat || 12)), np = nextPass(), ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
     const hh = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    const ago = lastAg ? Math.round((Date.now() - lastAg) / 60000) : null;
-    return `${head("chat", "violet", "Agent", "Discutez avec votre agent commercial. Il lit vos messages à chacun de ses passages.")}
-    <div class="tiles">${live ? `<div class="tile" style="--c:var(--mint);cursor:default"><span class="ti">${I("bolt", 18)}</span><b>Instantané</b><span>l'agent répond dès que vous écrivez</span></div>` : `<div class="tile" style="--c:var(--blue);cursor:default"><span class="ti">${I("clock", 18)}</span><b>${hh(np.at)}</b><span>prochain passage de l'agent, dans ${fmtIn(np.min)}</span></div>`}
-    <div class="tile" style="--c:var(--${pend ? "gold" : "mint"});cursor:default"><span class="ti">${I("chat", 18)}</span><b>${pend}</b><span>message(s) en attente de réponse</span></div>
-    <div class="tile" style="--c:var(--${ago !== null && ago > 150 ? "warn" : "mint"});cursor:default"><span class="ti">${I("bolt", 18)}</span><b>${ago === null ? "—" : ago < 90 ? ago + " min" : Math.round(ago / 60) + " h"}</b><span>depuis la dernière activité de l'agent</span></div>
-    <div class="tile" style="--c:var(--gold);cursor:default"><span class="ti">${I("mail", 18)}</span><b>${of("mail").filter(m => m.data.status === "draft").length}</b><span>mails à valider</span></div></div>
-    ${(() => { const dl = of("task").filter(x => x.data.delegated).sort((x, y) => y.ts - x.ts).slice(0, 12); return `<div class="pc wide"><h3>${I("send", 16)}Délégations (${dl.length})</h3>${dl.length ? dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}${dueTag(x.data.due, x.data.done)}</div>${x.data.agentNote ? `<span class="m">${esc(x.data.agentNote)}</span>` : ""}</div></div>`).join("") : '<p class="m">Aucune tâche déléguée. Ouvrez une tâche et choisissez Déléguer à l\'agent.</p>'}</div>`; })()}
-    ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage de l'agent.</div>` : ""}${!live && ag.instant !== "off" && CFG.sb && SESSION ? `<div class="pc wide" style="border-left:4px solid var(--gold)"><h3 style="color:var(--gold)">${I("bolt", 15)}Activer la réponse instantanée</h3><div>Aujourd'hui l'agent répond à son passage horaire. Pour qu'il réponde à la seconde, il faut une clé API Anthropic, que vous ajoutez vous-même dans Supabase (je ne la vois jamais).</div><ol style="margin:0;padding-left:20px;display:grid;gap:4px"><li>Créez une clé sur console.anthropic.com, rubrique API Keys.</li><li>Dans Supabase, projet « hub » : Edge Functions, puis Secrets.</li><li>Ajoutez le secret <code>ANTHROPIC_API_KEY</code> avec votre clé.</li><li>Revenez ici et cliquez sur le bouton ci-dessous.</li></ol><div class="noprint"><button class="pb pri" data-act="pingagent">${I("refresh", 15)}Tester la connexion</button></div></div>` : ""}
-    <div class="pc wide"><div class="m">${I("clock", 13)} ${live ? "Réponse instantanée active. Les recherches sur le web et la lecture de vos mails sont confiées à l'agent de fond, qui passe à la minute " + esc(String(ag.passMin)) + " de chaque heure." : "L'agent est une routine automatique : il passe à la minute " + esc(String(ag.passMin)) + " de chaque heure. Une réponse n'est donc pas instantanée (au plus une heure)."}</div>
-    ${of("msg").length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}"><span class="av">${I(m.data.role === "agent" ? "bolt" : "user", 15)}</span><div class="bub ${m.data.role}">${esc(String(m.data.text || "").replace(/\*\*/g, ""))}<small>${new Date(m.ts).toLocaleString("fr-FR")}${m.data.instant ? " · réponse instantanée" : ""}${m.data.status === "pending" ? ` · en attente, réponse attendue vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent"><span class="av">${I("bolt", 15)}</span><div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : '<div class="empty">Écrivez votre première consigne : « Prépare le business plan », « Cherche 30 prospects EHPAD en Occitanie »…</div>'}</div>
-    <form class="bar noprint" data-form="msg" style="margin:12px 0 0"><input name="text" placeholder="Votre message à l'agent…" required style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div>
-    <div class="bar noprint" style="margin-top:12px">${["Prépare le business plan", "Fais un point sur les concurrents", "Propose 20 prospects et leurs mails", "Quelles sont mes priorités cette semaine ?"].map(s => `<button class="pb" data-act="quick" data-v="${esc(s)}">${I("bolt", 14)}${esc(s)}</button>`).join("")}</div>`;
+    const lst = AGENTS.map(a => { const l = all.filter(m => (m.data.agent || "lia") === a.id).sort((x, y) => y.ts - x.ts), pd = l.filter(m => m.data.role === "user" && m.data.status === "pending").length; return `<button class="agi${a.id === sel ? " on" : ""}" data-act="agsel" data-v="${a.id}" style="--c:var(--${a.c})">${faceSvg(a.id, 40)}<span class="agn"><b>${a.name}</b><span class="m">${a.role}</span></span>${pd ? `<span class="n" style="--c:var(--gold)">${pd}</span>` : ""}</button>`; }).join("");
+    const dl = of("task").filter(x => x.data.delegated).sort((x, y) => y.ts - x.ts).slice(0, 12);
+    return `${head("chat", "violet", "Équipe d'agents", "Choisissez un interlocuteur et écrivez-lui comme dans une messagerie.")}
+    ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage.</div>` : ""}
+    <div class="agw"><div class="agl noprint" role="tablist">${lst}</div>
+    <div class="agt pc"><div class="agh">${faceSvg(sel, 48)}<div><b>${A.name}</b><span class="m">${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div></div>
+    ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String(m.data.text || "").replace(/\*\*/g, ""))}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
+    <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <form class="bar noprint" data-form="msg" style="margin:8px 0 0"><input name="text" placeholder="Écrire à ${A.name}…" required style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
+    ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
   },
+
   set(sub) {
     sub = sub || "compte"; const p = PREF(), ag = agentCfg(), n = k => of(k).filter(x => x.kind !== "doc" || x.data.type !== "reglages-agent").length;
     const row = (l, h, c, cls = "") => `<div class="srow ${cls}"><div><b>${l}</b>${h ? `<span class="hint">${h}</span>` : ""}</div><div class="sc">${c}</div></div>`;
@@ -928,7 +942,7 @@ const TABS = [
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
   { id: "fin", label: "Finance", icon: "dollar", subs: [["treso", "Trésorerie"]] },
-  { id: "agent", label: "Agent", icon: "chat", subs: [["agent", "Discussion"]] },
+  { id: "agent", label: "Agents", icon: "chat", subs: [["agent", "Discussion"]] },
   { id: "set", label: "Réglages", icon: "sliders", subs: [["set:compte", "Compte"], ["set:aspect", "Apparence"], ["set:plan", "Planning"], ["set:agent", "Agent et prospection"], ["set:treso", "Trésorerie"], ["set:data", "Données"]] },
 ];
 const leafOf = sec => String(sec).split(":")[0];
@@ -1206,7 +1220,7 @@ pv.addEventListener("submit", e => {
   const f = e.target.closest("form[data-form]"); if (!f) return; e.preventDefault();
   const fd = Object.fromEntries(new FormData(f)), k = f.dataset.form, proj = curProj();
   if (k === "qtask") put("task", { title: fd.title, due: fd.due, project: proj, done: false, from: "me" });
-  else if (k === "msg") { const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj }); render(true); askNow(it); return; }
+  else if (k === "msg") { const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia" }); render(true); askNow(it); return; }
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
 });
@@ -1233,6 +1247,7 @@ pv.addEventListener("click", e => {
   else if (a === "relancer") { const c = items.find(i => i.id === id), d = c.data; const it = put("msg", { role: "user", text: "Prépare une relance courte pour " + fullName(d) + (d.org ? " (" + d.org + ")" : "") + ", sans nouvelle depuis " + lateDays(c) + " jours. Dernier échange : " + (d.lastAction || "non renseigné") + ". Utilise mon style, propose un créneau précis, crée un brouillon à valider.", status: "pending", project: d.project }); put("contact", { stage: "relance" }, id); toast("Relance demandée à l'agent"); render(true); askNow(it); return; }
   else if (a === "delegate") { delegateTask(id); return; }
   else if (a === "otask") { openTask(id); return; }
+  else if (a === "agsel") { UI.ag = b.dataset.v; PG.chat = 0; render(true); return; }
   else if (a === "snooze") { snoozeTask(id); return; }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
@@ -1268,7 +1283,7 @@ pv.addEventListener("click", e => {
   else if (a === "print") { window.print(); return; }
   else if (a === "export") { dl("hub-pro.json", "application/json", JSON.stringify(items, null, 1)); return; }
   else if (a === "copy") { copyTxt(items.find(i => i.id === id)?.data.body || ""); return; }
-  else if (a === "quick") { const it = put("msg", { role: "user", text: b.dataset.v, status: "pending", project: curProj() }); render(true); askNow(it); return; }
+  else if (a === "quick") { const it = put("msg", { role: "user", text: b.dataset.v, status: "pending", project: curProj(), agent: UI.ag || "lia" }); render(true); askNow(it); return; }
   else if (a === "pingagent") { toast("Test en cours…"); pingAgent().then(() => toast(INSTANT?.hasKey ? "Réponse instantanée active" : "Clé API absente")); return; }
   else if (a === "syncnow") { sbPull().then(() => render(true)); return; }
   else if (a === "logout") { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = ""; }
