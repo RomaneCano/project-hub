@@ -390,6 +390,10 @@ css3.textContent = `
 .fiche{background:var(--solid);border:1px solid var(--line);border-top:4px solid var(--c,var(--violet));border-radius:14px;width:min(860px,100%);max-height:92dvh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .fiche>header{display:flex;gap:16px;align-items:center;padding:20px 22px 12px}.fiche .fh{flex:1;min-width:0}.fiche h3{margin:0;font:600 22px var(--body);letter-spacing:-.01em;text-transform:none;color:var(--fg)}.fiche h3 b{font-weight:800}
 .av2.big{width:64px;height:64px;font-size:22px}.fx{display:flex;gap:2px}
+.hzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:16px}
+.hzc{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--c) 5%,var(--bg))}.hzc h3{margin:0 0 2px;font:700 14px var(--body);display:flex;justify-content:space-between;color:var(--c)}
+.hzr{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line)}.hzr .m{grid-column:2}.hzr b{cursor:pointer;font-size:13px}.hzi{color:var(--c);display:inline-flex}
+.hzf{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;font-size:12px;margin:6px 0}.hzf i{display:block;height:12px;border-radius:6px;background:var(--c)}
 .ibc{--c:var(--violet);position:relative;width:40px;height:40px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--solid));color:var(--c);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none}
 .ibc:hover,.ibc:focus-visible{background:var(--c);color:#fff}.ibc.off{opacity:.45;cursor:not-allowed}
 .ibc:hover::after,.ibc:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1f1b2e;color:#fff;font:600 12px var(--body);padding:5px 9px;border-radius:7px;white-space:nowrap;z-index:50;pointer-events:none}
@@ -644,6 +648,31 @@ const TEMPLATES = [
 
 // ---------- vues ----------
 const V = {
+  hz() {
+    const td = today(), D = (x) => dd(String(x).slice(0, 10));
+    const rows = [];
+    of("task").filter(inProj).filter(t => !t.data.done).forEach(t => rows.push({ n: t.data.due ? D(t.data.due) : null, ic: "checkc", c: "coral", t: t.data.title, id: t.id, k: "task" }));
+    of("event").filter(inProj).filter(e => e.data.start).forEach(e => rows.push({ n: D(e.data.start), ic: "calendar", c: "violet", t: e.data.title, id: e.id, k: "event" }));
+    of("deadline").filter(inProj).filter(x => x.data.date).forEach(x => rows.push({ n: D(x.data.date), ic: "flag", c: "gold", t: x.data.label, id: x.id, k: "deadline" }));
+    const late = rows.filter(r => r.n !== null && r.n < 0 && r.k === "task").sort((a, b) => a.n - b.n);
+    const rel = of("contact").filter(inProj).filter(isLate).length;
+    const col = (title, sub, c, list, empty) => `<section class="hzc" style="--c:var(--${c})"><h3>${title}<span class="n">${list.length}</span></h3><p class="m">${sub}</p>${list.length ? list.slice(0, 5).map(r => `<div class="hzr"><span class="hzi" style="--c:var(--${r.c})">${I(r.ic, 14)}</span><b data-act="${r.k === "task" ? "otask" : "edit"}" data-id="${r.id}">${esc(r.t || "")}</b><span class="m">${r.n === null ? "sans date" : fmtD(new Date(Date.now() + r.n * 864e5))}</span></div>`).join("") : `<p class="m">${empty}</p>`}${list.length > 5 ? `<p class="m">+ ${list.length - 5} autres</p>` : ""}</section>`;
+    const inR = (a, b) => rows.filter(r => r.n !== null && r.n >= a && r.n <= b).sort((x, y) => x.n - y.n);
+    const wk = inR(0, 7), mo = inR(8, 31), lt = inR(32, 400), nd = rows.filter(r => r.n === null && r.k === "task");
+    // activité : 8 dernières semaines
+    const wkOf = s => Math.floor(-D(s) / 7), W = 8, sent = Array(W).fill(0), cont = Array(W).fill(0);
+    of("mail").filter(inProj).filter(m => m.data.status === "sent" && m.data.sentAt).forEach(m => { const w = wkOf(m.data.sentAt); if (w >= 0 && w < W) sent[W - 1 - w]++; });
+    of("contact").filter(inProj).filter(c => c.data.lastActionDate).forEach(c => { const w = wkOf(c.data.lastActionDate); if (w >= 0 && w < W) cont[W - 1 - w]++; });
+    const mx = Math.max(1, ...sent, ...cont), bw = 34, bars = (arr, c) => arr.map((v, i) => `<rect x="${i * bw + 8}" y="${100 - v / mx * 88}" width="22" height="${v / mx * 88}" rx="4" fill="var(--${c})"><title>${v}</title></rect><text x="${i * bw + 19}" y="${96 - v / mx * 88}" text-anchor="middle" font-size="10" fill="var(--muted)">${v || ""}</text>`).join("");
+    const lab = Array.from({ length: W }, (_, i) => `<text x="${i * bw + 19}" y="114" text-anchor="middle" font-size="10" fill="var(--muted)">S${i === W - 1 ? "0" : "-" + (W - 1 - i)}</text>`).join("");
+    const cs = of("contact").filter(inProj), fn = STAGES.map(([k, l, c]) => [l, c, cs.filter(x => x.data.stage === k).length]).filter(x => x[2]), fmx = Math.max(1, ...fn.map(x => x[2]));
+    const totalDone = of("task").filter(inProj).filter(t => t.data.done).length, totalOpen = of("task").filter(inProj).filter(t => !t.data.done).length;
+    return `${head("trend", "violet", "Vue d'ensemble", "Ce qui compte, classé par échéance")}
+    <div class="tiles">${[["En retard", late.length, "bad"], ["Cette semaine", wk.length, "violet"], ["Ce mois-ci", mo.length, "blue"], ["À relancer", rel, "warn"]].map(([l, n, c]) => `<div class="tile" style="--c:var(--${c})"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="hzg">${late.length ? col("En retard", "À traiter en premier", "bad", late, "") : ""}${col("Cette semaine", "Les 7 prochains jours", "violet", wk, "Rien de prévu.")}${col("Ce mois-ci", "Du jour 8 au jour 31", "blue", mo, "Rien de prévu.")}${col("Dans les mois à venir", "Au-delà d'un mois", "mint", lt, "Rien de prévu.")}${nd.length ? col("Sans date", "À planifier", "muted", nd, "") : ""}</div>
+    <div class="hzg"><section class="hzc" style="--c:var(--violet)"><h3>Activité des 8 dernières semaines</h3><svg viewBox="0 0 272 120" width="100%" role="img" aria-label="Contacts touchés par semaine">${bars(cont, "violet")}${lab}</svg><p class="m">Contacts touchés par semaine · mails envoyés : ${sent.reduce((a, b) => a + b, 0)} sur la période</p></section>
+    <section class="hzc" style="--c:var(--mint)"><h3>Où en sont vos contacts</h3>${fn.length ? fn.map(([l, c, n]) => `<div class="hzf"><span>${l}</span><i style="--c:var(--${c});width:${Math.max(6, n / fmx * 100)}%"></i><b>${n}</b></div>`).join("") : '<p class="m">Aucun contact.</p>'}<p class="m">Tâches : ${totalDone} faites · ${totalOpen} ouvertes</p></section></div>`;
+  },
   today() {
     const td = today(), ts = of("task").filter(inProj), open = ts.filter(t => !t.data.done), late = open.filter(t => t.data.due && t.data.due < td);
     const evs = of("event").filter(inProj).filter(e => (e.data.start || "").slice(0, 10) >= td).sort((a, b) => a.data.start.localeCompare(b.data.start));
@@ -901,7 +930,7 @@ const stageIdx = c => STAGES.findIndex(x => x[0] === c.data.stage);
 const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
 const isLate = c => ["contacte", "relance"].includes(c.data.stage) && lateDays(c) !== null && lateDays(c) >= 7 && lateDays(c) <= 90;
 const TABS = [
-  { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["plan", "Planning"], ["dead", "Échéances"]] },
+  { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"]] },
   { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Prospection"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
@@ -915,7 +944,7 @@ const LAST = {};
 function goSec(sec) { const t = TABS.find(t => t.subs.some(([id]) => id === sec || leafOf(id) === sec)); const e = t && t.subs.find(([id]) => id === sec || leafOf(id) === sec); SEC = e ? e[0] : sec; if (t) LAST[t.id] = SEC; }
 goSec(SEC);
 const FAB = { today: ["task", "Ajouter une tâche"], plan: ["event", "Ajouter un événement"], dead: ["deadline", "Ajouter une échéance"], contacts: ["contact", "Ajouter un interlocuteur"], veille: ["competitor", "Ajouter un concurrent"], treso: ["cash", "Ajouter un mouvement"] };
-const TITLES = { today: "Aujourd'hui", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
+const TITLES = { today: "Aujourd'hui", hz: "Vue d'ensemble", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft").length, "gold"]; if (l === "agent") return [pendingMsgs(), "violet"]; return [0, ""]; }
 function nav() {
   const cur = tabOf(SEC), pr = projects();
