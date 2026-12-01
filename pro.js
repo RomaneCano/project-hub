@@ -253,6 +253,47 @@ a.cite,span.cite{display:inline-grid;place-items:center;min-width:26px;height:19
 a.cite:hover{background:var(--blue);color:#fff}tr.flash td{background:color-mix(in srgb,var(--gold) 30%,transparent)!important;transition:background 2s}
 .legend2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media print{.rsec,.rsum,.reco{break-inside:avoid;box-shadow:none}.tscroll{overflow:visible}.tscroll table{min-width:0}}
+.syn{--sf:#0B2545;--sm:#5B6B80;--sa:#0B6FD9;--ss:#fff;--sbg:#F3F8FE;--sl:#D5E2F2;--sh:rgba(11,37,69,.08);--ok:#11703A;--okb:#E3F6EA;--wait:#94490A;--waitb:#FDEFD8;--info:#0A4FA6;--infob:#E3F0FE;--neu:#4B5B70;--neub:#EAEFF5;--bad:#C8323A;--badb:#FDECEE;font-family:'Plus Jakarta Sans',var(--body);color:var(--sf);display:grid;gap:12px;font-size:14px;line-height:1.4}
+:root[data-theme="dark"] .syn{--sf:#E8F0FA;--sm:#A9B8CB;--sa:#5AA5F5;--ss:#13233A;--sbg:#0D1A2C;--sl:#2A3E5A;--sh:rgba(0,0,0,.35);--ok:#6EDC95;--okb:#12382A;--wait:#F2B35E;--waitb:#3C2A12;--info:#8CC1FF;--infob:#12304F;--neu:#B7C4D4;--neub:#23344B;--bad:#FF9096;--badb:#431B22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .syn{--sf:#E8F0FA;--sm:#A9B8CB;--sa:#5AA5F5;--ss:#13233A;--sbg:#0D1A2C;--sl:#2A3E5A;--sh:rgba(0,0,0,.35);--ok:#6EDC95;--okb:#12382A;--wait:#F2B35E;--waitb:#3C2A12;--info:#8CC1FF;--infob:#12304F;--neu:#B7C4D4;--neub:#23344B;--bad:#FF9096;--badb:#431B22}}
+.syn *{box-sizing:border-box}.syn-t-ok{--c:var(--ok);--cb:var(--okb)}.syn-t-wait{--c:var(--wait);--cb:var(--waitb)}.syn-t-info{--c:var(--info);--cb:var(--infob)}.syn-t-neu{--c:var(--neu);--cb:var(--neub)}.syn-t-bad{--c:var(--bad);--cb:var(--badb)}
+.syn-band{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:30px}.syn-sp{flex:1}.syn-bb{display:flex;gap:6px}
+.syn-tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;line-height:1;border-radius:99px;padding:5px 10px;color:var(--c);background:var(--cb);white-space:nowrap;flex:none}
+.syn-btn{font:700 12px/1 var(--body);font-family:inherit;color:var(--sa);background:var(--ss);border:1px solid var(--sl);border-radius:12px;padding:8px 12px;cursor:pointer;min-height:32px}.syn-btn:hover{border-color:var(--sa);box-shadow:0 2px 8px var(--sh)}
+.syn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.syn-card{background:var(--ss);border:1px solid var(--sl);border-radius:18px;padding:12px 14px;box-shadow:0 2px 10px var(--sh);display:flex;flex-direction:column;gap:8px;min-width:0}
+.syn-card>h3{margin:0;font:700 15px/1.2 var(--body);font-family:inherit;color:var(--sf);display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0}.syn-card>h3 .pi{color:var(--sa)}
+.syn-n{margin-left:auto;font-size:12px;font-weight:700;color:var(--sm);background:var(--neub);border-radius:99px;padding:3px 9px}
+.syn-list{display:grid;gap:4px}
+.syn-item,.syn-d{border:1px solid var(--sl);border-radius:12px;background:var(--ss);transition:box-shadow .15s,border-color .15s}.syn-item{border-left:4px solid var(--c)}
+.syn-item:hover,.syn-d:hover{box-shadow:0 3px 12px var(--sh);border-color:var(--c,var(--sa))}.syn-item[open],.syn-d[open]{box-shadow:0 3px 12px var(--sh)}
+.syn-item>summary,.syn-d>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:36px;padding:4px 10px;border-radius:12px}
+.syn-item>summary::-webkit-details-marker,.syn-d>summary::-webkit-details-marker{display:none}
+.syn-item>summary:focus-visible,.syn-d>summary:focus-visible,.syn-kpi:focus-visible,.syn-btn:focus-visible,.syn-seg button:focus-visible,.syn-cite:focus-visible{outline:3px solid var(--sa);outline-offset:2px}
+.syn-ic{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;color:var(--c);background:var(--cb)}
+.syn-st,.syn-dt{flex:1;min-width:0;font-weight:600;font-size:14px;line-height:1.3}
+.syn-chev{flex:none;color:var(--sm);display:grid;transition:transform .15s}details[open]>summary>.syn-chev{transform:rotate(90deg)}
+.syn-body{padding:2px 12px 10px 48px;display:grid;gap:8px;font-size:13.5px;line-height:1.55}.syn-d>.syn-body{padding-left:12px}.syn-body p{margin:0}
+.syn-src{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.syn-src span,.syn-row span{font-size:12px;font-weight:700;color:var(--sm)}
+.syn-cite,.syn .cite{display:inline-flex;align-items:center;font-size:12px;font-weight:700;color:var(--sa);background:var(--infob);border-radius:8px;padding:2px 7px;text-decoration:none}.syn-cite:hover,.syn .cite:hover{background:var(--sa);color:#fff}
+.syn-row{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px}.syn-more .syn-list{padding:2px 12px 10px}.syn-more .syn-row b{font-size:15px}
+.syn-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;flex:1}
+.syn-kpi{font:inherit;color:var(--sf);text-align:left;cursor:default;border:1px solid var(--sl);border-left:4px solid var(--c);border-radius:12px;background:var(--cb);padding:8px 12px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:0;align-items:center;align-content:center;min-width:0;min-height:56px}
+button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.syn-kpi:hover{box-shadow:0 4px 14px var(--sh);transform:translateY(-1px)}
+.syn-kpi .syn-ic{grid-row:1/3;background:var(--ss);width:34px;height:34px}.syn-kpi b{font:800 21px/1.15 var(--body);font-family:inherit;color:var(--c);overflow-wrap:anywhere;letter-spacing:-.02em}.syn-kl{font-size:12px;font-weight:600;color:var(--sf)}
+.syn-seg{display:flex;gap:4px;background:var(--sbg);border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none}.syn-seg::-webkit-scrollbar{display:none}
+.syn-seg button{flex:1;font:700 13px/1.2 var(--body);font-family:inherit;color:var(--sm);background:none;border:0;border-radius:9px;padding:9px 12px;cursor:pointer;white-space:nowrap;min-height:36px}
+.syn-seg button:hover{color:var(--sf)}.syn-seg button[aria-selected="true"]{background:var(--ss);color:var(--sa);box-shadow:0 1px 6px var(--sh)}
+.syn-panel{display:grid;gap:8px;align-content:start;font-size:13.5px;line-height:1.55}.syn-panel[hidden]{display:none}.syn-panel p{margin:0}.syn-panel ul{margin:0;padding-left:18px;display:grid;gap:4px}.syn-pt{display:none}
+.syn-note{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:10px 12px;color:var(--c);background:var(--cb);font-weight:600}.syn-note div{color:var(--sf)}
+.syn-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.syn-chart h4{margin:0 0 6px;font-size:13px}
+.syn-dec{min-height:310px}.syn-ana{contain:size}.syn-ana .syn-panel{flex:1;min-height:0;overflow:auto;align-content:start;padding-right:2px}.syn-ana .syn-panel:focus-visible{outline:3px solid var(--sa);outline-offset:2px}
+.syn-cols{grid-template-columns:repeat(2,minmax(0,1fr))}.syn-cols .syn-d>summary{align-items:center;padding:4px 10px;min-height:34px}.syn-cols .syn-dt{font-size:13px}.syn-cols .syn-tag{margin-top:1px}
+.syn-chart svg{max-height:130px;width:auto;max-width:100%}.syn-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.syn-leg{margin:0;font-size:12px;color:var(--sm)}
+@media (max-width:760px){.syn-ana{contain:none}.syn-ana .syn-panel{overflow:visible}.syn-dec{min-height:0}.syn-cols{grid-template-columns:1fr}.syn-charts{grid-template-columns:1fr}.syn-grid{grid-template-columns:minmax(0,1fr)}.syn-tiles{flex:none}.syn-item>summary,.syn-d>summary{flex-wrap:wrap}.syn-st,.syn-dt{flex-basis:calc(100% - 80px)}.syn-body{padding-left:12px}.syn-row{grid-template-columns:1fr;gap:2px}.syn-band .syn-tag{font-size:11px}}
+#pmain:has(.syn){padding-top:14px;padding-bottom:20px}#pmain:has(.syn) .ph{margin-bottom:0}#pmain:has(.syn) .sub{display:none}#pmain:has(.syn) .ph{margin-bottom:6px}
+@media print{.syn-ana{contain:none}.syn-ana .syn-panel{overflow:visible}.syn-dec{min-height:0}.syn-panel[hidden]{display:grid!important}.syn-pt{display:block;margin:8px 0 0;font-size:14px}.syn-grid{grid-template-columns:1fr}.syn-card,.syn-item,.syn-d,.syn-kpi{break-inside:avoid;box-shadow:none}.syn-chev{display:none}}
 
 .slw{container-type:inline-size;aspect-ratio:16/9;position:relative;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.25);background:#fff}
 .sl{position:absolute;inset:0;font-size:1.55cqw;display:flex;flex-direction:column;padding:5cqw 6cqw 3.4cqw;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.35;--ico:var(--ac)}
@@ -511,14 +552,17 @@ const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
   .replace(/\{F\}/g, tg("Fait", "mint")).replace(/\{D\}/g, tg("Déclaratif", "blue")).replace(/\{E\}/g, tg("Estimation", "gold"))
   .replace(/\{H\}/g, tg("Confiance haute", "mint")).replace(/\{M\}/g, tg("Confiance moyenne", "gold")).replace(/\{L\}/g, tg("Confiance faible", "bad"));
 const PRIOC = { 1: "bad", 2: "gold", 3: "blue" }, IMPC = { Fort: "mint", Moyen: "gold", Faible: "muted" }, EFFC = { Faible: "mint", Moyen: "gold", Élevé: "bad" };
-function reportHtml(r) {
-  const d = r.data, sec = (x, i) => `<details class="rsec"><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<ul>${x.bullets.map(b => `<li>${fmt(b)}</li>`).join("")}</ul>` : ""}
+const recHtml = c => `<details class="reco" style="--c:var(--${PRIOC[c.prio] || "violet"})"><summary><span class="rp">P${c.prio || "?"}</span><b>${fmt(c.t)}</b><span class="tags">${tg("Impact " + c.impact, IMPC[c.impact] || "muted", "trend")}${tg("Effort " + c.effort, EFFC[c.effort] || "muted", "clock")}</span></summary><div class="rw"><span>Prochaine étape</span><div>${fmt(c.next)}</div></div><div class="rw"><span>Pourquoi</span><div>${fmt(c.why)}</div></div>${c.risk ? `<div class="rw"><span>Risque</span><div>${fmt(c.risk)}</div></div>` : ""}</details>`;
+const tableHtml = t => `<div class="tscroll"><table class="pt rt"><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(rw => `<tr>${rw.map((c, j) => `<td${j === 0 ? ' class="fc"' : ""}>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+const secBody = (x, syn) => `${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<ul>${x.bullets.map(b => `<li>${fmt(b)}</li>`).join("")}</ul>` : ""}
     ${x.canvas ? `<div class="canvas">${x.canvas.map(c => `<div class="cv" style="--c:var(--${c.c || "violet"})"><h4>${esc(c.h)}</h4><ul>${c.items.map(b => `<li>${fmt(b)}</li>`).join("")}</ul></div>`).join("")}</div>` : ""}
-    ${x.table ? `<div class="tscroll"><table class="pt rt"><thead><tr>${x.table.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${x.table.rows.map(rw => `<tr>${rw.map((c, j) => `<td${j === 0 ? ' class="fc"' : ""}>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+    ${x.table ? (syn ? synTable(x.table) : tableHtml(x.table)) : ""}
     ${x.chart ? `<div class="pc" style="max-width:640px">${x.chartTitle ? `<h3>${esc(x.chartTitle)}</h3>` : ""}${chart(x.chart)}</div>` : ""}
     ${x.sim ? simHtml() : ""}
-    ${x.note ? `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : ""}</details>`;
-  const rec = c => `<details class="reco" style="--c:var(--${PRIOC[c.prio] || "violet"})"><summary><span class="rp">P${c.prio || "?"}</span><b>${fmt(c.t)}</b><span class="tags">${tg("Impact " + c.impact, IMPC[c.impact] || "muted", "trend")}${tg("Effort " + c.effort, EFFC[c.effort] || "muted", "clock")}</span></summary><div class="rw"><span>Prochaine étape</span><div>${fmt(c.next)}</div></div><div class="rw"><span>Pourquoi</span><div>${fmt(c.why)}</div></div>${c.risk ? `<div class="rw"><span>Risque</span><div>${fmt(c.risk)}</div></div>` : ""}</details>`;
+    ${x.note ? (syn ? `<div class="syn-note syn-t-${SYN_TONE[x.note.tone] || "wait"}">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>`) : ""}`;
+function reportHtml(r) {
+  const d = r.data, sec = (x, i) => `<details class="rsec"><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${secBody(x)}</details>`;
+  const rec = recHtml;
   return `<article class="rep">
     <div class="rmeta noprint">${tg(d.status || "À jour", d.status === "À vérifier" ? "gold" : "mint", d.status === "À vérifier" ? "alert" : "check")}${tg("Mis à jour le " + (d.asof || ""), "muted", "clock")}${d.next ? tg("Prochaine révision : " + d.next, "blue", "refresh") : ""}</div>
     ${d.summary ? `<div class="rsum"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(x => `<li>${fmt(x)}</li>`).join("")}</ol></div>` : ""}
@@ -527,6 +571,73 @@ function reportHtml(r) {
     ${(d.sections || []).map(sec).join("")}
     ${d.recos ? `<details class="rsec" open><summary><h3><i>${I("check", 14)}</i>Recommandations</h3></summary><div class="recos">${d.recos.map(rec).join("")}</div></details>` : ""}
     <p class="m legend2">Lecture : ${tg("Fait", "mint")} source lue, ${tg("Déclaratif", "blue")} affirmation de l'émetteur, ${tg("Estimation", "gold")} jugement à valider. Les numéros entre crochets renvoient à l'onglet Sources.</p></article>`;
+}
+// ---------- synthèse décisionnelle : écran compact, tout d'un coup d'oeil ----------
+const SYN_TONE = { gold: "wait", warn: "wait", coral: "wait", bad: "bad", mint: "ok", violet: "info", blue: "info", muted: "neu" };
+const SYN_REL = { F: ["Fait", "ok"], D: ["Déclaratif", "info"], E: ["Estimation", "wait"] };
+const SYN_THEME = [["info", "flag", "Réglementation"], ["ok", "dollar", "Argent"], ["wait", "eye", "Marché"], ["bad", "alert", "Risque"], ["neu", "target", "Position"]];
+const SYN_SHORT = {
+  "La demande a une date.": "01/01/2027, géolocalisation et facture obligatoires.",
+  "La preuve de passage devient un argument financier.": "Preuve de passage : +7 € VSL, +15 € ambulance.",
+  "Un marché occupé mais opaque.": "Seul prix public : 60 € HT par véhicule et mois.",
+  "Un risque de substitution à surveiller.": "32 CHU équipés fin 2026, plateforme nationale 2027.",
+  "CareWay n'a ni client ni revenu aujourd'hui.": "Zéro client, pilote visé sous 60 000 € HT."
+};
+const SYN_KPI = { "6,7 à 6,9 Md€": "Transports remboursés en 2024", "21,7 %": "VSL partagés en 2024", "60 €": "Prix logiciel par véhicule", "01/07/2027": "Tarifs majorés réservés certifiés", "0": "Client à ce jour", "12 250 €": "Dotations déjà obtenues" };
+const synWords = (t, n) => { const w = String(t).replace(/\[[A-Z]\d{1,2}\]|\{[A-Z]\}|\*\*/g, "").trim().split(/\s+/); return w.slice(0, n).join(" ") + (w.length > n ? "…" : ""); };
+const synTab = t => ({ "Positionnement recommandé": "Positionnement", "Risques principaux": "Risques", "Analyses complémentaires": "Analyses" })[t] || synWords(t, 2);
+const synCites = t => [...new Set([...String(t).matchAll(/\[([A-Z]\d{1,2})\]/g)].map(m => m[1]))];
+const synCiteLinks = ids => ids.map(id => `<a class="syn-cite" data-act="src" data-id="${id}" href="#" title="Voir la source ${id}">${id}</a>`).join("");
+const SYN_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function synDueDays(txt) {
+  const t = String(txt || "").toLowerCase(), now = new Date(); let target = null, m;
+  if ((m = t.match(/(début|fin|mi)?[\s-]*(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s*(\d{4})?/))) {
+    const mo = SYN_MOIS.indexOf(m[2]); let y = m[3] ? +m[3] : now.getFullYear();
+    const day = m[1] === "début" ? 15 : m[1] === "mi" ? 15 : 28; target = new Date(y, mo, day);
+    if (!m[3] && target < now - 30 * 864e5) target = new Date(y + 1, mo, day);
+  } else if ((m = t.match(/t([1-4])\s*(\d{4})/))) target = new Date(+m[2], m[1] * 3, 0);
+  else if ((m = t.match(/début\s*(\d{4})/))) target = new Date(+m[1], 0, 15);
+  return target ? Math.round((target - now) / 864e5) : null;
+}
+function synDue(due, why) {
+  let n = synDueDays(due); if (n === null && /^avant la rencontre/i.test(due || "")) n = synDueDays(why);
+  const tone = n === null ? "neu" : n <= 31 ? "bad" : n <= 150 ? "wait" : "info", lead = tone === "bad" ? "Urgent" : tone === "wait" ? "Bientôt" : "";
+  return synTag(lead ? lead + " · " + due : (due || "Non renseigné"), tone, "clock");
+}
+const synTag = (txt, tone, ic) => `<span class="syn-tag syn-t-${tone}">${ic ? I(ic, 12) : ""}${esc(txt)}</span>`;
+function synTable(t) {
+  const iN = t.cols.findIndex(c => /niveau/i.test(c));
+  if (iN < 0) return tableHtml(t);
+  const LV = { "élevé": "bad", "moyen": "wait", "faible": "ok" };
+  return `<div class="syn-list syn-cols">${t.rows.map(rw => { const lv = String(rw[iN]).replace(/\{[A-Z]\}/g, "").trim(), tone = LV[lv.toLowerCase()] || "neu";
+    return `<details class="syn-d"><summary><span class="syn-dt">${fmt(rw[0])}</span>${synTag(lv, tone)}<i class="syn-chev">${I("chevr", 14)}</i></summary><div class="syn-body">${t.cols.map((c, j) => j === 0 ? "" : `<div class="syn-row"><span>${esc(c)}</span><div>${fmt(rw[j])}</div></div>`).join("")}</div></details>`; }).join("")}</div>`;
+}
+function syntheseHtml(r, old) {
+  const d = r.data, secs = d.sections || [];
+  const decI = secs.findIndex(x => /décision/i.test(x.h) && x.table), dec = decI >= 0 ? secs[decI] : null, rest = secs.filter((x, i) => i !== decI);
+  const stBad = d.status === "À vérifier";
+  const band = `<div class="syn-band">${synTag(d.status || "À jour", stBad ? "wait" : "ok", stBad ? "alert" : "check")}${synTag("Mis à jour le " + (d.asof || "Non renseigné"), "neu", "clock")}${d.next ? synTag("Prochaine révision " + d.next, "info", "refresh") : ""}<span class="syn-sp"></span><span class="noprint syn-bb"><button class="syn-btn" data-act="rep-all" data-v="1">Tout déplier</button><button class="syn-btn" data-act="rep-all" data-v="0">Tout replier</button></span></div>`;
+  const ess = (d.summary || []).map((x, i) => {
+    const lead = (x.match(/^\*\*(.+?)\*\*/) || [])[1] || "", rel = (x.match(/\{([FDE])\}\s*$/) || [])[1], th = SYN_THEME[i % SYN_THEME.length], body = x.replace(/\s*\{[A-Z]\}\s*$/, "");
+    const short = SYN_SHORT[lead] || (lead ? lead.replace(/\.$/, "") : synWords(body, 12)), cites = synCites(x);
+    return `<details class="syn-item syn-t-${th[0]}"><summary aria-label="${esc(th[2] + " : " + short)}"><span class="syn-ic">${I(th[1], 16)}</span><span class="syn-st">${esc(short)}</span>${rel ? synTag(SYN_REL[rel][0], SYN_REL[rel][1]) : synTag("Non renseigné", "neu")}<i class="syn-chev">${I("chevr", 14)}</i></summary><div class="syn-body"><p>${fmt(body)}</p>${cites.length ? `<div class="syn-src"><span>Sources</span>${synCiteLinks(cites)}</div>` : ""}</div></details>`;
+  }).join("");
+  const kp = (d.kpis || []).map((k, i) => ({ k, i })), rank = k => ({ warn: 0, bad: 0, coral: 1, gold: 2 }[k.tone] ?? 3);
+  const pick = [...kp].sort((a, b) => rank(a.k) - rank(b.k) || a.i - b.i).slice(0, 4).sort((a, b) => a.i - b.i), others = kp.filter(x => !pick.includes(x));
+  const kIc = v => /Md|%/.test(v) ? "trend" : /\d\/\d/.test(v) ? "calendar" : /€/.test(v) ? "dollar" : "users";
+  const kTile = ({ k }, big) => { const c = synCites(k.l)[0], tone = SYN_TONE[k.tone] || "neu", lab = SYN_KPI[k.v] || synWords(k.l, 4), inner = `<span class="syn-ic">${I(kIc(k.v), 18)}</span><b>${esc(k.v)}</b><span class="syn-kl">${esc(lab)}</span>`, tip = esc(String(k.l).replace(/\[[A-Z]\d{1,2}\]/g, "").trim());
+    return c ? `<button type="button" class="syn-kpi syn-t-${tone}" data-act="src" data-id="${c}" title="${tip}. Ouvrir la source ${c}">${inner}</button>` : `<div class="syn-kpi syn-t-${tone}" title="${tip}">${inner}</div>`; };
+  const kpiCard = kp.length ? `<section class="syn-card"><h3>${I("trend", 15)}Chiffres clés</h3><div class="syn-tiles">${pick.map(kTile).join("")}</div>${others.length ? `<details class="syn-d syn-more"><summary><span class="syn-dt">${others.length} autre${others.length > 1 ? "s" : ""} chiffre${others.length > 1 ? "s" : ""}</span><i class="syn-chev">${I("chevr", 14)}</i></summary><div class="syn-list">${others.map(o => `<div class="syn-row"><b>${esc(o.k.v)}</b><div>${fmt(o.k.l)}</div></div>`).join("")}</div></details>` : ""}</section>` : "";
+  let decCard = "";
+  if (dec) { const ci = n => dec.table.cols.findIndex(c => n.test(c)), iD = ci(/décision/i) < 0 ? 0 : ci(/décision/i), iW = ci(/pourquoi/i), iE = ci(/échéance/i), iA = ci(/appui/i);
+    decCard = `<section class="syn-card syn-dec"><h3>${I("checkc", 15)}Décisions à prendre<span class="syn-n">${dec.table.rows.length}</span></h3><div class="syn-list">${dec.table.rows.map(rw => `<details class="syn-d"><summary><span class="syn-dt">${fmt(rw[iD])}</span>${iE >= 0 ? synDue(rw[iE], iW >= 0 ? rw[iW] : "") : ""}<i class="syn-chev">${I("chevr", 14)}</i></summary><div class="syn-body">${iW >= 0 ? `<div class="syn-row"><span>Pourquoi</span><div>${fmt(rw[iW])}</div></div>` : ""}${iA >= 0 ? `<div class="syn-row"><span>Appui</span><div>${fmt(rw[iA])}</div></div>` : ""}</div></details>`).join("")}</div></section>`; }
+  const tabs = rest.map(x => ({ t: x.h, h: secBody(x, true) }));
+  const olds = (old || []).filter(s2 => !s2.data.chart), chs = (old || []).filter(s2 => s2.data.chart);
+  if (d.recos) tabs.push({ t: "Recommandations", h: `<div class="recos">${d.recos.map(recHtml).join("")}</div>` });
+  if (olds.length) tabs.push({ t: "Analyses complémentaires", h: `<div class="syn-list">${olds.map(s2 => `<details class="syn-d"><summary><span class="syn-dt">${esc(s2.data.title)}</span><i class="syn-chev">${I("chevr", 14)}</i></summary><div class="syn-body"><p>${esc(s2.data.summary || "")}</p>${(s2.data.axes || []).length ? `<ul>${s2.data.axes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div></details>`).join("")}</div>` });
+  if (chs.length) tabs.push({ t: "Graphiques", h: `<div class="syn-charts">${chs.map(s2 => `<div class="syn-chart"><h4>${esc(s2.data.title)}</h4>${chart(s2.data.chart)}</div>`).join("")}</div>` });
+  const anaCard = tabs.length ? `<section class="syn-card syn-ana"><div class="syn-seg noprint" role="tablist" aria-label="Analyses complémentaires et graphiques">${tabs.map((x, i) => `<button type="button" role="tab" id="syn-t${i}" aria-controls="syn-p${i}" aria-selected="${i === 0}" data-act="syn-tab" data-i="${i}">${esc(synTab(x.t))}</button>`).join("")}</div>${tabs.map((x, i) => `<div class="syn-panel" role="tabpanel" tabindex="0" id="syn-p${i}" aria-labelledby="syn-t${i}"${i ? " hidden" : ""}><h4 class="syn-pt">${esc(x.t)}</h4>${x.h}</div>`).join("")}</section>` : "";
+  return `<div class="syn">${band}<div class="syn-grid"><section class="syn-card"><h3>${I("target", 15)}L'essentiel</h3><div class="syn-list">${ess}</div></section>${kpiCard}${decCard}${anaCard}</div><p class="syn-leg">Lecture : Fait, source lue. Déclaratif, affirmation de l'émetteur. Estimation, jugement à valider. Les numéros renvoient à l'onglet Sources.</p></div>`;
 }
 const SIM_PRE = {
   prudent: { pilots: [1, 1, 2], pilotPrice: [15000, 20000, 20000], vehEnd: [0, 15, 60], vehPrice: 35, trips: [0, 5000, 30000], tripFee: 0.3, salary: [0, 0, 24000] },
@@ -885,8 +996,8 @@ const V = {
     if (sub === "sources") return head2 + srcTable();
     if (sub === "docs") { const docs = of("doc").filter(inProj).filter(d => !["reglages-agent", "modele-mail", "guide-mail"].includes(d.data.type)); const DT = { "business-plan": ["Business plan", "gold"], "instructions-dev": ["Pour le développement", "blue"], autre: ["Document", "muted"] }; return head2 + (docs.length ? docs.sort((a, b) => b.ts - a.ts).map(d => `<details class="pc wide" style="margin-bottom:12px"><summary style="cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:700">${I("doc", 17)}${esc(d.data.title)} ${tg(...(DT[d.data.type] || DT.autre))}</summary><div style="white-space:pre-wrap;margin-top:12px;line-height:1.55">${esc(d.data.body || "")}</div><div class="noprint" style="margin-top:8px">${ib("copy", "copy", d.id, "Copier le texte")}${ib("trash", "rm", d.id, "Supprimer", "no")}</div></details>`).join("") : '<div class="empty">Aucun document.</div>'); }
     const rep = of("strategy").filter(inProj).filter(x => x.data.cat === sub).sort((a, b) => b.ts - a.ts);
+    if (sub === "synthese") { const old = of("strategy").filter(inProj).filter(x => !x.data.cat && !x.data.master); return head2 + (rep.length ? syntheseHtml(rep[0], old) : `<div class="empty">Ce rapport n'est pas encore rédigé. Demandez-le à l'agent dans l'onglet Agent.</div>`); }
     let html = head2 + (rep.length ? rep.map(reportHtml).join("") : `<div class="empty">Ce rapport n'est pas encore rédigé. Demandez-le à l'agent dans l'onglet Agent.</div>`);
-    if (sub === "synthese") { const old = of("strategy").filter(inProj).filter(x => !x.data.cat && !x.data.master); if (old.length) html += `<div class="gh">Analyses complémentaires</div>` + old.map(s2 => `<div class="pc wide" style="margin-bottom:14px"><h3>${I("target", 15)}${esc(s2.data.title)}</h3><div>${esc(s2.data.summary || "")}</div>${(s2.data.axes || []).length ? `<ul style="margin:0;padding-left:20px;display:grid;gap:4px">${s2.data.axes.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${s2.data.chart ? chart(s2.data.chart) : ""}</div>`).join(""); }
     return html;
   },
   models() {
@@ -1336,7 +1447,8 @@ pv.addEventListener("click", e => {
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
   else if (a === "ocomp") { openComp(id); return; }
-  else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
+  else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
+  else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec,#pmain .syn details").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
   else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
