@@ -163,7 +163,7 @@ const inProj = x => (x.data.project || projects()[0].id) === curProj();
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft";
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
-const UI = { tf: "all", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
+const UI = { tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
 const KC = { ev: "violet", tk: "coral", dl: "gold" }, KL = { ev: "Rendez-vous", tk: "Tâche", dl: "Échéance" };
 const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrain", institution: "Institutions", interop: "Interopérabilité", industrie: "Industrie", recherche: "Recherche", financement: "Financement", mail: "Repérés dans vos mails", manuel: "Ajoutés à la main" };
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", mail: "muted", manuel: "muted" };
@@ -469,7 +469,7 @@ function parseCash(text) {
 const cashBal = () => of("cash").filter(inProj).filter(c => !c.data.pending && c.data.date <= today()).reduce((a, c) => a + (+c.data.amount || 0), 0);
 const PRN = { high: 3, normal: 2, low: 1 };
 const taskSort = { due: (a, b) => (a.data.due || "9999").localeCompare(b.data.due || "9999") || b.ts - a.ts, recent: (a, b) => b.ts - a.ts, prio: (a, b) => PRN[b.data.prio || "normal"] - PRN[a.data.prio || "normal"] || taskSort.due(a, b), title: (a, b) => (a.data.title || "").localeCompare(b.data.title || "", "fr") };
-const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
+const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "now": return !t.data.done && d && d <= td; case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
 function calItems() {
   const m = {}, add = (d, x) => { if (d) (m[d] ||= []).push(x); }, p = PREF();
   of("event").filter(inProj).forEach(e => { const st = e.data.start || ""; add(st.slice(0, 10), { k: "ev", id: e.id, t: evT(st), label: e.data.title, link: e.data.link, notes: e.data.notes, src: e.data.src, o: st.length > 10 ? st.slice(11, 16) : "00:00" }); });
@@ -679,7 +679,7 @@ const V = {
     const evs = of("event").filter(inProj).filter(e => (e.data.start || "").slice(0, 10) >= td).sort((a, b) => a.data.start.localeCompare(b.data.start));
     const dls = of("deadline").filter(inProj).filter(d => d.data.date >= td).sort((a, b) => a.data.date.localeCompare(b.data.date));
     const md = of("mail").filter(inProj).filter(m => m.data.status === "draft").length, hasCash = of("cash").filter(inProj).length;
-    const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["all", "À faire", open.length], ["late", "En retard", late.length], ["today", "Aujourd'hui", open.filter(t => t.data.due === td).length], ["week", "7 jours", open.filter(t => t.data.due && dd(t.data.due) >= 0 && dd(t.data.due) <= 7).length], ["nodate", "Sans date", open.filter(t => !t.data.due).length], ["done", "Faites", ts.length - open.length]];
+    const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["now", "À faire maintenant", open.filter(t => t.data.due && t.data.due <= td).length], ["all", "Toutes", open.length], ["done", "Faites", ts.length - open.length]];
     const ne = evs[0], nd = dls[0];
     const steps = [], pubs = of("doc").filter(d => d.data.type === "post" && (d.data.status || "brouillon") === "brouillon").length, rel7 = of("contact").filter(c => c.data.stage && isLate(c)).length;
     [...late].sort((a, b) => a.data.due.localeCompare(b.data.due)).slice(0, 2).forEach(t => steps.push({ ic: "alert", c: "bad", t: t.data.title, s: "En retard depuis le " + fmtD(t.data.due), act: "otask", id: t.id, l: "Ouvrir" }));
@@ -689,22 +689,17 @@ const V = {
     if (pubs) steps.push({ ic: "chat", c: "violet", t: "Valider " + pubs + " publication" + (pubs > 1 ? "s" : ""), s: "Préparées par l'agent", go: "com", l: "Voir" });
     if (rel7) steps.push({ ic: "send", c: "warn", t: rel7 + " prospect" + (rel7 > 1 ? "s" : "") + " à relancer", s: "Sans nouvelle depuis plus de 7 jours", go: "pipe", l: "Voir" });
     if (ne && dd(ne.data.start.slice(0, 10)) <= 3) steps.push({ ic: "calendar", c: "blue", t: ne.data.title, s: fmtD(ne.data.start.slice(0, 10)) + " · " + rel(ne.data.start.slice(0, 10)), go: "plan", l: "Planning" });
-    const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 4).map((x, i) => `<div class="row step" style="--c:var(--${x.c})"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="pb pri noprint" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`}>${x.l}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
+    const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" style="--c:var(--${x.c})"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="pb pri noprint" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`}>${x.l}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
     ${plan}
-    <div class="tiles"><button class="tile" data-go="today" style="--c:var(--violet)"><span class="ti">${I("checkc", 18)}</span><b>${open.length}</b><span>tâches à faire</span></button>
-    <button class="tile" data-act="tfset" data-v="late" style="--c:var(--${late.length ? "bad" : "mint"})"><span class="ti">${I("alert", 18)}</span><b>${late.length}</b><span>en retard</span></button>
-    <button class="tile" data-go="pros" style="--c:var(--gold)"><span class="ti">${I("mail", 18)}</span><b>${md}</b><span>mails à valider</span></button>
-    <button class="tile" data-go="plan" style="--c:var(--blue)"><span class="ti">${I("calendar", 18)}</span><b>${ne ? rel(ne.data.start) : "—"}</b><span>${ne ? esc(ne.data.title) : "aucun rendez-vous"}</span></button>
-    <button class="tile" data-go="dead" style="--c:var(--${nd ? urg(nd.data.date) : "muted"})"><span class="ti">${I("flag", 18)}</span><b>${nd ? "J" + (dd(nd.data.date) ? "-" + dd(nd.data.date) : "") : "—"}</b><span>${nd ? esc(nd.data.label) : "aucune échéance"}</span></button>
-    ${hasCash ? `<button class="tile" data-go="treso" style="--c:var(--${cashBal() < 0 ? "bad" : "mint"})"><span class="ti">${I("dollar", 18)}</span><b>${eur(cashBal())}</b><span>solde de trésorerie</span></button>` : ""}</div>
-    ${actFeed()}
+    <p class="m" style="margin:0 0 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a></p>
+    <details class="noprint" style="margin-bottom:14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
     <div class="cal-wrap twocol"><div class="pc"><h3>${I("checkc", 16)}Mes tâches</h3>
       <form class="bar noprint" data-form="qtask" style="margin:0"><input name="title" placeholder="Nouvelle tâche…" required style="flex:1;min-width:160px"><input name="due" type="date" aria-label="Échéance"><button class="pb pri">${I("plus", 15)}Ajouter</button></form>
       <div class="bar noprint" style="margin:0;justify-content:space-between"><div class="bar" style="margin:0">${fl.map(([k, l, n]) => `<button class="pb sm${UI.tf === k ? " pri" : ""}" data-act="tfset" data-v="${k}">${l} ${n}</button>`).join("")}</div>${sortSel("ts", [["due", "Échéance"], ["prio", "Priorité"], ["recent", "Récentes"], ["title", "Titre"]])}</div>
       ${list.length ? paged("tk", list, taskRow, 6) : '<div class="empty">Rien dans cette liste.</div>'}</div>
-    <div style="display:grid;gap:14px;align-content:start"><div class="pc"><h3>${I("calendar", 16)}Prochains rendez-vous</h3>${evs.slice(0, 5).map(e => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(e.data.title)}</b><div class="tags">${tg(fmtD(e.data.start) + (evT(e.data.start) ? " · " + evT(e.data.start) : ""), urg(e.data.start), "clock")}</div></div>${safeUrl(e.data.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(e.data.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}</div>`).join("") || '<div class="m">Rien de prévu.</div>'}</div>
-    <div class="pc"><h3>${I("flag", 16)}Prochaines échéances</h3>${dls.slice(0, 5).map(d => `<div class="row">${jBadge(d.data.date)}<div class="t"><b>${esc(d.data.label)}</b><span class="m">${fmtD(d.data.date)}</span></div></div>`).join("") || '<div class="m">Aucune.</div>'}</div></div></div>`;
+    <div style="display:grid;gap:14px;align-content:start"><div class="pc"><h3>${I("calendar", 16)}Prochains rendez-vous</h3>${evs.slice(0, 3).map(e => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(e.data.title)}</b><div class="tags">${tg(fmtD(e.data.start) + (evT(e.data.start) ? " · " + evT(e.data.start) : ""), urg(e.data.start), "clock")}</div></div>${safeUrl(e.data.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(e.data.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}</div>`).join("") || '<div class="m">Rien de prévu.</div>'}</div>
+</div></div>`;
   },
   plan() {
     const td = today(), by = calItems(), mon = new Date(CAL.y, CAL.m, 1), title = mon.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), p = PREF(), ws = p.weekStart === "0";
