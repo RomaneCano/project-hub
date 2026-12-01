@@ -76,7 +76,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
-  link: '<path d="M10 13a5 5 0 0 0 7.54 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
   mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
   user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
@@ -492,6 +492,17 @@ css3.textContent = `
 @media(max-width:560px){.mod-row{grid-template-columns:1fr;gap:3px}.mod-pill{justify-self:start;padding:2px 10px}}
 @media print{.mod-print{display:block}.mod-pr{break-inside:avoid;margin-bottom:12px}.mod-body{max-height:none;overflow:visible}}
 #pmain:has(.mod-wrap){padding-top:14px;padding-bottom:16px}#pmain:has(.mod-wrap) .sub{display:none}
+.vei-wrap .ph{margin-bottom:10px}.vei-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.vei-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.vei-grid .pager{grid-column:1/-1;padding-top:2px}
+.vei-card{--c:var(--muted);display:grid;grid-template-rows:auto auto 1fr;gap:8px;height:172px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;background:var(--solid);cursor:pointer;min-width:0}
+.vei-card:hover{background:color-mix(in srgb,var(--c) 6%,var(--solid))}.vei-card:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.vei-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vei-top b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vei-go{width:34px;height:34px;flex:none}
+.vei-tags{display:flex;gap:6px;flex-wrap:wrap;min-width:0;align-content:flex-start}.vei-tags>*{min-width:0;max-width:100%}
+.vei-take{margin:0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vei-full{display:none}
+@media(max-width:1000px){.vei-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.vei-grid{grid-template-columns:1fr}.vei-card{height:auto;min-height:150px}}
+@media print{.vei-grid{grid-template-columns:1fr 1fr}.vei-card{height:auto;break-inside:avoid;border-color:#bbb}.vei-take{display:none}.vei-full{display:block;white-space:pre-wrap;font-size:11px;line-height:1.4}}
+#pmain:has(.vei-wrap){padding-top:14px;padding-bottom:16px}#pmain:has(.vei-wrap) .sub{display:none}
 `;
 document.head.appendChild(css3);
 
@@ -1041,9 +1052,11 @@ const V = {
   },
   veille() {
     const cs = of("competitor").filter(inProj).sort((a, b) => UI.ws === "recent" ? b.ts - a.ts : (a.data.name || "").localeCompare(b.data.name || "", "fr"));
-    return `${head("eye", "blue", "Veille concurrentielle", `${cs.length} acteurs suivis. Mise à jour en continu par l'agent.`)}
-    <div class="bar noprint"><span style="flex:1"></span>${sortSel("ws", [["name", "Nom"], ["recent", "Mis à jour"]])}</div>
-    ${cs.length ? `<div class="pc wide"><table class="pt"><thead><tr><th>Concurrent</th><th>À retenir</th><th>Tarif</th><th></th></tr></thead><tbody>${paged("vl", cs, c => `<tr data-act="ocomp" data-id="${c.id}" style="cursor:pointer" title="Lire la fiche complète"><td><b>${safeUrl(c.data.url) ? `<a target="_blank" rel="noopener" href="${esc(c.data.url)}" style="text-decoration:none">${esc(c.data.name)} ${I("ext", 12)}</a>` : esc(c.data.name)}</b></td><td><div class="clamp2">${esc(c.data.note || "")}</div></td><td>${c.data.pricing ? `<span class="clamp2 m">${esc(c.data.pricing)}</span>` : '<span class="m">Non renseigné</span>'}</td><td style="white-space:nowrap">${ib("edit", "edit", c.id, "Modifier")}${ib("trash", "rm", c.id, "Supprimer", "no")}</td></tr>`, 8, 4)}</tbody></table></div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}`;
+    const cnt = k => cs.filter(c => veiType(c) === k).length, shown = cs.filter(c => VEI.g === "all" || veiType(c) === VEI.g);
+    const card = c => { const d = c.data, [tl, tc] = VEI_TYPES[veiType(c)], pr = veiPrice(d.pricing), take = veiTake(d.note); return `<div class="vei-card" style="--c:var(--${tc})" data-act="ocomp" data-id="${c.id}" role="button" tabindex="0" aria-label="${esc(d.name)}, ouvrir le détail"><div class="vei-top"><b title="${esc(d.name)}">${esc(d.name)}</b><button type="button" class="ibc vei-go noprint" style="--c:var(--blue)" data-act="ocomp" data-id="${c.id}" data-tip="Voir le détail" aria-label="Voir le détail de ${esc(d.name)}">${I("eye", 16)}</button></div><div class="vei-tags">${tg(tl, tc)}${pr ? `<span title="${esc(d.pricing)}">${tg(pr, "gold", "dollar")}</span>` : tg("Tarif non renseigné", "muted", "dollar")}</div><p class="vei-take">${esc(take)}</p><div class="vei-full">${esc(d.note || "")}${d.pricing ? "\nTarif : " + esc(d.pricing) : ""}</div></div>`; };
+    return `<div class="vei-wrap">${head("eye", "blue", "Veille concurrentielle", `${cs.length} acteurs suivis.`)}
+    ${cs.length ? `<div class="vei-bar noprint">${[["all", "Tous", "violet"], ...Object.entries(VEI_TYPES).map(([k, v]) => [k, v[0], v[1]])].filter(([k]) => k === "all" || cnt(k)).map(([k, l, c]) => `<button type="button" class="cfl${VEI.g === k ? " on" : ""}" style="--c:var(--${c})" data-act="veig" data-v="${k}">${esc(l)}<b>${k === "all" ? cs.length : cnt(k)}</b></button>`).join("")}<span style="flex:1"></span>${sortSel("ws", [["name", "Nom"], ["recent", "Mis à jour"]])}</div>
+    <div class="vei-grid">${paged("vl" + VEI.g, shown, card, 9)}</div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}</div>`;
   },
   treso() {
     const p = PREF(), td = today(), allc = of("cash").filter(inProj), all = allc.filter(c => !c.data.pending), pend = allc.filter(c => c.data.pending).sort((a, b) => String(a.data.date).localeCompare(String(b.data.date))), asc = [...all].sort((a, b) => a.data.date.localeCompare(b.data.date)), mk = td.slice(0, 7);
@@ -1152,6 +1165,19 @@ const MOD = { g: "all", id: null };
 const MOD_PROF = { decideur: ["Décideur hospitalier", "violet"], cadre: ["Cadre de santé", "sky"], institution: ["Institution", "blue"], editeur: ["Industriel ou éditeur", "gold"], pair: ["Accompagnant ou pair", "mint"], transporteur: ["Transporteur", "coral"], autre: ["Autre", "muted"] };
 const modProf = t => { const s = ((t.data.audience || "") + " " + (t.data.title || "")).toLowerCase(); return /transporteur/.test(s) ? "transporteur" : /éditeur|industriel/.test(s) ? "editeur" : /accompagnateur|accompagnant|\bpair\b/.test(s) ? "pair" : /institution/.test(s) ? "institution" : /cadre de santé/.test(s) ? "cadre" : /décideur|dsi|direction de l'innovation/.test(s) ? "decideur" : "autre"; };
 const modWords = b => String(b || "").split(/\n\s*\n/).slice(0, -1).join(" ").split(/\s+/).filter(Boolean).length;
+const VEI = { g: "all" };
+const VEI_TYPES = { direct: ["Concurrent direct", "coral"], partenaire: ["Éditeur ou partenaire possible", "mint"], indirect: ["Indirect", "blue"], classer: ["À classer", "muted"] };
+const veiType = c => { const s = (c.data.note || "") + " " + (c.data.name || ""); return /acquéreur|partenaire potentiel|partenaire plausible|\bERP\b/i.test(s) ? "partenaire" : /concurrent direct|concurrent le plus visible|mêmes établissements|plateforme de coordination des transports/i.test(s) ? "direct" : /peu comparable|peu de recoupement|marketplace|mise en relation|annuaire/i.test(s) ? "indirect" : /côté transporteur|logiciel tout-en-un|dispatch/i.test(s) ? "partenaire" : "classer"; };
+const veiClean = t => String(t || "").replace(/\s*\([^)]*\)/g, "").replace(/https?:\/\/\S+/g, "").replace(/\s+[—–]\s+/g, ", ").replace(/\s+/g, " ").replace(/\s+([,.;:])/g, "$1").trim();
+const veiTake = n => {
+  const note = String(n || ""); let m = note.match(/(?:Lecture(?: pour)? CareWay|Écart avec CareWay)\s*:\s*([^.;]+)/), t;
+  if (m) t = m[1]; else { const first = note.split(/\n\s*\n/)[0].replace(/^(?:Veille du \d\d\/\d\d\/\d{4}\s*\([^)]*\)\s*:|Vérifié le \d\d\/\d\d\/\d{4}\s*:)\s*/, ""); t = first.split(/(?<=[.;])\s+/)[0]; }
+  t = veiClean(t).replace(/[.;:,]+$/, ""); if (!t) return "Non renseigné";
+  t = t[0].toUpperCase() + t.slice(1);
+  if (t.length > 89) { const cut = t.slice(0, 89), k = Math.max(cut.lastIndexOf(", "), cut.lastIndexOf(" : ")); t = k >= 45 ? cut.slice(0, k) : cut.slice(0, cut.lastIndexOf(" ")).replace(/[,\s]+$/, "") + "…"; }
+  return t + (t.endsWith("…") ? "" : ".");
+};
+const veiPrice = p => { let t = veiClean(p).split(/;| \+ |\. /)[0].trim(); if (!t) return ""; if (t.length > 34) t = t.slice(0, 33).replace(/\s+\S*$/, "").replace(/[,\s]+$/, "") + "…"; return t; };
 const STAGES = [["a-contacter", "À contacter", "muted"], ["contacte", "Contacté", "blue"], ["relance", "À relancer", "warn"], ["reponse", "Réponse reçue", "violet"], ["rdv", "Rendez-vous", "violet"], ["pilote", "Pilote", "mint"], ["partenaire", "Partenaire", "mint"], ["perdu", "Perdu", "bad"]];
 const stageIdx = c => STAGES.findIndex(x => x[0] === c.data.stage);
 const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
@@ -1564,6 +1590,7 @@ pv.addEventListener("click", e => {
   else if (a === "setp") { setPref(b.dataset.k, b.dataset.v); return; }
   else if (a === "agp") { saveAgent({ [b.dataset.k]: b.dataset.v }); toast("Enregistré"); }
   else if (a === "ctg") CT.g = b.dataset.v;
+  else if (a === "veig") VEI.g = b.dataset.v;
   else if (a === "modg") { MOD.g = b.dataset.v; MOD.id = null; }
   else if (a === "modsel") MOD.id = id;
   else if (a === "modguide") { openGuide(id); return; }
