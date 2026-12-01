@@ -997,10 +997,10 @@ const V = {
   pros() {
     const every = of("mail").filter(inProj), nRep = every.filter(m => mailRep(m) && m.data.status === "draft").length, nPro = every.filter(m => !mailRep(m) && m.data.status === "draft").length, all = every.filter(m => MAIL_TYPE === "rep" ? mailRep(m) : !mailRep(m)), cnt = s => all.filter(m => m.data.status === s).length;
     const shown = all.filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).sort((a, b) => UI.ms === "org" ? (a.data.org || "").localeCompare(b.data.org || "", "fr") : UI.ms === "name" ? (a.data.name || "").localeCompare(b.data.name || "", "fr") : UI.ms === "subject" ? (a.data.subject || "").localeCompare(b.data.subject || "", "fr") : b.ts - a.ts);
-    return `${head("mail", "gold", "Mails à valider", "Les mails préparés par l'agent. Rien ne part sans votre validation.")}
+    return `${head("mail", "gold", "Mails à valider", `${nPro + nRep} mail${nPro + nRep > 1 ? "s" : ""} à valider : ${nPro} de prospection et ${nRep} réponse${nRep > 1 ? "s" : ""}. Rien ne part sans votre validation.`)}
     <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button></div>
     <div class="tiles">${["draft", "approved", "sent", "rejected"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${MS[s][0]}</span></button>`).join("")}</div>
-    <div class="bar noprint"><button class="pb${MAIL_FILTER === "all" ? " pri" : ""}" data-act="mfilter" data-v="all">Tous (${all.length})</button><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
+    <div class="bar noprint"><span class="m">${esc(MS[MAIL_FILTER]?.[0] || "Tous")} : ${shown.length} sur ${all.length}</span><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
     <button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
     ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th style="width:30px"></th><th>Destinataire</th><th>Objet</th><th>Statut</th><th></th></tr></thead><tbody>${paged("ml", shown, m => `<tr data-act="omail" data-id="${m.id}" style="cursor:pointer" title="Ouvrir le mail"><td><input type="checkbox" data-act="msel1" data-id="${m.id}"${MAIL_SEL.has(m.id) ? " checked" : ""} aria-label="Sélectionner"></td><td><b>${esc(m.data.name || m.data.to)}</b><div class="m">${m.data.org ? tg(m.data.org, hue(m.data.org), "brief") + " " : ""}${esc(m.data.to || "")}</div></td><td>${esc(m.data.subject)}${(m.data.attachments || []).length ? " " + tg((m.data.attachments.length) + " pièce" + (m.data.attachments.length > 1 ? "s" : "") + " jointe" + (m.data.attachments.length > 1 ? "s" : ""), "violet", "doc") : ""}</td><td>${mailIssues(m.data).length ? tg("à corriger", "warn", "alert") + " " : ""}${tg(MS[m.data.status]?.[0] || m.data.status, MS[m.data.status]?.[1] || "muted", MS[m.data.status]?.[2])}</td><td style="white-space:nowrap;text-align:right">${ib("edit", "medit", m.id, "Lire ou modifier")}${m.data.status !== "approved" && m.data.status !== "sent" ? ib("check", "mset", m.id, "Valider", "ok", 'data-v="approved"') : ""}${m.data.status !== "rejected" && m.data.status !== "sent" ? ib("x", "mset", m.id, "Refuser", "no", 'data-v="rejected"') : ""}</td></tr>`, 10, 5)}</tbody></table></div>` : '<div class="empty">Aucun mail dans cette liste.</div>'}
     <p class="m noprint">${I("lock", 13)} Cliquez sur une ligne pour lire le mail. Un mail validé est envoyé automatiquement par l'agent au prochain passage horaire.</p>`;
@@ -1230,7 +1230,7 @@ function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") 
 function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
-  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div>
+  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--blue);margin-left:auto" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>
   <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>`).join("")}</div></div>
   ${cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`;
 }
@@ -1609,6 +1609,7 @@ pv.addEventListener("click", e => {
   else if (a === "ocomp") { openComp(id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
   else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec,#pmain .syn details").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
+  else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
   else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
@@ -1634,7 +1635,7 @@ pv.addEventListener("click", e => {
   else if (a === "fiche") { openFiche(id); return; }
   else if (a === "fab") { openEditor(b.dataset.k, null, b.dataset.d); return; }
   else if (a === "tfset") { UI.tf = b.dataset.v; goSec("today"); }
-  else if (a === "mfilter") MAIL_FILTER = b.dataset.v;
+  else if (a === "mfilter") MAIL_FILTER = MAIL_FILTER === b.dataset.v ? "all" : b.dataset.v;
   else if (a === "mtype") { MAIL_TYPE = b.dataset.v; MAIL_SEL = new Set(); }
   else if (a === "msel") { const ids = of("mail").filter(inProj).filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).map(m => m.id); MAIL_SEL = MAIL_SEL.size === ids.length ? new Set() : new Set(ids); }
   else if (a === "msel1") { b.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); }
@@ -1703,7 +1704,17 @@ pv.addEventListener("change", e => {
   else if (d.act === "cashimport") { const f = t.files[0]; if (!f) return; f.text().then(x => { const r = parseCash(x); if (!r.rows.length) { toast("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } ask(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?", () => { r.rows.forEach(y => put("cash", { ...y, project: curProj() })); render(true); }, "Importer"); }); }
 });
 pv.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList?.contains("ctr")) openFiche(e.target.dataset.id); });
+let REFRESHING = false;
+async function doRefresh() {
+  if (REFRESHING) return; REFRESHING = true; toast("Actualisation…");
+  try { if (CFG.sb && SESSION) await sbPull(); } catch (e) { syncMsg = String(e.message || e); }
+  REFRESHING = false; LASTSIG = ""; render(true); toast("À jour");
+}
 document.addEventListener("keydown", e => {
+  if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey && !pv.hidden) {
+    const t = e.target, tag = (t && t.tagName || "").toLowerCase();
+    if (!(tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) && !document.querySelector(".pmodal")) { e.preventDefault(); doRefresh(); return; }
+  }
   if (e.key !== "n" && e.key !== "N") return; if (e.ctrlKey || e.metaKey || e.altKey || pv.hidden) return;
   const t = e.target, tag = (t && t.tagName || "").toLowerCase(); if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
   if (document.querySelector(".pmodal")) return;
