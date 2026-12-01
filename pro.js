@@ -128,7 +128,7 @@ const ICONS = {
   chevl: '<polyline points="15 18 9 12 15 6"/>', chevr: '<polyline points="9 18 15 12 9 6"/>',
 };
 const I = (n, s = 18) => `<svg class="pi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
-const tg = (txt, c = "muted", ic = "") => `<span class="tg" style="--c:var(--${c})">${ic ? I(ic, 12) : ""}${esc(txt)}</span>`;
+const tg = (txt, c = "muted", ic = "") => `<span class="tg" style="--c:var(--${c})">${ic ? I(ic, 12) : ""}<span class="tl">${esc(txt)}</span></span>`;
 const ib = (ic, act, id, title, cls = "", extra = "") => `<button type="button" class="ib ${cls}" data-act="${act}"${id ? ` data-id="${id}"` : ""} ${extra} title="${esc(title)}" aria-label="${esc(title)}">${I(ic, 16)}</button>`;
 const eur = n => (+n || 0).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 const nrm = v => String(v || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -196,7 +196,7 @@ const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue",
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; return c.data.source === "mail" ? "mail" : "manuel"; };
 const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "mint", "check"], drafted: ["dans Gmail", "violet", "mail"], sent: ["envoyé", "blue", "send"], rejected: ["refusé", "bad", "x"] };
 const GM = "https://mail.google.com/mail/?authuser=carewaypro@gmail.com#all/";
-const srcChip = x => !x ? "" : x.url && /^https:\/\/(www\.)?google\.com\/calendar\//.test(x.url) ? `<a class="tg src" href="${esc(x.url)}" target="_blank" rel="noopener" title="Ouvrir l'événement dans Google Agenda">${I("calendar", 12)}${esc(x.label || "Google Agenda")}</a>` : x.id ? `<a class="tg src" href="${GM}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}${esc(x.label || "mail d'origine")}</a>` : "";
+const srcChip = x => !x ? "" : x.url && /^https:\/\/(www\.)?google\.com\/calendar\//.test(x.url) ? `<a class="tg src" href="${esc(x.url)}" target="_blank" rel="noopener" title="Ouvrir l'événement dans Google Agenda">${I("calendar", 12)}<span class="tl">${esc(x.label || "Google Agenda")}</span></a>` : x.id ? `<a class="tg src" href="${GM}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}<span class="tl">${esc(x.label || "mail d'origine")}</span></a>` : "";
 const PRIO = { high: ["Haute", "bad"], normal: ["Normale", "muted"], low: ["Basse", "blue"] };
 
 // ---------- styles ----------
@@ -412,7 +412,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .prow{display:grid;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1.7fr) 168px auto;gap:14px;align-items:center;padding:12px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}.prow:last-child{border-bottom:0}.prow .pm,.prow .pd{display:grid;gap:2px;min-width:0}.prow .pm b{cursor:pointer}.prow .pm b:hover{color:var(--violet)}.prow .pst{border-radius:99px;font-weight:700;padding:7px 12px;border:1.5px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}.prow .pa{display:flex;gap:6px;align-items:center;justify-content:flex-end}
 @media(max-width:900px){.prow{grid-template-columns:44px minmax(0,1fr);gap:8px 12px}.prow .pd,.prow .pst,.prow .pa{grid-column:2/-1;justify-content:flex-start}}
 .pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.more{text-align:center;padding:8px 0}.pcol{background:var(--bg2);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start}.pcol h4{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.pcard{background:var(--solid);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:10px;display:grid;gap:6px}
-.tg.src{max-width:min(300px,100%);text-decoration:none;cursor:pointer}.tg.src:hover{border-color:var(--violet)}.tg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg .tl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tg .pi{flex:none}.tg.src{max-width:min(300px,100%);text-decoration:none;cursor:pointer}.tg.src:hover{border-color:var(--violet)}.tg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pmain .cal-wrap>*,#pmain .twocol>*,#pmain .pc,#pmain .tile,#pmain .row .t{min-width:0}
 #pmain .bar{flex-wrap:wrap}
 #pmain .rep,#pmain .rep>*{min-width:0;max-width:100%}
@@ -1364,7 +1364,7 @@ function openPost(id) {
   const d = items.find(i => i.id === id); if (!d) return; const x = d.data, ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] }, st = ST[x.status || "brouillon"] || ST.brouillon;
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Publication"><header><span class="av2 big">${I("chat", 22)}</span><div class="fh"><h3>${esc(x.title || "Publication")}</h3><div class="tags">${tg(x.channel || "LinkedIn", "violet", "chat")}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div></div><div class="fx noprint">${ib("x", "t-close", "", "Fermer")}</div></header>
-  <div style="padding:6px 22px 8px"><p class="post" style="white-space:pre-wrap;line-height:1.55">${esc(x.text || "")}</p>${x.visual ? `<p class="m"><b>Visuel suggéré :</b> ${esc(x.visual)}</p>` : ""}${(x.sources || []).length ? `<div class="tags">${x.sources.map(z => z.url ? `<a class="tg src" href="${esc(z.url)}" target="_blank" rel="noopener">${I("link", 12)}${esc(z.label || z.url)}</a>` : tg(z.label || "source", "muted", "link")).join("")}</div>` : '<p class="m">Aucune source citée : à vérifier avant publication.</p>'}</div>
+  <div style="padding:6px 22px 8px"><p class="post" style="white-space:pre-wrap;line-height:1.55">${esc(x.text || "")}</p>${x.visual ? `<p class="m"><b>Visuel suggéré :</b> ${esc(x.visual)}</p>` : ""}${(x.sources || []).length ? `<div class="tags">${x.sources.map(z => z.url ? `<a class="tg src" href="${esc(z.url)}" target="_blank" rel="noopener">${I("link", 12)}<span class="tl">${esc(z.label || z.url)}</span></a>` : tg(z.label || "source", "muted", "link")).join("")}</div>` : '<p class="m">Aucune source citée : à vérifier avant publication.</p>'}</div>
   <div class="bar noprint" style="padding:8px 22px 20px"><button class="pb pri" data-f="copy">${I("copy", 15)}Copier le texte</button>${x.status === "publie" ? "" : `<button class="pb ok" data-f="stat">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}<button class="pb" data-f="close">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
