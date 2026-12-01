@@ -396,6 +396,10 @@ css3.textContent = `
 .agn{display:grid;flex:1;min-width:0}.agn .m{font-size:12px}.agh{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}.agh div{display:grid}
 .face{flex:none;border-radius:50%}.agq{margin:8px 0 0;gap:6px}.agq .pb{font-weight:500}
 @media(max-width:760px){.agw{grid-template-columns:1fr}.agl{display:flex;overflow-x:auto;gap:8px}.agi{min-width:190px}}
+#pmain>*{max-width:1180px;margin-left:auto;margin-right:auto}
+#pmain .twocol{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#pmain .twocol>*{min-width:0}#pmain .twocol>div[style*="grid"]{align-content:stretch!important}#pmain .twocol>div>.pc{height:100%}
+#pmain .hzg{align-items:stretch}.step{padding:12px 0}
+@media(max-width:900px){#pmain .twocol{grid-template-columns:minmax(0,1fr)}}
 .snz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.snz .pb{flex-direction:column;align-items:flex-start;gap:2px}.hzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:16px}
 .hzc{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--c) 5%,var(--bg))}.hzc h3{margin:0 0 2px;font:700 14px var(--body);display:flex;justify-content:space-between;color:var(--c)}
 .hzr{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line)}.hzr .m{grid-column:2}.hzr b{cursor:pointer;font-size:13px}.hzi{color:var(--c);display:inline-flex}
@@ -707,12 +711,12 @@ const V = {
     const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" style="--c:var(--${x.c})"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="pb pri noprint" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`}>${x.l}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
     ${plan}
-    <p class="m" style="margin:0 0 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a></p>
-    <details class="noprint" style="margin-bottom:14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
+    <p class="m" style="margin:0 auto 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a></p>
+    <details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
     <div class="cal-wrap twocol"><div class="pc"><h3>${I("checkc", 16)}Mes tâches</h3>
       <form class="bar noprint" data-form="qtask" style="margin:0"><input name="title" placeholder="Nouvelle tâche…" required style="flex:1;min-width:160px"><input name="due" type="date" aria-label="Échéance"><button class="pb pri">${I("plus", 15)}Ajouter</button></form>
       <div class="bar noprint" style="margin:0;justify-content:space-between"><div class="bar" style="margin:0">${fl.map(([k, l, n]) => `<button class="pb sm${UI.tf === k ? " pri" : ""}" data-act="tfset" data-v="${k}">${l} ${n}</button>`).join("")}</div>${sortSel("ts", [["due", "Échéance"], ["prio", "Priorité"], ["recent", "Récentes"], ["title", "Titre"]])}</div>
-      ${list.length ? paged("tk", list, taskRow, 6) : '<div class="empty">Rien dans cette liste.</div>'}</div>
+      ${list.length ? paged("tk", list, taskRow, 5) : '<div class="empty">Rien dans cette liste.</div>'}</div>
     <div style="display:grid;gap:14px;align-content:start"><div class="pc"><h3>${I("calendar", 16)}Prochains rendez-vous</h3>${evs.slice(0, 3).map(e => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(e.data.title)}</b><div class="tags">${tg(fmtD(e.data.start) + (evT(e.data.start) ? " · " + evT(e.data.start) : ""), urg(e.data.start), "clock")}</div></div>${safeUrl(e.data.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(e.data.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}</div>`).join("") || '<div class="m">Rien de prévu.</div>'}</div>
 </div></div>`;
   },
