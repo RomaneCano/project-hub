@@ -165,7 +165,8 @@ const curProj = () => { const p = projects(); return p.some(x => x.id === CFG.pr
 const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const HIST = [];
 let LASTSIG = "";
-let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft";
+let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", MAIL_TYPE = "pro";
+const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo;
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
 const UI = { ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
@@ -982,9 +983,10 @@ const V = {
     ${groups.length ? (UI.ds === "date" ? groups.map(g => `<div class="pc" style="margin-bottom:14px"><h3 style="color:var(--${g.b[1]})">${I(g.b[2], 16)}${g.b[0]} (${g.l.length})</h3>${paged("dl" + g.b[0], g.l, row, 3)}</div>`).join("") : `<div class="pc">${paged("dl", all, row, 8)}</div>`) : '<div class="empty">Aucune échéance. Utilisez le bouton + pour en ajouter.</div>'}`;
   },
   pros() {
-    const all = of("mail").filter(inProj), cnt = s => all.filter(m => m.data.status === s).length;
+    const every = of("mail").filter(inProj), nRep = every.filter(m => mailRep(m) && m.data.status === "draft").length, nPro = every.filter(m => !mailRep(m) && m.data.status === "draft").length, all = every.filter(m => MAIL_TYPE === "rep" ? mailRep(m) : !mailRep(m)), cnt = s => all.filter(m => m.data.status === s).length;
     const shown = all.filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).sort((a, b) => UI.ms === "org" ? (a.data.org || "").localeCompare(b.data.org || "", "fr") : UI.ms === "name" ? (a.data.name || "").localeCompare(b.data.name || "", "fr") : UI.ms === "subject" ? (a.data.subject || "").localeCompare(b.data.subject || "", "fr") : b.ts - a.ts);
-    return `${head("mail", "gold", "Prospection", "Les mails préparés par l'agent. Rien ne part sans votre validation.")}
+    return `${head("mail", "gold", "Mails à valider", "Les mails préparés par l'agent. Rien ne part sans votre validation.")}
+    <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button></div>
     <div class="tiles">${["draft", "approved", "sent", "rejected"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${MS[s][0]}</span></button>`).join("")}</div>
     <div class="bar noprint"><button class="pb${MAIL_FILTER === "all" ? " pri" : ""}" data-act="mfilter" data-v="all">Tous (${all.length})</button><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
     <button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
@@ -1198,7 +1200,7 @@ const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
 const isLate = c => ["contacte", "relance"].includes(c.data.stage) && lateDays(c) !== null && lateDays(c) >= 7 && lateDays(c) <= 90;
 const TABS = [
   { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"]] },
-  { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Prospection"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
+  { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Mails à valider"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
   { id: "fin", label: "Finance", icon: "dollar", subs: [["treso", "Trésorerie"]] },
@@ -1588,6 +1590,7 @@ pv.addEventListener("click", e => {
   else if (a === "fab") { openEditor(b.dataset.k, null, b.dataset.d); return; }
   else if (a === "tfset") { UI.tf = b.dataset.v; goSec("today"); }
   else if (a === "mfilter") MAIL_FILTER = b.dataset.v;
+  else if (a === "mtype") { MAIL_TYPE = b.dataset.v; MAIL_SEL = new Set(); }
   else if (a === "msel") { const ids = of("mail").filter(inProj).filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).map(m => m.id); MAIL_SEL = MAIL_SEL.size === ids.length ? new Set() : new Set(ids); }
   else if (a === "msel1") { b.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); }
   else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(noTo)) { toast("Certains mails n'ont pas d'adresse : ajoutez-la avant de valider."); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
