@@ -984,10 +984,10 @@ const V = {
   },
   dead() {
     const td = today(), tasks = UI.dt ? of("task").filter(inProj).filter(t => t.data.due && !t.data.done) : [];
-    const all = [...of("deadline").filter(inProj).map(d => ({ id: d.id, k: "dl", label: d.data.label, date: d.data.date, notes: d.data.notes, src: d.data.src })), ...tasks.map(t => ({ id: t.id, k: "tk", label: t.data.title, date: t.data.due, notes: t.data.notes, src: t.data.src }))];
+    const all = [...of("deadline").filter(inProj).filter(d => !d.data.done).map(d => ({ id: d.id, k: "dl", label: d.data.label, date: d.data.date, notes: d.data.notes, src: d.data.src })), ...tasks.map(t => ({ id: t.id, k: "tk", label: t.data.title, date: t.data.due, notes: t.data.notes, src: t.data.src }))];
     all.sort((a, b) => UI.ds === "date-desc" ? b.date.localeCompare(a.date) : UI.ds === "type" ? a.k.localeCompare(b.k) || a.date.localeCompare(b.date) : a.date.localeCompare(b.date));
     const bucket = x => { const n = dd(x.date); return n < 0 ? 0 : n <= 7 ? 1 : n <= 31 ? 2 : 3; }, B = [["En retard", "bad", "alert"], ["Cette semaine", "warn", "bolt"], ["Ce mois-ci", "gold", "calendar"], ["Plus tard", "blue", "clock"]];
-    const row = x => `<div class="row">${jBadge(x.date)}<div class="t"><b>${esc(x.label)}</b><div class="tags">${tg(fmtD(x.date), "muted", "calendar")}${tg(rel(x.date), urg(x.date))}${tg(KL[x.k], KC[x.k])}${srcChip(x.src)}</div>${x.notes ? `<span class="m">${esc(x.notes)}</span>` : ""}</div>${ib("edit", "edit", x.id, "Modifier")}${ib("trash", "rm", x.id, "Supprimer", "no")}</div>`;
+    const row = x => `<div class="row" data-act="${x.k === "tk" ? "otask" : "odl"}" data-id="${x.id}" style="cursor:pointer" title="Ouvrir le détail"><span data-act="${x.k === "tk" ? "otask" : "odl"}" data-id="${x.id}" style="display:contents">${jBadge(x.date)}</span><div class="t"><b>${esc(x.label)}</b><div class="tags">${tg(fmtD(x.date), "muted", "calendar")}${tg(rel(x.date), urg(x.date))}${tg(KL[x.k], KC[x.k])}${srcChip(x.src)}</div>${x.notes ? `<span class="m">${esc(x.notes)}</span>` : ""}</div>${ib("edit", "edit", x.id, "Modifier")}${ib("trash", "rm", x.id, "Supprimer", "no")}</div>`;
     const groups = B.map((b, i) => ({ b, l: all.filter(x => bucket(x) === i) })).filter(g => g.l.length);
     return `${head("flag", "coral", "Échéances", "Dates à ne pas manquer, avec le compte à rebours.")}
     <div class="tiles">${B.map((b, i) => `<div class="tile" style="--c:var(--${b[1]});cursor:default"><span class="ti">${I(b[2], 18)}</span><b>${all.filter(x => bucket(x) === i).length}</b><span>${b[0]}</span></div>`).join("")}</div>
@@ -1442,6 +1442,26 @@ function decideTask(id, label, other) {
   put("msg", { role: "user", text: "Décision prise (tâche id " + id + ") : " + t.data.title + ". Mon choix : « " + label + " »" + (other ? " (réponse libre, à reprendre telle quelle)" : "") + ". Rédige maintenant le brouillon de mail de réponse avec ce choix, dans le style propre à cet interlocuteur, sans rien inventer de plus que ce choix et le contenu du mail reçu. Enregistre-le comme brouillon à valider (jamais envoyé), puis mets la tâche à jour avec agentStatus:'done' et agentNote:'brouillon prêt'.", status: "pending", taskId: id, urgent: true, agent: "lia", project: t.data.project });
   toast("Choix enregistré : l'agent rédige le brouillon"); render(true);
 }
+function openDeadline(id) {
+  const t = items.find(i => i.id === id); if (!t) return; const d = t.data, n = dd(d.date);
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="--c:var(--${urg(d.date)});max-width:680px" role="dialog" aria-label="Échéance">
+  <header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${esc(d.label)}</h3><div class="tags">${tg(fmtD(d.date), "muted", "calendar")}${tg(rel(d.date), urg(d.date))}${d.done ? tg("faite ou dépassée", "mint", "check") : ""}</div></div><div class="fx noprint">${ib("edit", "d-edit", id, "Modifier")}${ib("x", "d-close", id, "Fermer")}</div></header>
+  <div class="fgrid"><section class="wide"><h4>${I("doc", 14)}Détail</h4><p>${esc(d.notes || "Aucune précision.")}</p></section>
+  ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${GM}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}</div>
+  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}C'est fait ou dépassé</button>`}<button class="pb no" data-f="del">${I("trash", 15)}Supprimer</button></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => {
+    if (e.target === w) return close();
+    const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
+    if (a === "d-close") close(); else if (a === "d-edit") { close(); openEditor(null, id); }
+    else if (f === "done") { put("deadline", { done: true }, id); close(); render(true); toast("Échéance retirée de la liste"); }
+    else if (f === "reopen") { put("deadline", { done: false }, id); close(); render(true); }
+    else if (f === "del") { close(); ask("Supprimer cette échéance ?", () => del(id)); }
+  };
+}
 function taskLinks(t) {
   const txt = nrm([t.data.title, t.data.notes].join(" ")), out = [], seen = new Set();
   const add = i => { const k = i.kind + ":" + nrm(i.data.name || i.data.title || i.data.label || i.data.subject); if (!seen.has(k)) { seen.add(k); out.push(i); } };
@@ -1617,6 +1637,7 @@ pv.addEventListener("click", e => {
   else if (a === "relancer") { const c = items.find(i => i.id === id), d = c.data; const it = put("msg", { role: "user", text: "Prépare une relance courte pour " + fullName(d) + (d.org ? " (" + d.org + ")" : "") + ", sans nouvelle depuis " + lateDays(c) + " jours. Dernier échange : " + (d.lastAction || "non renseigné") + ". Utilise mon style, propose un créneau précis, crée un brouillon à valider.", status: "pending", project: d.project }); put("contact", { stage: "relance" }, id); toast("Relance demandée à l'agent"); render(true); askNow(it); return; }
   else if (a === "delegate") { delegateTask(id); return; }
   else if (a === "otask") { openTask(id); return; }
+  else if (a === "odl") { openDeadline(id); return; }
   else if (a === "agsel") { UI.ag = b.dataset.v; PG.chat = 0; render(true); return; }
   else if (a === "drop") { dropTask(id); return; }
   else if (a === "sfset") { (UI.sf = UI.sf || { cat: "all", dur: "all", intent: "all" })[b.dataset.k] = b.dataset.v; render(true); return; }
