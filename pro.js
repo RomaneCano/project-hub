@@ -161,6 +161,7 @@ const projects = () => { const a = allProjects(), p = a.filter(x => PRO_NAMES.so
 const curProj = () => { const p = projects(); return p.some(x => x.id === CFG.project) ? CFG.project : p[0].id; };
 const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const HIST = [];
+let LASTSIG = "";
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft";
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
@@ -452,6 +453,7 @@ css3.textContent = `
 .infod{display:inline-block}.infod[open]{display:block;flex-basis:100%}.infod summary::-webkit-details-marker{display:none}.infod p{margin:8px 0 0;max-width:520px}.syn-dummy{}
 .agw{height:calc(100dvh - 330px);min-height:420px;max-height:760px;align-items:stretch}.agw .agl{overflow-y:auto;align-content:start;padding-right:4px}.agw .agt{display:flex!important;flex-direction:column;min-height:0;height:100%;gap:8px}.agw .agt .chat{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto}.agw .agt .agh,.agw .agt .agq,.agw .agt form{flex:none}
 @media(max-width:760px){.agw{height:calc(100dvh - 420px);min-height:300px}.agw .agq{display:none}.agw .agl{overflow-x:auto;overflow-y:hidden;max-height:none}}
+#pmain{scrollbar-gutter:stable}
 .snz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.snz .pb{flex-direction:column;align-items:flex-start;gap:2px}.hzn{margin-bottom:16px}.tipw:hover::after,.tipw:focus-visible::after{white-space:normal;width:260px;left:auto;right:0;transform:none;font-weight:500;line-height:1.4}.hzt3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
 .hzt{display:grid;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;background:var(--solid);cursor:pointer;color:var(--fg);font:inherit}.hzt b{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hzt .m{font-weight:700;color:var(--c)}.hzt .hzi{color:var(--c)}
 .hzr b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1151,12 +1153,15 @@ function nav() {
   <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>`).join("")}</div></div>
   ${cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`;
 }
-function render(keepScroll) {
+function render(keepScroll, bg) {
   if (pv.hidden) return;
+  if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
+  const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()), ch0 = $("#chat"), nearEnd = !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
   pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain"><div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
   if (keepScroll) $("#pmain").scrollTop = sc;
-  const ch = $("#chat"); if (ch) ch.scrollTop = ch.scrollHeight;
+  pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
+  const ch = $("#chat"); if (ch) ch.scrollTop = nearEnd ? ch.scrollHeight : chTop;
 }
 
 // ---------- fenêtre d'ajout et de modification ----------
@@ -1553,6 +1558,6 @@ window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = ctList(); } });
 
 // synchro périodique + ouverture directe
-if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true)).catch(() => {}); }, 60000); }
+if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); }
 showView("pro");
 })();
