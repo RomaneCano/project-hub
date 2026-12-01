@@ -1542,6 +1542,12 @@ pv.addEventListener("change", e => {
   else if (d.act === "cashimport") { const f = t.files[0]; if (!f) return; f.text().then(x => { const r = parseCash(x); if (!r.rows.length) { toast("Aucune ligne reconnue. Colonnes attendues : date, libellé, montant (ou entrée / sortie), catégorie."); return; } ask(r.rows.length + " mouvement(s) à importer" + (r.skipped ? " (" + r.skipped + " ligne(s) ignorée(s))" : "") + ". Continuer ?", () => { r.rows.forEach(y => put("cash", { ...y, project: curProj() })); render(true); }, "Importer"); }); }
 });
 pv.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList?.contains("ctr")) openFiche(e.target.dataset.id); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "n" && e.key !== "N") return; if (e.ctrlKey || e.metaKey || e.altKey || pv.hidden) return;
+  const t = e.target, tag = (t && t.tagName || "").toLowerCase(); if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+  if (document.querySelector(".pmodal")) return;
+  const f = document.querySelector("#pv .fab"); if (f) { e.preventDefault(); f.click(); }
+});
 window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); document.querySelectorAll("#pmain details").forEach(x => { x.open = true; }); } });
 window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render(true); } });
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = ctList(); } });
