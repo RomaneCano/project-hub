@@ -104,6 +104,7 @@ const ICONS = {
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
   chevl: '<polyline points="15 18 9 12 15 6"/>', chevr: '<polyline points="9 18 15 12 9 6"/>',
 };
 const I = (n, s = 18) => `<svg class="pi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -476,6 +477,21 @@ css3.textContent = `
 .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}.kv span{color:var(--muted);font-size:12px}.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 @media(max-width:760px){.ctr{grid-template-columns:40px 1fr auto}.ctr .org,.ctr .tg-col{grid-column:2/-1}.fgrid{grid-template-columns:1fr}}
 @media print{body.pm #app{display:none!important}body.pm .pmodal{position:static;background:none;display:block;padding:0;backdrop-filter:none}body.pm .fiche{box-shadow:none;border:1px solid #888;max-height:none;overflow:visible;background:#fff;color:#000}.noprint{display:none!important}}
+.mod-wrap .ph{margin-bottom:10px}.mod-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.mod-bar .mod-i{margin-left:auto;width:34px;height:34px}
+.mod-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;height:calc(100dvh - 292px);min-height:360px}
+.mod-list{display:grid;gap:5px;align-content:start;overflow:auto;padding:2px 4px 2px 2px}
+.mod-row{--c:var(--muted);display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;padding:4px 10px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--solid);cursor:pointer}
+.mod-row:hover{background:color-mix(in srgb,var(--c) 7%,var(--solid))}.mod-row.on{background:color-mix(in srgb,var(--c) 14%,var(--solid));border-color:var(--c)}.mod-row:focus-visible{outline:2px solid var(--c);outline-offset:1px}
+.mod-pill{font:700 11px var(--body);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:99px;padding:3px 8px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod-tx{display:grid;min-width:0}.mod-tx b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mod-tx span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mod-prev{--c:var(--violet);display:flex;flex-direction:column;gap:10px;min-height:0;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;background:var(--solid);padding:14px 16px}
+.mod-ph h3{margin:8px 0 4px;font:700 16px var(--body);color:var(--c);text-transform:none;letter-spacing:0}.mod-obj{margin:0;font-size:13px;color:var(--muted)}
+.mod-body{flex:1;min-height:0;max-height:none;overflow:auto}.mod-notes{font-size:12.5px;color:var(--muted)}.mod-notes summary{cursor:pointer;font-weight:700}.mod-notes p{margin:6px 0 0;line-height:1.45}
+.mod-act{display:flex;gap:10px}.mod-print{display:none}
+@media(max-width:900px){.mod-grid{grid-template-columns:1fr;height:auto}.mod-list{max-height:300px}.mod-body{max-height:340px}.mod-row{grid-template-columns:112px minmax(0,1fr)}}
+@media(max-width:560px){.mod-row{grid-template-columns:1fr;gap:3px}.mod-pill{justify-self:start;padding:2px 10px}}
+@media print{.mod-print{display:block}.mod-pr{break-inside:avoid;margin-bottom:12px}.mod-body{max-height:none;overflow:visible}}
+#pmain:has(.mod-wrap){padding-top:14px;padding-bottom:16px}#pmain:has(.mod-wrap) .sub{display:none}
 `;
 document.head.appendChild(css3);
 
@@ -1013,11 +1029,15 @@ const V = {
     return html;
   },
   models() {
-    const tpl = of("doc").filter(d => d.data.type === "modele-mail"), guide = of("doc").find(d => d.data.type === "guide-mail");
-    const AC = { institution: "blue", décideur: "violet", partenaire: "mint", "partenaire de terrain": "mint", "éditeur, industriel": "gold", tous: "muted", accompagnateur: "mint", transporteur: "coral" };
-    return `${head("mail", "gold", "Modèles de mails", "Vos mails réels, adaptés à chaque interlocuteur. Un clic crée un brouillon à valider dans Prospection.")}
-    ${guide ? `<details class="pc wide" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:center">${I("doc", 17)}Guide de style et règles d'adaptation</summary><div style="white-space:pre-wrap;margin-top:12px;line-height:1.55">${esc(guide.data.body)}</div></details>` : ""}
-    ${tpl.length ? `<div class="pcards" style="grid-template-columns:repeat(auto-fill,minmax(420px,1fr))">${tpl.sort((a, b) => (/^pilote/i.test(b.data.title || "") - /^pilote/i.test(a.data.title || "")) || (a.data.title || "").localeCompare(b.data.title || "", "fr")).map(t => `<div class="pc"><h3 style="color:var(--${AC[t.data.audience] || "violet"})">${I("mail", 15)}${esc(t.data.title)}</h3><div class="tags">${tg(t.data.audience, AC[t.data.audience] || "muted", "user")}</div><div class="m"><b>Objet :</b> ${esc(t.data.subject)}</div><details class="tpl"><summary>Lire le modèle</summary><div class="tplbody">${esc(t.data.body).replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`)}</div>${t.data.notes ? `<div class="m">${esc(t.data.notes)}</div>` : ""}</details><div class="noprint"><button class="pb pri" data-act="usetpl" data-id="${t.id}">${I("edit", 15)}Utiliser ce modèle</button> ${ib("copy", "copy", t.id, "Copier le texte")}</div></div>`).join("")}</div>` : '<div class="empty">Aucun modèle. Ils se synchronisent depuis la base.</div>'}`;
+    const tpl = of("doc").filter(d => d.data.type === "modele-mail").sort((a, b) => (/^pilote/i.test(b.data.title || "") - /^pilote/i.test(a.data.title || "")) || (a.data.title || "").localeCompare(b.data.title || "", "fr")), guide = of("doc").find(d => d.data.type === "guide-mail");
+    const cnt = k => tpl.filter(t => modProf(t) === k).length, shown = tpl.filter(t => MOD.g === "all" || modProf(t) === MOD.g), cur = shown.find(t => t.id === MOD.id) || shown[0];
+    const mark = s => esc(s || "").replace(/\[[^\]]+\]/g, m => `<mark>${m}</mark>`);
+    const row = t => { const [pl, pc] = MOD_PROF[modProf(t)]; return `<div class="mod-row${cur && cur.id === t.id ? " on" : ""}" style="--c:var(--${pc})" data-act="modsel" data-id="${t.id}" role="button" tabindex="0" aria-label="${esc(t.data.title)}"><span class="mod-pill">${esc(pl)}</span><span class="mod-tx"><b>${esc(t.data.title)}</b><span>${esc(t.data.subject || "")}</span></span></div>`; };
+    const full = t => { const [pl, pc] = MOD_PROF[modProf(t)]; return `<div class="mod-prev" style="--c:var(--${pc})"><div class="mod-ph"><div class="tags">${tg(pl, pc, "user")}${tg(modWords(t.data.body) + " mots", "muted")}</div><h3>${esc(t.data.title)}</h3><p class="mod-obj"><b>Objet :</b> ${esc(t.data.subject || "")}</p></div><div class="tplbody mod-body">${mark(t.data.body)}</div>${t.data.notes ? `<details class="mod-notes"><summary>Pour qui et quand</summary><p>${esc(t.data.notes)}</p></details>` : ""}<div class="mod-act noprint"><button type="button" class="ibc" style="--c:var(--blue)" data-act="usetpl" data-id="${t.id}" data-tip="Utiliser ce modèle" aria-label="Utiliser ce modèle">${I("edit", 17)}</button><button type="button" class="ibc" style="--c:var(--mint)" data-act="copy" data-id="${t.id}" data-tip="Copier le texte" aria-label="Copier le texte">${I("copy", 17)}</button></div></div>`; };
+    return `<div class="mod-wrap">${head("mail", "gold", "Modèles de mails", "Un clic sur un modèle l'affiche en entier.")}
+    ${tpl.length ? `<div class="mod-bar noprint">${[["all", "Tous", "violet"], ...Object.entries(MOD_PROF).map(([k, v]) => [k, v[0], v[1]])].filter(([k]) => k === "all" || cnt(k)).map(([k, l, c]) => `<button type="button" class="cfl${MOD.g === k ? " on" : ""}" style="--c:var(--${c})" data-act="modg" data-v="${k}">${esc(l)}<b>${k === "all" ? tpl.length : cnt(k)}</b></button>`).join("")}${guide ? `<button type="button" class="ibc mod-i" style="--c:var(--gold)" data-act="modguide" data-id="${guide.id}" data-tip="Guide de style" aria-label="Guide de style des mails">${I("info", 17)}</button>` : ""}</div>
+    <div class="mod-grid noprint"><div class="mod-list" role="list">${shown.map(row).join("")}</div>${cur ? full(cur) : ""}</div>
+    <div class="mod-print">${tpl.map(t => `<div class="mod-pr">${full(t)}</div>`).join("")}</div>` : '<div class="empty">Aucun modèle. Ils se synchronisent depuis la base.</div>'}</div>`;
   },
   veille() {
     const cs = of("competitor").filter(inProj).sort((a, b) => UI.ws === "recent" ? b.ts - a.ts : (a.data.name || "").localeCompare(b.data.name || "", "fr"));
@@ -1128,6 +1148,10 @@ function ctList() {
 // ---------- menu, rendu ----------
 const pendingMsgs = () => of("msg").filter(m => m.data.role === "user" && m.data.status === "pending").length;
 
+const MOD = { g: "all", id: null };
+const MOD_PROF = { decideur: ["Décideur hospitalier", "violet"], cadre: ["Cadre de santé", "sky"], institution: ["Institution", "blue"], editeur: ["Industriel ou éditeur", "gold"], pair: ["Accompagnant ou pair", "mint"], transporteur: ["Transporteur", "coral"], autre: ["Autre", "muted"] };
+const modProf = t => { const s = ((t.data.audience || "") + " " + (t.data.title || "")).toLowerCase(); return /transporteur/.test(s) ? "transporteur" : /éditeur|industriel/.test(s) ? "editeur" : /accompagnateur|accompagnant|\bpair\b/.test(s) ? "pair" : /institution/.test(s) ? "institution" : /cadre de santé/.test(s) ? "cadre" : /décideur|dsi|direction de l'innovation/.test(s) ? "decideur" : "autre"; };
+const modWords = b => String(b || "").split(/\n\s*\n/).slice(0, -1).join(" ").split(/\s+/).filter(Boolean).length;
 const STAGES = [["a-contacter", "À contacter", "muted"], ["contacte", "Contacté", "blue"], ["relance", "À relancer", "warn"], ["reponse", "Réponse reçue", "violet"], ["rdv", "Rendez-vous", "violet"], ["pilote", "Pilote", "mint"], ["partenaire", "Partenaire", "mint"], ["perdu", "Perdu", "bad"]];
 const stageIdx = c => STAGES.findIndex(x => x[0] === c.data.stage);
 const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
@@ -1317,6 +1341,15 @@ function openMail(id) {
     else if (f === "no") { put("mail", { status: "rejected" }, id); close(); render(true); } };
 }
 
+function openGuide(id) {
+  const g = items.find(i => i.id === id); if (!g) return;
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Guide de style"><header><span class="av2 big" style="--c:var(--gold)">${I("info", 22)}</span><div class="fh"><h3>${esc(g.data.title || "Guide de style")}</h3></div><div class="fx noprint">${ib("x", "g-close", "", "Fermer")}</div></header><div style="padding:6px 22px 22px;white-space:pre-wrap;line-height:1.55">${esc(g.data.body || "")}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w || e.target.closest('[data-act="g-close"]')) close(); };
+}
 function openComp(id) {
   const c = items.find(i => i.id === id); if (!c) return; const d = c.data;
   const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -1531,6 +1564,9 @@ pv.addEventListener("click", e => {
   else if (a === "setp") { setPref(b.dataset.k, b.dataset.v); return; }
   else if (a === "agp") { saveAgent({ [b.dataset.k]: b.dataset.v }); toast("Enregistré"); }
   else if (a === "ctg") CT.g = b.dataset.v;
+  else if (a === "modg") { MOD.g = b.dataset.v; MOD.id = null; }
+  else if (a === "modsel") MOD.id = id;
+  else if (a === "modguide") { openGuide(id); return; }
   else if (a === "cal-sel") { CAL.sel = b.dataset.d; const d = new Date(b.dataset.d + "T12:00"); if (d.getMonth() !== CAL.m) { CAL.y = d.getFullYear(); CAL.m = d.getMonth(); } }
   else if (a === "cal-prev" || a === "cal-next") { const d = new Date(CAL.y, CAL.m + (a === "cal-next" ? 1 : -1), 1); CAL.y = d.getFullYear(); CAL.m = d.getMonth(); }
   else if (a === "cal-today") { const n = new Date(); CAL.y = n.getFullYear(); CAL.m = n.getMonth(); CAL.sel = today(); }
