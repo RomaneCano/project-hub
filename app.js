@@ -1278,7 +1278,7 @@ function sinceLast() {
 function showToast(n) {
   const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status");
   el.innerHTML = `<b>Depuis votre dernière visite</b> <small>(${esc(rel(new Date(n.since).toISOString()))})</small><ul>${n.lines.map(x => `<li><span class="dotc" style="background:${x.p.col}"></span>${esc(x.p.name)} : ${x.c ? `+${x.c} commit${x.c > 1 ? "s" : ""}` : ""}${x.c && x.dp ? " · " : ""}${x.dp ? `${x.dp > 0 ? "+" : ""}${x.dp} demande${Math.abs(x.dp) > 1 ? "s" : ""}` : ""}</li>`).join("")}</ul><button class="mini" aria-label="Fermer">OK</button>`;
-  document.body.appendChild(el); $("button", el).onclick = () => el.remove(); setTimeout(() => el.remove(), 14000);
+  document.body.appendChild(el); $("button", el).onclick = () => el.remove(); setTimeout(() => el.remove(), 9000);
 }
 
 /* ===================== STATS ===================== */
