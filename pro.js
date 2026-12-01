@@ -490,7 +490,7 @@ function calItems() {
 const sortSel = (key, opts) => `<label class="sortb noprint">${I("sort", 15)}<select data-sort="${key}" aria-label="Trier">${opts.map(([v, l]) => `<option value="${v}"${UI[key] === v ? " selected" : ""}>${l}</option>`).join("")}</select></label>`;
 const head = (ic, c, title, sub) => `<div class="ph"><div><h2><span class="hi" style="--c:var(--${c})">${I(ic, 22)}</span>${title}</h2><p class="sub">${sub}</p></div><div class="phr noprint"><button class="pb" data-act="print" title="Imprimer cette page">${I("print", 15)}Imprimer</button></div></div>`;
 const taskRow = t => { const d = t.data, td = today(), late = !d.done && d.due && d.due < td, c = d.done ? "var(--line)" : d.prio === "high" ? "var(--bad)" : d.due ? `var(--${urg(d.due)})` : "var(--line)";
-  return `<div class="row trow${d.done ? " done" : ""}" style="--c:${c}"><input type="checkbox" data-act="tdone" data-id="${t.id}"${d.done ? " checked" : ""} aria-label="Fait"><div class="t" data-act="otask" data-id="${t.id}" style="cursor:pointer" title="Ouvrir la fiche de la tâche"><b>${esc(d.title)}</b><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : ""}${d.delegated ? tg({ queued: "confiée à l'agent", doing: "en cours", done: "faite par l'agent" }[d.agentStatus || "queued"] || "agent", "violet", "send") : ""}${late ? tg("en retard", "bad", "alert") : ""}${srcChip(d.src)}</div></div>${!d.done && !d.delegated ? ib("send", "delegate", t.id, "Déléguer à l'agent") : ""}${!d.done ? ib("clock", "snooze", t.id, "Repousser à plus tard") : ""}${ib("edit", "edit", t.id, "Modifier")}${ib("trash", "rm", t.id, "Supprimer", "no")}</div>`; };
+  return `<div class="row trow${d.done ? " done" : ""}" style="--c:${c}"><input type="checkbox" data-act="tdone" data-id="${t.id}"${d.done ? " checked" : ""} aria-label="Fait"><div class="t" data-act="otask" data-id="${t.id}" style="cursor:pointer" title="Ouvrir la fiche de la tâche"><b>${esc(d.title)}</b><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : ""}${d.delegated ? tg({ queued: "confiée à l'agent", doing: "en cours", done: "faite par l'agent" }[d.agentStatus || "queued"] || "agent", "violet", "send") : ""}${d.dropped ? tg(d.dropped === "hors-sujet" ? "non pertinente" : "abandonnée", "muted", "x") : ""}${late ? tg("en retard", "bad", "alert") : ""}${srcChip(d.src)}</div></div>${!d.done && !d.delegated ? ib("send", "delegate", t.id, "Déléguer à l'agent") : ""}${!d.done ? ib("clock", "snooze", t.id, "Repousser à plus tard") + ib("x", "drop", t.id, "Abandonner ou non pertinent") : ""}${ib("edit", "edit", t.id, "Modifier")}${ib("trash", "rm", t.id, "Supprimer", "no")}</div>`; };
 
 
 // ---------- rapports de stratégie ----------
@@ -1049,6 +1049,15 @@ function paged(key, arr, fn, step = 8, cols = 0) {
   const bar = `<nav class="pager noprint" aria-label="Pages"><span class="m">${a + 1} à ${Math.min(a + step, arr.length)} sur ${arr.length}</span><span class="pgb"><button class="pb sm" data-act="pgo" data-k="${key}" data-p="${pg - 1}"${pg === 0 ? " disabled" : ""} aria-label="Page précédente">${I("chevl", 14)}</button>${nums.map(k => k === "…" ? '<span class="m">…</span>' : `<button class="pb sm${k === pg ? " pri" : ""}" data-act="pgo" data-k="${key}" data-p="${k}"${k === pg ? ' aria-current="page"' : ""}>${k + 1}</button>`).join("")}<button class="pb sm" data-act="pgo" data-k="${key}" data-p="${pg + 1}"${pg === pages - 1 ? " disabled" : ""} aria-label="Page suivante">${I("chevr", 14)}</button></span></nav>`;
   return arr.slice(a, a + step).map(fn).join("") + (cols ? `<tr class="pgr"><td colspan="${cols}">${bar}</td></tr>` : bar);
 }
+function dropTask(id) {
+  const t = items.find(i => i.id === id); if (!t) return;
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" role="dialog" aria-label="Classer la tâche" style="max-width:440px"><div style="padding:22px;display:grid;gap:14px"><p style="font-weight:700;font-size:16px;line-height:1.4">${esc(t.data.title)}</p><div class="snz"><button class="pb" data-k="hors-sujet"><b>Non pertinent</b><span class="m">Ne me concerne plus ou plus d'intérêt</span></button><button class="pb" data-k="abandon"><b>Abandonner</b><span class="m">Je ne le ferai pas</span></button></div><p class="m">La tâche quitte vos listes et reste visible dans « Faites », où vous pouvez la rouvrir.</p><div class="bar"><button class="pb" data-x>Annuler</button></div></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w || e.target.closest("[data-x]")) return close(); const b = e.target.closest("[data-k]"); if (b) { close(); put("task", { done: true, dropped: b.dataset.k, doneAt: new Date().toISOString() }, id); render(true); toast(b.dataset.k === "hors-sujet" ? "Classée non pertinente" : "Tâche abandonnée"); } };
+}
 function snoozeTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
   const add = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
@@ -1139,7 +1148,7 @@ function openTask(id) {
   const ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--${d.done ? "mint" : d.due ? urg(d.due) : "violet"})" role="dialog" aria-label="Fiche de la tâche">
-  <header><span class="av2 big">${I("checkc", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : tg("créée par vous", "muted", "user")}${st ? tg(AST[st][0], AST[st][1], "send") : ""}${d.done ? tg("faite", "mint", "check") : ""}</div></div>
+  <header><span class="av2 big">${I("checkc", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : tg("créée par vous", "muted", "user")}${st ? tg(AST[st][0], AST[st][1], "send") : ""}${d.dropped ? tg(d.dropped === "hors-sujet" ? "non pertinente" : "abandonnée", "muted", "x") : d.done ? tg("faite", "mint", "check") : ""}</div></div>
   <div class="fx noprint">${ib("print", "t-print", id, "Imprimer")}${ib("edit", "t-edit", id, "Modifier")}${ib("x", "t-close", id, "Fermer")}</div></header>
   <div class="fgrid">
    <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4><p>${esc(d.notes || "Aucune précision enregistrée. Utilisez Modifier pour ajouter le contexte : pourquoi, pour qui, ce qui est attendu.")}</p></section>
@@ -1153,7 +1162,7 @@ function openTask(id) {
    : `<p>Si vous déléguez, voici ce qui se passe :</p><ol class="how"><li>La tâche passe en « Confiée » et l'agent reçoit son titre, son échéance et ses notes.</li><li>${live ? "L'agent instantané la traite tout de suite avec les données du Hub : brouillon de mail, échéance, résumé, fiche interlocuteur." : "L'agent la traite à son prochain passage (minute " + esc(String(ag.passMin)) + " de chaque heure)."} Ce qui demande le web ou vos mails est confié à l'agent de fond.</li><li>Les mails sont toujours des brouillons à valider dans Prospection : rien ne part sans votre validation.</li><li>Le résultat s'affiche ici et dans Agent, Délégations. Vous pouvez reprendre la main à tout moment.</li></ol>
      ${d.done ? "" : `<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}Déléguer à l'agent</button></div>`}`}</section>
   </div>
-  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button>`}</div></div>`;
+  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="drop">${I("x", 15)}Abandonner ou non pertinent</button>`}</div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
@@ -1166,7 +1175,8 @@ function openTask(id) {
     else if (f === "undel") { put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
     else if (f === "chat") { close(); goSec("agent"); render(true); }
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
-    else if (f === "reopen") { put("task", { done: false }, id); close(); render(true); }
+    else if (f === "drop") { close(); dropTask(id); }
+    else if (f === "reopen") { put("task", { done: false, dropped: "" }, id); close(); render(true); }
   };
 }
 
@@ -1235,7 +1245,7 @@ pv.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) { goSec(g.dataset.go); render(); return; }
   const b = e.target.closest("[data-act]"); if (!b || b.tagName === "INPUT" && b.type === "file") return;
   const a = b.dataset.act, id = b.dataset.id;
-  if (a === "tdone") put("task", { done: b.checked, doneAt: b.checked ? new Date().toISOString() : null }, id);
+  if (a === "tdone") put("task", { done: b.checked, dropped: b.checked ? undefined : "", doneAt: b.checked ? new Date().toISOString() : null }, id);
   else if (a === "rm") { ask("Supprimer cet élément ?", () => del(id)); return; }
   else if (a === "more") { PG[b.dataset.k] = (PG[b.dataset.k] || +b.dataset.step) + +b.dataset.step; render(true); return; }
   else if (a === "pgo") { PGP[b.dataset.k] = Math.max(0, +b.dataset.p); render(true); const m = $("#pmain"); if (m) m.scrollTop = 0; return; }
@@ -1252,6 +1262,7 @@ pv.addEventListener("click", e => {
   else if (a === "delegate") { delegateTask(id); return; }
   else if (a === "otask") { openTask(id); return; }
   else if (a === "agsel") { UI.ag = b.dataset.v; PG.chat = 0; render(true); return; }
+  else if (a === "drop") { dropTask(id); return; }
   else if (a === "snooze") { snoozeTask(id); return; }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
