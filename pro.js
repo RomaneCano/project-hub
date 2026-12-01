@@ -105,6 +105,7 @@ const ICONS = {
   refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  chevd: '<polyline points="6 9 12 15 18 9"/>',
   chevl: '<polyline points="15 18 9 12 15 6"/>', chevr: '<polyline points="9 18 15 12 9 6"/>',
 };
 const I = (n, s = 18) => `<svg class="pi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
@@ -503,6 +504,18 @@ css3.textContent = `
 @media(max-width:620px){.vei-grid{grid-template-columns:1fr}.vei-card{height:auto;min-height:150px}}
 @media print{.vei-grid{grid-template-columns:1fr 1fr}.vei-card{height:auto;break-inside:avoid;border-color:#bbb}.vei-take{display:none}.vei-full{display:block;white-space:pre-wrap;font-size:11px;line-height:1.4}}
 #pmain:has(.vei-wrap){padding-top:14px;padding-bottom:16px}#pmain:has(.vei-wrap) .sub{display:none}
+.pip-wrap .ph{margin-bottom:10px}.pip-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.pip-late{margin-left:auto;display:flex;gap:6px}
+.pip-list{padding:6px 14px 8px}
+.pip-row{--c:var(--muted);display:grid;grid-template-columns:40px minmax(0,1.4fr) 170px minmax(0,1fr) 44px;gap:14px;align-items:center;min-height:52px;padding:6px 6px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);cursor:pointer;border-radius:10px}
+.pip-row:last-of-type{border-bottom:0}.pip-row:hover{background:color-mix(in srgb,var(--c) 6%,transparent)}.pip-row:focus-visible{outline:2px solid var(--c);outline-offset:-2px}
+.pip-nm{display:grid;min-width:0}.pip-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.pip-nm span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pip-st{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;width:100%;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:99px;padding:5px 10px 5px 14px;font:700 12.5px var(--body);color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);cursor:pointer}.pip-st:hover,.pip-st:focus-visible{background:var(--c);color:#fff}
+.pip-stp{display:none}.pip-dt{min-width:0}.pip-go{display:flex;justify-content:flex-end}
+.pip-menu{position:fixed;z-index:70;display:grid;gap:2px;min-width:190px;padding:6px;background:var(--solid);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.28)}
+.pip-mi{--c:var(--muted);display:flex;align-items:center;gap:10px;border:0;background:none;color:inherit;font:600 13px var(--body);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}.pip-mi i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.pip-mi:hover,.pip-mi:focus-visible{background:color-mix(in srgb,var(--c) 14%,transparent)}.pip-mi.on{background:color-mix(in srgb,var(--c) 20%,transparent);font-weight:800}
+@media(max-width:900px){.pip-row{grid-template-columns:40px minmax(0,1fr) 44px;gap:6px 12px}.pip-st,.pip-dt{grid-column:2/3}.pip-st{width:auto;justify-self:start;min-width:150px}.pip-go{grid-column:3;grid-row:1}}
+@media print{.pip-st{display:none}.pip-stp{display:block;grid-column:auto}.pip-row{break-inside:avoid;grid-template-columns:40px minmax(0,1.4fr) 170px minmax(0,1fr)}}
+#pmain:has(.pip-wrap){padding-top:14px;padding-bottom:16px}#pmain:has(.pip-wrap) .sub{display:none}
 `;
 document.head.appendChild(css3);
 
@@ -987,14 +1000,13 @@ const V = {
   },
   pipe() {
     const all = of("contact"), cs = all.filter(c => c.data.stage), out = all.length - cs.length, sel = UI.ps || "all";
-    const n = k => cs.filter(c => c.data.stage === k).length, contacted = cs.filter(c => c.data.stage !== "a-contacter").length, resp = cs.filter(c => ["reponse", "rdv", "pilote", "partenaire"].includes(c.data.stage)).length, late = cs.filter(isLate).length;
+    const n = k => cs.filter(c => c.data.stage === k).length, late = cs.filter(isLate).length;
     const list = (sel === "all" ? [...cs] : cs.filter(c => c.data.stage === sel)).sort((a, b) => String(b.data.lastActionDate || "").localeCompare(String(a.data.lastActionDate || "")));
-    const row = c => { const d = c.data, st = STAGES[stageIdx(c)], col = st[2]; return `<div class="prow" data-act="ofiche" data-id="${c.id}" style="--c:var(--${col});cursor:pointer"><span class="av2">${esc(initials(d.name || fullName(d)))}</span><div class="pm"><b data-act="ofiche" data-id="${c.id}">${esc(fullName(d) || d.name)}</b><span class="m">${esc(d.org || "")}</span></div><div class="pd">${d.lastActionDate ? `<span class="m">Échange du ${fmtD(d.lastActionDate)}</span>` : '<span class="m">Dernier échange : date à vérifier</span>'}${d.nextAction ? `<span>${esc(d.nextAction)}</span>` : ""}</div><select class="pst noprint" data-pstage="${c.id}" aria-label="Étape">${STAGES.map(([k, l]) => `<option value="${k}"${k === d.stage ? " selected" : ""}>${l}</option>`).join("")}</select><div class="pa noprint">${isLate(c) ? `<button class="pb sm pri" data-act="relancer" data-id="${c.id}">${I("edit", 14)}Relancer</button>` : ""}${ib("user", "ofiche", c.id, "Ouvrir la fiche")}</div></div>`; };
-    return `${head("target", "violet", "Pipeline de prospection", "Chaque prospect, son étape et son dernier échange.")}
-    <p class="m" style="margin:0 0 12px">${contacted} contactés · ${contacted ? Math.round(resp / contacted * 100) + " % ont répondu" : "aucune réponse"}${late ? ` · <b style="color:var(--warn)">${late} à relancer</b>` : ""}</p>
-    <div class="funnel noprint"><button class="fn${sel === "all" ? " on" : ""}" style="--c:var(--violet)" data-act="pfilter" data-v="all"><b>${cs.length}</b><span>Tous</span></button>${STAGES.map(([k, l, col]) => `<button class="fn${sel === k ? " on" : ""}" style="--c:var(--${col})" data-act="pfilter" data-v="${k}"><b>${n(k)}</b><span>${l}</span></button>`).join("")}</div>
-    <div class="pc">${list.length ? paged("pr" + sel, list, row, 8) : '<p class="m">Aucun prospect à cette étape.</p>'}</div>
-    <p class="m">${out} interlocuteur(s) hors pipeline. Pour en ajouter un, ouvrez sa fiche, puis Modifier, champ « Étape du pipeline ».</p>`;
+    const dshort = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); };
+    const row = c => { const d = c.data, st = STAGES[stageIdx(c)] || STAGES[0], col = st[2], lt = isLate(c), dt = dshort(d.lastActionDate); return `<div class="pip-row" data-act="ofiche" data-id="${c.id}" role="button" tabindex="0" style="--c:var(--${col})"><span class="av2">${esc(initials(d.name || fullName(d)))}</span><span class="pip-nm"><b>${esc(fullName(d) || d.name)}</b><span>${esc(d.org || "Non renseigné")}</span></span><button type="button" class="pip-st noprint" data-act="pipmenu" data-id="${c.id}" aria-haspopup="menu" aria-label="Étape : ${esc(st[1])}, changer">${esc(st[1])}${I("chevd", 12)}</button><span class="pip-stp">${tg(st[1], col)}</span><span class="pip-dt">${tg(dt ? "Échange du " + dt : "Date à vérifier", lt ? "warn" : "muted", "calendar")}</span><span class="pip-go noprint">${lt ? `<button type="button" class="ibc" style="--c:var(--warn)" data-act="relancer" data-id="${c.id}" data-tip="Relancer" aria-label="Relancer ${esc(fullName(d) || d.name)}">${I("send", 16)}</button>` : ""}</span></div>`; };
+    return `<div class="pip-wrap">${head("target", "violet", "Pipeline de prospection", `${cs.length} prospects suivis.`)}
+    <div class="pip-bar"><button type="button" class="cfl${sel === "all" ? " on" : ""}" style="--c:var(--violet)" data-act="pfilter" data-v="all">Tous<b>${cs.length}</b></button>${STAGES.map(([k, l, col]) => `<button type="button" class="cfl${sel === k ? " on" : ""}" style="--c:var(--${col})" data-act="pfilter" data-v="${k}">${l}<b>${n(k)}</b></button>`).join("")}<span class="pip-late">${late ? tg(late + " à relancer", "warn", "clock") : ""}${out ? `<span class="noprint">${tg(out + " hors pipeline", "muted")}</span>` : ""}</span></div>
+    <div class="pc pip-list">${list.length ? paged("pr" + sel, list, row, 8) : '<p class="m">Aucun prospect à cette étape.</p>'}</div></div>`;
   },
   contacts() {
     const cs = of("contact").filter(inProj), cnt = g => cs.filter(c => g === "all" || ctGroup(c) === g).length;
@@ -1377,6 +1389,19 @@ function openGuide(id) {
   document.addEventListener("keydown", kd);
   w.onclick = e => { if (e.target === w || e.target.closest('[data-act="g-close"]')) close(); };
 }
+function openStageMenu(btn, id) {
+  document.querySelectorAll(".pip-menu").forEach(x => x.remove());
+  const c = items.find(i => i.id === id); if (!c) return;
+  const m = document.createElement("div"); m.className = "pip-menu"; m.setAttribute("role", "menu");
+  m.innerHTML = STAGES.map(([k, l, col]) => `<button type="button" role="menuitem" class="pip-mi${k === c.data.stage ? " on" : ""}" style="--c:var(--${col})" data-k="${k}"><i></i>${l}</button>`).join("");
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(), mh = m.offsetHeight, top = r.bottom + 6 + mh > innerHeight ? Math.max(8, r.top - mh - 6) : r.bottom + 6;
+  m.style.top = top + "px"; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+  const close = () => { m.remove(); document.removeEventListener("click", away, true); document.removeEventListener("keydown", kd); }, away = e => { if (!m.contains(e.target)) { e.stopPropagation(); e.preventDefault(); close(); } }, kd = e => { if (e.key === "Escape") close(); };
+  setTimeout(() => { document.addEventListener("click", away, true); document.addEventListener("keydown", kd); }, 0);
+  m.onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; close(); if (b.dataset.k !== c.data.stage) { put("contact", { stage: b.dataset.k }, id); toast("Étape changée"); render(true); } };
+  m.querySelector(".pip-mi.on, .pip-mi")?.focus();
+}
 function openComp(id) {
   const c = items.find(i => i.id === id); if (!c) return; const d = c.data;
   const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -1591,6 +1616,7 @@ pv.addEventListener("click", e => {
   else if (a === "setp") { setPref(b.dataset.k, b.dataset.v); return; }
   else if (a === "agp") { saveAgent({ [b.dataset.k]: b.dataset.v }); toast("Enregistré"); }
   else if (a === "ctg") CT.g = b.dataset.v;
+  else if (a === "pipmenu") { openStageMenu(b, id); return; }
   else if (a === "veig") VEI.g = b.dataset.v;
   else if (a === "modg") { MOD.g = b.dataset.v; MOD.id = null; }
   else if (a === "modsel") MOD.id = id;
