@@ -400,7 +400,10 @@ css3.textContent = `
 #pmain .twocol{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#pmain .twocol>*{min-width:0}#pmain .twocol>div[style*="grid"]{align-content:stretch!important}#pmain .twocol>div>.pc{height:100%}
 #pmain .hzg{align-items:stretch}.step{padding:12px 0}
 @media(max-width:900px){#pmain .twocol{grid-template-columns:minmax(0,1fr)}}
-.sf{display:grid;gap:8px;margin:0 0 16px}.sfr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sfr>.m{min-width:96px;font-weight:700}.snz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.snz .pb{flex-direction:column;align-items:flex-start;gap:2px}.hz4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:1100px){.hz4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:640px){.hz4{grid-template-columns:minmax(0,1fr)!important}}.hzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:16px}
+.sf{display:grid;gap:8px;margin:0 0 16px}.sfr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sfr>.m{min-width:96px;font-weight:700}.snz{display:grid;grid-template-columns:1fr 1fr;gap:8px}.snz .pb{flex-direction:column;align-items:flex-start;gap:2px}.hzn{margin-bottom:16px}.hzt3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.hzt{display:grid;gap:6px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;background:var(--solid);cursor:pointer;color:var(--fg);font:inherit}.hzt b{font-size:16px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.hzt .m{font-weight:700;color:var(--c)}.hzt .hzi{color:var(--c)}
+.hzr b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hz4{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:1100px){.hz4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:640px){.hz4{grid-template-columns:minmax(0,1fr)!important}}.hzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-bottom:16px}
 .hzc{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px;background:color-mix(in srgb,var(--c) 5%,var(--bg))}.hzc h3{margin:0 0 2px;font:700 14px var(--body);display:flex;justify-content:space-between;color:var(--c)}
 .hzr{display:grid;grid-template-columns:24px 1fr;gap:2px 8px;padding:7px 0;border-top:1px solid var(--line)}.hzr .m{grid-column:2}.hzr b{cursor:pointer;font-size:13px}.hzi{color:var(--c);display:inline-flex}
 .hzf{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;font-size:12px;margin:6px 0}.hzf i{display:block;height:12px;border-radius:6px;background:var(--c)}
@@ -671,16 +674,19 @@ const V = {
   hz() {
     const td = today(), D = (x) => dd(String(x).slice(0, 10));
     const rows = [];
-    of("task").filter(inProj).filter(t => !t.data.done).forEach(t => rows.push({ n: t.data.due ? D(t.data.due) : null, ic: "checkc", c: "coral", t: t.data.title, id: t.id, k: "task" }));
-    of("event").filter(inProj).filter(e => e.data.start).forEach(e => rows.push({ n: D(e.data.start), ic: "calendar", c: "violet", t: e.data.title, id: e.id, k: "event" }));
-    of("deadline").filter(inProj).filter(x => x.data.date).forEach(x => rows.push({ n: D(x.data.date), ic: "flag", c: "gold", t: x.data.label, id: x.id, k: "deadline" }));
+    of("task").filter(inProj).filter(t => !t.data.done).forEach(t => rows.push({ n: t.data.due ? D(t.data.due) : null, ic: "checkc", c: "coral", t: t.data.title, id: t.id, k: "task", p: t.data.prio === "high" ? 40 : 0, ag: t.data.from === "agent" || t.data.from === "mail" }));
+    of("event").filter(inProj).filter(e => e.data.start).forEach(e => rows.push({ n: D(e.data.start), ic: "calendar", c: "violet", t: e.data.title, id: e.id, k: "event", p: 30 }));
+    of("deadline").filter(inProj).filter(x => x.data.date).forEach(x => rows.push({ n: D(x.data.date), ic: "flag", c: "gold", t: x.data.label, id: x.id, k: "deadline", p: 35 }));
     const wd = t => new Set(String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 3));
     const jac = (x, y) => { const i = [...x].filter(w => y.has(w)).length, u = new Set([...x, ...y]).size; return u ? i / u : 0; };
     const seen = []; for (let k = rows.length - 1; k >= 0; k--) { const r = rows[k], w = wd(r.t); if (seen.some(o => o.n === r.n && jac(o.w, w) >= 0.45)) rows.splice(k, 1); else seen.push({ n: r.n, w }); }
+    const score = r => (r.p || 0) + (r.n !== null && r.n < 0 ? 60 : 0) + (r.n !== null ? Math.max(0, 14 - Math.abs(r.n)) : 0) - (r.ag ? 10 : 0);
+    const top = rows.filter(r => r.n !== null && r.n <= 14).sort((x, y) => score(y) - score(x) || x.n - y.n).slice(0, 3);
+    const nowRow = r => `<button class="hzt" data-act="${r.k === "task" ? "otask" : "edit"}" data-id="${r.id}" style="--c:var(--${r.n !== null && r.n < 0 ? "bad" : r.c})"><span class="hzi">${I(r.ic, 20)}</span><b>${esc(r.t || "")}</b><span class="m">${r.n === null ? "sans date" : r.n < 0 ? "en retard de " + (-r.n) + " j" : r.n === 0 ? "aujourd'hui" : r.n === 1 ? "demain" : "dans " + r.n + " jours"}</span></button>`;
     const late = rows.filter(r => r.n !== null && r.n < 0 && r.k === "task").sort((a, b) => a.n - b.n);
     const rel = of("contact").filter(inProj).filter(isLate).length;
     const col = (title, sub, c, list, empty) => `<section class="hzc" style="--c:var(--${c})"><h3>${title}<span class="n">${list.length}</span></h3><p class="m">${sub}</p>${list.length ? list.slice(0, 4).map(r => `<div class="hzr"><span class="hzi" style="--c:var(--${r.c})">${I(r.ic, 14)}</span><b data-act="${r.k === "task" ? "otask" : "edit"}" data-id="${r.id}">${esc(r.t || "")}</b><span class="m">${r.n === null ? "sans date" : fmtD(new Date(Date.now() + r.n * 864e5))}</span></div>`).join("") : `<p class="m">${empty}</p>`}${list.length > 4 ? `<p class="m">+ ${list.length - 4} autres</p>` : ""}</section>`;
-    const inR = (a, b) => rows.filter(r => r.n !== null && r.n >= a && r.n <= b).sort((x, y) => x.n - y.n);
+    const inR = (a, b) => rows.filter(r => r.n !== null && r.n >= a && r.n <= b).sort((x, y) => score(y) - score(x) || x.n - y.n);
     const wk = inR(0, 7), mo = inR(8, 31), lt = inR(32, 400), nd = rows.filter(r => r.n === null && r.k === "task");
     // activité : 8 dernières semaines
     const wkOf = s => Math.floor(-D(s) / 7), W = 8, sent = Array(W).fill(0), cont = Array(W).fill(0);
@@ -692,7 +698,8 @@ const V = {
     const totalDone = of("task").filter(inProj).filter(t => t.data.done).length, totalOpen = of("task").filter(inProj).filter(t => !t.data.done).length;
     return `${head("trend", "violet", "Vue d'ensemble", "Ce qui compte, classé par échéance")}
     <div class="tiles">${[["En retard", late.length, "bad"], ["Cette semaine", wk.length, "violet"], ["Ce mois-ci", mo.length, "blue"], ["À relancer", rel, "warn"]].map(([l, n, c]) => `<div class="tile" style="--c:var(--${c})"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
-    ${late.length ? `<div class="hzg hz1">${col("En retard", "À traiter en premier", "bad", late, "")}</div>` : ""}
+    ${top.length ? `<section class="hzc hzn" style="--c:var(--violet)"><h3>À ne pas rater</h3><div class="hzt3">${top.map(nowRow).join("")}</div></section>` : ""}
+    ${late.filter(r => !top.some(o => o.id === r.id)).length ? `<div class="hzg hz1">${col("En retard", "À traiter en premier", "bad", late.filter(r => !top.some(o => o.id === r.id)), "")}</div>` : ""}
     <div class="hzg hz4">${col("Cette semaine", "Les 7 prochains jours", "violet", wk, "Rien de prévu.")}${col("Ce mois-ci", "Du jour 8 au jour 31", "blue", mo, "Rien de prévu.")}${col("Dans les mois à venir", "Au-delà d'un mois", "mint", lt, "Rien de prévu.")}${col("Sans date", "À planifier", "muted", nd, "Rien à planifier.")}</div>
     <div class="hzg"><section class="hzc" style="--c:var(--violet)"><h3>Activité des 8 dernières semaines</h3><svg viewBox="0 0 272 120" width="100%" role="img" aria-label="Contacts touchés par semaine">${bars(cont, "violet")}${lab}</svg><p class="m">Contacts touchés par semaine · mails envoyés : ${sent.reduce((a, b) => a + b, 0)} sur la période</p></section>
     <section class="hzc" style="--c:var(--mint)"><h3>Où en sont vos contacts</h3>${fn.length ? fn.map(([l, c, n]) => `<div class="hzf"><span>${l}</span><i style="--c:var(--${c});width:${Math.max(6, n / fmx * 100)}%"></i><b>${n}</b></div>`).join("") : '<p class="m">Aucun contact.</p>'}<p class="m">Tâches : ${totalDone} faites · ${totalOpen} ouvertes</p></section></div>`;
