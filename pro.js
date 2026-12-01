@@ -533,7 +533,9 @@ function parseCash(text) {
 const cashBal = () => of("cash").filter(inProj).filter(c => !c.data.pending && c.data.date <= today()).reduce((a, c) => a + (+c.data.amount || 0), 0);
 const PRN = { high: 3, normal: 2, low: 1 };
 const taskSort = { due: (a, b) => (a.data.due || "9999").localeCompare(b.data.due || "9999") || b.ts - a.ts, recent: (a, b) => b.ts - a.ts, prio: (a, b) => PRN[b.data.prio || "normal"] - PRN[a.data.prio || "normal"] || taskSort.due(a, b), title: (a, b) => (a.data.title || "").localeCompare(b.data.title || "", "fr") };
-const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "now": return !t.data.done && d && d <= td; case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
+const dayAgo = () => Date.now() - 864e5;
+const nowTask = t => { const d = t.data; if (d.done) return false; const td = today(); return (d.due && d.due <= td) || (d.from === "mail" && d.prio === "high" && d.due && dd(d.due) <= 3); };
+const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "now": return nowTask(t); case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
 function calItems() {
   const m = {}, add = (d, x) => { if (d) (m[d] ||= []).push(x); }, p = PREF();
   of("event").filter(inProj).forEach(e => { const st = e.data.start || ""; add(st.slice(0, 10), { k: "ev", id: e.id, t: evT(st), label: e.data.title, link: e.data.link, notes: e.data.notes, src: e.data.src, o: st.length > 10 ? st.slice(11, 16) : "00:00" }); });
@@ -874,10 +876,11 @@ const V = {
     const evs = of("event").filter(inProj).filter(e => (e.data.start || "").slice(0, 10) >= td).sort((a, b) => a.data.start.localeCompare(b.data.start));
     const dls = of("deadline").filter(inProj).filter(d => d.data.date >= td).sort((a, b) => a.data.date.localeCompare(b.data.date));
     const md = of("mail").filter(inProj).filter(m => m.data.status === "draft").length, hasCash = of("cash").filter(inProj).length;
-    const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["now", "À faire maintenant", open.filter(t => t.data.due && t.data.due <= td).length], ["all", "Toutes", open.length], ["done", "Faites", ts.length - open.length]];
+    const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["now", "À faire maintenant", open.filter(nowTask).length], ["all", "Toutes", open.length], ["done", "Faites", ts.length - open.length]];
     const ne = evs[0], nd = dls[0];
     const steps = [], pubs = of("doc").filter(d => d.data.type === "post" && (d.data.status || "brouillon") === "brouillon").length, rel7 = of("contact").filter(c => c.data.stage && isLate(c)).length;
     [...late].sort((a, b) => a.data.due.localeCompare(b.data.due)).slice(0, 2).forEach(t => steps.push({ ic: "alert", c: "bad", t: t.data.title, s: "En retard depuis le " + fmtD(t.data.due), act: "otask", id: t.id, l: "Ouvrir" }));
+    open.filter(t => t.data.from === "mail" && nowTask(t) && !(t.data.due && t.data.due < td)).sort((x, y) => String(x.data.due || "9").localeCompare(String(y.data.due || "9"))).slice(0, 2).forEach(t => steps.push({ ic: "mail", c: "gold", t: t.data.title, s: "Suite à un mail reçu" + (t.data.due ? " · pour le " + fmtD(t.data.due) : ""), act: "otask", id: t.id, l: "Ouvrir" }));
     open.filter(t => t.data.due === td).slice(0, 1).forEach(t => steps.push({ ic: "checkc", c: "violet", t: t.data.title, s: "À faire aujourd'hui", act: "otask", id: t.id, l: "Ouvrir" }));
     const ready = of("mail").filter(inProj).filter(m => m.data.status === "draft" && !noTo(m.id) && !hasHoles(m.id)).length;
     if (ready) steps.push({ ic: "mail", c: "gold", t: "Valider " + ready + " mail" + (ready > 1 ? "s" : "") + " prêt" + (ready > 1 ? "s" : "") + " à partir", s: md > ready ? (md - ready) + " autres attendent une adresse de destinataire" : "Un clic pour lire, un clic pour valider", go: "pros", l: "Voir les mails" });
