@@ -303,6 +303,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .slw{container-type:inline-size;aspect-ratio:16/9;position:relative;width:100%;border-radius:10px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.25);background:#fff}
 .fsl{margin:4px 0 0;padding-left:18px}.fsl li{margin:3px 0}.hrow{margin:6px 0}.hrow b{font-size:12px;color:var(--muted)}
 .dch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dcb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-left:4px solid var(--gold)}.dcb:hover{background:color-mix(in srgb,var(--gold) 14%,var(--card,#fff))}
+.chls{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chl{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--violet,#6b46e5);color:var(--violet,#6b46e5);background:#fff;border-radius:999px;padding:4px 10px;font:700 12px var(--body);cursor:pointer}.chl:hover{background:var(--violet,#6b46e5);color:#fff}
 .sl{position:absolute;inset:0;font-size:1.55cqw;display:flex;flex-direction:column;padding:5cqw 6cqw 3.4cqw;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.35;--ico:var(--ac)}
 .sl h1,.sl h2,.sl h3,.sl p,.sl ul{margin:0}.sl h2{font:var(--fhw) 2.4em/1.1 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls);margin-bottom:.9em}
 .sl h1{font:var(--fhw) 4.1em/1.05 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls)}.sl h3{font:700 1.18em/1.2 var(--fh2);color:var(--c3)}
@@ -1110,7 +1111,7 @@ const V = {
     ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage.</div>` : ""}
     <div class="agw"><div class="agl noprint" role="tablist">${lst}</div>
     <div class="agt pc"><div class="agh">${faceSvg(sel, 56)}<div style="flex:1"><b>${A.name}</b><span class="m">${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div><span class="noprint" style="display:inline-flex;gap:6px">${ib("upload", "agphoto", sel, "Choisir une photo pour " + A.name)}${agPhoto(sel) ? ib("trash", "agphotodel", sel, "Retirer la photo", "no") : ""}</span></div>
-    ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String(m.data.text || "").replace(/\*\*/g, ""))}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
+    ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String(m.data.text || "").replace(/\*\*/g, ""))}${m.data.role === "agent" ? chatLinks(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
     <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     <form class="bar noprint" data-form="msg" style="margin:8px 0 0"><input name="text" placeholder="Écrire à ${A.name}…" required style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
     ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
@@ -1443,6 +1444,19 @@ function taskLinks(t) {
   }
   return out.slice(0, 8);
 }
+function chatLinks(m) {
+  const prev = of("msg").filter(x => x.data.role === "user" && x.ts <= m.ts && (x.data.agent || "lia") === (m.data.agent || "lia")).sort((a, b) => b.ts - a.ts)[0];
+  const tid = m.data.taskId || prev?.data.taskId, t = tid ? items.find(i => i.id === tid && !i.deleted) : null, out = [], seen = new Set();
+  const add = (act, id, label, ic) => { if (!id || seen.has(act + id)) return; seen.add(act + id); out.push(`<button type="button" class="chl" data-act="${act}" data-id="${id}">${I(ic, 13)}${esc(label)}</button>`); };
+  (m.data.refs || []).forEach(r => { const i = items.find(x => x.id === r.id && !x.deleted); if (i) add(i.kind === "mail" ? "omail" : i.kind === "contact" ? "ofiche" : i.kind === "task" ? "otask" : "edit", i.id, r.label || "Ouvrir", i.kind === "mail" ? "mail" : i.kind === "contact" ? "user" : "checkc"); });
+  if (t) {
+    add("otask", t.id, "Ouvrir la tâche", "checkc");
+    taskLinks(t).forEach(r => { if (r.kind === "mail") add("omail", r.id, "Lire le brouillon : " + (r.data.name || r.data.subject || "mail"), "mail"); else if (r.kind === "contact") add("ofiche", r.id, "Fiche de " + (fullName(r.data) || r.data.name), "user"); });
+  }
+  const txt = nrm(String(m.data.text || ""));
+  if (!t && /brouillon|valid/.test(txt)) add("go-pros", "x", "Mails à valider", "mail");
+  return out.length ? `<div class="chls noprint">${out.join("")}</div>` : "";
+}
 function openTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
   const d = t.data, links = taskLinks(t), st = d.delegated ? (d.agentStatus || "queued") : null;
@@ -1568,6 +1582,7 @@ pv.addEventListener("click", e => {
   else if (a === "ocomp") { openComp(id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
   else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec,#pmain .syn details").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
+  else if (a === "go-pros") { goSec("pros"); render(true); return; }
   else if (a === "omail") { openMail(id); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
