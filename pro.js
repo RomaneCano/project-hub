@@ -60,7 +60,25 @@ function put(kind, data, id) {
   if (it) { it.data = { ...it.data, ...data }; it.ts = Date.now(); it.deleted = false; }
   else { it = { id: id || uid(), kind, data, ts: Date.now() }; items.push(it); }
   saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(() => render(true)); }, 600); }
+  try { journalOf(kind, data, it, !!id); } catch (e) { /* le journal ne doit jamais bloquer une action */ }
   return it;
+}
+function journalOf(kind, d, it, isUpdate) {
+  if (kind === "doc" && (it.data.type === "journal" || it.data.type === "agent-file")) return;
+  let t = null, ic = "edit", c = "muted";
+  const nm = it.data.title || it.data.name || it.data.label || it.data.subject || "";
+  if (kind === "msg" && it.data.role === "user" && !isUpdate) { t = "Message à " + agOf(it.data.agent || "lia").name + " : " + String(it.data.shown || it.data.text || "").slice(0, 140); ic = "chat"; c = "violet"; }
+  else if (kind === "task" && d.done === true) { t = "Tâche faite : " + nm; ic = "check"; c = "mint"; }
+  else if (kind === "task" && d.dropped) { t = "Tâche abandonnée : " + nm; ic = "x"; c = "muted"; }
+  else if (kind === "task" && d.chosen) { t = "Choix pour « " + nm + " » : " + d.chosen; ic = "flag"; c = "gold"; }
+  else if (kind === "task" && d.delegated === true && d.agentStatus === "queued") { t = "Tâche confiée à l'agent : " + nm; ic = "send"; c = "blue"; }
+  else if (kind === "task" && !isUpdate) { t = "Tâche créée : " + nm; ic = "plus"; c = "blue"; }
+  else if (kind === "mail" && d.status === "approved") { t = "Mail validé pour Gmail : " + (it.data.name || "") + " · " + (it.data.subject || ""); ic = "check"; c = "mint"; }
+  else if (kind === "mail" && d.status === "rejected") { t = "Mail refusé : " + (it.data.name || "") + " · " + (it.data.subject || ""); ic = "x"; c = "bad"; }
+  else if (kind === "deadline" && d.done === true) { t = "Échéance retirée : " + nm; ic = "check"; c = "muted"; }
+  if (!t) return;
+  const j = { id: uid(), kind: "doc", data: { type: "journal", at: new Date().toISOString(), text: t, ic, c, ref: it.id, of: kind }, ts: Date.now() };
+  items.push(j); saveLocal(); if (CFG.sb && SESSION) pushQ.push(j);
 }
 const del = id => { const it = items.find(i => i.id === id); if (it) { it.deleted = true; it.ts = Date.now(); saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q); }, 600); } } };
 
@@ -852,11 +870,12 @@ const AGENTS = [
   { id: "ines", name: "Raven", role: "Veille et réglementaire", c: "mint", q: ["Quoi de neuf chez les concurrents ?", "Résume les textes officiels récents", "Quelles échéances réglementaires arrivent ?"] },
   { id: "camille", name: "Luna", role: "Ressources humaines", c: "rose", q: ["Rédige une fiche de poste", "Prépare un contrat de mission", "Quels profils chercher en priorité ?"] },
   { id: "hugo", name: "Dante", role: "Financement et monétisation", c: "sky", q: ["À quel prix monétiser CareWay ?", "Quelles aides puis-je demander ?", "Quels concours et appels à projets cette année ?"] },
+  { id: "scribe", name: "Mina", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
   { id: "noe", name: "Damien", role: "Trésorerie et tarifs", c: "warn", q: ["Où en est ma trésorerie ?", "Compare nos prix au marché", "Quels prix sont à venir ?"] },
 ];
 const agOf = id => AGENTS.find(a => a.id === id) || AGENTS[0];
 const agPhoto = id => of("doc").find(d => d.data.type === "agent-photo" && d.data.agent === id);
-const FACE = { lia: ["#f1c9a8", "#3b2a52", "#7aa7ff"], marc: ["#e3b48f", "#1d1a24", "#9a7b5c"], sofia: ["#f4d3bb", "#cfd3dc", "#6aa0c9"], jules: ["#c58f68", "#2a1b14", "#d6a24a"], ines: ["#efc8aa", "#15131c", "#4ac28f"], camille: ["#f3d0ba", "#5a3326", "#c986a8"], hugo: ["#e5b997", "#2a2018", "#6f8fb5"], noe: ["#8a5a3c", "#0d0d10", "#e0a93b"] };
+const FACE = { scribe: ["#f0cdb1", "#2b2f4a", "#8a7be0"], lia: ["#f1c9a8", "#3b2a52", "#7aa7ff"], marc: ["#e3b48f", "#1d1a24", "#9a7b5c"], sofia: ["#f4d3bb", "#cfd3dc", "#6aa0c9"], jules: ["#c58f68", "#2a1b14", "#d6a24a"], ines: ["#efc8aa", "#15131c", "#4ac28f"], camille: ["#f3d0ba", "#5a3326", "#c986a8"], hugo: ["#e5b997", "#2a2018", "#6f8fb5"], noe: ["#8a5a3c", "#0d0d10", "#e0a93b"] };
 const faceSvg = (id, z = 40) => { const ph = agPhoto(id); if (ph && ph.data.img) return `<img class="face" src="${ph.data.img}" width="${z}" height="${z}" alt="${esc(agOf(id).name)}" style="object-fit:cover;border:2px solid var(--solid);box-shadow:0 0 0 2px var(--${agOf(id).c})">`; const a = agOf(id), [sk, hr, ey] = FACE[a.id] || FACE.lia, long = ["lia", "sofia", "ines", "camille"].includes(a.id), beard = ["hugo", "marc"].includes(a.id), gl = a.id === "sofia", gid = "g" + a.id + z; return `<svg class="face" width="${z}" height="${z}" viewBox="0 0 40 40" role="img" aria-label="${esc(a.name)}" style="--c:var(--${a.c})"><defs><radialGradient id="${gid}" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2a2f55"/><stop offset="1" stop-color="#0b0f24"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#${gid})"/><circle cx="20" cy="20" r="19" fill="none" stroke="var(--c)" stroke-width="1.6" opacity=".9"/>${long ? `<path d="M9 36c-2-12 0-26 11-26s13 14 11 26z" fill="${hr}"/>` : ""}<path d="M9 40c1-6 5-8 11-8s10 2 11 8z" fill="#141a3a"/><rect x="17.2" y="26" width="5.6" height="7" rx="2" fill="${sk}"/><ellipse cx="20" cy="19" rx="8.2" ry="9.6" fill="${sk}"/>${beard ? `<path d="M12 21c1 8 5 11 8 11s7-3 8-11c-2 3-4 4-8 4s-6-1-8-4z" fill="${hr}" opacity=".95"/>` : ""}<path d="M11.4 17c-.4-6 3-9.4 8.6-9.4s9 3.4 8.6 9.4c-1.6-3-4-4.6-8.6-4.6s-7 1.6-8.6 4.6z" fill="${hr}"/><ellipse cx="16.4" cy="19.4" rx="1.5" ry="1.1" fill="#fff"/><ellipse cx="23.6" cy="19.4" rx="1.5" ry="1.1" fill="#fff"/><circle cx="16.6" cy="19.5" r=".85" fill="${ey}"/><circle cx="23.8" cy="19.5" r=".85" fill="${ey}"/><path d="M14.4 17.2q2-1 3.8-.2M21.8 17q2-.8 3.8.2" stroke="${hr}" stroke-width=".7" fill="none" stroke-linecap="round"/>${gl ? `<g fill="none" stroke="#e8e8f0" stroke-width=".6"><circle cx="16.4" cy="19.4" r="2.6"/><circle cx="23.6" cy="19.4" r="2.6"/><path d="M19 19.4h2"/></g>` : ""}<path d="M17.4 24.4q2.6 1.5 5.2 0" stroke="#7d3b3b" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>`; };
 const RHF = {
   profil: { t: "Profil", c: "violet", ic: "user", name: "name", F: [["name", "Nom", "text", 1], ["role", "Fonction", "text"], ["statut", "Statut", "sel:salarie=Salarié|freelance=Freelance|stagiaire=Stagiaire|candidat=Candidat|partenaire=Partenaire"], ["email", "E-mail", "email"], ["phone", "Téléphone", "tel"], ["tarif", "Prix ou rémunération", "text"], ["dispo", "Disponibilité", "text"], ["skills", "Compétences", "text"], ["notes", "Notes", "area"]] },
@@ -894,6 +913,15 @@ const V = {
     return `${head(T[1], T[2], T[0], T[3])}
     <div class="bar noprint"><button class="pb pri" data-act="rhadd" data-t="${t}">${I("plus", 15)}Ajouter ${D.t.toLowerCase().replace("fiche de poste", "une fiche de poste").replace(/^(profil|mission|contrat)$/, "un $1")}</button><button class="pb" data-act="rhagent">${I("chat", 15)}Demander à Luna</button>${sts.length > 1 ? `<span style="flex:1"></span>${["all", ...sts].map(v => `<button class="pb sm${fl === v ? " pri" : ""}" data-act="rhf" data-k="${sub}" data-v="${v}">${v === "all" ? "Tous" : (RHS[v] || [v])[0]} ${v === "all" ? all.length : all.filter(d => stOf(d) === v).length}</button>`).join("")}` : ""}</div>
     ${list.length ? `<div class="pcards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${paged("rh" + sub, list, card, 9)}</div>` : `<div class="empty">Rien pour l'instant. Utilisez « Ajouter », ou demandez à Camille de préparer une première version.</div>`}`;
+  },
+  journal() {
+    const js = of("doc").filter(d => d.data.type === "journal").sort((a, b) => String(b.data.at).localeCompare(String(a.data.at)));
+    const rv = of("doc").find(d => d.data.type === "revue-inventaire");
+    const day = x => String(x.data.at).slice(0, 10), days = [...new Set(js.map(day))];
+    const J = x => `<div class="row"><span class="dot" style="--c:var(--${x.data.c || "muted"})"></span><div class="t"><b>${esc(x.data.text)}</b><span class="m">${new Date(x.data.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span></div></div>`;
+    return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Mina, la scribe.")}
+    ${rv ? `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Dernière revue de Mina${rv.data.at ? " · " + new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</h3><p class="post" style="white-space:pre-wrap">${esc(rv.data.body || "")}</p></div>` : `<div class="pc" style="margin-bottom:14px"><p class="m">Mina fait une revue de l'inventaire toutes les heures : délégations qui traînent, mails en attente, tâches sans suite. Sa première revue apparaîtra ici.</p></div>`}
+    ${days.length ? days.map(d => `<div class="pc" style="margin-bottom:14px"><h3>${I("calendar", 15)}${fmtD(d)}</h3>${paged("jr" + d, js.filter(x => day(x) === d), J, 10)}</div>`).join("") : '<div class="empty">Le journal se remplit à chaque action : message, tâche faite ou confiée, choix, mail validé ou refusé.</div>'}`;
   },
   hz() {
     const td = today(), D = (x) => dd(String(x).slice(0, 10));
@@ -1210,7 +1238,7 @@ const stageIdx = c => STAGES.findIndex(x => x[0] === c.data.stage);
 const lateDays = c => c.data.lastActionDate ? -dd(c.data.lastActionDate) : null;
 const isLate = c => ["contacte", "relance"].includes(c.data.stage) && lateDays(c) !== null && lateDays(c) >= 7 && lateDays(c) <= 90;
 const TABS = [
-  { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"]] },
+  { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"], ["journal", "Journal"]] },
   { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Mails à valider"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
@@ -1225,7 +1253,7 @@ const LAST = {};
 function goSec(sec) { const t = TABS.find(t => t.subs.some(([id]) => id === sec || leafOf(id) === sec)); const e = t && t.subs.find(([id]) => id === sec || leafOf(id) === sec); const nx = e ? e[0] : sec; if (nx !== SEC) { HIST.push(SEC); if (HIST.length > 30) HIST.shift(); } SEC = nx; if (t) LAST[t.id] = SEC; }
 goSec(SEC);
 const FAB = { today: ["task", "Ajouter une tâche"], plan: ["event", "Ajouter un événement"], dead: ["deadline", "Ajouter une échéance"], contacts: ["contact", "Ajouter un interlocuteur"], veille: ["competitor", "Ajouter un concurrent"], treso: ["cash", "Ajouter un mouvement"] };
-const TITLES = { rh: "Ressources humaines", today: "Aujourd'hui", hz: "Vue d'ensemble", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
+const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'hui", hz: "Vue d'ensemble", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft").length, "gold"]; if (l === "agent") return [0, "violet"]; return [0, ""]; }
 function nav() {
   const cur = tabOf(SEC), pr = projects();
@@ -1606,7 +1634,7 @@ pv.addEventListener("submit", e => {
       put("msg", { role: "user", text: (fd.text || "").trim() ? fd.text.trim() + " " + note : "Voici des fichiers. " + note, shown: (fd.text || "").trim() || "", status: "pending", urgent: true, files, project: proj, agent: UI.ag || "lia" });
       ATT = []; render(true); toast("Fichiers envoyés : l'agent les lit à son prochain passage, dans l'heure"); return;
     }
-    const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia" }); render(true); askNow(it); return; }
+    const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia", ...(UI.ag === "scribe" ? { urgent: true } : {}) }); render(true); if (UI.ag !== "scribe") askNow(it); else toast("Mina répond à son prochain passage, dans l'heure"); return; }
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
 });
