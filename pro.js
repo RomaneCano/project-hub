@@ -95,6 +95,7 @@ const ICONS = {
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
   clip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
   mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
@@ -141,7 +142,7 @@ const hue = v => ["violet", "coral", "gold", "mint", "blue", "warn"][[...String(
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
 // ---------- préférences ----------
-const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3" };
+const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "" };
 const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
 const AG_D = { visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
@@ -203,7 +204,7 @@ const PRIO = { high: ["Haute", "bad"], normal: ["Normale", "muted"], low: ["Bass
 const css = document.createElement("style");
 css.textContent = `
 :root{--blue:#5ab0ff}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--blue:#1f78d1}}:root[data-theme="light"]{--blue:#1f78d1}
-#pv,.pmodal,.ptoast{--body:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-family:var(--body)}
+#pv,.pmodal,.ptoast{--body:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-family:var(--body);--bad:light-dark(#a8683f,#e6ad7e);--coral:light-dark(#bf7a5c,#e8a98c)}
 #pv{flex:1;min-height:0;display:grid;grid-template-columns:232px 1fr;background:var(--bg);font-weight:500;letter-spacing:-.003em}#pv[hidden]{display:none}
 body.inpro #per,body.inpro #tools{display:none}
 .pi{flex:none;vertical-align:-3px}
@@ -328,6 +329,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .agw{grid-template-columns:230px minmax(0,1fr)!important;height:calc(100dvh - 232px)!important;max-height:none!important;min-height:520px}.agw .agt{padding:14px 18px}.agw .agt .chat{font-size:15px}.agw .agt .bub{max-width:78%}
 .agw .agi{padding:6px 10px}.agw .agh{padding-bottom:6px;margin-bottom:4px}
 @media(max-width:760px){.agw{height:calc(100dvh - 330px)!important}}
+.tg.li{--c:#0A66C2;background:color-mix(in srgb,#0A66C2 12%,transparent)}
 .sl{position:absolute;inset:0;font-size:1.55cqw;display:flex;flex-direction:column;padding:5cqw 6cqw 3.4cqw;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.35;--ico:var(--ac)}
 .sl h1,.sl h2,.sl h3,.sl p,.sl ul{margin:0}.sl h2{font:var(--fhw) 2.4em/1.1 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls);margin-bottom:.9em}
 .sl h1{font:var(--fhw) 4.1em/1.05 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls)}.sl h3{font:700 1.18em/1.2 var(--fh2);color:var(--c3)}
@@ -583,10 +585,10 @@ function chart(c) {
     const lo = Math.min(...Vv), hi = Math.max(...Vv), span = hi - lo || Math.max(1, Math.abs(hi) * .1), y0 = lo - span * .25, y1 = hi + span * .25;
     const Y = v => pt + (H2 - pt - pb) * (1 - (v - y0) / (y1 - y0)), pts = Vv.map((v, i) => [pl + bw * (i + .5), Y(v)]);
     const area = `M${pts[0][0]},${H2 - pb} L${pts.map(q => q.join(",")).join(" L")} L${pts[pts.length - 1][0]},${H2 - pb}Z`;
-    return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><path d="${area}" fill="#8b6bff" opacity=".12"/><polyline fill="none" stroke="#6d4cff" stroke-width="3.5" stroke-linejoin="round" points="${pts.map(q => q.join(",")).join(" ")}"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === pts.length - 1 ? 7 : 5}" fill="${i === pts.length - 1 ? "#ff5c8a" : "#6d4cff"}"/><text x="${q[0]}" y="${H2 - 12}" font-size="15" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".7">${esc(L[i])}</text><text x="${q[0]}" y="${q[1] - 14}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${nf(Vv[i])}</text>`).join("")}</svg>`;
+    return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><path d="${area}" fill="#8b6bff" opacity=".12"/><polyline fill="none" stroke="#6d4cff" stroke-width="3.5" stroke-linejoin="round" points="${pts.map(q => q.join(",")).join(" ")}"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === pts.length - 1 ? 7 : 5}" fill="${i === pts.length - 1 ? "#e0a45c" : "#6d4cff"}"/><text x="${q[0]}" y="${H2 - 12}" font-size="15" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".7">${esc(L[i])}</text><text x="${q[0]}" y="${q[1] - 14}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${nf(Vv[i])}</text>`).join("")}</svg>`;
   }
   const mx = Math.max(1, ...Vv.map(Math.abs)), base = pt + (H2 - pt - pb) / 2, half = (H2 - pt - pb) / 2;
-  return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><line x1="${pl}" x2="${W2 - pr}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".25"/>${Vv.map((v, i) => { const h = half * Math.abs(v) / mx, up = v >= 0, x = pl + bw * i + 10, y = up ? base - h : base; return `<rect x="${x}" y="${y}" width="${bw - 20}" height="${Math.max(h, 2)}" rx="6" fill="${up ? "#2fbf8f" : "#ff5c7a"}"/><text x="${pl + bw * (i + .5)}" y="${H2 - 12}" font-size="15" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".7">${esc(L[i])}</text>${v ? `<text x="${pl + bw * (i + .5)}" y="${up ? y - 8 : y + h + 18}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${nf(v)}</text>` : ""}`; }).join("")}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><line x1="${pl}" x2="${W2 - pr}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".25"/>${Vv.map((v, i) => { const h = half * Math.abs(v) / mx, up = v >= 0, x = pl + bw * i + 10, y = up ? base - h : base; return `<rect x="${x}" y="${y}" width="${bw - 20}" height="${Math.max(h, 2)}" rx="6" fill="${up ? "#2fbf8f" : "#d98e6a"}"/><text x="${pl + bw * (i + .5)}" y="${H2 - 12}" font-size="15" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".7">${esc(L[i])}</text>${v ? `<text x="${pl + bw * (i + .5)}" y="${up ? y - 8 : y + h + 18}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${nf(v)}</text>` : ""}`; }).join("")}</svg>`;
 }
 function parseCash(text) {
   const t = text.replace(/^﻿/, "").trim(), first = t.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
@@ -1029,13 +1031,13 @@ const V = {
     <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button></div>
     <div class="tiles">${["draft", "approved", "drafted", "sent", "rejected"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${MS[s][0]}</span></button>`).join("")}</div>
     <div class="bar noprint"><span class="m">${esc(MS[MAIL_FILTER]?.[0] || "Tous")} : ${shown.length} sur ${all.length}</span><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
-    <button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
+    <button class="pb pri" data-act="mnew">${I("plus", 15)}Nouveau mail</button><button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
     ${shown.length ? `<div class="pc wide"><table class="pt"><thead><tr><th style="width:30px"></th><th>Destinataire</th><th>Objet</th><th>Statut</th><th></th></tr></thead><tbody>${paged("ml", shown, m => `<tr data-act="omail" data-id="${m.id}" style="cursor:pointer" title="Ouvrir le mail"><td><input type="checkbox" data-act="msel1" data-id="${m.id}"${MAIL_SEL.has(m.id) ? " checked" : ""} aria-label="Sélectionner"></td><td><b>${esc(m.data.name || m.data.to)}</b><div class="m">${m.data.org ? tg(m.data.org, hue(m.data.org), "brief") + " " : ""}${esc(m.data.to || "")}</div></td><td>${esc(m.data.subject)}${(m.data.attachments || []).length ? " " + tg((m.data.attachments.length) + " pièce" + (m.data.attachments.length > 1 ? "s" : "") + " jointe" + (m.data.attachments.length > 1 ? "s" : ""), "violet", "doc") : ""}</td><td>${mailIssues(m.data).length ? tg("à corriger", "warn", "alert") + " " : ""}${tg(MS[m.data.status]?.[0] || m.data.status, MS[m.data.status]?.[1] || "muted", MS[m.data.status]?.[2])}</td><td style="white-space:nowrap;text-align:right">${ib("edit", "medit", m.id, "Lire ou modifier")}${m.data.status !== "approved" && m.data.status !== "sent" && m.data.status !== "drafted" ? ib("check", "mset", m.id, "Valider", "ok", 'data-v="approved"') : ""}${m.data.status !== "rejected" && m.data.status !== "sent" && m.data.status !== "drafted" ? ib("x", "mset", m.id, "Refuser", "no", 'data-v="rejected"') : ""}</td></tr>`, 10, 5)}</tbody></table></div>` : '<div class="empty">Aucun mail dans cette liste.</div>'}
     <p class="m noprint">${I("lock", 13)} Cliquez sur une ligne pour lire le mail. Un mail validé apparaît dans vos brouillons Gmail au prochain passage horaire de l'agent. Vous l'envoyez vous-même depuis Gmail.</p>`;
   },
   com() {
     const ps = of("doc").filter(d => d.data.type === "post").sort((a, b) => b.ts - a.ts), ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] };
-    const card = d => { const x = d.data, st = ST[x.status || "brouillon"] || ST.brouillon; return `<div class="pc pcard" data-act="opost" data-id="${d.id}" style="cursor:pointer" title="Lire la publication en entier"><div class="tags">${tg(x.channel || "LinkedIn", "violet", "chat")}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div><h3>${esc(x.title || "Publication")}</h3><p class="post clamp">${esc(x.text || "")}</p><div class="bar noprint pfoot"><button class="pb sm pri" data-act="pcopy" data-id="${d.id}">${I("copy", 14)}Copier</button>${x.status === "publie" ? "" : `<button class="pb sm ok" data-act="pstat" data-id="${d.id}" data-v="${x.status === "valide" ? "publie" : "valide"}">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}${ib("trash", "rm", d.id, "Supprimer", "no")}</div></div>`; };
+    const card = d => { const x = d.data, st = ST[x.status || "brouillon"] || ST.brouillon; return `<div class="pc pcard" data-act="opost" data-id="${d.id}" style="cursor:pointer" title="Lire la publication en entier"><div class="tags">${netTag(x.channel)}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div><h3>${esc(x.title || "Publication")}</h3><p class="post clamp">${esc(x.text || "")}</p><div class="bar noprint pfoot"><button class="pb sm pri" data-act="pcopy" data-id="${d.id}">${I("copy", 14)}Copier</button>${x.status === "publie" ? "" : `<button class="pb sm ok" data-act="pstat" data-id="${d.id}" data-v="${x.status === "valide" ? "publie" : "valide"}">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}${ib("trash", "rm", d.id, "Supprimer", "no")}</div></div>`; };
     const g = k => ps.filter(d => (d.data.status || "brouillon") === k);
     return `${head("chat", "violet", "Communication", "Publications préparées par l'agent. Rien n'est publié sans votre validation.")}
     <div class="tiles"><div class="tile" style="--c:var(--warn);cursor:default"><span class="ti">${I("edit", 18)}</span><b>${g("brouillon").length}</b><span>à valider</span></div><div class="tile" style="--c:var(--mint);cursor:default"><span class="ti">${I("check", 18)}</span><b>${g("valide").length}</b><span>validées</span></div><div class="tile" style="--c:var(--muted);cursor:default"><span class="ti">${I("send", 18)}</span><b>${g("publie").length}</b><span>publiées</span></div></div>
@@ -1132,6 +1134,7 @@ const V = {
     <div class="tile" style="--c:var(--gold);cursor:default"><span class="ti">${I("flag", 18)}</span><b>${eur(pendCash)}</b><span>à recevoir en argent${pendKind ? ", plus " + eur(pendKind) + " en services" : ""}</span></div>
     <div class="tile" style="--c:var(--coral);cursor:default"><span class="ti">${I("download", 18)}</span><b>${burn > 0 ? eur(burn) : "—"}</b><span>dépensés par mois en moyenne</span></div>
     <div class="tile" style="--c:var(--${runway !== null && runway < +p.alertMonths ? "bad" : "blue"});cursor:default"><span class="ti">${I("clock", 18)}</span><b>${runway === null ? "—" : runway >= 24 ? "plus de 2 ans" : runway + " mois"}</b><span>de trésorerie au rythme actuel</span></div></div>
+    ${(() => { const pr = of("doc").filter(d => d.data.type === "procedure"); return pr.length ? pr.map(d => `<details class="pc" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:800">${I("doc", 16)} ${esc(d.data.title)}</summary><p class="post" style="white-space:pre-wrap;margin-top:10px">${esc(d.data.body || "")}</p></details>`).join("") : ""; })()}
     <div class="bar noprint"><label class="pb">${I("upload", 15)}Importer un CSV<input type="file" accept=".csv,text/csv,text/plain" data-act="cashimport" hidden></label><button class="pb" data-act="cashcsv">${I("download", 15)}Exporter</button><button class="pb" data-act="print">${I("print", 15)}Imprimer</button><span style="flex:1"></span>
     <label class="sortb">${I("tag" in ICONS ? "tag" : "sort", 15)}<select data-sort="yc" aria-label="Catégorie"><option value="all">Toutes les catégories</option>${allCats.map(c => `<option value="${esc(c)}"${UI.yc === c ? " selected" : ""}>${esc(c)}</option>`).join("")}</select></label>${sortSel("ys", [["date", "Date (récentes)"], ["date-asc", "Date (anciennes)"], ["amount", "Montant"], ["cat", "Catégorie"]])}</div>
     ${pend.length ? `<div class="pc" style="margin-bottom:16px"><h3>${I("flag", 16)}Prix gagnés, pas encore versés</h3><p class="m">Ces montants ne sont pas dans le solde du compte.</p>${pend.map(c => { const k = /nature|services/i.test((c.data.note || "") + " " + (c.data.label || "")); return `<div class="row"><span class="dot" style="--c:var(--gold)"></span><div class="t"><b>${esc(c.data.label)}</b><div class="tags">${tg(eur(c.data.amount), k ? "violet" : "mint", "dollar")}${k ? tg("en services, pas de virement", "violet") : ""}${c.data.date ? tg("gagné le " + fmtD(c.data.date), "muted", "calendar") : ""}${c.data.dest ? tg(c.data.dest, "blue", "user") : ""}${srcChip(c.data.src)}</div>${c.data.note ? `<span class="m">${esc(c.data.note)}</span>` : ""}</div>${ib("edit", "edit", c.id, "Modifier")}</div>`; }).join("")}</div>` : ""}
@@ -1180,6 +1183,8 @@ const V = {
       ${row("Afficher les tâches terminées", "Elles apparaissent barrées dans le calendrier.", sw('data-set="showDone"', p.showDone))}
       ${row("Heure par défaut d'un rendez-vous", "Laissez vide pour des événements sur la journée.", `<input type="time" data-set="defTime" value="${esc(p.defTime)}">`)}`)}
     ${card("s-agent", "bolt", "gold", "Agent et prospection", "Ces consignes sont lues par l'agent à chacun de ses passages.", `
+      ${row("Pont Gmail : adresse", "Brouillons Gmail instantanés. Collez ici l'adresse du pont Google. Elle reste dans ce navigateur.", `<input type="url" data-set="bridgeUrl" value="${esc(p.bridgeUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:min(340px,100%)">`)}
+      ${row("Pont Gmail : mot de passe", "Le même que dans le script. Il reste dans ce navigateur.", `<input type="password" data-set="bridgeKey" value="${esc(p.bridgeKey)}" autocomplete="off" style="width:min(240px,100%)">`)}
       ${row("Réponse instantanée", "L'agent répond à la seconde dans le Hub (clé API Anthropic requise, voir la page Agent).", sw('data-ag="instant"', ag.instant !== "off") + `<button class="pb" data-act="pingagent">${I("refresh", 15)}Tester</button><span class="stat ${INSTANT?.hasKey ? "on" : "off"}">${INSTANT?.hasKey ? "Clé détectée" : "Clé absente"}</span>`)}
       ${row("Modèle de l'agent instantané", "Sonnet : meilleure rédaction. Haiku : plus rapide et moins cher.", seg("model", [["claude-sonnet-5-5", "Sonnet"], ["claude-haiku-5-5", "Haiku"]], ag.model, "agp"))}
       ${row("Minute de passage de l'agent", "Celle de la routine dans claude.ai (Routines). Sert à afficher le prochain passage.", `<input type="number" min="0" max="59" data-ag="passMin" value="${esc(ag.passMin)}" style="width:90px">`)}
@@ -1360,17 +1365,25 @@ function dropTask(id) {
   document.addEventListener("keydown", kd);
   w.onclick = e => { if (e.target === w || e.target.closest("[data-x]")) return close(); const b = e.target.closest("[data-k]"); if (b) { close(); put("task", { done: true, dropped: b.dataset.k, doneAt: new Date().toISOString() }, id); render(true); toast(b.dataset.k === "hors-sujet" ? "Classée non pertinente" : "Tâche abandonnée"); } };
 }
+const isLI = ch => !ch || /linkedin/i.test(ch);
+const netTag = ch => isLI(ch) ? `<span class="tg li">${I("linkedin", 12)}LinkedIn</span>` : tg(ch, "violet", "mail");
+function publishDraft(x) {
+  const t = x.text || "";
+  copyTxt(t);
+  if (isLI(x.channel)) { window.open("https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(t), "_blank", "noopener"); toast("LinkedIn s'ouvre avec le texte prêt. Il est aussi copié : publie ou enregistre en brouillon"); }
+  else { window.open("https://mail.google.com/mail/?authuser=carewaypro%40gmail.com&view=cm&fs=1&su=" + encodeURIComponent(x.title || "") + "&body=" + encodeURIComponent(t), "_blank", "noopener"); toast("Gmail s'ouvre avec la lettre prête. Elle est aussi copiée"); }
+}
 function openPost(id) {
   const d = items.find(i => i.id === id); if (!d) return; const x = d.data, ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] }, st = ST[x.status || "brouillon"] || ST.brouillon;
   const w = document.createElement("div"); w.className = "pmodal";
-  w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Publication"><header><span class="av2 big">${I("chat", 22)}</span><div class="fh"><h3>${esc(x.title || "Publication")}</h3><div class="tags">${tg(x.channel || "LinkedIn", "violet", "chat")}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div></div><div class="fx noprint">${ib("x", "t-close", "", "Fermer")}</div></header>
+  w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Publication"><header><span class="av2 big" style="${isLI(x.channel) ? "background:#0A66C2;color:#fff" : ""}">${I(isLI(x.channel) ? "linkedin" : "mail", 22)}</span><div class="fh"><h3>${esc(x.title || "Publication")}</h3><div class="tags">${netTag(x.channel)}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div></div><div class="fx noprint">${ib("x", "t-close", "", "Fermer")}</div></header>
   <div style="padding:6px 22px 8px"><p class="post" style="white-space:pre-wrap;line-height:1.55">${esc(x.text || "")}</p>${x.visual ? `<p class="m"><b>Visuel suggéré :</b> ${esc(x.visual)}</p>` : ""}${(x.sources || []).length ? `<div class="tags">${x.sources.map(z => z.url ? `<a class="tg src" href="${esc(z.url)}" target="_blank" rel="noopener">${I("link", 12)}<span class="tl">${esc(z.label || z.url)}</span></a>` : tg(z.label || "source", "muted", "link")).join("")}</div>` : '<p class="m">Aucune source citée : à vérifier avant publication.</p>'}</div>
   <div class="bar noprint" style="padding:8px 22px 20px"><button class="pb pri" data-f="copy">${I("copy", 15)}Copier le texte</button>${x.status === "publie" ? "" : `<button class="pb ok" data-f="stat">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}<button class="pb" data-f="close">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
   w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
-    if (a === "t-close" || f === "close") close(); else if (f === "copy") copyTxt(x.text || ""); else if (f === "stat") { put("doc", { status: x.status === "valide" ? "publie" : "valide" }, id); close(); render(true); } };
+    if (a === "t-close" || f === "close") close(); else if (f === "copy") copyTxt(x.text || ""); else if (f === "stat") { const nv = x.status === "valide" ? "publie" : "valide"; put("doc", { status: nv }, id); if (nv === "valide") publishDraft(x); close(); render(true); } };
 }
 function snoozeTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1401,6 +1414,20 @@ function copyTxt(t, done) {
   try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
 }
 
+function approveMail(id) {
+  const m = items.find(i => i.id === id); if (!m) return; const d = m.data, pf = PREF();
+  if (pf.bridgeUrl && pf.bridgeKey && !(d.attachments || []).length) {
+    put("mail", { status: "drafted", via: "pont", draftedAt: new Date().toISOString() }, id);
+    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "", body: d.body || "" }) })
+      .then(() => toast("Brouillon envoyé à Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Le pont Gmail ne répond pas : la routine s'en chargera dans l'heure"); });
+    toast("Brouillon en cours de création dans Gmail"); return;
+  }
+  if (!(d.attachments || []).length) {
+    const url = "https://mail.google.com/mail/?authuser=carewaypro%40gmail.com&view=cm&fs=1&to=" + encodeURIComponent(d.to || "") + "&su=" + encodeURIComponent(d.subject || "") + "&body=" + encodeURIComponent(d.body || "");
+    if (url.length < 7500) { put("mail", { status: "drafted", via: "compose", draftedAt: new Date().toISOString() }, id); window.open(url, "_blank", "noopener"); toast("Gmail s'ouvre avec le mail prêt : il se range dans vos brouillons"); return; }
+  }
+  put("mail", { status: "approved" }, id); toast("Mail validé : il arrive dans vos brouillons Gmail au prochain passage");
+}
 function openMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, st = MS[d.status || "draft"] || MS.draft, holes = hasHoles(id), noAddr = noTo(id);
   const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -1419,7 +1446,7 @@ function openMail(id) {
   w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
     if (a === "m-close") close(); else if (a === "m-print") window.print();
     else if (f === "edit") { close(); mailModal(id); }
-    else if (f === "ok") { put("mail", { status: "approved" }, id); close(); render(true); toast("Mail validé : il arrive dans vos brouillons Gmail au prochain passage"); }
+    else if (f === "ok") { approveMail(id); close(); render(true); }
     else if (f === "no") { put("mail", { status: "rejected" }, id); close(); render(true); } };
 }
 
@@ -1601,6 +1628,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
 }
 const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
 const mailIssues = d => {
+  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
   if (!d || d.cat !== "reponse" && d.cat !== "echange") return [];
   const body = String(d.body || "").split("\n").filter(l => !/^(Belle|Bien cordialement|Cordialement|Romane|Fondatrice|07 |carewaypro|Bonjour|Hello)/i.test(l.trim())).join(" ").toLowerCase();
   const tu = /\b(tu|toi|te|ton|ta|tes|t')\b|\bt'/.test(body.replace(/\bte (?=[a-zéè]+ (le|la|les)\b)/g, "te ")), vous = /\b(vous|votre|vos)\b/.test(body);
@@ -1617,8 +1645,8 @@ function mailModal(id) {
   w.innerHTML = `<form style="--c:var(--gold)"><h3><span class="hi" style="width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)">${I("mail", 19)}</span>Mail pour ${esc(m.data.name || m.data.to)}</h3><label>À<input name="to" value="${esc(m.data.to || "")}"></label><label>Objet<input name="subject" value="${esc(m.data.subject || "")}"></label><label>Message<textarea name="body" style="min-height:240px">${esc(m.data.body || "")}</textarea></label>${m.data.why ? `<div class="m">${I("target", 13)} Pourquoi cette cible : ${esc(m.data.why)}</div>` : ""}<div class="bar" style="margin:0"><button class="pb ok" data-s="approved">${I("check", 15)}Valider</button><button class="pb" data-s="draft">Enregistrer</button><button class="pb no" type="button" data-s="rejected">${I("x", 15)}Refuser</button>${agentCfg().visioLink ? `<button class="pb" type="button" data-s="visio">${I("video", 15)}Ajouter mon lien de visio</button>` : ""}<button class="pb" type="button" data-s="x">Fermer</button></div></form>`;
   document.body.appendChild(w);
   const f = w.querySelector("form");
-  f.onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; e.preventDefault(); const s = b.dataset.s; if (s === "visio") { const lk = agentCfg().visioLink, line = "Lien de la visio : " + lk; if (!f.body.value.includes(lk)) f.body.value = f.body.value.includes("Pour en savoir plus") ? f.body.value.replace("Pour en savoir plus", line + "\n\nPour en savoir plus") : f.body.value.replace(/\n+(Bien cordialement|Cordialement)/, "\n\n" + line + "\n\n$1"); if (!f.body.value.includes(lk)) f.body.value += "\n\n" + line; toast("Lien de visio ajouté"); return; } if (s === "approved" && /\[[^\]]{2,}\]/.test(f.body.value + f.subject.value)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (s !== "x") { const fd = new FormData(f); put("mail", { to: fd.get("to"), subject: fd.get("subject"), body: fd.get("body"), status: s }, id); } w.remove(); render(true); };
-  w.onclick = e => { if (e.target === w) w.remove(); };
+  f.onclick = e => { const b = e.target.closest("button[data-s]"); if (!b) return; e.preventDefault(); const s = b.dataset.s; if (s === "visio") { const lk = agentCfg().visioLink, line = "Lien de la visio : " + lk; if (!f.body.value.includes(lk)) f.body.value = f.body.value.includes("Pour en savoir plus") ? f.body.value.replace("Pour en savoir plus", line + "\n\nPour en savoir plus") : f.body.value.replace(/\n+(Bien cordialement|Cordialement)/, "\n\n" + line + "\n\n$1"); if (!f.body.value.includes(lk)) f.body.value += "\n\n" + line; toast("Lien de visio ajouté"); return; } if (s === "approved" && /\[[^\]]{2,}\]/.test(f.body.value + f.subject.value)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (s !== "x") { const fd = new FormData(f); put("mail", { to: fd.get("to"), subject: fd.get("subject"), body: fd.get("body"), status: s === "approved" ? "draft" : s, _new: false }, id); if (s === "approved") { if (noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire."); return; } if (mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } approveMail(id); } } else if (m.data._new && !String(m.data.to || "").trim() && !String(m.data.subject || "").trim() && !String(m.data.body || "").trim()) del(id); w.remove(); render(true); };
+  w.onclick = e => { if (e.target === w) { const cur = items.find(i => i.id === id); if (cur && cur.data._new && !f.to.value.trim() && !f.subject.value.trim() && !f.body.value.trim()) del(id); w.remove(); render(true); } };
 }
 function dl(name, type, text) { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 
@@ -1652,7 +1680,7 @@ pv.addEventListener("click", e => {
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
   else if (a === "opost") { openPost(id); return; }
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
-  else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
+  else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); if (b.dataset.v === "valide") { const px = items.find(i => i.id === id)?.data; if (px) publishDraft(px); } }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
   else if (a === "ocomp") { openComp(id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
@@ -1708,7 +1736,8 @@ pv.addEventListener("click", e => {
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:sources"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
   else if (a === "simsc") { CFG.plan = { ...(CFG.plan || {}), ...SIM_PRE[b.dataset.v], sc: b.dataset.v }; saveCfg(); }
-  else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } put("mail", { status: b.dataset.v }, id); }
+  else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (b.dataset.v === "approved") approveMail(id); else put("mail", { status: b.dataset.v }, id); }
+  else if (a === "mnew") { const m = put("mail", { name: "", org: "", to: "", subject: "", body: "Bonjour,\n\n\n\nCordialement,\n\nRomane Cano\nFondatrice de CareWay\n07 82 91 56 93\ncarewaypro@gmail.com", status: "draft", _new: true, project: curProj(), ...(MAIL_TYPE === "rep" ? { cat: "reponse" } : {}) }); render(true); mailModal(m.id); return; }
   else if (a === "medit") { mailModal(id); return; }
   else if (a === "mcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("prospection.csv", "text/csv", "﻿" + ["nom,organisation,email,objet,statut,message", ...of("mail").filter(inProj).map(m => [m.data.name, m.data.org, m.data.to, m.data.subject, m.data.status, m.data.body].map(q).join(","))].join("\n")); return; }
   else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "﻿" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
