@@ -146,7 +146,7 @@ const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).
 const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
 const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
-const AG_D = { account: "", visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
+const AG_D = { account: "", linkedin: "", visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
 const SEGS = ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS", "Médecins de ville", "Collectivités et CCAS"];
 const nextPass = () => { const m = Math.min(59, Math.max(0, +agentCfg().passMin || 43)), n = new Date(), t = new Date(n); t.setSeconds(0, 0); t.setMinutes(m); if (t <= n) t.setHours(t.getHours() + 1); return { at: t, min: Math.round((t - n) / 60000) }; };
 const fmtIn = min => min < 60 ? min + " min" : Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0");
@@ -569,7 +569,6 @@ css4.textContent = `
 .tlR i{display:none}.tlD{justify-self:start;padding:3px 11px;border-radius:999px;background:var(--c);color:light-dark(#fff,#1d1e11)!important;font-weight:700;font-size:13px}
 .tlR:hover{box-shadow:0 5px 14px var(--shadow)}
 .hzc{box-shadow:0 3px 10px var(--shadow);background:color-mix(in srgb,var(--c) 10%,var(--solid))!important}
-#pv.navoff .ptabs,#pv.navoff .psub{display:none}#pv.navoff #pmain{padding-top:10px}
 .sortg{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 4px 3px 10px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}.sortg b{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-right:4px}.sortg button{border:0;background:none;color:var(--fg);padding:5px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:700}.sortg button:hover{background:color-mix(in srgb,var(--violet) 12%,transparent)}.sortg button.on{background:var(--violet);color:light-dark(#fff,#1d1e11);box-shadow:0 2px 4px var(--shadow)}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
@@ -590,12 +589,31 @@ css4.textContent = `
 #phead{background:linear-gradient(180deg,light-dark(#cfe0a6,#2c3014),light-dark(#e3ebc8,#22240f));box-shadow:0 3px 10px var(--shadow);border-bottom:1px solid var(--line)}
 .psub{background:light-dark(#eef0dd,#2a2c17)!important;border-top:1px solid var(--line)}
 .psub button[aria-selected="true"]{background:var(--violet);color:light-dark(#fff,#1d1e11)}
-.ptop{padding:0 clamp(12px,2vw,24px)}
-.ptabs>button{font-size:15px;color:var(--fg);border-radius:0}
-.ptabs>button[aria-selected="true"]{color:var(--violet);border-bottom-color:var(--violet)}
-#pmain{padding-top:16px}
-.ptabs{align-items:stretch}
-.ptabs>.psub{display:none}
+@media(min-width:900px){
+ body #pv{display:grid;grid-template-columns:var(--sw,224px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #pv.navoff{--sw:0px}#pv.navoff #phead{display:none}
+ #phead{grid-column:1;height:100%;overflow:auto;border-right:1px solid var(--line);border-bottom:0;background:linear-gradient(180deg,light-dark(#cfe0a6,#2c3014),light-dark(#e6edcf,#22240f));box-shadow:2px 0 10px var(--shadow)}
+ #pmain{grid-column:2}
+ .ptop{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 10px;overflow:visible}
+ .ptop .proj{flex-basis:100%;padding:2px 4px 6px}.plogo{height:34px}
+ .ptabs{flex-basis:100%;flex-direction:column;gap:1px;overflow:visible;flex:none;margin-top:6px}
+ .ptabs>button{border:0;border-radius:11px;margin:0;padding:8px 11px;font-size:15px;color:var(--fg);border-bottom:0;width:100%}
+ .ptabs>button:hover{background:rgba(255,255,255,.45)}
+ .ptabs>button[aria-selected="true"]{background:var(--violet);color:light-dark(#fff,#1d1e11);box-shadow:0 3px 8px var(--shadow)}
+ .ptabs>button .n{background:color-mix(in srgb,var(--c,var(--coral)) 85%,#000)}
+ .psub{flex-direction:column;gap:1px;margin:2px 0 6px 14px;padding:1px 0 1px 8px;border-left:2px solid color-mix(in srgb,var(--violet) 45%,transparent);background:none!important;border-top:0;overflow:visible}
+ .psub button{border-radius:9px;padding:5px 10px;font-size:14px;color:var(--fg);width:100%;justify-content:flex-start}
+ .psub button[aria-selected="true"]{background:color-mix(in srgb,var(--violet) 18%,transparent);color:var(--violet);font-weight:700}
+ .psub button:hover{background:rgba(255,255,255,.5)}
+}
+@media(max-width:899px){.ptabs{flex-wrap:wrap;overflow:visible}.psub{flex-basis:100%;background:none!important;border:0;padding:4px 0}}
+/* densité : moins de défilement */
+#pmain{padding:14px clamp(12px,2vw,26px) 70px;font-size:13.5px}
+#pmain h2{font-size:26px}#pmain .sub{margin:2px 0 10px}
+.pc{padding:12px 14px;gap:8px}.tile{padding:10px 12px}.tile b{font-size:22px}
+.row{padding-top:7px;padding-bottom:7px}
+.hzk2{padding:8px 14px}.hzk2 b{font-size:22px}.hzo li{padding:9px 14px!important}.tlR{padding:7px 12px}
+.scard{padding:2px 18px 4px;margin-bottom:12px}.srow{padding:10px 0}
 
 `;
 document.head.appendChild(css4);
@@ -1253,6 +1271,7 @@ const V = {
       ${row("Heure par défaut d'un rendez-vous", "Laissez vide pour des événements sur la journée.", `<input type="time" data-set="defTime" value="${esc(p.defTime)}">`)}`)}
     ${card("s-gmail", "mail", "blue", "Brouillons Gmail", "Envoi instantané vers vos brouillons, signature et logo.", `
       ${row("Adresse Gmail du Hub", "Le compte Gmail où arrivent les brouillons. Elle reste dans votre base, jamais dans le code.", `<input type="email" data-ag="account" value="${esc(ag.account || "")}" placeholder="vous@gmail.com" style="width:min(300px,100%)">`)}
+      ${row("Lien LinkedIn", "Votre profil ou la page CareWay. Il s'ajoute à la signature des brouillons et au menu.", `<input type="url" data-ag="linkedin" value="${esc(ag.linkedin || "")}" placeholder="https://www.linkedin.com/…" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : adresse", "Brouillons Gmail instantanés. Collez ici l'adresse du pont Google. Elle reste dans ce navigateur.", `<input type="url" data-set="bridgeUrl" value="${esc(p.bridgeUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : mot de passe", "Le même que dans le script. Il reste dans ce navigateur.", `<input type="password" data-set="bridgeKey" value="${esc(p.bridgeKey)}" autocomplete="off" style="width:min(240px,100%)">`)}
       ${row("Logo CareWay dans la signature", "Ajoute le logo en bas des brouillons créés par le pont Gmail (version du script à jour requise).", sw('data-set="sigLogo"', p.sigLogo !== false))}
@@ -1337,9 +1356,8 @@ function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") 
 function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
-  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--violet);margin-left:auto" data-act="search" data-tip="Rechercher (touche /)" aria-label="Rechercher">${I("search" in ICONS ? "search" : "eye", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="navtoggle" data-tip="Replier ou afficher le menu" aria-label="Replier le menu">${I("sliders", 18)}</button>
-  <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>`).join("")}</div></div>
-  ${cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`;
+  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--violet);margin-left:auto" data-act="search" data-tip="Rechercher (touche /)" aria-label="Rechercher">${I("search" in ICONS ? "search" : "eye", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<a class="ibc noprint" style="--c:#0A66C2" href="${esc(agentCfg().linkedin)}" target="_blank" rel="noopener" data-tip="Ouvrir LinkedIn" aria-label="Ouvrir LinkedIn">${I("linkedin", 18)}</a>` : ""}<button type="button" class="ibc noprint" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="navtoggle" data-tip="Replier ou afficher le menu" aria-label="Replier le menu">${I("sliders", 18)}</button>
+  <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>${t === cur && cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`).join("")}</div></div>`;
 }
 function render(keepScroll, bg) {
   if (pv.hidden) return;
@@ -1495,7 +1513,7 @@ function mailHtml(body) {
   const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1">$1</a>');
   const sig = String(agentCfg().signature || "").split("\n").map(x => x.trim()).filter(Boolean), first = sig[0] ? sig[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "", m = first ? String(body || "").match(new RegExp("\\n\\s*" + first, "i")) : null, main = m ? body.slice(0, m.index) : String(body || "");
   const paras = main.trim().split(/\n{2,}/).map(x => `<p style="margin:0 0 14px">${lk(x).replace(/\n/g, "<br>")}</p>`).join("");
-  const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}</td></tr>` : ""}</table>`;
+  const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
   return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
 }
 function approveMail(id) {
