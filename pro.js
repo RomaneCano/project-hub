@@ -376,6 +376,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .pmodal>form{background:var(--solid);border:1px solid var(--line);border-top:4px solid var(--c,var(--violet));border-radius:14px;padding:22px;width:min(560px,100%);max-height:90dvh;overflow:auto;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .pmodal h3{margin:0;display:flex;align-items:center;gap:10px;font:700 17px var(--body)}.pmodal label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:700}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;justify-content:center}
+.sgh{font-size:14px;padding-bottom:4px;border-bottom:1px solid rgba(120,100,200,.25)}.sgh b{color:var(--violet)}
 .wkc{display:grid;gap:6px}.wkd{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--violet) 6%,transparent)}.wkd.now{outline:2px solid color-mix(in srgb,var(--violet) 55%,transparent)}.wkd b{font-size:12px;text-transform:capitalize}.wkl{display:grid;gap:4px;min-height:20px}.wke{cursor:pointer;font-size:13px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--blue) 14%,transparent)}.wke small{opacity:.75}.wke:hover{background:color-mix(in srgb,var(--blue) 24%,transparent)}
 .fab{position:fixed;right:26px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--violet);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:45;display:grid;place-items:center}
 .fab:hover{filter:brightness(1.1)}
@@ -1199,18 +1200,21 @@ const V = {
       ${row("Afficher les tâches terminées", "Elles apparaissent barrées dans le calendrier.", sw('data-set="showDone"', p.showDone))}
       ${row("Heure par défaut d'un rendez-vous", "Laissez vide pour des événements sur la journée.", `<input type="time" data-set="defTime" value="${esc(p.defTime)}">`)}`)}
     ${card("s-agent", "bolt", "gold", "Agent et prospection", "Ces consignes sont lues par l'agent à chacun de ses passages.", `
-      ${row("Logo CareWay dans la signature", "Ajoute le logo en bas des brouillons créés par le pont Gmail (version du script à jour requise).", sw('data-set="sigLogo"', p.sigLogo !== false))}
+      <div class="sgh" style="grid-column:1/-1;margin:18px 0 2px"><b>Brouillons Gmail</b><span class="m"> Envoi instantané vers vos brouillons, signature et logo.</span></div>
       ${row("Pont Gmail : adresse", "Brouillons Gmail instantanés. Collez ici l'adresse du pont Google. Elle reste dans ce navigateur.", `<input type="url" data-set="bridgeUrl" value="${esc(p.bridgeUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : mot de passe", "Le même que dans le script. Il reste dans ce navigateur.", `<input type="password" data-set="bridgeKey" value="${esc(p.bridgeKey)}" autocomplete="off" style="width:min(240px,100%)">`)}
+      ${row("Logo CareWay dans la signature", "Ajoute le logo en bas des brouillons créés par le pont Gmail (version du script à jour requise).", sw('data-set="sigLogo"', p.sigLogo !== false))}
+      ${row("Signature des mails", "Ajoutée en bas de chaque brouillon.", `<textarea data-ag="signature" placeholder="Romane Cano, fondatrice de CareWay">${esc(ag.signature)}</textarea>`, "col")}
+      <div class="sgh" style="grid-column:1/-1;margin:18px 0 2px"><b>Réponses de l'agent</b><span class="m"> Rapidité, ton et validation.</span></div>
       ${row("Réponse instantanée", "L'agent répond à la seconde dans le Hub (clé API Anthropic requise, voir la page Agent).", sw('data-ag="instant"', ag.instant !== "off") + `<button class="pb" data-act="pingagent">${I("refresh", 15)}Tester</button><span class="stat ${INSTANT?.hasKey ? "on" : "off"}">${INSTANT?.hasKey ? "Clé détectée" : "Clé absente"}</span>`)}
       ${row("Modèle de l'agent instantané", "Sonnet : meilleure rédaction. Haiku : plus rapide et moins cher.", seg("model", [["claude-sonnet-5-5", "Sonnet"], ["claude-haiku-5-5", "Haiku"]], ag.model, "agp"))}
-      ${row("Minute de passage de l'agent", "Celle de la routine dans claude.ai (Routines). Sert à afficher le prochain passage.", `<input type="number" min="0" max="59" data-ag="passMin" value="${esc(ag.passMin)}" style="width:90px">`)}
-      ${row("Validation avant envoi", "Toujours obligatoire : un mail ne part qu'après votre validation dans le Hub. L'agent l'envoie ensuite seul.", sw("disabled", true, " checked disabled"))}
       ${row("Ton des messages", "", seg("tone", [["vous", "Vouvoiement"], ["tu", "Tutoiement"]], ag.tone, "agp"))}
+      ${row("Validation avant envoi", "Toujours obligatoire : un mail ne part qu'après votre validation dans le Hub. L'agent l'envoie ensuite seul.", sw("disabled", true, " checked disabled"))}
+      ${row("Minute de passage de l'agent", "Celle de la routine dans claude.ai (Routines). Sert à afficher le prochain passage.", `<input type="number" min="0" max="59" data-ag="passMin" value="${esc(ag.passMin)}" style="width:90px">`)}
+      <div class="sgh" style="grid-column:1/-1;margin:18px 0 2px"><b>Prospection</b><span class="m"> Ce que l'agent prépare à chaque passage.</span></div>
       ${row("Mails préparés par passage", "Plafond pour garder une boîte maîtrisable.", seg("maxMails", [["10", "10"], ["20", "20"], ["30", "30"], ["50", "50"]], ag.maxMails, "agp"))}
       ${row("Segments prioritaires", "Les cibles que l'agent travaille en premier.", `<div class="chips">${SEGS.map(sg => `<label><input type="checkbox" data-agseg="${esc(sg)}"${ag.segments.includes(sg) ? " checked" : ""}>${esc(sg)}</label>`).join("")}</div>`, "col")}
       ${row("Mon lien de visio", "Salle permanente (BigBlueButton ou autre). Les mails qui proposent une visio l'affichent.", `<input data-ag="visioLink" type="url" placeholder="https://" value="${esc(ag.visioLink || "")}">`, "col")}
-      ${row("Signature des mails", "Ajoutée en bas de chaque brouillon.", `<textarea data-ag="signature" placeholder="Romane Cano, fondatrice de CareWay">${esc(ag.signature)}</textarea>`, "col")}
       ${row("Mention de désinscription", "Recommandée en prospection professionnelle.", `<textarea data-ag="optout">${esc(ag.optout)}</textarea>`, "col")}
       ${row("Organisations à ne pas contacter", "Une par ligne : l'agent les exclura de la prospection.", `<textarea data-ag="avoid" placeholder="Nom d'organisation ou domaine">${esc(ag.avoid)}</textarea>`, "col")}`)}
     ${card("s-treso", "dollar", "mint", "Trésorerie", "Seuils qui déclenchent une alerte rouge.", `
