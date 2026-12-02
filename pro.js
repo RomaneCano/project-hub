@@ -95,6 +95,7 @@ const ICONS = {
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
   clip: '<path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>',
   mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
@@ -328,6 +329,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .agw{grid-template-columns:230px minmax(0,1fr)!important;height:calc(100dvh - 232px)!important;max-height:none!important;min-height:520px}.agw .agt{padding:14px 18px}.agw .agt .chat{font-size:15px}.agw .agt .bub{max-width:78%}
 .agw .agi{padding:6px 10px}.agw .agh{padding-bottom:6px;margin-bottom:4px}
 @media(max-width:760px){.agw{height:calc(100dvh - 330px)!important}}
+.tg.li{--c:#0A66C2;background:color-mix(in srgb,#0A66C2 12%,transparent)}
 .sl{position:absolute;inset:0;font-size:1.55cqw;display:flex;flex-direction:column;padding:5cqw 6cqw 3.4cqw;background:var(--bg);color:var(--fg);font-family:var(--fb);line-height:1.35;--ico:var(--ac)}
 .sl h1,.sl h2,.sl h3,.sl p,.sl ul{margin:0}.sl h2{font:var(--fhw) 2.4em/1.1 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls);margin-bottom:.9em}
 .sl h1{font:var(--fhw) 4.1em/1.05 var(--fh);color:var(--hc);text-transform:var(--tt);letter-spacing:var(--ls)}.sl h3{font:700 1.18em/1.2 var(--fh2);color:var(--c3)}
@@ -1035,7 +1037,7 @@ const V = {
   },
   com() {
     const ps = of("doc").filter(d => d.data.type === "post").sort((a, b) => b.ts - a.ts), ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] };
-    const card = d => { const x = d.data, st = ST[x.status || "brouillon"] || ST.brouillon; return `<div class="pc pcard" data-act="opost" data-id="${d.id}" style="cursor:pointer" title="Lire la publication en entier"><div class="tags">${tg(x.channel || "LinkedIn", "violet", "chat")}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div><h3>${esc(x.title || "Publication")}</h3><p class="post clamp">${esc(x.text || "")}</p><div class="bar noprint pfoot"><button class="pb sm pri" data-act="pcopy" data-id="${d.id}">${I("copy", 14)}Copier</button>${x.status === "publie" ? "" : `<button class="pb sm ok" data-act="pstat" data-id="${d.id}" data-v="${x.status === "valide" ? "publie" : "valide"}">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}${ib("trash", "rm", d.id, "Supprimer", "no")}</div></div>`; };
+    const card = d => { const x = d.data, st = ST[x.status || "brouillon"] || ST.brouillon; return `<div class="pc pcard" data-act="opost" data-id="${d.id}" style="cursor:pointer" title="Lire la publication en entier"><div class="tags">${netTag(x.channel)}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div><h3>${esc(x.title || "Publication")}</h3><p class="post clamp">${esc(x.text || "")}</p><div class="bar noprint pfoot"><button class="pb sm pri" data-act="pcopy" data-id="${d.id}">${I("copy", 14)}Copier</button>${x.status === "publie" ? "" : `<button class="pb sm ok" data-act="pstat" data-id="${d.id}" data-v="${x.status === "valide" ? "publie" : "valide"}">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}${ib("trash", "rm", d.id, "Supprimer", "no")}</div></div>`; };
     const g = k => ps.filter(d => (d.data.status || "brouillon") === k);
     return `${head("chat", "violet", "Communication", "Publications préparées par l'agent. Rien n'est publié sans votre validation.")}
     <div class="tiles"><div class="tile" style="--c:var(--warn);cursor:default"><span class="ti">${I("edit", 18)}</span><b>${g("brouillon").length}</b><span>à valider</span></div><div class="tile" style="--c:var(--mint);cursor:default"><span class="ti">${I("check", 18)}</span><b>${g("valide").length}</b><span>validées</span></div><div class="tile" style="--c:var(--muted);cursor:default"><span class="ti">${I("send", 18)}</span><b>${g("publie").length}</b><span>publiées</span></div></div>
@@ -1363,17 +1365,25 @@ function dropTask(id) {
   document.addEventListener("keydown", kd);
   w.onclick = e => { if (e.target === w || e.target.closest("[data-x]")) return close(); const b = e.target.closest("[data-k]"); if (b) { close(); put("task", { done: true, dropped: b.dataset.k, doneAt: new Date().toISOString() }, id); render(true); toast(b.dataset.k === "hors-sujet" ? "Classée non pertinente" : "Tâche abandonnée"); } };
 }
+const isLI = ch => !ch || /linkedin/i.test(ch);
+const netTag = ch => isLI(ch) ? `<span class="tg li">${I("linkedin", 12)}LinkedIn</span>` : tg(ch, "violet", "mail");
+function publishDraft(x) {
+  const t = x.text || "";
+  copyTxt(t);
+  if (isLI(x.channel)) { window.open("https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(t), "_blank", "noopener"); toast("LinkedIn s'ouvre avec le texte prêt. Il est aussi copié : publie ou enregistre en brouillon"); }
+  else { window.open("https://mail.google.com/mail/?authuser=carewaypro%40gmail.com&view=cm&fs=1&su=" + encodeURIComponent(x.title || "") + "&body=" + encodeURIComponent(t), "_blank", "noopener"); toast("Gmail s'ouvre avec la lettre prête. Elle est aussi copiée"); }
+}
 function openPost(id) {
   const d = items.find(i => i.id === id); if (!d) return; const x = d.data, ST = { brouillon: ["À valider", "warn"], valide: ["Validé", "mint"], publie: ["Publié", "muted"] }, st = ST[x.status || "brouillon"] || ST.brouillon;
   const w = document.createElement("div"); w.className = "pmodal";
-  w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Publication"><header><span class="av2 big">${I("chat", 22)}</span><div class="fh"><h3>${esc(x.title || "Publication")}</h3><div class="tags">${tg(x.channel || "LinkedIn", "violet", "chat")}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div></div><div class="fx noprint">${ib("x", "t-close", "", "Fermer")}</div></header>
+  w.innerHTML = `<div class="fiche" style="max-width:720px" role="dialog" aria-label="Publication"><header><span class="av2 big" style="${isLI(x.channel) ? "background:#0A66C2;color:#fff" : ""}">${I(isLI(x.channel) ? "linkedin" : "mail", 22)}</span><div class="fh"><h3>${esc(x.title || "Publication")}</h3><div class="tags">${netTag(x.channel)}${tg(st[0], st[1])}${x.bestDate ? tg("vers le " + fmtD(x.bestDate), "blue", "calendar") : ""}</div></div><div class="fx noprint">${ib("x", "t-close", "", "Fermer")}</div></header>
   <div style="padding:6px 22px 8px"><p class="post" style="white-space:pre-wrap;line-height:1.55">${esc(x.text || "")}</p>${x.visual ? `<p class="m"><b>Visuel suggéré :</b> ${esc(x.visual)}</p>` : ""}${(x.sources || []).length ? `<div class="tags">${x.sources.map(z => z.url ? `<a class="tg src" href="${esc(z.url)}" target="_blank" rel="noopener">${I("link", 12)}${esc(z.label || z.url)}</a>` : tg(z.label || "source", "muted", "link")).join("")}</div>` : '<p class="m">Aucune source citée : à vérifier avant publication.</p>'}</div>
   <div class="bar noprint" style="padding:8px 22px 20px"><button class="pb pri" data-f="copy">${I("copy", 15)}Copier le texte</button>${x.status === "publie" ? "" : `<button class="pb ok" data-f="stat">${x.status === "valide" ? "Marquer publié" : "Valider"}</button>`}<button class="pb" data-f="close">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
   w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
-    if (a === "t-close" || f === "close") close(); else if (f === "copy") copyTxt(x.text || ""); else if (f === "stat") { put("doc", { status: x.status === "valide" ? "publie" : "valide" }, id); close(); render(true); } };
+    if (a === "t-close" || f === "close") close(); else if (f === "copy") copyTxt(x.text || ""); else if (f === "stat") { const nv = x.status === "valide" ? "publie" : "valide"; put("doc", { status: nv }, id); if (nv === "valide") publishDraft(x); close(); render(true); } };
 }
 function snoozeTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1670,7 +1680,7 @@ pv.addEventListener("click", e => {
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
   else if (a === "opost") { openPost(id); return; }
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
-  else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); }
+  else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); if (b.dataset.v === "valide") { const px = items.find(i => i.id === id)?.data; if (px) publishDraft(px); } }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
   else if (a === "ocomp") { openComp(id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
