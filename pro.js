@@ -57,7 +57,8 @@ async function sbPull() {
 let pushQ = [], pushT = 0;
 function put(kind, data, id) {
   let it = id && items.find(i => i.id === id);
-  if (it) { it.data = { ...it.data, ...data }; it.ts = Date.now(); it.deleted = false; }
+  if (it) { if (kind === "mail" && !it.data.orig && it.data.status === "draft" && ("body" in data || "subject" in data) && ((data.body ?? it.data.body) !== it.data.body || (data.subject ?? it.data.subject) !== it.data.subject)) data = { ...data, orig: { subject: it.data.subject || "", body: it.data.body || "" } };
+    it.data = { ...it.data, ...data }; it.ts = Date.now(); it.deleted = false; }
   else { it = { id: id || uid(), kind, data, ts: Date.now() }; items.push(it); }
   saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(() => render(true)); }, 600); }
   try { journalOf(kind, data, it, !!id); } catch (e) { /* le journal ne doit jamais bloquer une action */ }
@@ -1686,7 +1687,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
 }
 const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
 const mailIssues = d => {
-  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (mailRep({ data: d }) || /^\s*re\s*:|relance/i.test(d.subject || "")) { if (/madame,? monsieur/i.test(t)) o.push("salutation générique : reprendre celle du 1er mail"); if (/je suis romane cano/i.test(t)) o.push("présentation déjà faite"); } if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
+  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (/d[ée]licatesse|je me permets|doucement|au cas o[ùu]/i.test(t)) o.push("formule trop appuyée, rester sobre"); if (mailRep({ data: d }) || /^\s*re\s*:|relance/i.test(d.subject || "")) { if (/madame,? monsieur/i.test(t)) o.push("salutation générique : reprendre celle du 1er mail"); if (/je suis romane cano/i.test(t)) o.push("présentation déjà faite"); } if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
   if (!d || d.cat !== "reponse" && d.cat !== "echange") return [];
   const body = String(d.body || "").split("\n").filter(l => !/^(Belle|Bien cordialement|Cordialement|Romane|Fondatrice|07 |carewaypro|Bonjour|Hello)/i.test(l.trim())).join(" ").toLowerCase();
   const tu = /\b(tu|toi|te|ton|ta|tes|t')\b|\bt'/.test(body.replace(/\bte (?=[a-zéè]+ (le|la|les)\b)/g, "te ")), vous = /\b(vous|votre|vos)\b/.test(body);
