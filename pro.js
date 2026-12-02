@@ -553,6 +553,45 @@ css3.textContent = `
 `;
 document.head.appendChild(css3);
 
+const css4 = document.createElement("style");
+css4.textContent = `
+#pv,.pmodal,.ptoast{--serif:'Libre Baskerville',Georgia,'Times New Roman',serif;--script:'Parisienne',cursive;--bg:light-dark(#f5f2eb,#1d1e11);--bg2:light-dark(#ece8dc,#27281a);--solid:light-dark(#fbf9f3,#26271a);--solid2:light-dark(#f1ede0,#2f301f);--line:light-dark(#d6d3b4,#4a4b2e);--fg:light-dark(#2f3012,#f1eddc);--muted:light-dark(#6d6e45,#b9b79a);--violet:light-dark(#4f5020,#b7c97e);--blue:light-dark(#4b7f96,#8fbfd4);--mint:light-dark(#3f6a3a,#8fcf89);--gold:light-dark(#b8841c,#e0b24d);--warn:light-dark(#b8841c,#e0b24d);--coral:light-dark(#b0674a,#e0a088);--bad:light-dark(#a15a48,#e0a597);--ext:light-dark(#2f8a86,#7fc9c4);--shadow:light-dark(rgba(79,80,32,.14),rgba(0,0,0,.4));font-family:var(--serif)}
+#pv{background:var(--bg)}
+#pv,.pmodal{color:var(--fg)}
+#pv,#pv *:not(svg):not(path){font-family:var(--serif)}
+#pmain h2{font:400 34px var(--script);letter-spacing:0}#pmain h2 .hi{border-radius:50%}
+#pmain h3,.scard>header h3,.fiche h3{font-family:var(--serif)}
+.tile{background:color-mix(in srgb,var(--c) 13%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-left:5px solid var(--c);border-radius:14px}
+.tile b{font-size:26px;color:var(--c)}
+.pc,.scard,.fiche{border-radius:16px;border-color:color-mix(in srgb,var(--violet) 18%,var(--line))}
+.row{border-radius:12px}
+.pb{border-radius:999px}.pb.pri{background:var(--violet);color:light-dark(#fff,#1d1e11);border-color:var(--violet)}
+.tg{border-radius:999px}
+#phead{background:var(--solid);border-bottom:0}
+@media(min-width:960px){
+ body #pv{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #phead{grid-column:1;height:100%;overflow:auto;border-right:1px solid var(--line);border-bottom:0}
+ #pmain{grid-column:2}
+ .ptop{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 14px;overflow:visible}
+ .ptop .proj{flex-basis:100%}.ptabs{flex-basis:100%}
+ .ptop .proj{padding:4px 6px 8px}.plogo{height:40px}
+ .ptop>.ibc{margin:0!important;display:inline-grid}
+ .ptabs{flex-direction:column;gap:2px;overflow:visible;flex:none}
+ .ptabs>button{border:0;border-radius:14px;margin:0;padding:11px 14px;font-size:17px;color:var(--fg);border-bottom:0}
+ .ptabs>button:hover{background:var(--bg2)}
+ .ptabs>button[aria-selected="true"]{background:var(--violet);color:light-dark(#fff,#1d1e11);border-bottom:0}
+ .ptabs>button .n{background:color-mix(in srgb,var(--c,var(--coral)) 85%,#000)}
+ .psub{flex-direction:column;gap:1px;margin:2px 0 8px 20px;padding:2px 0 2px 10px;border-left:1px solid var(--line);background:none;border-top:0;overflow:visible}
+ .psub button{border-radius:10px;padding:7px 12px;font-size:15px;color:var(--muted)}
+ .psub button[aria-selected="true"]{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet);font-weight:700}
+ .psub button:hover{background:var(--bg2)}
+}
+@media(max-width:959px){.ptabs{flex-wrap:wrap;overflow:visible}.psub{flex-basis:100%;order:0;background:none;border:0;padding:4px 0}.ptabs>button{border-radius:999px}}
+`;
+document.head.appendChild(css4);
+if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
+
+
 // ---------- onglet et vue ----------
 $(".tabs").insertAdjacentHTML("beforeend", '<button id="tabPro" aria-pressed="false">Pro</button>');
 $("#app").insertBefore(Object.assign(document.createElement("main"), { id: "pv", hidden: true }), $("#layer"));
@@ -1287,8 +1326,7 @@ function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
   return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--violet);margin-left:auto" data-act="search" data-tip="Rechercher (touche /)" aria-label="Rechercher">${I("search" in ICONS ? "search" : "eye", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>
-  <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>`).join("")}</div></div>
-  ${cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`;
+  <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>${t === cur && cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`).join("")}</div></div>`;
 }
 function render(keepScroll, bg) {
   if (pv.hidden) return;
