@@ -211,7 +211,7 @@ function palFor(ph) {
 }
 
 /* ---------- barre du haut ---------- */
-$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's</b><i>Hub</i></span>`;
+$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's <em>Hub</em></b></span>`;
 const PHICON = { auto: "clock", dawn: "sun", day: "sun", dusk: "moon", night: "moon" };
 let THEME = lsGet("rph.theme", "auto");
 function applyTheme() { if (THEME === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", THEME); }
@@ -230,7 +230,7 @@ phaseBtn(); seasonBtn();
 $("#helpfab").innerHTML = `<button class="tb" id="btnGuide">${ic("help")}<span>Comment lire le village ?</span></button><button class="tb" id="btnWalk" aria-pressed="false" title="Marcher dans le village">🚶<span>Me balader</span></button><button class="tb" id="btnDetail" aria-pressed="false" title="Basculer entre l'affichage simple et détaillé"><span></span></button>`;
 
 /* ---------- HUD ---------- */
-function chip(icon, col, val, label, extra = "", title = "", act = "") { const tag = act ? "button" : "div"; return `<${tag} class="chip" data-k="${icon}" ${act ? `data-act="${act}"` : ""} style="--a:${col}" title="${esc(title)}"><div class="bub">${ic(icon)}</div><div><b>${val}${extra}</b><small>${label}</small></div></${tag}>`; }
+function chip(icon, col, val, label, extra = "", title = "", act = "") { const tag = act ? "button" : "div"; return `<${tag} class="chip" data-k="${icon}" ${act ? `data-act="${act}"` : ""} style="--a:${col}" title="${esc(title)}"><div class="ibub">${ic(icon)}</div><div><b>${val}${extra}</b><small>${label}</small></div></${tag}>`; }
 const gDays = () => Array.from({ length: 84 }, (_, i) => REAL().reduce((s, p) => s + p.days[i], 0));
 function extHumans() { const m = new Map(); REAL().forEach(p => p.exts.forEach(a => { const k = lower(a.login || a.name), e = m.get(k); if (!e) m.set(k, { ...a, projects: [p.name], c: sum(a.days, PERIOD) }); else { e.projects.push(p.name); e.c += sum(a.days, PERIOD); } })); return [...m.values()]; }
 function renderHud() {
@@ -1284,7 +1284,7 @@ function showToast(n) {
 /* ===================== STATS ===================== */
 function spark(series, col) { const w = 84, h = 30, mx = Math.max(1, ...series), pts = series.map((v, i) => `${(i / (series.length - 1) * w).toFixed(1)},${(h - 3 - v / mx * (h - 6)).toFixed(1)}`).join(" ");
   return `<svg class="sp" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="0,${h} ${pts} ${w},${h}" fill="${col}" opacity=".2"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
-function kpi(icon, col, val, label, extra, series) { return `<div class="kpi" style="--a:${col}"><div class="bub">${ic(icon)}</div><b>${val}${extra || ""}</b><small>${label}</small>${series ? spark(series, col) : ""}</div>`; }
+function kpi(icon, col, val, label, extra, series) { return `<div class="kpi" style="--a:${col}"><div class="ibub">${ic(icon)}</div><b>${val}${extra || ""}</b><small>${label}</small>${series ? spark(series, col) : ""}</div>`; }
 function stacked() {
   const RP = REAL(), daily = PERIOD <= 30, n = daily ? PERIOD : 12, w = 560, h = 150, pad = 24, bw = (w - pad) / n;
   const val = (p, i) => daily ? p.days[84 - n + i] : sum(p.days, 7, (n - 1 - i) * 7);

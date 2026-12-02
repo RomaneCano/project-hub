@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Lit projects.json, interroge GitHub, écrit data.json et dist/index.html (page autonome).
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { randomBytes, pbkdf2Sync, createCipheriv, createHmac } from "node:crypto";
 import tls from "node:tls";
@@ -261,16 +261,24 @@ const page = rd("template.html")
   .replace("/*__LOGO__*/", () => JSON.stringify(logo))
   .replace("/*__SQL__*/", () => JSON.stringify(rd("usage/hub-stats.sql")))
   .replace("/*__DATA__*/null", () => JSON.stringify(data).replace(/</g, "\\u003c"));
-const doc = '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + page;
+const VER = Date.now().toString(36), vers = h => h.replace(/(href="(?:favicon\.svg|manifest\.webmanifest|icons\/[\w.-]+))"/g, `$1?v=${VER}"`);
+const doc = vers('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' + page);
 
 const CI = !!process.env.GITHUB_ACTIONS, PW = process.env.HUB_PASSWORD;
 if (CI && !PW) { console.error("HUB_PASSWORD manquant : refus de publier la page en clair."); process.exit(1); }
 if (PW && PW.length < 16) { console.error("HUB_PASSWORD trop court (16 caractères minimum)."); process.exit(1); }
 
 writeFileSync(join(root, "dist/favicon.svg"), logo);
+mkdirSync(join(root, "dist/icons"), { recursive: true });
+for (const f of readdirSync(join(root, "icons"))) copyFileSync(join(root, "icons", f), join(root, "dist/icons", f));
 writeFileSync(join(root, "dist/manifest.webmanifest"), JSON.stringify({
-  name: "Romy's Hub", short_name: "Romy's Hub", start_url: ".", display: "standalone",
-  background_color: "#0f0d24", theme_color: "#0f0d24", icons: [{ src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+  id: "romys-hub", name: "Romy's Hub", short_name: "Romy's Hub", start_url: ".", scope: ".", display: "standalone",
+  background_color: "#0f0d24", theme_color: "#0f0d24", icons: [
+    { src: `icons/icon-192.png?v=${VER}`, sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: `icons/icon-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: `icons/icon-maskable-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+    { src: `favicon.svg?v=${VER}`, sizes: "any", type: "image/svg+xml", purpose: "any" },
+  ],
 }));
 if (PW) {
   // AES-256-GCM. Clé = PBKDF2-SHA256(mot de passe, sel dérivé du mot de passe, 600 000 it.).
@@ -278,7 +286,7 @@ if (PW) {
   const salt = createHmac("sha256", PW).update("romys-projects-hub/v1").digest().subarray(0, 16), iv = randomBytes(12), ITER = 600000;
   const c = createCipheriv("aes-256-gcm", pbkdf2Sync(PW, salt, ITER, 32, "sha256"), iv);
   const ct = Buffer.concat([c.update(doc, "utf8"), c.final(), c.getAuthTag()]).toString("base64");
-  writeFileSync(join(root, "dist/index.html"), rd("unlock.html").replace("<!--LOGO-->", () => logo)
+  writeFileSync(join(root, "dist/index.html"), vers(rd("unlock.html")).replace("<!--LOGO-->", () => logo)
     .replace("__SALT__", salt.toString("base64")).replace("__IV__", iv.toString("base64")).replace("__ITER__", ITER).replace("__CT__", ct));
 } else {
   writeFileSync(join(root, "dist/index.html"), doc);   // local uniquement (dist/ est ignoré par git)

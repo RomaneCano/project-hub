@@ -1,5 +1,5 @@
 <title>Romy's Hub</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f0d24"><meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Press+Start+2P&display=swap">
 <style>
@@ -62,7 +62,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 /* HUD */
 #hud{position:absolute;left:12px;top:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:5}
 .chip{pointer-events:auto;display:flex;align-items:center;gap:9px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:2px solid var(--line);border-radius:14px;padding:6px 12px 6px 8px;box-shadow:0 3px 0 var(--shadow)}
-.chip .bub{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.chip .ibub{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
 .chip b{font:800 20px/1 var(--body);display:block;font-variant-numeric:tabular-nums}
 .chip small{display:block;color:var(--muted);font-size:11px;font-weight:700;line-height:1.2}
 .chip .tr{font-size:11px;font-weight:800;margin-left:2px}.up{color:var(--mint)}.down{color:var(--coral)}
@@ -103,7 +103,7 @@ textarea,input[type=text].fi,select.fi{width:100%;font:inherit;font-size:14px;pa
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .kpi{position:relative;overflow:hidden;background:var(--solid);border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 4px 0 var(--shadow)}
 .kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--a)}
-.kpi .bub{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a);margin-bottom:8px}
+.kpi .ibub{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a);margin-bottom:8px}
 .kpi b{font:800 30px/1 var(--body);font-variant-numeric:tabular-nums;display:block}
 .kpi small{color:var(--muted);font-weight:700}.kpi .tr{font-size:12px;font-weight:800;margin-left:6px}
 .kpi svg.sp{position:absolute;right:10px;bottom:8px;width:84px;height:30px;opacity:.9}
@@ -287,6 +287,7 @@ body.simple #btnAdd,body.simple #btnHub{display:none}
 .mc h3{text-transform:none;letter-spacing:0;font-size:14px;max-width:100%}
 .sheet:has(.morebody){max-width:880px;width:min(880px,94vw)}
 .morebody .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bt b{font:800 19px/1.1 var(--body);letter-spacing:.005em}.bt b em{font-style:normal;background:linear-gradient(135deg,#ff9cc4,#e0407f);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <div id="app">
