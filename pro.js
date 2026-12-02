@@ -555,19 +555,21 @@ document.head.appendChild(css3);
 
 const css4 = document.createElement("style");
 css4.textContent = `
-#pv,.pmodal,.ptoast{--serif:'Libre Baskerville',Georgia,'Times New Roman',serif;--script:'Parisienne',cursive;--bg:light-dark(#f5f2eb,#1d1e11);--bg2:light-dark(#ece8dc,#27281a);--solid:light-dark(#fbf9f3,#26271a);--solid2:light-dark(#f1ede0,#2f301f);--line:light-dark(#d6d3b4,#4a4b2e);--fg:light-dark(#2f3012,#f1eddc);--muted:light-dark(#6d6e45,#b9b79a);--violet:light-dark(#4f5020,#b7c97e);--blue:light-dark(#4b7f96,#8fbfd4);--mint:light-dark(#3f6a3a,#8fcf89);--gold:light-dark(#b8841c,#e0b24d);--warn:light-dark(#b8841c,#e0b24d);--coral:light-dark(#b0674a,#e0a088);--bad:light-dark(#a15a48,#e0a597);--ext:light-dark(#2f8a86,#7fc9c4);--shadow:light-dark(rgba(79,80,32,.14),rgba(0,0,0,.4));font-family:var(--serif)}
+#pv,.pmodal,.ptoast{--serif:'Libre Baskerville',Georgia,'Times New Roman',serif;--script:'Parisienne',cursive;--bg:light-dark(#ece6d2,#191a0e);--bg2:light-dark(#e3dcc3,#2a2b1a);--solid:light-dark(#fffdf8,#2a2b1b);--solid2:light-dark(#f6f1e2,#33341f);--line:light-dark(#c5c093,#55572f);--fg:light-dark(#2f3012,#f1eddc);--muted:light-dark(#6d6e45,#b9b79a);--violet:light-dark(#4f5020,#b7c97e);--blue:light-dark(#4b7f96,#8fbfd4);--mint:light-dark(#3f6a3a,#8fcf89);--gold:light-dark(#b8841c,#e0b24d);--warn:light-dark(#b8841c,#e0b24d);--coral:light-dark(#b0674a,#e0a088);--bad:light-dark(#a15a48,#e0a597);--ext:light-dark(#2f8a86,#7fc9c4);--shadow:light-dark(rgba(79,80,32,.14),rgba(0,0,0,.4));font-family:var(--serif)}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,#pv *:not(svg):not(path){font-family:var(--serif)}
 #pmain h2{font:400 34px var(--script);letter-spacing:0}#pmain h2 .hi{border-radius:50%}
 #pmain h3,.scard>header h3,.fiche h3{font-family:var(--serif)}
-.tile{background:color-mix(in srgb,var(--c) 13%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-left:5px solid var(--c);border-radius:14px}
+.tile{background:color-mix(in srgb,var(--c) 20%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-left:5px solid var(--c);border-radius:14px}
 .tile b{font-size:26px;color:var(--c)}
-.pc,.scard,.fiche{border-radius:16px;border-color:color-mix(in srgb,var(--violet) 18%,var(--line))}
+.pc,.scard,.fiche{border-radius:16px;border-color:color-mix(in srgb,var(--violet) 22%,var(--line));box-shadow:0 2px 8px var(--shadow)}
+.row:nth-child(even){background:color-mix(in srgb,var(--violet) 4%,transparent)}
+#pmain .pc>h3{color:var(--violet);border-bottom:1px solid var(--line);padding-bottom:8px}
 .row{border-radius:12px}
 .pb{border-radius:999px}.pb.pri{background:var(--violet);color:light-dark(#fff,#1d1e11);border-color:var(--violet)}
 .tg{border-radius:999px}
-#phead{background:var(--solid);border-bottom:0}
+#phead{background:light-dark(#dfe5c9,#22240f);border-bottom:0}
 @media(min-width:960px){
  body #pv{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  #phead{grid-column:1;height:100%;overflow:auto;border-right:1px solid var(--line);border-bottom:0}
@@ -581,7 +583,7 @@ css4.textContent = `
  .ptabs>button:hover{background:var(--bg2)}
  .ptabs>button[aria-selected="true"]{background:var(--violet);color:light-dark(#fff,#1d1e11);border-bottom:0}
  .ptabs>button .n{background:color-mix(in srgb,var(--c,var(--coral)) 85%,#000)}
- .psub{flex-direction:column;gap:1px;margin:2px 0 8px 20px;padding:2px 0 2px 10px;border-left:1px solid var(--line);background:none;border-top:0;overflow:visible}
+ .psub{flex-direction:column;gap:1px;margin:2px 0 8px 20px;padding:2px 0 2px 10px;border-left:2px solid color-mix(in srgb,var(--violet) 40%,transparent);background:none;border-top:0;overflow:visible}
  .psub button{border-radius:10px;padding:7px 12px;font-size:15px;color:var(--muted)}
  .psub button[aria-selected="true"]{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet);font-weight:700}
  .psub button:hover{background:var(--bg2)}
