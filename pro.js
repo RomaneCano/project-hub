@@ -377,6 +377,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .pmodal h3{margin:0;display:flex;align-items:center;gap:10px;font:700 17px var(--body)}.pmodal label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:700}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;justify-content:center}
 .sgh{font-size:14px;padding-bottom:4px;border-bottom:1px solid rgba(120,100,200,.25)}.sgh b{color:var(--violet)}
+.wgs{overflow-x:auto}.wgh,.wgb{display:grid;min-width:640px}.wgh>div{padding:4px 6px;text-align:center;font-size:12px;text-transform:capitalize}.wgh>div.now b{color:var(--violet)}.wgb{position:relative}.wgt{position:relative}.wgt span{position:absolute;right:6px;font-size:11px;opacity:.7}.wgc{position:relative;border-left:1px solid rgba(120,100,200,.2);background-image:linear-gradient(rgba(120,100,200,.16) 1px,transparent 1px)}.wgc.now{background-color:color-mix(in srgb,var(--violet) 6%,transparent)}.wge{position:absolute;overflow:hidden;cursor:pointer;border-radius:8px;padding:3px 6px;font-size:12px;line-height:1.25;background:color-mix(in srgb,var(--blue) 22%,var(--solid,#fff));border-left:3px solid var(--blue);box-sizing:border-box}.wge:hover{filter:brightness(.96)}.wge small{display:block;opacity:.8}.wge b{display:block}.wge span{display:block;opacity:.8}.wge.ad{position:static;margin-top:3px;padding:2px 6px;font-size:11px}
 .wkc{display:grid;gap:6px}.wkd{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--violet) 6%,transparent)}.wkd.now{outline:2px solid color-mix(in srgb,var(--violet) 55%,transparent)}.wkd b{font-size:12px;text-transform:capitalize}.wkl{display:grid;gap:4px;min-height:20px}.wke{cursor:pointer;font-size:13px;padding:3px 8px;border-radius:8px;background:color-mix(in srgb,var(--blue) 14%,transparent)}.wke small{opacity:.75}.wke:hover{background:color-mix(in srgb,var(--blue) 24%,transparent)}
 .fab{position:fixed;right:26px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--violet);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);z-index:45;display:grid;place-items:center}
 .fab:hover{filter:brightness(1.1)}
@@ -1037,12 +1038,12 @@ const V = {
     <p class="m syncl" style="margin:0 auto 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a><span class="noprint"> · ${(() => { const st = of("doc").find(d => d.data.type === "sync-status"); const t = st && st.data.lastMailCheck ? new Date(st.data.lastMailCheck) : null; return t ? "Mails relus à " + t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Mails relus chaque heure"; })()}</span> <button class="pb sm noprint" data-act="relire">${I("refresh", 14)}Relire mes mails maintenant</button></p>
     ${(() => { const mm = of("task").filter(inProj).filter(t => t.data.memo && !t.data.done); return mm.length ? `<details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Mémos de fond, sans date (${mm.length})</summary>${mm.map(t => `<div class="row" data-act="otask" data-id="${t.id}" style="cursor:pointer"><div class="t"><b>${esc(t.data.title)}</b></div></div>`).join("")}</details>` : ""; })()}
     <details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
-    <div class="cal-wrap twocol"><div class="pc"><h3>${I("checkc", 16)}Mes tâches</h3>
+    <div class="cal-wrap twocol"><div class="pc" style="grid-column:1/-1"><h3>${I("checkc", 16)}Mes tâches</h3>
       <form class="bar noprint" data-form="qtask" style="margin:0"><input name="title" placeholder="Nouvelle tâche…" required style="flex:1;min-width:160px"><input name="due" type="date" aria-label="Échéance"><button class="pb pri">${I("plus", 15)}Ajouter</button></form>
       <div class="bar noprint" style="margin:0;justify-content:space-between"><div class="bar" style="margin:0">${fl.map(([k, l, n]) => `<button class="pb sm${UI.tf === k ? " pri" : ""}" data-act="tfset" data-v="${k}">${l} ${n}</button>`).join("")}</div>${sortSel("ts", [["due", "Échéance"], ["prio", "Priorité"], ["recent", "Récentes"], ["title", "Titre"]])}</div>
       ${list.length ? paged("tk", list, taskRow, 5) : '<div class="empty">Rien dans cette liste.</div>'}</div>
-    <div style="display:grid;gap:14px;align-content:start"><div class="pc"><h3>${I("calendar", 16)}Cette semaine</h3>${(() => { const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7)); const td2 = today(); return `<div class="wkc">${Array.from({ length: 7 }, (_, k) => { const d = new Date(t0); d.setDate(t0.getDate() + k); const y = ymd(d), es = of("event").filter(inProj).filter(e => String(e.data.start || "").slice(0, 10) === y).sort((a, b) => String(a.data.start).localeCompare(String(b.data.start))); return `<div class="wkd${y === td2 ? " now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b><div class="wkl">${es.map(e => `<div class="wke" data-act="edit" data-id="${e.id}" title="${esc(e.data.title)}">${evT(e.data.start) ? `<small>${evT(e.data.start)}</small> ` : ""}${esc(e.data.title)}${safeUrl(e.data.link) ? " " + I("video", 12) : ""}</div>`).join("")}</div></div>`; }).join("")}</div>`; })()}<p class="m" style="margin:8px 0 0"><a href="#" data-go="plan">Ouvrir le planning complet</a></p></div>
-</div></div>`;
+    <div style="grid-column:1/-1">${weekGrid()}</div>
+</div>`;
   },
   plan() {
     const td = today(), by = calItems(), mon = new Date(CAL.y, CAL.m, 1), title = mon.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), p = PREF(), ws = p.weekStart === "0";
@@ -1340,7 +1341,7 @@ function render(keepScroll, bg) {
 
 // ---------- fenêtre d'ajout et de modification ----------
 const FORMS = {
-  event: [["title", "Titre", "text", 1], ["date", "Date (vide = pas encore fixée, devient une tâche à organiser)", "date"], ["time", "Heure (vide = journée entière)", "time"], ["link", "Lien de réunion", "url"], ["notes", "Remarques", "area"]],
+  event: [["title", "Titre", "text", 1], ["date", "Date (vide = pas encore fixée, devient une tâche à organiser)", "date"], ["time", "Heure (vide = journée entière)", "time"], ["dur", "Durée en minutes (vide = 60)", "number"], ["link", "Lien de réunion", "url"], ["who", "Participants", "text"], ["notes", "Remarques", "area"]],
   task: [["title", "Tâche", "text", 1], ["date", "Échéance (facultatif)", "date"], ["prio", "Priorité", "sel:high=Haute|normal=Normale|low=Basse"], ["notes", "Remarques", "area"]],
   deadline: [["title", "Échéance", "text", 1], ["date", "Date", "date", 1], ["notes", "Remarques", "area"]],
   contact: [["first", "Prénom", "text", 1], ["last", "Nom", "text", 1], ["role", "Fonction", "text"], ["org", "Entreprise ou structure", "text"], ["email", "E-mail", "email"], ["phone", "Téléphone", "tel"], ["context", "Contexte de rencontre (résumé)", "area"], ["stage", "Étape du pipeline", "sel:=Hors pipeline|a-contacter=À contacter|contacte=Contacté|relance=À relancer|reponse=Réponse reçue|rdv=Rendez-vous|pilote=Pilote|partenaire=Partenaire|perdu=Perdu"], ["lastAction", "Dernière action", "text"], ["lastActionDate", "Date de la dernière action", "date"], ["nextAction", "Prochaine action prévue", "text"], ["nextActionDate", "Date de la prochaine action", "date"], ["notes", "Notes", "area"]],
@@ -1349,14 +1350,14 @@ const FORMS = {
 };
 const FK = { event: ["calendar", "violet", "Rendez-vous"], task: ["checkc", "coral", "Tâche"], deadline: ["flag", "gold", "Échéance"], contact: ["user", "mint", "Interlocuteur"], competitor: ["eye", "blue", "Concurrent"], cash: ["dollar", "mint", "Mouvement"] };
 const toForm = {
-  event: d => ({ title: d.title, date: (d.start || "").slice(0, 10), time: (d.start || "").length > 10 ? d.start.slice(11, 16) : "", link: d.link, notes: d.notes }),
+  event: d => ({ title: d.title, date: (d.start || "").slice(0, 10), time: (d.start || "").length > 10 ? d.start.slice(11, 16) : "", dur: d.dur || "", link: d.link, who: d.who || "", notes: d.notes }),
   task: d => ({ title: d.title, date: d.due, prio: d.prio || "normal", notes: d.notes }),
   deadline: d => ({ title: d.label, date: d.date, notes: d.notes }),
   contact: d => { const [f, l] = nameParts(d); return { ...d, first: f, last: l }; }, competitor: d => d,
   cash: d => ({ label: d.label, date: d.date, amount: Math.abs(d.amount), sign: d.amount < 0 ? "-1" : "1", cat: d.cat }),
 };
 const fromForm = {
-  event: v => ({ title: v.title, start: v.time ? v.date + "T" + v.time : v.date, link: v.link, notes: v.notes }),
+  event: v => ({ title: v.title, start: v.time ? v.date + "T" + v.time : v.date, dur: v.dur ? Number(v.dur) : "", link: v.link, who: v.who || "", notes: v.notes }),
   task: v => ({ title: v.title, due: v.date || "", prio: v.prio, notes: v.notes }),
   deadline: v => ({ label: v.title, date: v.date, notes: v.notes }),
   contact: v => ({ name: (v.first + " " + v.last).trim(), first: v.first, last: v.last, org: v.org, role: v.role, email: v.email, phone: v.phone, context: v.context, lastAction: v.lastAction, lastActionDate: v.lastActionDate, nextAction: v.nextAction, nextActionDate: v.nextActionDate, notes: v.notes }),
@@ -1576,6 +1577,40 @@ function openSearch() {
   q.addEventListener("input", run);
   w.addEventListener("click", e => { if (e.target === w) return w.remove(); const r = e.target.closest("[data-id]"); if (!r) return; w.remove(); SRCH[r.dataset.k][3](r.dataset.id); });
   w.addEventListener("keydown", e => { if (e.key === "Escape") w.remove(); if (e.key === "Enter") w.querySelector("[data-id]")?.click(); });
+}
+UI.wk = UI.wk || 0;
+const evDur = d => Number(d.dur) > 0 ? Number(d.dur) : d.end && String(d.start).length > 10 ? Math.max(15, Math.round((new Date(d.end) - new Date(d.start)) / 60000)) : 60;
+const hm = m => pad2(Math.floor(m / 60)) + "h" + pad2(m % 60);
+function weekGrid() {
+  const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7) + 7 * UI.wk);
+  const days = Array.from({ length: 7 }, (_, k) => { const d = new Date(t0); d.setDate(t0.getDate() + k); return d; }).filter(d => PREF().weekends !== false || (d.getDay() !== 0 && d.getDay() !== 6));
+  const evs = of("event").filter(inProj), td = today();
+  const onDay = d => evs.filter(e => String(e.data.start || "").slice(0, 10) === ymd(d));
+  const timed = e => String(e.data.start || "").length > 10;
+  let h0 = 8, h1 = 19;
+  days.forEach(d => onDay(d).filter(timed).forEach(e => { const m = Number(e.data.start.slice(11, 13)) * 60 + Number(e.data.start.slice(14, 16)); h0 = Math.min(h0, Math.floor(m / 60)); h1 = Math.max(h1, Math.ceil((m + evDur(e.data)) / 60)); }));
+  const PX = 60, H = (h1 - h0) * PX, title = days[0].toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " au " + days[days.length - 1].toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  const col = d => { const es = onDay(d).filter(timed).sort((a, b) => a.data.start.localeCompare(b.data.start)), lanes = [];
+    const blocks = es.map(e => { const m = Number(e.data.start.slice(11, 13)) * 60 + Number(e.data.start.slice(14, 16)), du = evDur(e.data); let l = lanes.findIndex(end => end <= m); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = m + du; return { e, m, du, l }; });
+    const n = Math.max(1, lanes.length);
+    return blocks.map(({ e, m, du, l }) => `<div class="wge" style="top:${(m / 60 - h0) * PX}px;height:${Math.max(26, du / 60 * PX - 2)}px;left:calc(${l * 100 / n}% + 2px);width:calc(${100 / n}% - 4px)" data-act="oev" data-id="${e.id}" role="button" tabindex="0" title="${esc(e.data.title)}">${du < 50 ? `<b>${hm(m)} ${esc(e.data.title)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</b>` : `<small>${hm(m)} à ${hm(m + du)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</small><b>${esc(e.data.title)}</b>`}${e.data.who && du >= 45 ? `<span>${esc(e.data.who)}</span>` : ""}</div>`).join(""); };
+  const allDay = d => onDay(d).filter(e => !timed(e)).map(e => `<div class="wge ad" data-act="oev" data-id="${e.id}" role="button" tabindex="0">${esc(e.data.title)}</div>`).join("");
+  return `<div class="pc wg"><div class="bar noprint" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">${I("calendar", 16)}Semaine du ${title}</h3><span class="bar" style="margin:0"><button class="pb sm" data-act="wkn" data-v="-1" aria-label="Semaine précédente">${I("chevl", 14)}</button><button class="pb sm" data-act="wkn" data-v="0">Cette semaine</button><button class="pb sm" data-act="wkn" data-v="1" aria-label="Semaine suivante" >${I("chevr", 14)}</button></span></div>
+  <div class="wgs"><div class="wgh" style="grid-template-columns:44px repeat(${days.length},1fr)"><span></span>${days.map(d => `<div class="${ymd(d) === td ? "now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b>${allDay(d)}</div>`).join("")}</div>
+  <div class="wgb" style="grid-template-columns:44px repeat(${days.length},1fr);height:${H}px"><div class="wgt">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * PX - 7}px">${pad2(h0 + i)}h</span>`).join("")}</div>${days.map(d => `<div class="wgc${ymd(d) === td ? " now" : ""}" style="background-size:100% ${PX}px">${col(d)}</div>`).join("")}</div></div></div>`;
+}
+function openEvent(id) {
+  const t = items.find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:620px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${ib("edit", "e-edit", id, "Modifier")}${ib("x", "e-close", id, "Fermer")}</div></header>
+  <div class="fgrid">${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
+  ${d.who ? `<section class="wide"><h4>${I("users", 14)}Participants</h4><p>${esc(d.who)}</p></section>` : ""}
+  <section class="wide"><h4>${I("doc", 14)}Informations</h4><p>${esc(d.notes || "Aucune remarque.").replace(/\n/g, "<br>")}</p></section>
+  ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source</h4>${d.src.id ? `<a class="pb sm" href="${GM}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}${esc(d.src.label || "Ouvrir le mail")}</a>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => { if (e.target === w) return close(); const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "e-close") close(); else if (b.dataset.act === "e-edit") { close(); openEditor(null, id); } };
 }
 function openRecap() {
   const w = document.createElement("div"); w.className = "pmodal";
@@ -1813,6 +1848,8 @@ pv.addEventListener("click", e => {
   else if (a === "relire") { const pend = of("msg").some(m => m.data.role === "user" && m.data.status === "pending" && m.data.urgent); if (pend) { toast("Déjà demandé : prise en charge au prochain passage"); return; } put("msg", { role: "user", text: "Relis mes mails maintenant et mets le Hub à jour : contacts, tâches, rendez-vous, échéances.", status: "pending", urgent: true, agent: "lia", project: curProj() }); render(true); toast("Demande envoyée : prise en charge au prochain passage, dans l'heure au plus tard"); return; }
   else if (a === "back") { const prev = HIST.pop(); if (prev) { SEC = prev; LAST[tabOf(SEC).id] = SEC; render(); const m = $("#pmain"); if (m) m.scrollTop = 0; } return; }
   else if (a === "snooze") { snoozeTask(id); return; }
+  else if (a === "oev") { openEvent(id); return; }
+  else if (a === "wkn") { UI.wk = b.dataset.v === "0" ? 0 : UI.wk + Number(b.dataset.v); }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
   else if (a === "fab") { if (b.dataset.k === "recap") { openRecap(); return; } openEditor(b.dataset.k, null, b.dataset.d); return; }
