@@ -142,7 +142,7 @@ const hue = v => ["violet", "coral", "gold", "mint", "blue", "warn"][[...String(
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
 // ---------- préférences ----------
-const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "" };
+const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
 const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
 const AG_D = { visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
@@ -1194,6 +1194,7 @@ const V = {
       ${row("Afficher les tâches terminées", "Elles apparaissent barrées dans le calendrier.", sw('data-set="showDone"', p.showDone))}
       ${row("Heure par défaut d'un rendez-vous", "Laissez vide pour des événements sur la journée.", `<input type="time" data-set="defTime" value="${esc(p.defTime)}">`)}`)}
     ${card("s-agent", "bolt", "gold", "Agent et prospection", "Ces consignes sont lues par l'agent à chacun de ses passages.", `
+      ${row("Logo CareWay dans la signature", "Ajoute le logo en bas des brouillons créés par le pont Gmail (version du script à jour requise).", sw('data-set="sigLogo"', p.sigLogo !== false))}
       ${row("Pont Gmail : adresse", "Brouillons Gmail instantanés. Collez ici l'adresse du pont Google. Elle reste dans ce navigateur.", `<input type="url" data-set="bridgeUrl" value="${esc(p.bridgeUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : mot de passe", "Le même que dans le script. Il reste dans ce navigateur.", `<input type="password" data-set="bridgeKey" value="${esc(p.bridgeKey)}" autocomplete="off" style="width:min(240px,100%)">`)}
       ${row("Réponse instantanée", "L'agent répond à la seconde dans le Hub (clé API Anthropic requise, voir la page Agent).", sw('data-ag="instant"', ag.instant !== "off") + `<button class="pb" data-act="pingagent">${I("refresh", 15)}Tester</button><span class="stat ${INSTANT?.hasKey ? "on" : "off"}">${INSTANT?.hasKey ? "Clé détectée" : "Clé absente"}</span>`)}
@@ -1425,11 +1426,20 @@ function copyTxt(t, done) {
   try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
 }
 
+const SIGLOGO = "https://carewaytransport.fr/photos/careway-logo-horizontal.png";
+function mailHtml(body) {
+  const e = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1">$1</a>');
+  const m = String(body || "").match(/\n\s*Romane\s+Cano\b/i), main = m ? body.slice(0, m.index) : String(body || "");
+  const paras = main.trim().split(/\n{2,}/).map(x => `<p style="margin:0 0 14px">${lk(x).replace(/\n/g, "<br>")}</p>`).join("");
+  const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr><tr><td><b>Romane Cano</b><br>Fondatrice de CareWay<br>07 82 91 56 93<br><a href="mailto:carewaypro@gmail.com">carewaypro@gmail.com</a></td></tr></table>`;
+  return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
+}
 function approveMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, pf = PREF();
   if (pf.bridgeUrl && pf.bridgeKey && !(d.attachments || []).length) {
     put("mail", { status: "drafted", via: "pont", draftedAt: new Date().toISOString() }, id);
-    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "", body: d.body || "" }) })
+    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "", body: d.body || "", ...(pf.sigLogo !== false ? { html: mailHtml(d.body) } : {}) }) })
       .then(() => toast("Brouillon envoyé à Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Le pont Gmail ne répond pas : la routine s'en chargera dans l'heure"); });
     toast("Brouillon en cours de création dans Gmail"); return;
   }
