@@ -1602,6 +1602,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
 }
 const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
 const mailIssues = d => {
+  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
   if (!d || d.cat !== "reponse" && d.cat !== "echange") return [];
   const body = String(d.body || "").split("\n").filter(l => !/^(Belle|Bien cordialement|Cordialement|Romane|Fondatrice|07 |carewaypro|Bonjour|Hello)/i.test(l.trim())).join(" ").toLowerCase();
   const tu = /\b(tu|toi|te|ton|ta|tes|t')\b|\bt'/.test(body.replace(/\bte (?=[a-zéè]+ (le|la|les)\b)/g, "te ")), vous = /\b(vous|votre|vos)\b/.test(body);
