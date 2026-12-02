@@ -875,6 +875,17 @@ const AGENTS = [
   { id: "scribe", name: "Mina", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
   { id: "noe", name: "Damien", role: "Trésorerie et tarifs", c: "warn", q: ["Où en est ma trésorerie ?", "Compare nos prix au marché", "Quels prix sont à venir ?"] },
 ];
+const ROUTES = [
+  ["scribe", /d[ée]l[ée]gation|inventaire|qu'est-ce que j'ai d[ée]cid|ce qui tra[iî]ne|journal|suivi des [ée]changes|sans r[ée]ponse/i],
+  ["jules", /linkedin|publication|\bpost\b|newsletter|lettre d'information|communication|r[ée]seaux? social/i],
+  ["camille", /\bRH\b|fiche de poste|contrat|recrut|stagiaire|freelance|profil de|ressources humaines/i],
+  ["noe", /tr[ée]sorerie|solde|tarif|budget|facture|argent|trajet.*prix|prix.*(vsl|ambulance)/i],
+  ["hugo", /financement|subvention|concours|appel [àa] projet|mon[ée]tis|prix de vente|combien (vendre|facturer)|b[ée]n[ée]fice|\baides?\b/i],
+  ["ines", /concurren|veille|r[ée]glementaire|d[ée]cret|\bloi\b|LFSS|arr[êe]t[ée]|texte officiel/i],
+  ["sofia", /strat[ée]gie|business plan|sc[ée]nario|risques?\b|mod[èe]le [ée]conomique|forme juridique/i],
+  ["marc", /prospect|[ée]tablissement|\bDSI\b|\bCHU\b|relance|mail de prospection|pipeline|contacter (un|des)/i],
+];
+const routeFor = t => { const r = ROUTES.find(([, re]) => re.test(t)); return r ? r[0] : null; };
 const agOf = id => AGENTS.find(a => a.id === id) || AGENTS[0];
 const agPhoto = id => of("doc").find(d => d.data.type === "agent-photo" && d.data.agent === id);
 const FACE = { scribe: ["#f0cdb1", "#2b2f4a", "#8a7be0"], lia: ["#f1c9a8", "#3b2a52", "#7aa7ff"], marc: ["#e3b48f", "#1d1a24", "#9a7b5c"], sofia: ["#f4d3bb", "#cfd3dc", "#6aa0c9"], jules: ["#c58f68", "#2a1b14", "#d6a24a"], ines: ["#efc8aa", "#15131c", "#4ac28f"], camille: ["#f3d0ba", "#5a3326", "#c986a8"], hugo: ["#e5b997", "#2a2018", "#6f8fb5"], noe: ["#8a5a3c", "#0d0d10", "#e0a93b"] };
@@ -1662,6 +1673,8 @@ pv.addEventListener("submit", e => {
       put("msg", { role: "user", text: (fd.text || "").trim() ? fd.text.trim() + " " + note : "Voici des fichiers. " + note, shown: (fd.text || "").trim() || "", status: "pending", urgent: true, files, project: proj, agent: UI.ag || "lia" });
       ATT = []; render(true); toast("Fichiers envoyés : l'agent les lit à son prochain passage, dans l'heure"); return;
     }
+    let target = UI.ag || "lia";
+    if (target === "lia") { const r = routeFor(String(fd.text || "")); if (r) { const a = agOf(r), um = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: r, ...(r === "scribe" ? { urgent: true } : {}) }); put("msg", { role: "agent", text: "Cette demande relève de " + a.name + ", " + a.role.toLowerCase() + ". Je la lui transmets, la suite se passe avec elle ou lui.", status: "done", project: proj, agent: "lia" }); UI.ag = r; render(true); toast("Transmis à " + a.name); if (r !== "scribe") askNow(um); return; } }
     const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia", ...(UI.ag === "scribe" ? { urgent: true } : {}) }); render(true); if (UI.ag !== "scribe") askNow(it); else toast("Mina répond à son prochain passage, dans l'heure"); return; }
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
