@@ -187,7 +187,7 @@ const HIST = [];
 let LASTSIG = "";
 let ATT = [];
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", MAIL_TYPE = "pro";
-const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo;
+const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo || (m.data.cat !== "prospection" && /^\s*(re|ré|tr|fwd?)\s*:|relance|suite à|suite a |rappel|merci /i.test(m.data.subject || ""));
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
 const UI = { ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
@@ -204,7 +204,8 @@ const PRIO = { high: ["Haute", "bad"], normal: ["Normale", "muted"], low: ["Bass
 const css = document.createElement("style");
 css.textContent = `
 :root{--blue:#5ab0ff}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--blue:#1f78d1}}:root[data-theme="light"]{--blue:#1f78d1}
-#pv,.pmodal,.ptoast{--body:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-family:var(--body);--bad:light-dark(#a8683f,#e6ad7e);--coral:light-dark(#bf7a5c,#e8a98c)}
+#pv,.pmodal,.ptoast{--body:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-family:var(--body);--bad:light-dark(#9a74bd,#d2b0ea);--coral:light-dark(#b97fb4,#e6b8e0);--gold:light-dark(#6f86d8,#aebcff);--warn:light-dark(#8a78d6,#c3b6f7);--ext:light-dark(#4f9fc4,#8fd0ea)}
+#pv{background:light-dark(linear-gradient(160deg,#f4f0ff 0%,#eaf3ff 55%,#e9f8f1 100%),none)}
 #pv{flex:1;min-height:0;display:grid;grid-template-columns:232px 1fr;background:var(--bg);font-weight:500;letter-spacing:-.003em}#pv[hidden]{display:none}
 body.inpro #per,body.inpro #tools{display:none}
 .pi{flex:none;vertical-align:-3px}
@@ -992,6 +993,7 @@ const V = {
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
     ${plan}
     <p class="m syncl" style="margin:0 auto 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a><span class="noprint"> · ${(() => { const st = of("doc").find(d => d.data.type === "sync-status"); const t = st && st.data.lastMailCheck ? new Date(st.data.lastMailCheck) : null; return t ? "Mails relus à " + t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Mails relus chaque heure"; })()}</span> <button class="pb sm noprint" data-act="relire">${I("refresh", 14)}Relire mes mails maintenant</button></p>
+    ${(() => { const mm = of("task").filter(inProj).filter(t => t.data.memo && !t.data.done); return mm.length ? `<details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Mémos de fond, sans date (${mm.length})</summary>${mm.map(t => `<div class="row" data-act="otask" data-id="${t.id}" style="cursor:pointer"><div class="t"><b>${esc(t.data.title)}</b></div></div>`).join("")}</details>` : ""; })()}
     <details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
     <div class="cal-wrap twocol"><div class="pc"><h3>${I("checkc", 16)}Mes tâches</h3>
       <form class="bar noprint" data-form="qtask" style="margin:0"><input name="title" placeholder="Nouvelle tâche…" required style="flex:1;min-width:160px"><input name="due" type="date" aria-label="Échéance"><button class="pb pri">${I("plus", 15)}Ajouter</button></form>
@@ -1024,7 +1026,7 @@ const V = {
     ${nosd.length ? `<details class="pc" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Tâches sans date (${nosd.length})</summary>${nosd.map(t => `<div class="row"><input type="checkbox" data-act="tdone" data-id="${t.id}" aria-label="Fait"><div class="t"><b>${esc(t.data.title)}</b></div>${ib("calendar", "edit", t.id, "Donner une date")}</div>`).join("")}</details>` : ""}`;
   },
   dead() {
-    const td = today(), tasks = UI.dt ? of("task").filter(inProj).filter(t => t.data.due && !t.data.done) : [];
+    const td = today(), tasks = UI.dt ? of("task").filter(inProj).filter(t => t.data.due && !t.data.done && !t.data.memo) : [];
     const all = [...of("deadline").filter(inProj).filter(d => !d.data.done).map(d => ({ id: d.id, k: "dl", label: d.data.label, date: d.data.date, notes: d.data.notes, src: d.data.src })), ...tasks.map(t => ({ id: t.id, k: "tk", label: t.data.title, date: t.data.due, notes: t.data.notes, src: t.data.src }))];
     all.sort((a, b) => UI.ds === "date-desc" ? b.date.localeCompare(a.date) : UI.ds === "type" ? a.k.localeCompare(b.k) || a.date.localeCompare(b.date) : a.date.localeCompare(b.date));
     const bucket = x => { const n = dd(x.date); return n < 0 ? 0 : n <= 7 ? 1 : n <= 31 ? 2 : 3; }, B = [["En retard", "bad", "alert"], ["Cette semaine", "warn", "bolt"], ["Ce mois-ci", "gold", "calendar"], ["Plus tard", "blue", "clock"]];
@@ -1039,7 +1041,7 @@ const V = {
     const every = of("mail").filter(inProj), nRep = every.filter(m => mailRep(m) && m.data.status === "draft").length, nPro = every.filter(m => !mailRep(m) && m.data.status === "draft").length, all = every.filter(m => MAIL_TYPE === "rep" ? mailRep(m) : !mailRep(m)), cnt = s => all.filter(m => m.data.status === s).length;
     const shown = all.filter(m => MAIL_FILTER === "all" || m.data.status === MAIL_FILTER).sort((a, b) => UI.ms === "org" ? (a.data.org || "").localeCompare(b.data.org || "", "fr") : UI.ms === "name" ? (a.data.name || "").localeCompare(b.data.name || "", "fr") : UI.ms === "subject" ? (a.data.subject || "").localeCompare(b.data.subject || "", "fr") : b.ts - a.ts);
     return `${head("mail", "gold", "Mails à valider", `${nPro + nRep} mail${nPro + nRep > 1 ? "s" : ""} à valider : ${nPro} de prospection et ${nRep} réponse${nRep > 1 ? "s" : ""}. Rien ne part sans votre validation.`)}
-    <p class="m noprint" style="margin:0 0 8px">${Object.entries(VEI_TYPES).filter(([k]) => cnt(k)).map(([k, v]) => `<b>${v[0]}</b> : ${VEI_HELP[k].toLowerCase()}`).join(" · ")}</p><div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button></div>
+    <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button></div>
     <div class="tiles">${["draft", "approved", "drafted", "sent", "rejected"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${MS[s][0]}</span></button>`).join("")}</div>
     <div class="bar noprint"><span class="m">${esc(MS[MAIL_FILTER]?.[0] || "Tous")} : ${shown.length} sur ${all.length}</span><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
     <button class="pb pri" data-act="mnew">${I("plus", 15)}Nouveau mail</button><button class="pb" data-act="msel">${I("check", 15)}Tout sélectionner</button><button class="pb ok" data-act="mbulk" data-v="approved">${I("check", 15)}Valider (${MAIL_SEL.size})</button><button class="pb no" data-act="mbulk" data-v="rejected">${I("x", 15)}Refuser</button><button class="pb" data-act="mcsv">${I("download", 15)}CSV</button></div>
@@ -1123,7 +1125,7 @@ const V = {
     const cnt = k => cs.filter(c => veiType(c) === k).length, shown = cs.filter(c => VEI.g === "all" || veiType(c) === VEI.g);
     const card = c => { const d = c.data, [tl, tc] = VEI_TYPES[veiType(c)], pr = veiPrice(d.pricing), take = veiTake(d.note); return `<div class="vei-card" style="--c:var(--${tc})" data-act="ocomp" data-id="${c.id}" role="button" tabindex="0" aria-label="${esc(d.name)}, ouvrir le détail"><div class="vei-top"><b title="${esc(d.name)}">${esc(d.name)}</b><button type="button" class="ibc vei-go noprint" style="--c:var(--blue)" data-act="ocomp" data-id="${c.id}" data-tip="Voir le détail" aria-label="Voir le détail de ${esc(d.name)}">${I("eye", 16)}</button></div><div class="vei-tags"><span title="${esc(VEI_HELP[veiType(c)])}">${tg(tl, tc)}</span></div><p class="vei-take">${esc(take)}</p>${pr ? `<p class="m" style="margin:6px 0 0" title="${esc(d.pricing)}">Tarif : ${esc(pr)}</p>` : ""}<div class="vei-full">${esc(d.note || "")}${d.pricing ? "\nTarif : " + esc(d.pricing) : ""}</div></div>`; };
     return `<div class="vei-wrap">${head("eye", "blue", "Veille concurrentielle", `${cs.length} acteurs suivis.`)}
-    ${cs.length ? `<div class="vei-bar noprint">${[["all", "Tous", "violet"], ...Object.entries(VEI_TYPES).map(([k, v]) => [k, v[0], v[1]])].filter(([k]) => k === "all" || cnt(k)).map(([k, l, c]) => `<button type="button" class="cfl${VEI.g === k ? " on" : ""}" style="--c:var(--${c})" data-act="veig" data-v="${k}">${esc(l)}<b>${k === "all" ? cs.length : cnt(k)}</b></button>`).join("")}<span style="flex:1"></span>${sortSel("ws", [["name", "Nom"], ["recent", "Mis à jour"]])}</div>
+    ${cs.length ? `<p class="m noprint" style="margin:0 0 8px">${Object.entries(VEI_TYPES).filter(([k]) => cnt(k)).map(([k, v]) => `<b>${v[0]}</b> : ${VEI_HELP[k].toLowerCase()}`).join(" · ")}</p><div class="vei-bar noprint">${[["all", "Tous", "violet"], ...Object.entries(VEI_TYPES).map(([k, v]) => [k, v[0], v[1]])].filter(([k]) => k === "all" || cnt(k)).map(([k, l, c]) => `<button type="button" class="cfl${VEI.g === k ? " on" : ""}" style="--c:var(--${c})" data-act="veig" data-v="${k}">${esc(l)}<b>${k === "all" ? cs.length : cnt(k)}</b></button>`).join("")}<span style="flex:1"></span>${sortSel("ws", [["name", "Nom"], ["recent", "Mis à jour"]])}</div>
     <div class="vei-grid">${paged("vl" + VEI.g, shown, card, 9)}</div>` : '<div class="empty">Aucun concurrent suivi. Utilisez le bouton +.</div>'}</div>`;
   },
   treso() {
@@ -1277,7 +1279,7 @@ function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") 
 function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
-  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--blue);margin-left:auto" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>
+  return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div><button type="button" class="ibc noprint" style="--c:var(--violet);margin-left:auto" data-act="search" data-tip="Rechercher (touche /)" aria-label="Rechercher">${I("search" in ICONS ? "search" : "eye", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>
   <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>`).join("")}</div></div>
   ${cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`;
 }
@@ -1511,8 +1513,25 @@ function delegateTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
   items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id));
   put("task", { delegated: true, agentStatus: "queued", agentNote: "", delegatedAt: new Date().toISOString() }, id);
-  const it = put("msg", { role: "user", text: "Tâche déléguée (id " + id + ") : " + t.data.title + (t.data.due ? ", pour le " + t.data.due : "") + (t.data.notes ? ". Notes : " + t.data.notes : "") + ". Traite-la si tu peux avec les données du Hub, puis mets à jour la tâche avec update_item {agentStatus:'done', agentNote:'résumé de ce que tu as fait'}. Si elle exige le web ou la boîte mail, utilise queue_for_background_agent et mets agentStatus:'doing'. Ne marque jamais un mail comme validé.", status: "pending", taskId: id, project: t.data.project });
+  const it = put("msg", { role: "user", text: "Tâche déléguée (id " + id + ") : " + t.data.title + (t.data.due ? ", pour le " + t.data.due : "") + (t.data.notes ? ". Notes : " + t.data.notes : "") + ". Traite-la si tu peux avec les données du Hub, puis mets à jour la tâche avec update_item {agentStatus:'done', agentNote:'résumé de ce que tu as fait'}. Si elle exige le web ou la boîte mail, utilise queue_for_background_agent et mets agentStatus:'doing'. Ne marque jamais un mail comme validé.", status: "pending", taskId: id, project: t.data.project, ...(routeFor((t.data.title || "") + " " + (t.data.notes || "")) ? { agent: routeFor((t.data.title || "") + " " + (t.data.notes || "")) } : {}) });
   toast("Confiée à l'agent"); render(true); askNow(it);
+}
+const NORM = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const SRCH = { contact: ["Interlocuteur", "users", d => (d.name || "") + (d.org ? " · " + d.org : ""), i => openFiche(i)], mail: ["Mail", "mail", d => (d.name || d.to || "") + " · " + (d.subject || ""), i => openMail(i)], task: ["Tâche", "check", d => d.title, i => openTask(i)], deadline: ["Échéance", "flag", d => d.label, i => openDeadline(i)], competitor: ["Concurrent", "eye", d => d.name, i => openComp(i)], event: ["Événement", "calendar", d => d.title, i => openEditor(null, i)] };
+function openSearch() {
+  if (document.querySelector(".pmodal.srch")) return;
+  const w = document.createElement("div"); w.className = "pmodal srch";
+  w.innerHTML = `<div class="fiche" style="max-width:640px" role="dialog" aria-label="Recherche"><div style="padding:16px 18px"><input class="inp" data-f="q" placeholder="Rechercher un nom, un mail, une organisation, un mot..." style="width:100%;font-size:16px" autocomplete="off"><div data-f="res" style="margin-top:12px;max-height:55vh;overflow:auto"><p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p></div></div></div>`;
+  document.body.appendChild(w);
+  const q = w.querySelector("[data-f=q]"), res = w.querySelector("[data-f=res]"); q.focus();
+  const run = () => {
+    const t = NORM(q.value.trim()); if (t.length < 2) { res.innerHTML = '<p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p>'; return; }
+    const hit = items.filter(i => !i.deleted && SRCH[i.kind] && NORM(JSON.stringify(i.data)).includes(t)).slice(0, 40);
+    res.innerHTML = hit.length ? hit.map(i => { const [l, ic, f] = SRCH[i.kind]; return `<div class="row" data-id="${i.id}" data-k="${i.kind}" style="cursor:pointer"><div class="t">${I(ic in ICONS ? ic : "doc", 15)} <b>${esc(String(f(i.data) || "Sans titre").slice(0, 90))}</b><span class="m"> ${l}</span></div></div>`; }).join("") : '<p class="m">Aucun résultat.</p>';
+  };
+  q.addEventListener("input", run);
+  w.addEventListener("click", e => { if (e.target === w) return w.remove(); const r = e.target.closest("[data-id]"); if (!r) return; w.remove(); SRCH[r.dataset.k][3](r.dataset.id); });
+  w.addEventListener("keydown", e => { if (e.key === "Escape") w.remove(); if (e.key === "Enter") w.querySelector("[data-id]")?.click(); });
 }
 function openRecap() {
   const w = document.createElement("div"); w.className = "pmodal";
@@ -1577,7 +1596,8 @@ function chatLinks(m) {
   }
   const txt = nrm(String(m.data.text || ""));
   if (!t && /brouillon|valid/.test(txt)) add("go-pros", "x", "Mails à valider", "mail");
-  return out.length ? `<div class="chls noprint">${out.join("")}</div>` : "";
+  const note = t && t.data.agentNote && !String(m.data.text || "").includes(t.data.agentNote) ? `<p class="m" style="margin:8px 0 0"><b>Résultat :</b> ${esc(t.data.agentNote)}</p>` : "";
+  return note + (out.length ? `<div class="chls noprint">${out.join("")}</div>` : "");
 }
 function openTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
@@ -1603,7 +1623,7 @@ function openTask(id) {
      <div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}${st === "done" ? "Redéléguer" : "Relancer l'agent"}</button><button class="pb" data-f="undel">${I("undo" in ICONS ? "undo" : "x", 15)}Reprendre la main</button><button class="pb" data-f="chat">${I("chat", 15)}Voir la conversation</button></div>`
    : `${d.done ? "" : `<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}Déléguer à l'agent</button><details class="infod noprint"><summary class="ibc" style="--c:var(--blue);width:30px;height:30px;cursor:help;list-style:none" aria-label="Comment ça marche">i</summary><p class="m">L'agent reçoit le titre, l'échéance et les notes. Il prépare brouillons et résumés, jamais d'envoi sans votre validation. Résultat ici et dans Agents.</p></details></div>`}`}</section>
   </div>
-  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="snooze">${I("clock", 15)}Repousser</button><button class="pb" data-f="drop">${I("x", 15)}Abandonner ou non pertinent</button>`}</div></div>`;
+  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="snooze">${I("clock", 15)}Repousser</button>${d.memo ? "" : `<button class="pb" data-f="memo">${I("doc", 15)}Garder en mémo, sans date</button>`}<button class="pb" data-f="drop">${I("x", 15)}Abandonner ou non pertinent</button>`}</div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
@@ -1617,6 +1637,7 @@ function openTask(id) {
     else if (f === "undel") { items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id)); put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
     else if (f === "chat") { close(); goSec("agent"); render(true); }
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
+    else if (f === "memo") { put("task", { memo: true, due: "", prio: "normal" }, id); close(); toast("Gardée en mémo, sans date"); render(true); }
     else if (f === "snooze") { close(); snoozeTask(id); }
     else if (f === "drop") { close(); dropTask(id); }
     else if (f === "reopen") { put("task", { done: false, dropped: "" }, id); close(); render(true); }
@@ -1665,7 +1686,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
 }
 const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
 const mailIssues = d => {
-  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
+  if (d && d.cat !== "reponse" && d.cat !== "echange") { const t = String(d.body || ""), o = []; if (mailRep({ data: d }) || /^\s*re\s*:|relance/i.test(d.subject || "")) { if (/madame,? monsieur/i.test(t)) o.push("salutation générique : reprendre celle du 1er mail"); if (/je suis romane cano/i.test(t)) o.push("présentation déjà faite"); } if (/bbb\.|Lien de la visio|zoom\.us|teams\.microsoft/i.test(t)) o.push("lien visio trop tôt"); if (/par exemple le (lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)|le (lundi|mardi|mercredi|jeudi|vendredi) \d{1,2} (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.push("créneau donné trop tôt"); return o; }
   if (!d || d.cat !== "reponse" && d.cat !== "echange") return [];
   const body = String(d.body || "").split("\n").filter(l => !/^(Belle|Bien cordialement|Cordialement|Romane|Fondatrice|07 |carewaypro|Bonjour|Hello)/i.test(l.trim())).join(" ").toLowerCase();
   const tu = /\b(tu|toi|te|ton|ta|tes|t')\b|\bt'/.test(body.replace(/\bte (?=[a-zéè]+ (le|la|les)\b)/g, "te ")), vous = /\b(vous|votre|vos)\b/.test(body);
@@ -1724,6 +1745,7 @@ pv.addEventListener("click", e => {
   else if (a === "ocomp") { openComp(id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
   else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec,#pmain .syn details").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
+  else if (a === "search") { openSearch(); return; }
   else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
   else if (a === "omail") { openMail(id); return; }
@@ -1828,6 +1850,7 @@ async function doRefresh() {
   REFRESHING = false; LASTSIG = ""; render(true); toast("À jour");
 }
 document.addEventListener("keydown", e => {
+  if (!pv.hidden && ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !e.ctrlKey && !e.metaKey && !/^(input|textarea|select)$/i.test(e.target?.tagName || "") && !e.target?.isContentEditable)) && !document.querySelector(".pmodal")) { e.preventDefault(); openSearch(); return; }
   if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !e.metaKey && !e.altKey && !pv.hidden) {
     const t = e.target, tag = (t && t.tagName || "").toLowerCase();
     if (!(tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) && !document.querySelector(".pmodal")) { e.preventDefault(); doRefresh(); return; }
