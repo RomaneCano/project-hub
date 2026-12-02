@@ -1,4 +1,4 @@
-# Romy's Projects Hub
+# Romy's Hub
 
 Un village en pixel-art qui suit tous mes projets : une maison par projet, un petit personnage par dépôt de code.
 Activité, niveau, liens, conversations avec Claude, statistiques, recherche, notes et tutoriel intégré.

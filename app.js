@@ -1,4 +1,4 @@
-/* ===== Romy's Projects Hub ===== */
+/* ===== Romy's Hub ===== */
 const $ = (s, e = document) => e.querySelector(s);
 const $$ = (s, e = document) => [...e.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -211,7 +211,7 @@ function palFor(ph) {
 }
 
 /* ---------- barre du haut ---------- */
-$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's</b><i>Projects Hub</i></span>`;
+$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's</b><i>Hub</i></span>`;
 const PHICON = { auto: "clock", dawn: "sun", day: "sun", dusk: "moon", night: "moon" };
 let THEME = lsGet("rph.theme", "auto");
 function applyTheme() { if (THEME === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", THEME); }

@@ -269,7 +269,7 @@ if (PW && PW.length < 16) { console.error("HUB_PASSWORD trop court (16 caractèr
 
 writeFileSync(join(root, "dist/favicon.svg"), logo);
 writeFileSync(join(root, "dist/manifest.webmanifest"), JSON.stringify({
-  name: "Romy's Projects Hub", short_name: "Projects Hub", start_url: ".", display: "standalone",
+  name: "Romy's Hub", short_name: "Romy's Hub", start_url: ".", display: "standalone",
   background_color: "#0f0d24", theme_color: "#0f0d24", icons: [{ src: "favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
 }));
 if (PW) {
