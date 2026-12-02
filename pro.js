@@ -1402,6 +1402,14 @@ function copyTxt(t, done) {
   try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
 }
 
+function approveMail(id) {
+  const m = items.find(i => i.id === id); if (!m) return; const d = m.data;
+  if (!(d.attachments || []).length) {
+    const url = "https://mail.google.com/mail/?authuser=carewaypro%40gmail.com&view=cm&fs=1&to=" + encodeURIComponent(d.to || "") + "&su=" + encodeURIComponent(d.subject || "") + "&body=" + encodeURIComponent(d.body || "");
+    if (url.length < 7500) { put("mail", { status: "drafted", via: "compose", draftedAt: new Date().toISOString() }, id); window.open(url, "_blank", "noopener"); toast("Gmail s'ouvre avec le mail prêt : il se range dans vos brouillons"); return; }
+  }
+  put("mail", { status: "approved" }, id); toast("Mail validé : il arrive dans vos brouillons Gmail au prochain passage");
+}
 function openMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, st = MS[d.status || "draft"] || MS.draft, holes = hasHoles(id), noAddr = noTo(id);
   const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
@@ -1420,7 +1428,7 @@ function openMail(id) {
   w.onclick = e => { if (e.target === w) return close(); const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
     if (a === "m-close") close(); else if (a === "m-print") window.print();
     else if (f === "edit") { close(); mailModal(id); }
-    else if (f === "ok") { put("mail", { status: "approved" }, id); close(); render(true); toast("Mail validé : il arrive dans vos brouillons Gmail au prochain passage"); }
+    else if (f === "ok") { approveMail(id); close(); render(true); }
     else if (f === "no") { put("mail", { status: "rejected" }, id); close(); render(true); } };
 }
 
@@ -1710,7 +1718,7 @@ pv.addEventListener("click", e => {
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:sources"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
   else if (a === "simsc") { CFG.plan = { ...(CFG.plan || {}), ...SIM_PRE[b.dataset.v], sc: b.dataset.v }; saveCfg(); }
-  else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } put("mail", { status: b.dataset.v }, id); }
+  else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (b.dataset.v === "approved") approveMail(id); else put("mail", { status: b.dataset.v }, id); }
   else if (a === "medit") { mailModal(id); return; }
   else if (a === "mcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("prospection.csv", "text/csv", "﻿" + ["nom,organisation,email,objet,statut,message", ...of("mail").filter(inProj).map(m => [m.data.name, m.data.org, m.data.to, m.data.subject, m.data.status, m.data.body].map(q).join(","))].join("\n")); return; }
   else if (a === "cashcsv") { const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"'; dl("tresorerie.csv", "text/csv", "﻿" + ["date,libelle,montant,categorie", ...of("cash").filter(inProj).sort((x, y) => x.data.date.localeCompare(y.data.date)).map(c => [c.data.date, c.data.label, c.data.amount, c.data.cat].map(q).join(","))].join("\n")); return; }
