@@ -597,6 +597,21 @@ css4.textContent = `
 .hero-n{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hero-c{border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:color-mix(in srgb,var(--c) 14%,var(--solid));border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;color:var(--fg);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero-i{min-height:150px}.hero-i svg{display:block;width:100%;height:100%;object-fit:cover}
 @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-i{display:none}}
+.dzb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dzbar{flex:1 1 100%;height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;box-shadow:inset 0 1px 3px var(--shadow)}.dzbar i{display:block;height:100%;border-radius:99px}.dzb b{font:700 22px var(--serif)}
+.dzok{padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--mint) 22%,var(--solid));border-left:5px solid var(--mint);display:flex;gap:8px;align-items:center;font-weight:700}
+.dzf{display:grid;grid-template-columns:minmax(0,2fr) 110px 140px minmax(0,2fr) auto;gap:8px;margin-top:10px;align-items:center}@media(max-width:760px){.dzf{grid-template-columns:1fr 1fr}}
+.frise{position:relative;height:430px;margin:6px 6px 0;min-width:720px}
+.fr-ax{position:absolute;left:0;right:0;top:50%;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--violet),var(--gold),var(--blue));box-shadow:0 2px 6px var(--shadow);transform:translateY(-50%)}
+.fr-m{position:absolute;top:50%;transform:translateX(-50%)}.fr-m i{position:absolute;left:50%;top:-9px;width:2px;height:24px;background:var(--line);transform:translateX(-50%)}.fr-m span{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;background:var(--bg);padding:0 4px}
+.fr-now span{position:absolute;top:12px;left:0;font-size:11px;font-weight:700;color:var(--violet)}
+.fr-p{position:absolute;width:15%;min-width:120px;cursor:pointer;transform:translateX(-12px)}.fr-p .st{position:absolute;left:12px;width:2px;background:var(--c);opacity:.7}.fr-p.up{bottom:50%}.fr-p.dn{top:50%}
+.fr-p.up .st{bottom:0;height:var(--h)}.fr-p.dn .st{top:0;height:var(--h)}
+.fr-p::before{content:"";position:absolute;left:6px;width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid var(--solid);box-shadow:0 2px 6px var(--shadow)}.fr-p.up::before{bottom:-8px}.fr-p.dn::before{top:-8px}
+.fr-p .dt,.fr-p .lb{position:relative;display:block;margin-left:22px}
+.fr-p.up .dt{margin-bottom:0}.fr-p.up{padding-bottom:calc(var(--h) - 4px)}.fr-p.dn{padding-top:calc(var(--h) - 4px)}
+.fr-p .dt{font-size:12px;color:var(--c);font-weight:700}.fr-p .lb{font-size:13px;line-height:1.25;background:color-mix(in srgb,var(--c) 14%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-left:4px solid var(--c);border-radius:10px;padding:5px 8px;box-shadow:0 2px 6px var(--shadow);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-left:22px}
+.fr-p:hover .lb{box-shadow:0 5px 14px var(--shadow)}
+.hzp:has(.frise){overflow-x:auto}.fr-note{position:absolute;left:0;bottom:-6px;font-size:11px}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,.pmodal{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -1065,12 +1080,12 @@ const V = {
     const cs = of("contact").filter(inProj), fn = STAGES.map(([k, l, c]) => [l, c, cs.filter(x => x.data.stage === k).length]).filter(x => x[2]), fmx = Math.max(1, ...fn.map(x => x[2]));
     const totalDone = of("task").filter(inProj).filter(t => t.data.done).length, totalOpen = of("task").filter(inProj).filter(t => !t.data.done).length;
     const mn = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-    const tl = rows.filter(r => r.n !== null && r.n >= 0 && r.n <= 183 && !top.some(o => o.id === r.id)).sort((x, y) => score(y) - score(x) || x.n - y.n).slice(0, 8).sort((x, y) => x.n - y.n);
+    const tl = rows.filter(r => r.n !== null && r.n >= 0 && r.n <= 183).sort((x, y) => score(y) - score(x) || x.n - y.n).slice(0, 16).sort((x, y) => x.n - y.n);
     const act = r => `data-act="${r.k === "task" ? "otask" : "edit"}" data-id="${r.id}"`, when = r => r.n === null ? "sans date" : r.n < 0 ? "en retard de " + (-r.n) + " j" : r.n === 0 ? "aujourd'hui" : r.n === 1 ? "demain" : "dans " + r.n + " j";
     return `${head("trend", "violet", "Vue d'ensemble", "Ce qui compte, sans le superflu")}
     <div class="hzs">${[[late.length, "en retard", "coral"], [wk.length, "cette semaine", "violet"], [mo.length, "ce mois-ci", "blue"], ...(rel ? [[rel, "à relancer", "gold"]] : [])].map(([n, l, c]) => `<div class="hzk2" style="--c:var(--${c})"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
     ${top.length ? `<section class="hzp"><h3>À ne pas rater</h3><ol class="hzo">${top.map((r, k) => `<li ${act(r)} style="--c:var(--${r.n !== null && r.n < 0 ? "bad" : r.c})"><span class="hzk">${k + 1}</span><b>${esc(r.t || "")}</b><span class="m hzw">${when(r)}</span></li>`).join("")}</ol></section>` : ""}
-    <section class="hzp"><h3>Les 6 prochains mois</h3>${tl.length ? `<div class="tlT">${tl.map(r => { const dt = new Date(Date.now() + r.n * 864e5); return `<div class="tlR" ${act(r)} style="--c:var(--${r.c})"><span class="tlD">${dt.getDate()} ${mn[dt.getMonth()]}</span><i></i><span class="tlX">${esc(r.t || "")}</span></div>`; }).join("")}</div>` : '<p class="m">Rien de prévu.</p>'}</section>
+    <section class="hzp"><h3>Les 6 prochains mois</h3>${tl.length ? friseHtml(tl, mn, act) : '<p class="m">Rien de prévu.</p>'}</section>
     <details class="hzp noprint"><summary>Détail par période</summary><div class="hzg hz4">${col("Cette semaine", "Les 7 prochains jours", "violet", wk, "Rien de prévu.")}${col("Ce mois-ci", "Du jour 8 au jour 31", "blue", mo, "Rien de prévu.")}${col("Dans les mois à venir", "Au-delà d'un mois", "mint", lt, "Rien de prévu.")}${col("Sans date", "À planifier", "muted", nd, "Rien à planifier.")}</div></details>
     <details class="hzp noprint"><summary>Mon activité en chiffres</summary><div class="hzg"><section class="hzc" style="--c:var(--violet)"><h3>Activité des 8 dernières semaines</h3><svg viewBox="0 0 272 120" width="100%" role="img" aria-label="Contacts touchés par semaine">${bars(cont, "violet")}${lab}</svg><p class="m">Contacts touchés par semaine · mails envoyés : ${sent.reduce((a, b) => a + b, 0)} sur la période</p></section>
     <section class="hzc" style="--c:var(--mint)"><h3>Où en sont vos contacts</h3>${fn.length ? fn.map(([l, c, n]) => `<div class="hzf"><span>${l}</span><i style="--c:var(--${c});width:${Math.max(6, n / fmx * 100)}%"></i><b>${n}</b></div>`).join("") : '<p class="m">Aucun contact.</p>'}<p class="m">Tâches : ${totalDone} faites · ${totalOpen} ouvertes</p></section></div></details>`;
@@ -1646,6 +1661,12 @@ UI.wk = UI.wk || 0;
 const evDur = d => Number(d.dur) > 0 ? Number(d.dur) : d.end && String(d.start).length > 10 ? Math.max(15, Math.round((new Date(d.end) - new Date(d.start)) / 60000)) : 60;
 const hm = m => pad2(Math.floor(m / 60)) + "h" + pad2(m % 60);
 const HERO_SVG = `<svg viewBox="0 0 420 190" aria-hidden="true" role="presentation"><defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9c6"/><stop offset="1" stop-color="#f3f1df"/></linearGradient></defs><rect width="420" height="190" fill="url(#hsk)"/><circle cx="330" cy="52" r="26" fill="#f3c969" opacity=".9"/><path d="M0 130 Q70 85 150 118 T300 108 T420 120 V190 H0Z" fill="#c9d8a8"/><path d="M0 150 Q90 112 190 142 T420 138 V190 H0Z" fill="#93ad6f"/><path d="M-10 178 Q130 140 250 160 T430 150 V190 H-10Z" fill="#6f8a47"/><path d="M40 190 Q150 150 240 168 T430 160" stroke="#f5f2e6" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/><g transform="translate(168 132)"><rect x="0" y="10" width="62" height="30" rx="6" fill="#fff"/><rect x="40" y="2" width="26" height="38" rx="6" fill="#fff"/><rect x="44" y="8" width="16" height="12" rx="3" fill="#a9cfe6"/><rect x="0" y="30" width="66" height="6" fill="#5b8bb0"/><path d="M20 14v14M13 21h14" stroke="#4f8a3a" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="42" r="7" fill="#2f3012"/><circle cx="52" cy="42" r="7" fill="#2f3012"/><circle cx="16" cy="42" r="3" fill="#fff"/><circle cx="52" cy="42" r="3" fill="#fff"/></g><g fill="#4f5020"><rect x="46" y="112" width="5" height="26"/><circle cx="48" cy="104" r="16" fill="#6f8a47"/><rect x="368" y="116" width="5" height="26"/><circle cx="370" cy="108" r="18" fill="#7d9a55"/></g></svg>`;
+function friseHtml(tl, mn, act) {
+  const D = 183, now = new Date(), months = Array.from({ length: 7 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() + i, 1); return { d, n: Math.round((d - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5) }; }).filter(m => m.n >= 0 && m.n <= D);
+  const px = n => Math.sqrt(Math.max(0, n) / D) * 100, lanes = { up: [-9, -9, -9, -9], dn: [-9, -9, -9, -9] }, W = 17;
+  const pins = tl.map((r, i) => { const x = px(r.n), side = i % 2 ? "dn" : "up", L = lanes[side]; let k = L.findIndex(e => e <= x); if (k < 0) k = L.indexOf(Math.min(...L)); L[k] = x + W; return { r, x, side, k }; });
+  return `<div class="frise" role="list"><div class="fr-ax"></div>${months.map(m => `<div class="fr-m" style="left:${px(m.n)}%"><i></i><span>${mn[m.d.getMonth()]}${m.d.getMonth() === 0 ? " " + m.d.getFullYear() : ""}</span></div>`).join("")}<div class="fr-now" style="left:0;top:50%"><span>Aujourd'hui</span></div>${pins.map(({ r, x, side, k }) => { const dt = new Date(Date.now() + r.n * 864e5); return `<div class="fr-p ${side}" role="listitem" ${act(r)} style="--c:var(--${r.c});left:${x}%;--h:${26 + k * 50}px"><i class="st"></i><b class="dt">${dt.getDate()} ${mn[dt.getMonth()]}</b><span class="lb">${esc(r.t || "")}</span></div>`; }).join("")}<p class="m fr-note">Les prochaines semaines sont détaillées, les mois lointains resserrés.</p></div>`;
+}
 function heroToday(steps) {
   const sg = String(agentCfg().signature || "").split("\n")[0].trim().split(/\s+/)[0], hi = sg ? "Bonjour " + sg : "Bonjour";
   const f = steps[0], rest = steps.slice(1, 3), tgt = x => x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`;
@@ -1748,6 +1769,18 @@ function chatLinks(m) {
   const note = t && t.data.agentNote && !String(m.data.text || "").includes(t.data.agentNote) ? `<p class="m" style="margin:8px 0 0"><b>Résultat :</b> ${esc(t.data.agentNote)}</p>` : "";
   return note + (out.length ? `<div class="chls noprint">${out.join("")}</div>` : "");
 }
+function dossierHtml(d) {
+  if (d.done && !d.dossier) return "";
+  const dz = d.dossier;
+  if (!dz) return `<section class="wide noprint"><h4>${I("clip", 14)}Dossier de justificatifs</h4><p class="m">Rassemblez petit à petit des justificatifs dans cette tâche, avec un objectif de montant.</p><div class="bar" style="margin:0"><button class="pb" data-f="dnew">${I("plus", 15)}Créer un dossier</button></div></section>`;
+  const tot = (dz.items || []).reduce((a, x) => a + (+x.amount || 0), 0), tg2 = +dz.target || 0, pct = tg2 ? Math.min(100, Math.round(tot / tg2 * 100)) : 0, ok = tg2 && tot >= tg2;
+  return `<section class="wide dz"><h4>${I("clip", 14)}Dossier de justificatifs</h4>
+  <div class="dzb"><div class="dzbar"><i style="width:${pct}%;background:var(--${ok ? "mint" : "gold"})"></i></div><b>${eur(tot)}</b><span class="m"> sur ${eur(tg2)} · ${pct} %</span></div>
+  ${ok ? `<div class="dzok">${I("check", 15)}Objectif atteint : le dossier peut être envoyé.</div>` : `<p class="m" style="margin:4px 0">Il manque ${eur(Math.max(0, tg2 - tot))} de justificatifs.</p>`}
+  ${(dz.items || []).map((x, i) => `<div class="row"><div class="t"><b>${esc(x.label || "Dépense")}</b><span class="m">${x.date ? esc(fmtD(x.date)) + " · " : ""}${eur(x.amount)}${x.file ? " · " + esc(x.file.name) : " · sans fichier"}</span></div>${x.file ? `<button class="pb sm" data-f="dget" data-i="${i}">${I("download", 14)}Ouvrir</button>` : ""}<button class="ib" data-f="ddel" data-i="${i}" title="Retirer" aria-label="Retirer">${I("trash", 15)}</button></div>`).join("") || '<p class="m">Aucun justificatif pour le moment.</p>'}
+  <div class="dzf noprint"><input data-d="label" placeholder="Dépense (ex. hébergement site)"><input data-d="amount" type="number" step="0.01" min="0" placeholder="Montant €"><input data-d="date" type="date"><input data-d="file" type="file" accept="application/pdf,image/*"><button class="pb pri" data-f="dadd">${I("plus", 15)}Ajouter</button></div>
+  <div class="bar noprint" style="margin:8px 0 0">${ok ? `<button class="pb ok" data-f="dsent">${I("check", 15)}C'est envoyé, clore la tâche</button>` : ""}<label class="m" style="display:flex;gap:6px;align-items:center">Objectif <input data-d="target" type="number" min="0" value="${tg2}" style="width:90px"> €</label></div></section>`;
+}
 function openTask(id) {
   const t = items.find(i => i.id === id); if (!t) return;
   const d = t.data, links = taskLinks(t), st = d.delegated ? (d.agentStatus || "queued") : null;
@@ -1763,6 +1796,7 @@ function openTask(id) {
   <div class="fgrid">
    ${d.choices && d.choices.length && !d.done ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => `<button class="pb dcb" data-f="choose" data-k="${k}"><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4><p>${esc(d.notes || "Aucune précision.")}</p></section>
+   ${dossierHtml(d)}
    ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
    ${links.length ? `<section class="wide"><h4>${I("link", 14)}Éléments concernés (${links.length})</h4>${links.map(r => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(r.data.title || r.data.label || r.data.subject || fullName(r.data) || r.data.name)}</b><span class="m">${KL[r.kind][0]}${r.data.org ? " · " + esc(r.data.org) : ""}${r.data.date ? " · " + fmtD(r.data.date) : ""}${r.data.start ? " · " + fmtD(r.data.start) : ""}${r.data.status === "draft" ? " · à valider" : ""}</span></div><button class="pb sm" data-f="open" data-k="${r.kind}" data-i="${r.id}">Ouvrir</button></div>`).join("")}</section>` : ""}
    <section class="wide"><h4>${I("send", 14)}Délégation à l'agent</h4>
@@ -1776,12 +1810,24 @@ function openTask(id) {
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
+  w.addEventListener("change", e => { if (e.target.dataset.d === "target") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.target = +e.target.value || 0; put("task", { dossier: dz }, id); close(); openTask(id); } });
   w.onclick = e => {
     if (e.target === w) return close();
     const a = e.target.closest("[data-act]")?.dataset.act, b = e.target.closest("[data-f]"), f = b?.dataset.f;
     if (a === "t-close") close(); else if (a === "t-print") window.print(); else if (a === "t-edit") { close(); openEditor(null, id); }
     else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else openEditor(null, i); }
     else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? d.choices[+b.dataset.k]?.label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); }
+    else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
+    else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
+    else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); }
+    else if (f === "dsent") { put("task", { done: true, doneAt: new Date().toISOString() }, id); close(); toast("Tâche close"); render(true); }
+    else if (f === "dadd") {
+      const g = k2 => w.querySelector(`[data-d="${k2}"]`), label = g("label").value.trim(), amount = parseFloat(g("amount").value), fl = g("file").files[0];
+      if (!label || !(amount > 0)) { toast("Indiquez la dépense et son montant"); return; }
+      if (fl && fl.size > 1500000) { toast("Fichier trop lourd (1,5 Mo au plus)"); return; }
+      const save = file => { const dz = { ...(items.find(i => i.id === id)?.data.dossier || { target: 2000 }) }; dz.items = [...(dz.items || []), { id: uid(), label, amount, date: g("date").value, ...(file ? { file } : {}) }]; put("task", { dossier: dz }, id); close(); openTask(id); };
+      if (fl) { const r = new FileReader(); r.onload = () => save({ name: fl.name, mime: fl.type, size: fl.size, b64: String(r.result).split(",")[1] }); r.readAsDataURL(fl); } else save(null);
+    }
     else if (f === "del") { close(); delegateTask(id); }
     else if (f === "undel") { items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id)); put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
     else if (f === "chat") { close(); goSec("agent"); render(true); }
