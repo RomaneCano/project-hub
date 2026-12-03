@@ -641,6 +641,8 @@ css4.textContent = `
 .cc-cat{background:none!important;border:0!important;padding:0 4px 0 0!important;color:var(--muted)!important;font-weight:600}.cc-cat::before{content:"#"}
 .cfl:not(.on){background:none;border-color:transparent}.cfl b{display:none}.cfl.on b{display:inline}
 .cc-filters{align-items:center;gap:10px}
+.agw .msgin,.msgin{flex:1;min-width:200px;resize:none;overflow-y:auto;max-height:180px;min-height:38px;line-height:1.4;padding:8px 6px!important;border:0!important;background:none!important;outline:0!important;box-shadow:none!important;font:inherit;font-size:15px;color:var(--fg)}
+.agw form.bar{align-items:flex-end}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,.pmodal{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -1352,7 +1354,7 @@ const V = {
     ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String((m.data.files && m.data.files.length ? (m.data.shown || "Fichiers envoyés") : m.data.text) || "").replace(/\*\*/g, ""))}${(m.data.files || []).length ? `<div class="chls">${m.data.files.map(f => `<span class="chl" style="cursor:default">${I("doc", 13)}${esc(f.name)}</span>`).join("")}</div>` : ""}${m.data.role === "agent" ? chatLinks(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
     <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>
     ${sel === "lia" ? `<div class="bar noprint agq"><span class="m">Écrire directement à :</span>${AGENTS.filter(x => x.id !== "lia").slice(0, 8).map(x => `<button class="pb sm" data-act="agsel" data-v="${x.id}">${esc(x.name)} · ${esc(x.role.split(" ")[0].toLowerCase())}</button>`).join("")}</div>` : ""}
-    ${ATT.length ? `<div class="chls noprint" style="margin-top:8px">${ATT.map((f, k) => `<button type="button" class="chl" data-act="attdel" data-id="${k}" title="Retirer ce fichier">${I("doc", 13)}${esc(f.name)}<b>×</b></button>`).join("")}</div>` : ""}<form class="bar noprint" data-form="msg" style="margin:8px 0 0">${ib("clip", "attadd", "x", "Joindre un fichier")}<input name="text" placeholder="Écrire à ${A.name}…"${ATT.length ? "" : " required"} style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
+    ${ATT.length ? `<div class="chls noprint" style="margin-top:8px">${ATT.map((f, k) => `<button type="button" class="chl" data-act="attdel" data-id="${k}" title="Retirer ce fichier">${I("doc", 13)}${esc(f.name)}<b>×</b></button>`).join("")}</div>` : ""}<form class="bar noprint" data-form="msg" style="margin:8px 0 0">${ib("clip", "attadd", "x", "Joindre un fichier")}<textarea name="text" rows="1" class="msgin" placeholder="Écrire à ${A.name}…"${ATT.length ? "" : " required"}></textarea><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
     ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
   },
 
@@ -2155,6 +2157,8 @@ pv.addEventListener("click", e => {
   else return;
   render(true);
 });
+pv.addEventListener("input", e => { const t = e.target; if (t.classList && t.classList.contains("msgin")) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; } });
+pv.addEventListener("keydown", e => { const t = e.target; if (t.classList && t.classList.contains("msgin") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (t.value.trim() || ATT.length) t.form.requestSubmit(); } });
 pv.addEventListener("change", e => {
   if (e.target.dataset && e.target.dataset.pstage) { put("contact", { stage: e.target.value }, e.target.dataset.pstage); render(true); return; }
   const t = e.target, d = t.dataset || {};
