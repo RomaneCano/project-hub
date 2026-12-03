@@ -146,7 +146,7 @@ const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).
 const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
 const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
-const AG_D = { account: "", linkedin: "", visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
+const AG_D = { account: "", linkedin: "", icsUrl: "", visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
 const SEGS = ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS", "Médecins de ville", "Collectivités et CCAS"];
 const nextPass = () => { const m = Math.min(59, Math.max(0, +agentCfg().passMin || 43)), n = new Date(), t = new Date(n); t.setSeconds(0, 0); t.setMinutes(m); if (t <= n) t.setHours(t.getHours() + 1); return { at: t, min: Math.round((t - n) / 60000) }; };
 const fmtIn = min => min < 60 ? min + " min" : Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0");
@@ -1393,6 +1393,7 @@ const V = {
       ${row("Heure par défaut d'un rendez-vous", "Laissez vide pour des événements sur la journée.", `<input type="time" data-set="defTime" value="${esc(p.defTime)}">`)}`)}
     ${card("s-gmail", "mail", "blue", "Brouillons Gmail", "Envoi instantané vers vos brouillons, signature et logo.", `
       ${row("Adresse Gmail du Hub", "Le compte Gmail où arrivent les brouillons. Elle reste dans votre base, jamais dans le code.", `<input type="email" data-ag="account" value="${esc(ag.account || "")}" placeholder="vous@gmail.com" style="width:min(300px,100%)">`)}
+      ${row("Mon agenda (lien iCal)", "Lien public ou secret de votre agenda (Apple, Google, Outlook), qui finit par .ics. Le Hub l'affiche dans le calendrier et l'agent le relit chaque heure. Il reste dans votre base, jamais dans le code." + (ICS_ERR ? " Lecture directe impossible depuis le navigateur : l'agent prendra le relais." : ICS_EVENTS.length ? " " + ICS_EVENTS.length + " événements lus." : ""), `<input type="url" data-ag="icsUrl" value="${esc(ag.icsUrl || "")}" placeholder="https://… .ics" style="width:min(340px,100%)">`)}
       ${row("Lien LinkedIn", "Votre profil ou la page CareWay. Il s'ajoute à la signature des brouillons et au menu.", `<input type="url" data-ag="linkedin" value="${esc(ag.linkedin || "")}" placeholder="https://www.linkedin.com/…" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : adresse", "Brouillons Gmail instantanés. Collez ici l'adresse du pont Google. Elle reste dans ce navigateur.", `<input type="url" data-set="bridgeUrl" value="${esc(p.bridgeUrl)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:min(340px,100%)">`)}
       ${row("Pont Gmail : mot de passe", "Le même que dans le script. Il reste dans ce navigateur.", `<input type="password" data-set="bridgeKey" value="${esc(p.bridgeKey)}" autocomplete="off" style="width:min(240px,100%)">`)}
@@ -1542,6 +1543,7 @@ function render(keepScroll, bg) {
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
   pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain">${topbar()}<div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
   pv.classList.toggle("navoff", !!PREF().navOff);
+  try { if (agentCfg().icsUrl) loadIcs(); } catch { /* agenda indisponible */ }
   try { notifyAgents(); } catch { /* ne bloque jamais l'écran */ }
   if (keepScroll) $("#pmain").scrollTop = sc;
   pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
@@ -1802,10 +1804,39 @@ function heroToday(steps) {
   const f = steps[0], rest = steps.slice(1, 3), tgt = x => x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`;
   return `<section class="hero"><div class="hero-t"><p class="hero-hi">${esc(hi)}</p><p class="hero-d">${esc(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</p>${f ? `<div class="hero-f" style="--c:var(--${f.c})"><span class="hero-k">À faire en premier</span><b>${esc(f.t)}</b><span class="m">${esc(f.s)}</span><button class="pb pri" ${tgt(f)}>${esc(f.l || "Ouvrir")}${I("chevr", 14)}</button></div>` : '<div class="hero-f"><b>Rien d\'urgent aujourd\'hui</b><span class="m">Profitez-en pour avancer sur ce qui compte.</span></div>'}${rest.length ? `<div class="hero-n"><span class="m">Ensuite</span>${rest.map(x => `<button type="button" class="hero-c" style="--c:var(--${x.c})" ${tgt(x)}>${esc(x.t)}</button>`).join("")}</div>` : ""}</div><div class="hero-i">${HERO_SVG}</div></section>`;
 }
+let ICS_EVENTS = [], ICS_AT = 0, ICS_ERR = "", ICS_BUSY = false;
+function parseIcs(txt, from, to) {
+  const lines = String(txt).replace(/\r/g, "").replace(/\n[ \t]/g, "").split("\n"), out = []; let cur = null;
+  const unesc = v => String(v || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+  const dt = (v, p) => { const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v || ""); if (!m) return null; if (!m[4]) return { d: new Date(+m[1], +m[2] - 1, +m[3]), all: true }; return { d: m[7] ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))) : new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)), all: false }; };
+  for (const L of lines) {
+    if (L === "BEGIN:VEVENT") cur = {}; else if (L === "END:VEVENT") { if (cur && cur.DTSTART) out.push(cur); cur = null; }
+    else if (cur) { const i = L.indexOf(":"); if (i < 0) continue; const k = L.slice(0, i).split(";")[0].toUpperCase(); cur[k] = L.slice(i + 1); if (k === "EXDATE") (cur._ex = cur._ex || []).push(...L.slice(i + 1).split(",").map(x => x.slice(0, 8))); }
+  }
+  const res = [];
+  for (const e of out) {
+    const s0 = dt(e.DTSTART), e0 = dt(e.DTEND); if (!s0) continue; const durMs = e0 ? Math.max(15 * 6e4, e0.d - s0.d) : 3600e3, uid = e.UID || e.SUMMARY, rr = e.RRULE ? Object.fromEntries(e.RRULE.split(";").map(x => x.split("="))) : null;
+    const push = d => { const ymd8 = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); if ((e._ex || []).includes(ymd8)) return; if (d < from || d > to) return; const desc = unesc(e.DESCRIPTION), loc = unesc(e.LOCATION), url = (/https?:\/\/[^\s<>")]+/.exec(loc + " " + desc + " " + (e.URL || "")) || [""])[0]; res.push({ id: "ics:" + uid + ":" + ymd8, ics: true, title: unesc(e.SUMMARY) || "Rendez-vous", start: s0.all ? ymd(d) : ymd(d) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes()), dur: s0.all ? 0 : Math.round(durMs / 6e4), link: url, notes: [loc && !/^https?:/.test(loc) ? "Lieu : " + loc : "", desc].filter(Boolean).join("\n").slice(0, 600) }); };
+    if (!rr) { push(s0.d); continue; }
+    const step = { DAILY: 1, WEEKLY: 7 }[rr.FREQ], iv = +(rr.INTERVAL || 1), until = rr.UNTIL ? dt(rr.UNTIL.slice(0, 15)) : null, cnt = rr.COUNT ? +rr.COUNT : 9999, days = rr.BYDAY ? rr.BYDAY.split(",").map(x => ["SU", "MO", "TU", "WE", "TH", "FR", "SA"].indexOf(x.slice(-2))) : null; let n = 0;
+    if (rr.FREQ === "MONTHLY" || rr.FREQ === "YEARLY") { for (let k = 0; k < 400 && n < cnt; k++) { const d = new Date(s0.d); if (rr.FREQ === "MONTHLY") d.setMonth(d.getMonth() + k * iv); else d.setFullYear(d.getFullYear() + k * iv); if (until && d > until.d) break; n++; push(d); if (d > to) break; } continue; }
+    if (!step) { push(s0.d); continue; }
+    for (let d = new Date(s0.d); d <= to && n < cnt && (!until || d <= until.d); d.setDate(d.getDate() + 1)) { const wk = Math.floor((d - s0.d) / 864e5 / 7), okDay = rr.FREQ === "DAILY" ? Math.floor((d - s0.d) / 864e5) % iv === 0 : wk % iv === 0 && (days ? days.includes(d.getDay()) : d.getDay() === s0.d.getDay()); if (okDay) { n++; push(new Date(d)); } }
+  }
+  return res.sort((a, b) => a.start.localeCompare(b.start));
+}
+async function loadIcs(force) {
+  const url = String(agentCfg().icsUrl || "").trim().replace(/^webcal:/i, "https:"); if (!/^https:\/\//i.test(url)) { ICS_EVENTS = []; return; }
+  if (ICS_BUSY || (!force && Date.now() - ICS_AT < 300000)) return; ICS_BUSY = true;
+  try { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("http " + r.status); const t = await r.text(); const from = new Date(); from.setDate(from.getDate() - 14); const to = new Date(); to.setDate(to.getDate() + 120); ICS_EVENTS = parseIcs(t, from, to); ICS_ERR = ""; ICS_AT = Date.now(); try { sessionStorage.setItem("rph.ics", JSON.stringify(ICS_EVENTS)); } catch { /* cache indisponible */ } }
+  catch (e) { ICS_ERR = String(e.message || e); ICS_AT = Date.now() - 240000; try { ICS_EVENTS = JSON.parse(sessionStorage.getItem("rph.ics") || "[]"); } catch { ICS_EVENTS = []; } }
+  ICS_BUSY = false; render(true, true);
+}
+const allEvents = () => { const mine = of("event").filter(inProj), seen = new Set(mine.map(e => (e.data.title || "").toLowerCase() + String(e.data.start || "").slice(0, 16))); return [...mine, ...ICS_EVENTS.filter(x => !seen.has(x.title.toLowerCase() + x.start.slice(0, 16))).map(x => ({ id: x.id, kind: "event", ts: 0, data: x }))]; };
 function weekGrid(compact) {
   const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7) + 7 * UI.wk);
   const days = Array.from({ length: 7 }, (_, k) => { const d = new Date(t0); d.setDate(t0.getDate() + k); return d; }).filter(d => PREF().weekends !== false || (d.getDay() !== 0 && d.getDay() !== 6));
-  const evs = of("event").filter(inProj), td = today();
+  const evs = allEvents(), td = today();
   const onDay = d => evs.filter(e => String(e.data.start || "").slice(0, 10) === ymd(d));
   const timed = e => String(e.data.start || "").length > 10;
   let h0 = 8, h1 = 19;
@@ -1821,9 +1852,9 @@ function weekGrid(compact) {
   <div class="wgb" style="grid-template-columns:44px repeat(${days.length},1fr);height:${H}px"><div class="wgt">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * PX - 7}px">${pad2(h0 + i)}h</span>`).join("")}</div>${days.map(d => `<div class="wgc${ymd(d) === td ? " now" : ""}" style="background-size:100% ${PX}px">${col(d)}</div>`).join("")}</div></div></div>`;
 }
 function openEvent(id) {
-  const t = items.find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
+  const t = items.find(i => i.id === id) || allEvents().find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
   const w = document.createElement("div"); w.className = "pmodal";
-  w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:620px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${ib("edit", "e-edit", id, "Modifier")}${ib("x", "e-close", id, "Fermer")}</div></header>
+  w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:620px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${d.ics ? "" : ib("edit", "e-edit", id, "Modifier")}${ib("x", "e-close", id, "Fermer")}</div></header>
   <div class="fgrid">${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
   ${d.who ? `<section class="wide"><h4>${I("users", 14)}Participants</h4><p>${esc(d.who)}</p></section>` : ""}
   <section class="wide"><h4>${I("doc", 14)}Informations</h4><p>${esc(d.notes || "Aucune remarque.").replace(/\n/g, "<br>")}</p></section>
