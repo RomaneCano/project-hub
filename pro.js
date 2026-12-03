@@ -170,7 +170,7 @@ async function askNow(it) {
   try {
     await sbPush([it]);
     if (!(await sbFresh())) throw new Error("session expirée");
-    const r = await fetch(fnUrl(), { method: "POST", headers: sbH(), body: JSON.stringify({ message_id: it.id }) });
+    const r = await fetch(fnUrl(), { method: "POST", headers: sbH(), body: JSON.stringify({ message_id: it.id, agent_name: (agOf(it.data.agent || "lia") || {}).name || "" }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { INSTANT_ERR = j.error || ("erreur " + r.status); if (j.error === "no_api_key") INSTANT = { hasKey: false }; }
     await sbPull();
@@ -1007,7 +1007,7 @@ const AGENTS = [
   { id: "ines", name: "Raven", role: "Veille et réglementaire", c: "mint", q: ["Quoi de neuf chez les concurrents ?", "Résume les textes officiels récents", "Quelles échéances réglementaires arrivent ?"] },
   { id: "camille", name: "Luna", role: "Ressources humaines", c: "rose", q: ["Rédige une fiche de poste", "Prépare un contrat de mission", "Quels profils chercher en priorité ?"] },
   { id: "hugo", name: "Dante", role: "Financement et monétisation", c: "sky", q: ["Quels concours et appels à projets cette année ?", "Quelles aides puis-je demander ?", "À quel prix monétiser CareWay ?"] },
-  { id: "scribe", name: "Mary Jane", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
+  { id: "scribe", name: "Maysilee", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
   { id: "secu", name: "Haymitch", role: "Sécurité et données", c: "coral", q: ["Fais un contrôle de sécurité", "Y a-t-il des secrets en clair ?", "Qui a accès à mes données ?"] },
   { id: "noe", name: "Damien", role: "Trésorerie et tarifs", c: "warn", q: ["Où en est ma trésorerie ?", "Compare nos prix au marché", "Quels prix sont à venir ?"] },
 ];
@@ -1070,9 +1070,9 @@ const V = {
     const day = x => String(x.data.at).slice(0, 10), days = [...new Set(js.map(day))];
     const tm = x => new Date(x.data.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const ix = Math.min(Math.max(UI.jd || 0, 0), Math.max(0, days.length - 1)), cur = days[ix], list = cur ? js.filter(x => day(x) === cur) : [];
-    const left = `<div class="lvp lvl"><h3>Revue de Mary Jane${rv && rv.data.at ? `<small>${new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</h3>${rv ? `<p class="lvr">${esc(rv.data.body || "")}</p>` : '<p class="m">Mary Jane fait une revue de l\'inventaire toutes les heures. Sa première revue apparaîtra ici.</p>'}${days.length ? `<h4>Sommaire</h4><div class="lvs">${days.map((d, i) => `<button type="button" class="${i === ix ? "on" : ""}" data-act="jday" data-v="${i}">${fmtD(d)}<b>${js.filter(x => day(x) === d).length}</b></button>`).join("")}</div>` : ""}</div>`;
+    const left = `<div class="lvp lvl"><h3>Revue de Maysilee${rv && rv.data.at ? `<small>${new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</h3>${rv ? `<p class="lvr">${esc(rv.data.body || "")}</p>` : '<p class="m">Maysilee fait une revue de l\'inventaire toutes les heures. Sa première revue apparaîtra ici.</p>'}${days.length ? `<h4>Sommaire</h4><div class="lvs">${days.map((d, i) => `<button type="button" class="${i === ix ? "on" : ""}" data-act="jday" data-v="${i}">${fmtD(d)}<b>${js.filter(x => day(x) === d).length}</b></button>`).join("")}</div>` : ""}</div>`;
     const right = `<div class="lvp lvr2"><h3>${cur ? fmtD(cur) : "Journal"}</h3>${list.length ? list.map(x => `<div class="lvl2"><time>${tm(x)}</time><span class="dot" style="--c:var(--${x.data.c || "muted"})"></span><p>${esc(x.data.text)}</p></div>`).join("") : '<p class="m">Le journal se remplit à chaque action : message, tâche faite ou confiée, choix, mail validé ou refusé.</p>'}<div class="lvn noprint"><button type="button" class="pb sm" data-act="jday" data-v="${ix + 1}"${ix >= days.length - 1 ? " disabled" : ""}>${I("chevl", 14)}Jour précédent</button><span class="m">${days.length ? ix + 1 + " / " + days.length : ""}</span><button type="button" class="pb sm" data-act="jday" data-v="${ix - 1}"${ix <= 0 ? " disabled" : ""}>Jour suivant${I("chevr", 14)}</button></div></div>`;
-    return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Mary Jane, la scribe.")}
+    return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Maysilee, la scribe.")}
     <div class="livre">${left}${right}</div>`;
   },
   hz() {
