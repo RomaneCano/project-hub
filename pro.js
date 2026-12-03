@@ -612,6 +612,27 @@ css4.textContent = `
 .fr-p .dt{font-size:12px;color:var(--c);font-weight:700}.fr-p .lb{font-size:13px;line-height:1.25;background:color-mix(in srgb,var(--c) 14%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));border-left:4px solid var(--c);border-radius:10px;padding:5px 8px;box-shadow:0 2px 6px var(--shadow);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-left:22px}
 .fr-p:hover .lb{box-shadow:0 5px 14px var(--shadow)}
 .hzp:has(.frise){overflow-x:auto}.fr-note{position:absolute;left:0;bottom:-6px;font-size:11px}
+.cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:12px}
+.cc-card{display:grid;gap:9px;padding:14px 16px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--solid)),var(--solid) 60%);border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-top:5px solid var(--c);box-shadow:0 5px 14px var(--shadow)}.cc-card.over{opacity:.6}
+.cc-top b{display:block;font:700 17px/1.25 var(--serif)}.cc-tags{display:flex;gap:6px;flex-wrap:wrap}.cc-cat{padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--c) 18%,var(--solid));border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));color:var(--fg)}
+.cc-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cc-kpi small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.cc-kpi b{font:700 16px var(--serif);display:block}
+.cc-why{margin:0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cc-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cc-st{padding:2px 10px;border-radius:999px;background:var(--c);color:light-dark(#fff,#1d1e11);font-size:12px;font-weight:700}.cc-v{display:inline-flex;gap:3px;align-items:center;font-size:11px}
+.cfl.sm{padding:3px 10px;font-size:12px}.cc-g{justify-self:start;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--c);display:block;margin-bottom:2px}
+.agw{gap:0!important;background:var(--solid);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px var(--shadow),0 0 0 1px var(--line);height:calc(100dvh - 120px)!important;max-height:none!important;min-height:480px}
+.agw .agl{background:light-dark(#f3efe2,#222313);border-right:1px solid var(--line);padding:6px!important;gap:2px!important;overflow-y:auto}
+.agw .agi{border:0!important;border-radius:12px!important;background:none!important;padding:9px 10px!important;box-shadow:none}.agw .agi:hover{background:light-dark(#e9e4d2,#2d2e1c)!important}.agw .agi.on{background:light-dark(#fff,#33341f)!important;box-shadow:0 2px 8px var(--shadow)!important}
+.agw .agn{flex:1;min-width:0}.agw .agn b{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}.agw .agn b small{font-weight:400;font-size:11px;color:var(--muted)}.agw .agn .m{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agw .agn .m.unr{color:var(--fg);font-weight:700}
+.agw .agt{border:0!important;border-radius:0!important;box-shadow:none!important;background:light-dark(#fbf9f3,#25261a)!important}
+.agw .agh{border-bottom:1px solid var(--line);padding-bottom:8px!important}.onl{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}.onl.on{background:var(--mint)}
+.agw .chat{gap:8px!important;flex:1;max-height:none!important}.agw .bub{border-radius:18px!important;padding:9px 14px!important;box-shadow:0 1px 3px var(--shadow)}.agw .bub.user{background:var(--violet)!important;color:light-dark(#fff,#1d1e11)!important;border-bottom-right-radius:5px!important}.agw .bub.agent{background:var(--solid)!important;border:1px solid var(--line);border-bottom-left-radius:5px!important}.agw .bub small{display:block;opacity:.65;font-size:11px;margin-top:3px}
+.agw form.bar{background:var(--solid);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;box-shadow:0 2px 8px var(--shadow)}.agw form.bar input[name=text]{border:0!important;background:none!important;outline:0}
+.agw .agq{margin:0}
+@media(max-width:900px){.agw{grid-template-columns:1fr!important;height:auto!important}}
+#phead{overflow-x:hidden!important}
+.ptools .ibc:hover::after,.ptools .ibc:focus-visible::after{left:0;right:auto;transform:none;white-space:normal;width:max-content;max-width:150px}
+.ptools .ibc:nth-last-child(-n+2):hover::after{left:auto;right:0}
+.agw{min-width:0}.agt{min-width:0}.agw .chat{overflow-x:hidden}.agw .bub{overflow-wrap:anywhere}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,.pmodal{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -985,9 +1006,9 @@ const AGENTS = [
   { id: "jules", name: "Kai", role: "Communication et LinkedIn", c: "gold", q: ["Propose un post LinkedIn", "Prépare la lettre d'information", "Quelles idées de contenu cette semaine ?"] },
   { id: "ines", name: "Raven", role: "Veille et réglementaire", c: "mint", q: ["Quoi de neuf chez les concurrents ?", "Résume les textes officiels récents", "Quelles échéances réglementaires arrivent ?"] },
   { id: "camille", name: "Luna", role: "Ressources humaines", c: "rose", q: ["Rédige une fiche de poste", "Prépare un contrat de mission", "Quels profils chercher en priorité ?"] },
-  { id: "hugo", name: "Dante", role: "Financement et monétisation", c: "sky", q: ["À quel prix monétiser CareWay ?", "Quelles aides puis-je demander ?", "Quels concours et appels à projets cette année ?"] },
-  { id: "scribe", name: "Mina", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
-  { id: "secu", name: "Noor", role: "Sécurité et données", c: "coral", q: ["Fais un contrôle de sécurité", "Y a-t-il des secrets en clair ?", "Qui a accès à mes données ?"] },
+  { id: "hugo", name: "Dante", role: "Financement et monétisation", c: "sky", q: ["Quels concours et appels à projets cette année ?", "Quelles aides puis-je demander ?", "À quel prix monétiser CareWay ?"] },
+  { id: "scribe", name: "Mary Jane", role: "Scribe et suivi des échanges", c: "blue", q: ["Où en sont mes délégations ?", "Qu'est-ce que j'ai décidé cette semaine ?", "Qu'est-ce qui traîne sans réponse ?"] },
+  { id: "secu", name: "Haymitch", role: "Sécurité et données", c: "coral", q: ["Fais un contrôle de sécurité", "Y a-t-il des secrets en clair ?", "Qui a accès à mes données ?"] },
   { id: "noe", name: "Damien", role: "Trésorerie et tarifs", c: "warn", q: ["Où en est ma trésorerie ?", "Compare nos prix au marché", "Quels prix sont à venir ?"] },
 ];
 const ROUTES = [
@@ -996,7 +1017,7 @@ const ROUTES = [
   ["jules", /linkedin|publication|\bpost\b|newsletter|lettre d'information|communication|r[ée]seaux? social/i],
   ["camille", /\bRH\b|fiche de poste|contrat|recrut|stagiaire|freelance|profil de|ressources humaines/i],
   ["noe", /tr[ée]sorerie|solde|tarif|budget|facture|argent|trajet.*prix|prix.*(vsl|ambulance)/i],
-  ["hugo", /financement|subvention|concours|appel [àa] projet|mon[ée]tis|prix de vente|combien (vendre|facturer)|b[ée]n[ée]fice|\baides?\b/i],
+  ["hugo", /financement|subvention|concours|appels? [àa] projets?|mon[ée]tis|prix de vente|combien (vendre|facturer)|b[ée]n[ée]fice|\baides?\b/i],
   ["ines", /concurren|veille|r[ée]glementaire|d[ée]cret|\bloi\b|LFSS|arr[êe]t[ée]|texte officiel/i],
   ["sofia", /strat[ée]gie|business plan|sc[ée]nario|risques?\b|mod[èe]le [ée]conomique|forme juridique/i],
   ["marc", /prospect|[ée]tablissement|\bDSI\b|\bCHU\b|relance|mail de prospection|pipeline|contacter (un|des)/i],
@@ -1049,9 +1070,9 @@ const V = {
     const day = x => String(x.data.at).slice(0, 10), days = [...new Set(js.map(day))];
     const tm = x => new Date(x.data.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const ix = Math.min(Math.max(UI.jd || 0, 0), Math.max(0, days.length - 1)), cur = days[ix], list = cur ? js.filter(x => day(x) === cur) : [];
-    const left = `<div class="lvp lvl"><h3>Revue de Mina${rv && rv.data.at ? `<small>${new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</h3>${rv ? `<p class="lvr">${esc(rv.data.body || "")}</p>` : '<p class="m">Mina fait une revue de l\'inventaire toutes les heures. Sa première revue apparaîtra ici.</p>'}${days.length ? `<h4>Sommaire</h4><div class="lvs">${days.map((d, i) => `<button type="button" class="${i === ix ? "on" : ""}" data-act="jday" data-v="${i}">${fmtD(d)}<b>${js.filter(x => day(x) === d).length}</b></button>`).join("")}</div>` : ""}</div>`;
+    const left = `<div class="lvp lvl"><h3>Revue de Mary Jane${rv && rv.data.at ? `<small>${new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</h3>${rv ? `<p class="lvr">${esc(rv.data.body || "")}</p>` : '<p class="m">Mary Jane fait une revue de l\'inventaire toutes les heures. Sa première revue apparaîtra ici.</p>'}${days.length ? `<h4>Sommaire</h4><div class="lvs">${days.map((d, i) => `<button type="button" class="${i === ix ? "on" : ""}" data-act="jday" data-v="${i}">${fmtD(d)}<b>${js.filter(x => day(x) === d).length}</b></button>`).join("")}</div>` : ""}</div>`;
     const right = `<div class="lvp lvr2"><h3>${cur ? fmtD(cur) : "Journal"}</h3>${list.length ? list.map(x => `<div class="lvl2"><time>${tm(x)}</time><span class="dot" style="--c:var(--${x.data.c || "muted"})"></span><p>${esc(x.data.text)}</p></div>`).join("") : '<p class="m">Le journal se remplit à chaque action : message, tâche faite ou confiée, choix, mail validé ou refusé.</p>'}<div class="lvn noprint"><button type="button" class="pb sm" data-act="jday" data-v="${ix + 1}"${ix >= days.length - 1 ? " disabled" : ""}>${I("chevl", 14)}Jour précédent</button><span class="m">${days.length ? ix + 1 + " / " + days.length : ""}</span><button type="button" class="pb sm" data-act="jday" data-v="${ix - 1}"${ix <= 0 ? " disabled" : ""}>Jour suivant${I("chevr", 14)}</button></div></div>`;
-    return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Mina, la scribe.")}
+    return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Mary Jane, la scribe.")}
     <div class="livre">${left}${right}</div>`;
   },
   hz() {
@@ -1240,6 +1261,25 @@ const V = {
     <div class="mod-grid noprint"><div class="mod-list" role="list">${shown.map(row).join("")}</div>${cur ? full(cur) : ""}</div>
     <div class="mod-print">${tpl.map(t => `<div class="mod-pr">${full(t)}</div>`).join("")}</div>` : '<div class="empty">Aucun modèle. Ils se synchronisent depuis la base.</div>'}</div>`;
   },
+  conc() {
+    const all = of("doc").filter(d => d.data.type === "concours").filter(inProj);
+    const cnt = k => all.filter(c => (c.data.cats || []).includes(k)).length;
+    let shown = all.filter(c => (CONC.g === "all" || (c.data.genre || "concours") === CONC.g) && (CONC.c === "all" || (c.data.cats || []).includes(CONC.c)) && (CONC.s === "all" || (c.data.status || "a-etudier") === CONC.s));
+    const o = UI.cc || "date";
+    shown = [...shown].sort((a, b) => o === "prize" ? (+b.data.prizeN || 0) - (+a.data.prizeN || 0) : o === "recent" ? b.ts - a.ts : String(a.data.deadline || "9999").localeCompare(String(b.data.deadline || "9999")));
+    const card = c => { const d = c.data, st = CONC_ST[d.status || "a-etudier"], n = d.deadline ? dd(d.deadline) : null, over = n !== null && n < 0;
+      return `<article class="cc-card${over ? " over" : ""}" style="--c:var(--${st[1]})"><div class="cc-top"><span class="cc-g" style="--c:var(--${CONC_G[d.genre || "concours"][1]})">${CONC_G[d.genre || "concours"][0]}</span><b>${esc(d.title || "Concours")}</b><span class="m">${esc(d.org || "")}</span></div>
+      <div class="cc-tags">${(d.cats || []).map(k => `<span class="cc-cat" style="--c:var(--${CONC_CATS[k] ? CONC_CATS[k][1] : "muted"})">${esc(CONC_CATS[k] ? CONC_CATS[k][0] : k)}</span>`).join("")}</div>
+      <div class="cc-kpi"><div><small>Date limite</small><b>${d.deadline ? esc(fmtD(d.deadline)) : "à vérifier"}</b>${n !== null ? `<span class="m">${over ? "terminé" : n === 0 ? "aujourd'hui" : "dans " + n + " j"}</span>` : ""}</div><div><small>Dotation</small><b>${esc(d.prize || "à vérifier")}</b></div></div>
+      ${d.why ? `<p class="cc-why">${esc(d.why)}</p>` : ""}
+      <div class="cc-foot"><span class="cc-st" style="--c:var(--${st[1]})">${esc(st[0])}</span>${d.verified ? `<span class="m cc-v">${I("check", 12)}source vérifiée</span>` : `<span class="m cc-v">non vérifié</span>`}<span style="flex:1"></span>${safeUrl(d.url) ? `<a class="pb sm" href="${esc(d.url)}" target="_blank" rel="noopener">${I("link", 13)}Règlement</a>` : ""}<button class="pb sm" data-act="concstat" data-id="${c.id}" title="Changer l'état">${I("flag", 13)}État</button><button class="pb sm pri" data-act="concprep" data-id="${c.id}" title="L'agent prépare le dossier">${I("send", 13)}Préparer</button><button class="ib" data-act="concopen" data-id="${c.id}" title="Modifier" aria-label="Modifier">${I("edit", 15)}</button></div></article>`; };
+    const cats = Object.entries(CONC_CATS);
+    return `${head("flag", "gold", "Concours et appels à projets", all.length + " suivis · " + all.filter(c => (c.data.status || "a-etudier") === "a-etudier").length + " à étudier. L'agent Dante en cherche de nouveaux et surveille les dates à chaque passage.")}
+    <div class="vei-bar noprint"><span class="m">Type :</span>${[["all", "Tous", "violet"], ...Object.entries(CONC_G).map(([k, v]) => [k, v[0], v[1]])].map(([k, l, c]) => `<button type="button" class="cfl sm${CONC.g === k ? " on" : ""}" style="--c:var(--${c})" data-act="concg" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="vei-bar noprint" style="margin-top:2px"><span class="m">Catégorie :</span><button type="button" class="cfl${CONC.c === "all" ? " on" : ""}" style="--c:var(--violet)" data-act="concc" data-v="all">Tous<b>${all.length}</b></button>${cats.map(([k, v]) => `<button type="button" class="cfl${CONC.c === k ? " on" : ""}" style="--c:var(--${v[1]})" data-act="concc" data-v="${k}">${v[0]}<b>${cnt(k)}</b></button>`).join("")}</div>
+    <div class="vei-bar noprint" style="margin-top:2px"><span class="m">État :</span>${[["all", "Tous", "muted"], ...Object.entries(CONC_ST).map(([k, v]) => [k, v[0], v[1]])].map(([k, l, c]) => `<button type="button" class="cfl sm${CONC.s === k ? " on" : ""}" style="--c:var(--${c})" data-act="concs" data-v="${k}">${l}</button>`).join("")}<span style="flex:1"></span>${sortSel("cc", [["date", "Date limite"], ["prize", "Dotation"], ["recent", "Récents"]])}</div>
+    ${shown.length ? `<div class="cc-grid">${paged("cc" + CONC.c + CONC.s, shown, card, 9)}</div>` : '<div class="empty">Aucun concours ici pour le moment. L\'agent Dante en propose à chaque passage, ou ajoutez-en un avec le bouton +.</div>'}`;
+  },
   veille() {
     const cs = of("competitor").filter(inProj).sort((a, b) => UI.ws === "recent" ? b.ts - a.ts : (a.data.name || "").localeCompare(b.data.name || "", "fr"));
     const cnt = k => cs.filter(c => veiType(c) === k).length, shown = cs.filter(c => VEI.g === "all" || veiType(c) === VEI.g);
@@ -1280,14 +1320,15 @@ const V = {
     const sel = AGENTS.some(a => a.id === UI.ag) ? UI.ag : "lia", A = agOf(sel), mine = m => (m.data.agent || "lia") === sel;
     const all = of("msg"), ms = all.filter(mine).sort((a, b) => a.ts - b.ts).slice(-(PG.chat || 12)), np = nextPass(), ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
     const hh = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    const lst = AGENTS.map(a => { const l = all.filter(m => (m.data.agent || "lia") === a.id).sort((x, y) => y.ts - x.ts), pd = l.filter(m => m.data.role === "user" && m.data.status === "pending").length; return `<button class="agi${a.id === sel ? " on" : ""}" data-act="agsel" data-v="${a.id}" style="--c:var(--${a.c})">${faceSvg(a.id, 40)}<span class="agn"><b>${a.name}</b><span class="m">${a.role}</span></span>${pd ? `<span class="n" style="--c:var(--gold)">${pd}</span>` : ""}</button>`; }).join("");
+    const lst = AGENTS.map(a => { const l = all.filter(m => (m.data.agent || "lia") === a.id).sort((x, y) => y.ts - x.ts), last = l[0], pd = l.filter(m => m.data.role === "user" && m.data.status === "pending").length, un = a.id === sel ? 0 : unreadOf(a.id), pv2 = last ? String((last.data.files && last.data.files.length ? (last.data.shown || "Fichiers envoyés") : last.data.text) || "").replace(/\*\*/g, "").slice(0, 58) : a.role, tm = last ? (new Date(last.ts).toDateString() === new Date().toDateString() ? hh(new Date(last.ts)) : new Date(last.ts).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })) : ""; return { ts: last ? last.ts : 0, h: `<button class="agi${a.id === sel ? " on" : ""}" data-act="agsel" data-v="${a.id}" style="--c:var(--${a.c})">${faceSvg(a.id, 44)}<span class="agn"><b>${a.name}<small>${tm}</small></b><span class="m ${un ? "unr" : ""}">${last && last.data.role === "user" ? "Vous : " : ""}${esc(pv2)}</span></span>${un ? `<span class="n" style="--c:var(--coral)">${un}</span>` : pd ? `<span class="n" style="--c:var(--gold)">${pd}</span>` : ""}</button>` }; }).sort((x, y) => y.ts - x.ts).map(x => x.h).join("");
     const dl = of("task").filter(x => x.data.delegated).sort((x, y) => y.ts - x.ts).slice(0, 12);
-    return `${head("chat", "violet", "Équipe d'agents", "Choisissez un interlocuteur et écrivez-lui comme dans une messagerie.")}
+    return `
     ${INSTANT_ERR && INSTANT_ERR !== "no_api_key" ? `<div class="alertb">${I("alert", 18)}Réponse instantanée indisponible : ${esc(INSTANT_ERR)}. Votre message reste pris en charge au prochain passage.</div>` : ""}
     <div class="agw"><div class="agl noprint" role="tablist">${lst}</div>
-    <div class="agt pc"><div class="agh">${faceSvg(sel, 56)}<div style="flex:1"><b>${A.name}</b><span class="m">${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div><span class="noprint" style="display:inline-flex;gap:6px">${ib("upload", "agphoto", sel, "Choisir une photo pour " + A.name)}${agPhoto(sel) ? ib("trash", "agphotodel", sel, "Retirer la photo", "no") : ""}</span></div>
+    <div class="agt pc"><div class="agh">${faceSvg(sel, 46)}<div style="flex:1"><b>${A.name}</b><span class="m"><i class="onl${live ? " on" : ""}"></i>${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div><span class="noprint" style="display:inline-flex;gap:6px">${ib("upload", "agphoto", sel, "Choisir une photo pour " + A.name)}${agPhoto(sel) ? ib("trash", "agphotodel", sel, "Retirer la photo", "no") : ""}</span></div>
     ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map(m => `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String((m.data.files && m.data.files.length ? (m.data.shown || "Fichiers envoyés") : m.data.text) || "").replace(/\*\*/g, ""))}${(m.data.files || []).length ? `<div class="chls">${m.data.files.map(f => `<span class="chl" style="cursor:default">${I("doc", 13)}${esc(f.name)}</span>`).join("")}</div>` : ""}${m.data.role === "agent" ? chatLinks(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
     <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    ${sel === "lia" ? `<div class="bar noprint agq"><span class="m">Écrire directement à :</span>${AGENTS.filter(x => x.id !== "lia").slice(0, 8).map(x => `<button class="pb sm" data-act="agsel" data-v="${x.id}">${esc(x.name)} · ${esc(x.role.split(" ")[0].toLowerCase())}</button>`).join("")}</div>` : ""}
     ${ATT.length ? `<div class="chls noprint" style="margin-top:8px">${ATT.map((f, k) => `<button type="button" class="chl" data-act="attdel" data-id="${k}" title="Retirer ce fichier">${I("doc", 13)}${esc(f.name)}<b>×</b></button>`).join("")}</div>` : ""}<form class="bar noprint" data-form="msg" style="margin:8px 0 0">${ib("clip", "attadd", "x", "Joindre un fichier")}<input name="text" placeholder="Écrire à ${A.name}…"${ATT.length ? "" : " required"} style="flex:1;min-width:200px"><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
     ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
   },
@@ -1324,6 +1365,7 @@ const V = {
       ${row("Logo CareWay dans la signature", "Ajoute le logo en bas des brouillons créés par le pont Gmail (version du script à jour requise).", sw('data-set="sigLogo"', p.sigLogo !== false))}
       ${row("Signature des mails", "Ajoutée en bas de chaque brouillon.", `<textarea data-ag="signature" placeholder="Romane Cano, fondatrice de CareWay">${esc(ag.signature)}</textarea>`, "col")}`)}
     ${card("s-agent", "bolt", "gold", "Agent", "Rapidité de réponse, ton et validation.", `
+      ${row("Notifications", "Un message à l'écran et une notification du navigateur quand un agent vous répond (le Hub doit rester ouvert dans un onglet).", `<span class="stat ${("Notification" in window) && Notification.permission === "granted" ? "on" : "off"}">${!("Notification" in window) ? "indisponible" : Notification.permission === "granted" ? "activées" : Notification.permission === "denied" ? "bloquées" : "désactivées"}</span><button class="pb" data-act="notifon">${I("bolt", 15)}Activer</button>`)}
       ${row("Réponse instantanée", "L'agent répond à la seconde dans le Hub (clé API Anthropic requise, voir la page Agent).", sw('data-ag="instant"', ag.instant !== "off") + `<button class="pb" data-act="pingagent">${I("refresh", 15)}Tester</button><span class="stat ${INSTANT?.hasKey ? "on" : "off"}">${INSTANT?.hasKey ? "Clé détectée" : "Clé absente"}</span>`)}
       ${row("Modèle de l'agent instantané", "Sonnet : meilleure rédaction. Haiku : plus rapide et moins cher.", seg("model", [["claude-sonnet-5-5", "Sonnet"], ["claude-haiku-5-5", "Haiku"]], ag.model, "agp"))}
       ${row("Ton des messages", "", seg("tone", [["vous", "Vouvoiement"], ["tu", "Tutoiement"]], ag.tone, "agp"))}
@@ -1364,6 +1406,28 @@ const MOD = { g: "all", id: null };
 const MOD_PROF = { decideur: ["Décideur hospitalier", "violet"], cadre: ["Cadre de santé", "sky"], institution: ["Institution", "blue"], editeur: ["Industriel ou éditeur", "gold"], pair: ["Accompagnant ou pair", "mint"], transporteur: ["Transporteur", "coral"], autre: ["Autre", "muted"] };
 const modProf = t => { const s = ((t.data.audience || "") + " " + (t.data.title || "")).toLowerCase(); return /transporteur/.test(s) ? "transporteur" : /éditeur|industriel/.test(s) ? "editeur" : /accompagnateur|accompagnant|\bpair\b/.test(s) ? "pair" : /institution/.test(s) ? "institution" : /cadre de santé/.test(s) ? "cadre" : /décideur|dsi|direction de l'innovation/.test(s) ? "decideur" : "autre"; };
 const modWords = b => String(b || "").split(/\n\s*\n/).slice(0, -1).join(" ").split(/\s+/).filter(Boolean).length;
+const CONC = { c: "all", s: "all", g: "all" };
+const CONC_G = { concours: ["Concours", "gold"], appel: ["Appel à projets", "blue"] };
+const CONC_CATS = { technologie: ["Technologie", "blue"], innovation: ["Innovation", "violet"], sante: ["Santé", "mint"], soin: ["Soin", "ext"], transport: ["Transport", "gold"], femme: ["Femme entrepreneure", "coral"], etudiant: ["Étudiant", "blue"], "etudiant-entrepreneur": ["Étudiant entrepreneur", "violet"], alternant: ["Alternante", "mint"] };
+const CONC_ST = { "a-etudier": ["À étudier", "muted"], "en-cours": ["Candidature en cours", "blue"], depose: ["Déposé", "violet"], gagne: ["Gagné", "mint"], "non-eligible": ["Non éligible", "coral"], passe: ["Passé", "muted"] };
+function openConc(id) {
+  const t = id && items.find(i => i.id === id), d = t ? t.data : { type: "concours", status: "a-etudier", cats: [] };
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="--c:var(--gold);max-width:640px" role="dialog" aria-label="Concours"><header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${t ? "Modifier" : "Ajouter un concours ou un appel à projets"}</h3></div></header>
+  <form class="cf" style="padding:6px 18px 4px;display:grid;gap:10px"><select name="genre"><option value="concours"${(d.genre || "concours") === "concours" ? " selected" : ""}>Concours</option><option value="appel"${d.genre === "appel" ? " selected" : ""}>Appel à projets</option></select><input name="title" placeholder="Nom du concours ou de l'appel" value="${esc(d.title || "")}" required><input name="org" placeholder="Organisateur" value="${esc(d.org || "")}"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><input name="deadline" type="date" value="${esc(d.deadline || "")}" aria-label="Date limite"><input name="prize" placeholder="Dotation (ex. 5 000 €)" value="${esc(d.prize || "")}"></div><input name="url" type="url" placeholder="Lien du règlement (https://…)" value="${esc(d.url || "")}"><textarea name="why" rows="3" placeholder="Pourquoi CareWay peut y entrer">${esc(d.why || "")}</textarea>
+  <div class="chips">${Object.entries(CONC_CATS).map(([k, v]) => `<label><input type="checkbox" name="cat" value="${k}"${(d.cats || []).includes(k) ? " checked" : ""}>${v[0]}</label>`).join("")}</div>
+  <label class="m" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="verified"${d.verified ? " checked" : ""}>Source vérifiée (règlement lu)</label></form>
+  <div class="bar noprint" style="padding:6px 18px 16px"><button class="pb pri" data-f="save">${I("check", 15)}Enregistrer</button><button class="pb" data-f="x">Annuler</button>${t ? `<button class="pb no" data-f="del">${I("trash", 15)}Supprimer</button>` : ""}</div></div>`;
+  document.body.appendChild(w);
+  w.addEventListener("click", e => {
+    const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") return w.remove(); if (!f) return;
+    if (f === "del") { del(id); w.remove(); render(true); return; }
+    const fm = w.querySelector("form.cf"), g = n => fm.querySelector(`[name="${n}"]`).value.trim(); if (!g("title")) { toast("Donnez un nom au concours"); return; }
+    const prizeN = parseFloat(String(g("prize")).replace(/\s/g, "").replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
+    put("doc", { type: "concours", genre: g("genre"), title: g("title"), org: g("org"), deadline: g("deadline"), prize: g("prize"), prizeN, url: g("url"), why: g("why"), cats: [...fm.querySelectorAll('[name="cat"]:checked')].map(x => x.value), verified: fm.querySelector('[name="verified"]').checked, status: d.status || "a-etudier", project: curProj() }, id || undefined);
+    w.remove(); render(true);
+  });
+}
 const VEI = { g: "all" };
 const VEI_TYPES = { direct: ["Concurrent", "coral"], partenaire: ["Partenaire possible", "mint"], indirect: ["Autre acteur", "blue"], classer: ["À classer", "muted"] };
 const VEI_HELP = { direct: "Propose la même chose que CareWay", partenaire: "Éditeur ou outil avec lequel s'associer", indirect: "Acteur voisin, pas un vrai concurrent", classer: "Pas encore classé" };
@@ -1385,11 +1449,12 @@ const isLate = c => ["contacte", "relance"].includes(c.data.stage) && lateDays(c
 const TABS = [
   { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"], ["journal", "Journal"]] },
   { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Mails à valider"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
+  { id: "conc", label: "Concours et appels", icon: "flag", subs: [["conc", "À viser"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
   { id: "fin", label: "Finance", icon: "dollar", subs: [["treso", "Trésorerie"]] },
   { id: "rh", label: "RH", icon: "users", subs: [["rh:profils", "Profils"], ["rh:postes", "Fiches de poste"], ["rh:missions", "Missions"], ["rh:contrats", "Contrats et prix"]] },
-  { id: "agent", label: "Agents", icon: "chat", subs: [["agent", "Discussion"]] },
+  { id: "agent", label: "Messagerie", icon: "chat", subs: [["agent", "Discussions"]] },
   { id: "set", label: "Réglages", icon: "sliders", subs: [["set:compte", "Compte"], ["set:aspect", "Apparence"], ["set:plan", "Planning"], ["set:gmail", "Gmail"], ["set:agent", "Agent"], ["set:prospect", "Prospection"], ["set:treso", "Trésorerie"], ["set:data", "Données"]] },
 ];
 const leafOf = sec => String(sec).split(":")[0];
@@ -1397,14 +1462,25 @@ const tabOf = sec => TABS.find(t => t.subs.some(([id]) => id === sec)) || TABS.f
 const LAST = {};
 function goSec(sec) { const t = TABS.find(t => t.subs.some(([id]) => id === sec || leafOf(id) === sec)); const e = t && t.subs.find(([id]) => id === sec || leafOf(id) === sec); const nx = e ? e[0] : sec; if (nx !== SEC) { HIST.push(SEC); if (HIST.length > 30) HIST.shift(); } SEC = nx; if (t) LAST[t.id] = SEC; }
 goSec(SEC);
-const FAB = { today: ["task", "Ajouter une tâche"], plan: ["event", "Ajouter un événement"], dead: ["deadline", "Ajouter une échéance"], contacts: ["contact", "Ajouter un interlocuteur"], veille: ["competitor", "Ajouter un concurrent"], treso: ["cash", "Ajouter un mouvement"], agent: ["recap", "Résumer une visio et préparer le mail de récap"] };
-const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'hui", hz: "Vue d'ensemble", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
+const FAB = { today: ["task", "Ajouter une tâche"], plan: ["event", "Ajouter un événement"], dead: ["deadline", "Ajouter une échéance"], contacts: ["contact", "Ajouter un interlocuteur"], veille: ["competitor", "Ajouter un concurrent"], treso: ["cash", "Ajouter un mouvement"], conc: ["concours", "Ajouter un concours ou un appel à projets"], agent: ["recap", "Résumer une visio et préparer le mail de récap"] };
+const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'hui", hz: "Vue d'ensemble", plan: "Planning", dead: "Échéances", pros: "Prospection", pipe: "Pipeline", com: "Communication", contacts: "Interlocuteurs", veille: "Veille concurrentielle", conc: "Concours et appels à projets", models: "Modèles de mails", strat: "Stratégie", sup: "Supports de présentation", treso: "Trésorerie", agent: "Agent", set: "Réglages" };
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft").length, "gold"]; if (l === "agent") return [0, "violet"]; return [0, ""]; }
 function nav() {
   const cur = tabOf(SEC), pr = projects();
-  const bd = id => { const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
+  const bd = id => { if (id === "agent") { const u = agentUnread().length; return u && !(SEC.split(":")[0] === "agent") ? `<span class="n" style="--c:var(--coral)">${u}</span>` : ""; } const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
   return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div>
   <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>${t === cur && cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`).join("")}</div><div class="ptools"><button type="button" class="ibc noprint" style="--c:var(--violet)" data-act="search" data-tip="Rechercher (touche /)" aria-label="Rechercher">${I("search" in ICONS ? "search" : "eye", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser les données">${I("refresh", 18)}</button>${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<a class="ibc noprint" style="--c:#0A66C2" href="${esc(agentCfg().linkedin)}" target="_blank" rel="noopener" data-tip="Ouvrir LinkedIn" aria-label="Ouvrir LinkedIn">${I("linkedin", 18)}</a>` : ""}<button type="button" class="ibc noprint" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button><button type="button" class="ibc noprint" style="--c:var(--blue)" data-act="navtoggle" data-tip="Replier ou afficher le menu" aria-label="Replier le menu">${I("sliders", 18)}</button></div></div>`;
+}
+let NOTIF_LAST = Number(lsGet("rph.notif.last", "0")) || Date.now();
+const seenMap = () => { let m = PREF().seenBy; if (!m) { m = {}; AGENTS.forEach(a => { m[a.id] = Date.now(); }); setPref("seenBy", m); } return m; };
+const unreadOf = id => of("msg").filter(m => m.data.role === "agent" && (m.data.agent || "lia") === id && m.ts > (seenMap()[id] || 0)).length;
+const agentUnread = () => AGENTS.flatMap(a => Array.from({ length: unreadOf(a.id) }, () => a.id));
+function notifyAgents() {
+  const un = agentUnread(), onChat = !pv.hidden && SEC.split(":")[0] === "agent" && !document.hidden;
+  if (onChat) { const sel = AGENTS.some(a => a.id === UI.ag) ? UI.ag : "lia", m = seenMap(); if ((m[sel] || 0) < Date.now() - 1 && unreadOf(sel)) setPref("seenBy", { ...m, [sel]: Date.now() }); }
+  const n = onChat ? 0 : un.length; document.title = (n ? "(" + n + ") " : "") + document.title.replace(/^\(\d+\)\s*/, "");
+  const fresh = of("msg").filter(m => m.data.role === "agent" && m.ts > NOTIF_LAST).sort((a, b) => a.ts - b.ts);
+  if (fresh.length) { NOTIF_LAST = fresh[fresh.length - 1].ts; lsSet("rph.notif.last", String(NOTIF_LAST)); if (!onChat) { const m = fresh[fresh.length - 1], a = (AGENTS.find(x => x.id === (m.data.agent || "lia")) || AGENTS[0]); toast(a.name + " vous a répondu"); try { if ("Notification" in window && Notification.permission === "granted" && PREF().notifOn !== false) new Notification(a.name + " vous a répondu", { body: String(m.data.text || "").slice(0, 120), tag: "agent-" + m.id }); } catch { /* notifications indisponibles */ } } }
 }
 function render(keepScroll, bg) {
   if (pv.hidden) return;
@@ -1413,6 +1489,7 @@ function render(keepScroll, bg) {
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
   pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain"><div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
   pv.classList.toggle("navoff", !!PREF().navOff);
+  try { notifyAgents(); } catch { /* ne bloque jamais l'écran */ }
   if (keepScroll) $("#pmain").scrollTop = sc;
   pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
   const ch = $("#chat"); if (ch) ch.scrollTop = nearEnd ? ch.scrollHeight : chTop;
@@ -1916,8 +1993,8 @@ pv.addEventListener("submit", e => {
       ATT = []; render(true); toast("Fichiers envoyés : l'agent les lit à son prochain passage, dans l'heure"); return;
     }
     let target = UI.ag || "lia";
-    if (target === "lia") { const r = routeFor(String(fd.text || "")); if (r) { const a = agOf(r), um = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: r, ...(r === "scribe" ? { urgent: true } : {}) }); put("msg", { role: "agent", text: "Cette demande relève de " + a.name + ", " + a.role.toLowerCase() + ". Je la lui transmets, la suite se passe avec elle ou lui.", status: "done", project: proj, agent: "lia" }); UI.ag = r; render(true); toast("Transmis à " + a.name); if (r !== "scribe") askNow(um); return; } }
-    const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia", ...(UI.ag === "scribe" || UI.ag === "secu" ? { urgent: true } : {}) }); render(true); if (UI.ag !== "scribe" && UI.ag !== "secu") askNow(it); else toast((UI.ag === "secu" ? "Noor" : "Mina") + " répond à son prochain passage, dans l'heure"); return; }
+    if (target === "lia") { const r = routeFor(String(fd.text || "")); if (r) { const a = agOf(r), um = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: r, }); put("msg", { role: "agent", text: "Cette demande relève de " + a.name + ", " + a.role.toLowerCase() + ". Je la lui transmets, la suite se passe avec elle ou lui.", status: "done", project: proj, agent: "lia" }); UI.ag = r; render(true); toast("Transmis à " + a.name); askNow(um); return; } }
+    const it = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: UI.ag || "lia", }); render(true); askNow(it); return; }
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
 });
@@ -1938,12 +2015,19 @@ pv.addEventListener("click", e => {
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); if (b.dataset.v === "valide") { const px = items.find(i => i.id === id)?.data; if (px) publishDraft(px); } }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
   else if (a === "ocomp") { openComp(id); return; }
+  else if (a === "concopen") { openConc(id); return; }
+  else if (a === "concc") { CONC.c = b.dataset.v; }
+  else if (a === "concg") { CONC.g = b.dataset.v; }
+  else if (a === "concs") { CONC.s = b.dataset.v; }
+  else if (a === "concstat") { const t = items.find(i => i.id === id), ks = Object.keys(CONC_ST), cur = t.data.status || "a-etudier"; put("doc", { status: ks[(ks.indexOf(cur) + 1) % ks.length] }, id); }
+  else if (a === "concprep") { const c = items.find(i => i.id === id); if (!c) return; const d = c.data, t = put("task", { title: "Candidature : " + (d.title || "concours"), notes: "Concours " + (d.title || "") + (d.org ? " (" + d.org + ")" : "") + (d.deadline ? ", date limite " + d.deadline : "") + (d.prize ? ", dotation " + d.prize : "") + (d.url ? ". Règlement : " + d.url : "") + (d.why ? ". " + d.why : ""), due: d.deadline ? ymd(new Date(new Date(d.deadline).getTime() - 7 * 864e5)) : "", from: "me", prio: "normal", project: curProj() }); put("doc", { status: "en-cours" }, id); toast("Tâche créée : l'agent peut préparer le dossier"); delegateTask(t.id); return; }
   else if (a === "syn-tab") { const box = b.closest(".syn-ana"); box.querySelectorAll("[role=tab]").forEach(t => t.setAttribute("aria-selected", String(t === b))); box.querySelectorAll(".syn-panel").forEach((p, k) => { p.hidden = k !== +b.dataset.i; }); return; }
   else if (a === "rep-all") { document.querySelectorAll("#pmain details.rsec,#pmain .syn details").forEach(x => { x.open = b.dataset.v === "1"; }); return; }
   else if (a === "jday") { UI.jd = Number(b.dataset.v); }
   else if (a === "sortset") { UI[b.dataset.k] = b.dataset.v; }
   else if (a === "search") { openSearch(); return; }
   else if (a === "printall") { window.print(); return; }
+  else if (a === "notifon") { if (!("Notification" in window)) { toast("Votre navigateur ne gère pas les notifications"); return; } Notification.requestPermission().then(p => { setPref("notifOn", p === "granted"); toast(p === "granted" ? "Notifications activées" : "Notifications refusées par le navigateur"); render(true); }); return; }
   else if (a === "navtoggle") { setPref("navOff", !PREF().navOff); render(true); return; }
   else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
@@ -1972,7 +2056,7 @@ pv.addEventListener("click", e => {
   else if (a === "wkn") { UI.wk = b.dataset.v === "0" ? 0 : UI.wk + Number(b.dataset.v); }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
-  else if (a === "fab") { if (b.dataset.k === "recap") { openRecap(); return; } openEditor(b.dataset.k, null, b.dataset.d); return; }
+  else if (a === "fab") { if (b.dataset.k === "recap") { openRecap(); return; } if (b.dataset.k === "concours") { openConc(null); return; } openEditor(b.dataset.k, null, b.dataset.d); return; }
   else if (a === "tfset") { UI.tf = b.dataset.v; goSec("today"); }
   else if (a === "mfilter") MAIL_FILTER = MAIL_FILTER === b.dataset.v ? "all" : b.dataset.v;
   else if (a === "mtype") { MAIL_TYPE = b.dataset.v; MAIL_SEL = new Set(); }
