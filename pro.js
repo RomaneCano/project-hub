@@ -659,6 +659,12 @@ css4.textContent = `
 .fd-s.key{background:#fbf3dc;border:1px solid #ecd9a0;border-radius:12px;padding:10px 16px 6px}.fd-s.key h3{border-bottom-color:#e6cf8a;color:#7a5a00}.fd-s.key h3::before{background:#d1a42c}.fd-s li::marker{color:#4f5020}.fd-s.key li{font-weight:600}
 .fd-sum{font-size:14.5px!important;font-weight:600;background:#e8efd8;padding:12px 16px}.fd-sum span{display:block;font:800 10.5px var(--sans,system-ui)!important;letter-spacing:.1em;text-transform:uppercase;color:#4f5020;margin-bottom:4px}.fd-doc b{color:#2a2c08;background:linear-gradient(transparent 62%,#f1e29a 62%)}
 .pvbox .fd-doc{border:1px solid var(--line);border-radius:12px;max-height:62vh;overflow:auto}
+body #pv .psub button{font-size:17px!important;padding:9px 12px!important;border-radius:10px!important}body #pv .psub{gap:3px!important;margin-left:18px!important}
+body #pv .ptabs>button{font-size:18px!important;padding:11px 14px!important}body #pv .ptabs .n,body #pv .psub .n{font-size:13px!important;padding:1px 8px!important}
+.wge{font-size:14px!important;padding:5px 8px!important;font-weight:600}.wge small,.wge span{font-size:13px!important}.wgh>div{font-size:15px!important;padding:8px 6px!important}.wgt span{font-size:14px!important;opacity:.85!important}
+.pgb .pb{min-width:42px!important;min-height:42px!important;font-size:16px!important;padding:8px 12px!important}.pager{font-size:15px}
+body #pv .ptools .ibc{width:48px!important;height:48px!important}body #pv .ptools .ibc svg{width:22px;height:22px}
+body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pill{font-size:15px!important;padding:8px 14px!important}body #pv .seg button,body #pv .sort button{font-size:15px!important;padding:8px 14px!important}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
