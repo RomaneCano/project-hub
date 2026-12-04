@@ -892,7 +892,8 @@ const cashBal = () => of("cash").filter(inProj).filter(c => !c.data.pending && c
 const PRN = { high: 3, normal: 2, low: 1 };
 const taskSort = { due: (a, b) => (a.data.due || "9999").localeCompare(b.data.due || "9999") || b.ts - a.ts, recent: (a, b) => b.ts - a.ts, prio: (a, b) => PRN[b.data.prio || "normal"] - PRN[a.data.prio || "normal"] || taskSort.due(a, b), title: (a, b) => (a.data.title || "").localeCompare(b.data.title || "", "fr") };
 const dayAgo = () => Date.now() - 864e5;
-const bgTask = t => !!t.data.memo || /(valid|relire|publi|prépar).*(publication|post\b|linkedin|lettre d.information|newsletter|prospection|brouillons? de mails?)|prospection/i.test(t.data.title || "");
+const passedPrep = t => { const d = t.data; if (d.done || !/(fiche|prépar|prepar|à relire avant|avant la visio)/i.test(d.title || "") || /compte rendu|suite à|après/i.test(d.title || "")) return false; const ev = taskLinks(t).filter(i => i.kind === "event"); return ev.length > 0 && ev.every(e => evPast(e.data)); };
+const bgTask = t => !!t.data.memo || passedPrep(t) || /(valid|relire|publi|prépar).*(publication|post\b|linkedin|lettre d.information|newsletter|prospection|brouillons? de mails?)|prospection/i.test(t.data.title || "");
 const nowTask = t => { const d = t.data; if (d.done || bgTask(t)) return false; if (d.choices && d.choices.length && !d.chosen) return true; const td = today(); return (d.due && d.due <= td) || (d.from === "mail" && d.prio === "high" && d.due && dd(d.due) <= 3); };
 const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "now": return nowTask(t); case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
 function calItems() {
