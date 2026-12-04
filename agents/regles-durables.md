@@ -27,3 +27,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Les rapports montrent d'abord les chiffres clés, puis l'essentiel, puis les recommandations.
 - L'Armoire se présente comme un explorateur de fichiers.
 - Réponses courtes, en français, sous la forme Fait, Décision pour toi, Limites.
+
+## Tâches de lecture (Lire, Relire, Consulter, Étudier…)
+- Quand Romane délègue une tâche de lecture, l'agent lit tout de suite la source et produit une fiche liée à la tâche : 1) résumé en 5 lignes, 2) pertinent pour CareWay (oui / non / en partie), 3) comment l'utiliser, 4) ce que ça change et actions proposées.
+- Même sans délégation, lors d'un passage de routine, toute tâche de lecture ouverte sans fiche reçoit ce résumé de manière proactive (les tâches de fond restent non urgentes).
