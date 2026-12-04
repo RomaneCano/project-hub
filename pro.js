@@ -192,7 +192,7 @@ let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", M
 const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo || (m.data.cat !== "prospection" && /^\s*(re|ré|tr|fwd?)\s*:|relance|suite à|suite a |rappel|merci /i.test(m.data.subject || ""));
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
-const UI = { ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
+const UI = { hz: "mois", hx: {}, ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
 const KC = { ev: "violet", tk: "coral", dl: "gold" }, KL = { ev: "Rendez-vous", tk: "Tâche", dl: "Échéance" };
 const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrain", institution: "Institutions", interop: "Interopérabilité", industrie: "Industrie", recherche: "Recherche", financement: "Financement", mail: "Repérés dans vos mails", manuel: "Ajoutés à la main" };
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", mail: "muted", manuel: "muted" };
@@ -287,6 +287,11 @@ body #pv .rsum .sd{all:unset;display:block;margin-top:6px;max-width:78ch}body #p
 .vei-bar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}body #pv .vei-bar .cfl{display:inline-flex!important;align-items:center;gap:10px;padding:11px 20px!important;font-size:16px!important;font-weight:700;border:2px solid color-mix(in srgb,var(--c) 55%,var(--line))!important;border-radius:14px!important;background:color-mix(in srgb,var(--c) 10%,var(--solid))!important;color:var(--fg)!important;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 30%,transparent)}
 body #pv .vei-bar .cfl b{background:var(--c);color:#fff;border-radius:99px;padding:1px 10px;font-size:14px}body #pv .vei-bar .cfl.on{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}body #pv .vei-bar .cfl.on b{background:#fff;color:var(--c)}
 .cdlg{text-align:center;justify-items:center}.cdlg .snz{justify-content:center;width:100%}.cdlg .snz .pb{text-align:center;align-items:center}.cdlg .bar{justify-content:center}
+.hzsw{display:flex;gap:6px;margin:0 0 12px}.hzsw button{border:2px solid var(--line);background:var(--solid);color:var(--fg);border-radius:12px;padding:8px 16px;font:700 14px var(--body);cursor:pointer}.hzsw button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.fe2-more{all:unset;cursor:pointer;color:var(--violet);font:700 13px var(--body);padding:6px 4px}.fe2-more:hover{text-decoration:underline}
+.fz-trim .fe2 time,.fz-an .fe2 time{min-width:46px;white-space:nowrap}.fz-trim{grid-template-columns:repeat(4,minmax(0,1fr))!important}.fz-an{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:900px){.fz-trim,.fz-an{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.freet{margin:0 0 14px;max-width:none;width:100%}.freet h3{display:flex;align-items:center;gap:8px}.freet .n{font-size:12px;background:var(--bg2);border-radius:99px;padding:1px 9px}
 .rsum li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet);display:grid;place-items:center;font-weight:700;font-size:13px}
 .rep .tile b{white-space:normal;font-size:21px;overflow:visible}
 .rsec{background:var(--solid);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px var(--shadow);display:grid;gap:12px}
@@ -865,8 +870,10 @@ function chart(c) {
     const area = `M${pts[0][0]},${H2 - pb} L${pts.map(q => q.join(",")).join(" L")} L${pts[pts.length - 1][0]},${H2 - pb}Z`;
     return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><path d="${area}" fill="#8b6bff" opacity=".12"/><polyline fill="none" stroke="#6d4cff" stroke-width="3.5" stroke-linejoin="round" points="${pts.map(q => q.join(",")).join(" ")}"/>${pts.map((q, i) => `<circle cx="${q[0]}" cy="${q[1]}" r="${i === pts.length - 1 ? 7 : 5}" fill="${i === pts.length - 1 ? "#e0a45c" : "#6d4cff"}"/><text x="${q[0]}" y="${H2 - 12}" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".75">${esc(L[i])}</text><text x="${q[0]}" y="${i > 0 && Vv[i] < Vv[i - 1] ? q[1] + 30 : q[1] - 14}" font-size="16" font-weight="700" text-anchor="middle" fill="currentColor">${nf(Vv[i])}</text>`).join("")}</svg>`;
   }
-  const mx = Math.max(1, ...Vv.map(Math.abs)), base = pt + (H2 - pt - pb) / 2, half = (H2 - pt - pb) / 2;
-  return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img"><line x1="${pl}" x2="${W2 - pr}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".25"/>${Vv.map((v, i) => { const h = half * Math.abs(v) / mx, up = v >= 0, x = pl + bw * i + 10, y = up ? base - h : base; return `<rect x="${x}" y="${y}" width="${bw - 20}" height="${Math.max(h, 2)}" rx="6" fill="${up ? "#2fbf8f" : "#d98e6a"}"/><text x="${pl + bw * (i + .5)}" y="${H2 - 12}" font-size="16" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".75">${esc(L[i])}</text>${v ? `<text x="${pl + bw * (i + .5)}" y="${up ? y - 8 : y + h + 18}" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">${nf(v)}</text>` : ""}`; }).join("")}</svg>`;
+  const unit = c.unit === undefined ? " €" : c.unit, nf2 = v => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(v) + unit;
+  const mx = Math.max(1, ...Vv.map(Math.abs)), neg = Vv.some(v => v < 0), top = pt, bot = H2 - pb, base = neg ? top + (bot - top) / 2 : bot, half = neg ? (bot - top) / 2 : bot - top, bwid = Math.min(72, bw - 16);
+  const grid = [0, 1, 2, 3].map(k => { const y = bot - (bot - top) * k / 3; return neg ? "" : `<line x1="${pl}" x2="${W2 - pr}" y1="${y}" y2="${y}" stroke="currentColor" opacity="${k ? ".08" : ".25"}"/>`; }).join("");
+  return `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img">${grid}${neg ? `<line x1="${pl}" x2="${W2 - pr}" y1="${base}" y2="${base}" stroke="currentColor" opacity=".25"/>` : ""}${Vv.map((v, i) => { const h = half * Math.abs(v) / mx, up = v >= 0, cx = pl + bw * (i + .5), x = cx - bwid / 2, y = up ? base - h : base, last = i === Vv.length - 1; return `<rect x="${x}" y="${y}" width="${bwid}" height="${Math.max(h, 3)}" rx="8" fill="${up ? (last ? "#6d4cff" : "#9a86ff") : "#d98e6a"}"/><text x="${cx}" y="${H2 - 12}" font-size="14" font-weight="600" text-anchor="middle" fill="currentColor" opacity=".7">${esc(L[i])}</text>${v ? `<text x="${cx}" y="${up ? y - 8 : y + h + 18}" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">${nf2(v)}</text>` : ""}`; }).join("")}</svg>`;
 }
 function parseCash(text) {
   const t = text.replace(/^﻿/, "").trim(), first = t.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
@@ -1259,15 +1266,12 @@ const V = {
     const cs = of("contact").filter(inProj), fn = STAGES.map(([k, l, c]) => [l, c, cs.filter(x => x.data.stage === k).length]).filter(x => x[2]), fmx = Math.max(1, ...fn.map(x => x[2]));
     const totalDone = of("task").filter(inProj).filter(t => t.data.done).length, totalOpen = of("task").filter(inProj).filter(t => !t.data.done).length;
     const mn = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
-    const tl = rows.filter(r => r.n !== null && r.n >= 0 && r.n <= 183).sort((x, y) => score(y) - score(x) || x.n - y.n).slice(0, 40).sort((x, y) => x.n - y.n);
+    const tl = rows.filter(r => r.n !== null && r.n >= 0 && r.n <= 372).sort((x, y) => score(y) - score(x) || x.n - y.n).slice(0, 250).sort((x, y) => x.n - y.n);
     const act = r => `data-act="${r.k === "task" ? "otask" : "edit"}" data-id="${r.id}"`, when = r => r.n === null ? "sans date" : r.n < 0 ? "en retard de " + (-r.n) + " j" : r.n === 0 ? "aujourd'hui" : r.n === 1 ? "demain" : "dans " + r.n + " j";
     return `${head("trend", "violet", "Vue d'ensemble", "Ce qui compte, sans le superflu")}
     <div class="hzs">${[[late.length, "en retard", "coral"], [wk.length, "cette semaine", "violet"], [mo.length, "ce mois-ci", "blue"], ...(rel ? [[rel, "à relancer", "gold"]] : [])].map(([n, l, c]) => `<div class="hzk2" style="--c:var(--${c})"><b>${n}</b><span>${l}</span></div>`).join("")}</div>
     ${top.length ? `<section class="hzp"><h3>À ne pas rater</h3><ol class="hzo">${top.map((r, k) => `<li ${act(r)} style="--c:var(--${r.n !== null && r.n < 0 ? "bad" : r.c})"><span class="hzk">${k + 1}</span><b>${esc(r.t || "")}</b><span class="m hzw">${when(r)}</span></li>`).join("")}</ol></section>` : ""}
-    <section class="hzp"><h3>Les 6 prochains mois</h3>${tl.length ? friseHtml(tl, mn, act) : '<p class="m">Rien de prévu.</p>'}</section>
-    <details class="hzp noprint"><summary>Détail par période</summary><div class="hzg hz4">${col("Cette semaine", "Les 7 prochains jours", "violet", wk, "Rien de prévu.")}${col("Ce mois-ci", "Du jour 8 au jour 31", "blue", mo, "Rien de prévu.")}${col("Dans les mois à venir", "Au-delà d'un mois", "mint", lt, "Rien de prévu.")}${col("Sans date", "À planifier", "muted", nd, "Rien à planifier.")}</div></details>
-    <details class="hzp noprint"><summary>Mon activité en chiffres</summary><div class="hzg"><section class="hzc" style="--c:var(--violet)"><h3>Activité des 8 dernières semaines</h3><svg viewBox="0 0 272 120" width="100%" role="img" aria-label="Contacts touchés par semaine">${bars(cont, "violet")}${lab}</svg><p class="m">Contacts touchés par semaine · mails envoyés : ${sent.reduce((a, b) => a + b, 0)} sur la période</p></section>
-    <section class="hzc" style="--c:var(--mint)"><h3>Où en sont vos contacts</h3>${fn.length ? fn.map(([l, c, n]) => `<div class="hzf"><span>${l}</span><i style="--c:var(--${c});width:${Math.max(6, n / fmx * 100)}%"></i><b>${n}</b></div>`).join("") : '<p class="m">Aucun contact.</p>'}<p class="m">Tâches : ${totalDone} faites · ${totalOpen} ouvertes</p></section></div></details>`;
+    <section class="hzp"><h3>À venir</h3>${tl.length ? friseHtml(tl, mn, act) : '<p class="m">Rien de prévu.</p>'}</section>`;
   },
   today() {
     const td = today(), ts = of("task").filter(inProj), open = ts.filter(t => !t.data.done), late = open.filter(t => t.data.due && t.data.due < td && !bgTask(t));
@@ -1296,8 +1300,7 @@ const V = {
       ${list.length ? paged("tk", list, taskRow, 5) : '<div class="empty">Rien dans cette liste.</div>'}</div>
 <div class="tdf">
     <p class="m syncl" style="margin:0 auto 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a><span class="noprint"> · ${(() => { const st = of("doc").find(d => d.data.type === "sync-status"); const t = st && st.data.lastMailCheck ? new Date(st.data.lastMailCheck) : null; return t ? "Mails relus à " + t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Mails relus chaque heure"; })()}</span> <button class="pb sm noprint" data-act="relire">${I("refresh", 14)}Relire mes mails maintenant</button></p>
-    ${(() => { const mm = of("task").filter(inProj).filter(t => t.data.memo && !t.data.done); return mm.length ? `<details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Mémos de fond, sans date (${mm.length})</summary>${mm.map(t => `<div class="row" data-act="otask" data-id="${t.id}" style="cursor:pointer"><div class="t"><b>${esc(t.data.title)}</b></div></div>`).join("")}</details>` : ""; })()}
-    <details class="noprint" style="margin:0 auto 14px"><summary class="m" style="cursor:pointer">Activité récente de l'agent</summary>${actFeed()}</details>
+    ${(() => { const bg = of("task").filter(inProj).filter(t => !t.data.done && !t.data.dropped && bgTask(t) && !passedPrep(t)); if (!bg.length) return ""; const sh = bg.slice(0, 4); return `<section class="pc freet noprint"><h3>${I("clock", 16)}Si tu as du temps<span class="n">${bg.length}</span></h3><p class="m">Rien d'urgent : à faire quand tu as un moment.</p>${sh.map(t => `<div class="row" data-act="otask" data-id="${t.id}" style="cursor:pointer"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(t.data.title)}</b></div></div>`).join("")}${bg.length > sh.length ? `<p class="m">+ ${bg.length - sh.length} autres dans « Toutes ».</p>` : ""}</section>`; })()}
 </div>
     </div><div class="tdr">${weekGrid(true)}</div></div>
 `;
@@ -2146,10 +2149,17 @@ const evDur = d => Number(d.dur) > 0 ? Number(d.dur) : d.end && String(d.start).
 const hm = m => pad2(Math.floor(m / 60)) + "h" + pad2(m % 60);
 const HERO_SVG = `<svg viewBox="0 0 420 190" aria-hidden="true" role="presentation"><defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe9c6"/><stop offset="1" stop-color="#f3f1df"/></linearGradient></defs><rect width="420" height="190" fill="url(#hsk)"/><circle cx="330" cy="52" r="26" fill="#f3c969" opacity=".9"/><path d="M0 130 Q70 85 150 118 T300 108 T420 120 V190 H0Z" fill="#c9d8a8"/><path d="M0 150 Q90 112 190 142 T420 138 V190 H0Z" fill="#93ad6f"/><path d="M-10 178 Q130 140 250 160 T430 150 V190 H-10Z" fill="#6f8a47"/><path d="M40 190 Q150 150 240 168 T430 160" stroke="#f5f2e6" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/><g transform="translate(168 132)"><rect x="0" y="10" width="62" height="30" rx="6" fill="#fff"/><rect x="40" y="2" width="26" height="38" rx="6" fill="#fff"/><rect x="44" y="8" width="16" height="12" rx="3" fill="#a9cfe6"/><rect x="0" y="30" width="66" height="6" fill="#5b8bb0"/><path d="M20 14v14M13 21h14" stroke="#4f8a3a" stroke-width="5" stroke-linecap="round"/><circle cx="16" cy="42" r="7" fill="#2f3012"/><circle cx="52" cy="42" r="7" fill="#2f3012"/><circle cx="16" cy="42" r="3" fill="#fff"/><circle cx="52" cy="42" r="3" fill="#fff"/></g><g fill="#4f5020"><rect x="46" y="112" width="5" height="26"/><circle cx="48" cy="104" r="16" fill="#6f8a47"/><rect x="368" y="116" width="5" height="26"/><circle cx="370" cy="108" r="18" fill="#7d9a55"/></g></svg>`;
 function friseHtml(tl, mn, act) {
-  const now = new Date(), cols = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() + i, 1)), key = d => d.getFullYear() * 12 + d.getMonth();
+  const now = new Date(), sc = UI.hz || "mois", NB = sc === "mois" ? 6 : sc === "trim" ? 4 : 12, step = sc === "trim" ? 3 : 1, lim = sc === "mois" ? 6 : sc === "trim" ? 8 : 4;
+  const q0 = Math.floor(now.getMonth() / 3) * 3, base = sc === "trim" ? new Date(now.getFullYear(), q0, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+  const cols = Array.from({ length: NB }, (_, i) => new Date(base.getFullYear(), base.getMonth() + i * step, 1)), key = d => d.getFullYear() * 12 + d.getMonth();
   const by = cols.map(() => []);
-  tl.forEach(r => { const dt = new Date(Date.now() + r.n * 864e5), i = cols.findIndex(c => key(c) === key(dt)); if (i >= 0) by[i].push({ r, dt }); });
-  return `<div class="fz2">${cols.map((c, i) => `<div class="fm2"><div class="fm2-h"><b>${mn[c.getMonth()]}${c.getMonth() === 0 || i === 0 ? " " + c.getFullYear() : ""}</b><span>${by[i].length || ""}</span></div><i class="fm2-dot"></i>${by[i].slice(0, 6).map(({ r, dt }) => `<div class="fe2" ${act(r)} style="--c:var(--${r.c})" role="button" tabindex="0"><time>${dt.getDate()}</time><span>${esc(r.t || "")}</span></div>`).join("") + (by[i].length > 6 ? `<p class="m fe2-0">+ ${by[i].length - 6} autres</p>` : "") || '<p class="m fe2-0">Rien de prévu</p>'}</div>`).join("")}</div>`;
+  tl.forEach(r => { const dt = new Date(Date.now() + r.n * 864e5), k = key(dt), i = cols.findIndex(c => k >= key(c) && k < key(c) + step); if (i >= 0) by[i].push({ r, dt }); });
+  const lab = (c, i) => sc === "trim" ? "T" + (Math.floor(c.getMonth() / 3) + 1) + " " + c.getFullYear() : mn[c.getMonth()] + (c.getMonth() === 0 || i === 0 ? " " + c.getFullYear() : "");
+  const SW = [["mois", "6 mois"], ["trim", "Trimestres"], ["an", "12 mois"]];
+  const sw = `<div class="hzsw noprint" role="tablist">${SW.map(([k, l]) => `<button type="button" class="${sc === k ? "on" : ""}" data-act="hzset" data-v="${k}">${l}</button>`).join("")}</div>`;
+  const item = ({ r, dt }) => `<div class="fe2" ${act(r)} style="--c:var(--${r.c})" role="button" tabindex="0"><time>${dt.getDate()}${sc !== "mois" ? "/" + (dt.getMonth() + 1) : ""}</time><span>${esc(r.t || "")}</span></div>`;
+  return sw + `<div class="fz2 fz-${sc}">${cols.map((c, i) => { const open = UI.hx[sc + i], L = open ? by[i] : by[i].slice(0, lim);
+    return `<div class="fm2"><div class="fm2-h"><b>${lab(c, i)}</b><span>${by[i].length || ""}</span></div><i class="fm2-dot"></i>${L.map(item).join("") + (by[i].length > lim ? `<button type="button" class="fe2-more" data-act="hzmore" data-k="${sc + i}">${open ? "Voir moins" : "Voir les " + (by[i].length - lim) + " autres"}</button>` : "") || '<p class="m fe2-0">Rien de prévu</p>'}</div>`; }).join("")}</div>`;
 }
 function heroToday(steps) {
   const sg = String(agentCfg().signature || "").split("\n")[0].trim().split(/\s+/)[0], hi = sg ? "Bonjour " + sg : "Bonjour";
@@ -2687,6 +2697,8 @@ pv.addEventListener("click", e => {
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
   else if (a === "fab") { if (b.dataset.k === "notes") { openMeetingNotes(); return; } if (b.dataset.k === "recap") { openRecap(); return; } if (b.dataset.k === "concours") { openConc(null); return; } if (b.dataset.k === "capture") { openCapture(); return; } if (b.dataset.k === "armfile") { document.getElementById("armup")?.click(); return; } openEditor(b.dataset.k, null, b.dataset.d); return; }
+  else if (a === "hzset") { UI.hz = b.dataset.v; UI.hx = {}; render(true); }
+  else if (a === "hzmore") { UI.hx[b.dataset.k] = !UI.hx[b.dataset.k]; render(true); }
   else if (a === "tfset") { UI.tf = b.dataset.v; goSec("today"); }
   else if (a === "mfilter") MAIL_FILTER = MAIL_FILTER === b.dataset.v ? "all" : b.dataset.v;
   else if (a === "mtype") { MAIL_TYPE = b.dataset.v; MAIL_SEL = new Set(); }
