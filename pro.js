@@ -653,6 +653,8 @@ css4.textContent = `
 @media(min-width:1180px){.tdr{display:flex;flex-direction:column}.tdr .wg{display:flex;flex-direction:column;flex:1}.tdr .wgs{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}.tdr .wgb{flex:1 0 auto}}
 .progx{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.progx i{display:block;height:100%;width:40%;border-radius:99px;background:var(--mint);animation:pgx 1.2s ease-in-out infinite}@keyframes pgx{0%{margin-left:-40%}100%{margin-left:100%}}
 .ar-card{min-width:0;grid-template-columns:minmax(0,1fr)}.ar-main{min-width:0;width:100%;box-sizing:border-box}.ar-main b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ar-act{min-width:0;box-sizing:border-box;width:100%}.ar-act select{width:100%;max-width:100%;box-sizing:border-box;text-overflow:ellipsis}.ar-act .ib{flex:none}.arm-m{min-width:0}
+.pvbox{padding:0 18px}.pvf{width:100%;height:62vh;border:1px solid var(--line);border-radius:12px;background:#fff}.pvi{display:grid;place-items:center;max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:10px}.pvi img{max-width:100%;max-height:58vh}.pvt{max-height:62vh;overflow:auto;white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg2);font:13px/1.5 ui-monospace,monospace}.pvd{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 16px;background:var(--bg2)}.pvd h4{margin:14px 0 4px;color:var(--violet)}.pvc{border-left:4px solid var(--violet);padding:4px 10px;font-weight:700}.pvl{margin:2px 0 2px 10px}.pvbox .empty{padding:40px 10px;text-align:center}
+.arm-t button.lv2,.arm-t button.lv3,.arm-t button.lv4{font-size:13px}.ar-act .pb.sm{flex:none;padding:5px 10px}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
@@ -704,7 +706,7 @@ css4.textContent = `
 .arm-q{flex:1;min-width:180px}
 .ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.ar-card{display:grid;border-radius:16px;background:var(--solid);border:1px solid var(--line);box-shadow:0 3px 10px var(--shadow);overflow:hidden}
 .ar-main{display:grid;gap:4px;text-align:left;border:0;background:none;color:var(--fg);padding:14px;cursor:pointer;font:inherit}.ar-main:hover{background:var(--bg2)}.ar-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}.ar-main b{font:700 14px/1.3 var(--serif);overflow-wrap:anywhere}.ar-path{font-size:11px}
-.ar-act{display:flex;gap:6px;padding:6px 10px 10px;align-items:center}.ar-act select{flex:1;min-width:0;font-size:12px}
+.ar-act{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 10px;align-items:center}.ar-act select{flex:1 1 120px;min-width:0;font-size:12px}
 @media(max-width:900px){.arm{grid-template-columns:1fr}.arm-t{position:static;max-height:none;grid-template-columns:repeat(2,1fr)}}
 .fd{max-width:860px;width:min(860px,100%);padding:0;background:var(--bg)}.fd-bar{display:flex;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--solid);z-index:2}
 .fd-doc{padding:22px 34px 30px;display:grid;gap:12px;background:#fffdf8;color:#2f3012;font-family:var(--serif)!important}.fd-doc *{font-family:inherit;font-weight:400}.fd-doc b,.fd-doc th,.fd-doc h2,.fd-doc h3,.fd-t td.k{font-weight:700}.fd-doc h2{margin:0;font:700 24px/1.2 var(--serif)!important;color:#2f3012}.fd-sub{margin:2px 0 0;color:#6d6e45;font-size:13px}
@@ -1542,27 +1544,151 @@ const ARM_TREE = [["Administratif et juridique", ["Statuts et confidentialité",
 const armFolderOf = i => { const d = i.data, t = d.type; if (t === "fichier" || t === "fiche") return d.folder || (t === "fiche" ? "Commercial/Fiches de visio" : "Fichiers reçus"); if (t === "modele-mail" || t === "guide-mail") return "Commercial/Modèles de mails"; if (t === "deck") return "Communication/Supports"; if (t === "post") return "Communication/LinkedIn"; if (t === "procedure") return "Finance/Procédures"; if (t === "concours") return "Concours et financements"; if (/^rh-/.test(t || "")) return "RH"; if (t === "agent-file") return "Fichiers reçus"; if (t === "revue-securite") return "Administratif et juridique"; return ""; };
 const ARM_KINDS = { fichier: ["Fichier", "doc"], fiche: ["Fiche", "brief"], "modele-mail": ["Modèle de mail", "mail"], "guide-mail": ["Guide de mail", "mail"], deck: ["Support", "doc"], post: ["Publication", "chat"], procedure: ["Procédure", "doc"], concours: ["Concours", "flag"], "agent-file": ["Fichier", "doc"] };
 const bytes = n => n > 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1e3)) + " Ko";
-function armOpen(id) {
+function armOpenRaw(id) {
   const i = items.find(x => x.id === id); if (!i) return; const d = i.data, t = d.type;
   if (t === "fichier" || t === "agent-file") { if (!d.b64) { toast("Fichier vide"); return; } const bin = atob(d.b64), u8 = Uint8Array.from(bin, c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: d.mime || "application/octet-stream" })); if (/^(application\/pdf|image\/)/.test(d.mime || "")) window.open(url, "_blank", "noopener"); else { const a = document.createElement("a"); a.href = url; a.download = d.name || "fichier"; a.click(); } setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
   if (t === "fiche") { openFicheDoc(id); return; }
   if (t === "post") { openPost(id); return; } if (t === "concours") { openConc(id); return; }
   if (t === "modele-mail" || t === "guide-mail") goSec("models"); else if (t === "deck") goSec("sup:decks"); else if (t === "procedure") goSec("treso"); else if (/^rh-/.test(t || "")) goSec("rh:profils"); render(true);
 }
+
+// ---------- fichiers réels : docx, aperçu, téléchargement ----------
+const crcT = (() => { const r = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; r[n] = c >>> 0; } return r; })();
+const crc32 = u => { let c = -1; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function zipStore(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  files.forEach(f => {
+    const nm = enc.encode(f.name), data = f.data, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + data.length;
+  });
+  const cs = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+const plain = s => String(s == null ? "" : s).replace(/\*\*(.+?)\*\*/g, "$1").replace(/\s+\n/g, "\n").trim();
+// contenu lisible d'un document du Hub, quel que soit son type
+function docBlocks(x) {
+  const d = x.data, B = [], P = (t, k = "p") => { const s = plain(t); if (s) B.push({ k, t: s }); };
+  const LBL = { subject: "Objet", body: "Texte", text: "Texte", org: "Organisme", deadline: "Date limite", prize: "Dotation", url: "Lien", why: "Pourquoi", role: "Fonction", statut: "Statut", status: "Statut", tarif: "Tarif", dispo: "Disponibilité", skills: "Compétences", notes: "Notes", missions: "Missions", profil: "Profil", contrat: "Contrat", budget: "Budget", start: "Début", end: "Fin", email: "E-mail", phone: "Téléphone", livrables: "Livrables", montant: "Montant", audience: "Public", tone: "Ton", goal: "But", area: "Domaine", content: "Contenu", note: "Note" };
+  P(d.title || d.name || "Document", "h1"); if (d.sub) P(d.sub, "sub"); if (d.summary) P(d.summary, "call");
+  if (Array.isArray(d.sections)) d.sections.forEach(s => { P(s.h, "h2"); P(s.p); P(s.callout, "call"); if (s.table) B.push({ k: "tbl", rows: [s.table.head, ...s.table.rows] }); (s.items || []).forEach(i => P(i, "li")); P(s.note, "sub"); });
+  if ((d.checks || []).length) { P("À vérifier", "h2"); d.checks.forEach(c => P("☐ " + c, "li")); }
+  if (Array.isArray(d.slides)) d.slides.forEach((s, n) => { P("Diapositive " + (n + 1) + (s.title ? " : " + s.title : ""), "h2"); P(s.sub); P(s.text); (s.items || []).forEach(i => P([i.h, i.t, i.v].filter(Boolean).join(" : "), "li")); });
+  if (!d.sections && !d.slides) Object.keys(LBL).forEach(k => { if (typeof d[k] === "string" && d[k] && k !== "title") { if (d[k].length > 90 || /\n/.test(d[k])) { P(LBL[k], "h2"); P(d[k]); } else P(LBL[k] + " : " + d[k]); } });
+  if ((d.sources || []).length) { P("Sources", "h2"); d.sources.forEach(u => P(typeof u === "string" ? u : (u.label || "") + (u.url ? " " + u.url : ""), "li")); }
+  return B;
+}
+const xe = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+function docxBlob(x) {
+  const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? "<w:b/>" : ""}${o.i ? "<w:i/>" : ""}${o.c ? `<w:color w:val="${o.c}"/>` : ""}${o.sz ? `<w:sz w:val="${o.sz}"/>` : ""}</w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const para = (t, o = {}, ppr = "") => t.split("\n").map(l => `<w:p><w:pPr>${ppr}</w:pPr>${run(l, o)}</w:p>`).join("");
+  const body = docBlocks(x).map(b => b.k === "h1" ? para(b.t, { b: 1, sz: 36 }, '<w:spacing w:after="120"/>') : b.k === "h2" ? para(b.t, { b: 1, sz: 26, c: "5B4B9A" }, '<w:spacing w:before="240" w:after="80"/>') : b.k === "sub" ? para(b.t, { i: 1, c: "666666" }) : b.k === "call" ? para(b.t, { b: 1 }, '<w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="5B4B9A"/></w:pBdr><w:ind w:left="200"/>') : b.k === "li" ? para("• " + b.t, {}, '<w:ind w:left="360" w:hanging="220"/>') : b.k === "tbl" ? `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(s => `<w:${s} w:val="single" w:sz="4" w:color="999999"/>`).join("")}</w:tblBorders></w:tblPr>${b.rows.map((r, ri) => `<w:tr>${r.map(c => `<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>${para(String(c), ri === 0 ? { b: 1 } : {})}</w:tc>`).join("")}</w:tr>`).join("")}</w:tbl>${para("")}` : para(b.t)).join("");
+  const enc = new TextEncoder(), f = (name, s) => ({ name, data: enc.encode(s) });
+  return zipStore([
+    f("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+    f("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+    f("word/document.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>')]);
+}
+const fileOf = x => { const d = x.data; if (!d.b64) return null; const bin = atob(d.b64); return new Blob([Uint8Array.from(bin, c => c.charCodeAt(0))], { type: d.mime || "application/octet-stream" }); };
+const safeName = s => String(s || "document").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "document";
+function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
+function armDownload(id) {
+  const x = items.find(i => i.id === id); if (!x) return; const d = x.data;
+  if (d.type === "fichier" || d.type === "agent-file") { const b = fileOf(x); if (!b) { toast("Fichier vide"); return; } saveBlob(b, d.name || "fichier"); return; }
+  saveBlob(docxBlob(x), safeName(d.title || d.name) + ".docx"); toast("Document Word téléchargé");
+}
+const extOf = n => (String(n).match(/\.([A-Za-z0-9]+)$/) || [, ""])[1].toLowerCase();
+const MIME_BY_EXT = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", txt: "text/plain", md: "text/plain", csv: "text/csv", json: "application/json", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", doc: "application/msword", xls: "application/vnd.ms-excel" };
+// aperçu avant ouverture
+function armOpen(id) {
+  const x = items.find(i => i.id === id); if (!x) return; const d = x.data, isFile = d.type === "fichier" || d.type === "agent-file";
+  const nm = d.name || d.title || "Document", ext = extOf(nm), mime = (d.mime || MIME_BY_EXT[ext] || "").toLowerCase();
+  let view = "", url = "";
+  if (isFile) {
+    const b = fileOf(x);
+    if (!b) view = `<div class="empty">Ce fichier est vide.</div>`;
+    else if (mime === "application/pdf") { url = URL.createObjectURL(b); view = `<iframe class="pvf" src="${url}" title="Aperçu"></iframe>`; }
+    else if (/^image\//.test(mime)) { url = URL.createObjectURL(b); view = `<div class="pvi"><img src="${url}" alt="${esc(nm)}"></div>`; }
+    else if (mime.startsWith("text/") || ["txt", "md", "csv", "json"].includes(ext)) { let s = ""; try { s = new TextDecoder().decode(Uint8Array.from(atob(d.b64), c => c.charCodeAt(0))); } catch { s = "(illisible)"; } view = `<pre class="pvt">${esc(s.slice(0, 30000))}${s.length > 30000 ? "\n…" : ""}</pre>`; }
+    else view = `<div class="empty"><b>${esc(ext ? ext.toUpperCase() : "Fichier")}</b><br>Pas d'aperçu pour ce format. Téléchargez-le pour l'ouvrir dans son application (Word, Excel…).</div>`;
+  } else {
+    view = `<div class="pvd">${docBlocks(x).map(b => b.k === "h1" ? "" : b.k === "h2" ? `<h4>${esc(b.t)}</h4>` : b.k === "sub" ? `<p class="m">${esc(b.t)}</p>` : b.k === "call" ? `<p class="pvc">${esc(b.t)}</p>` : b.k === "li" ? `<p class="pvl">• ${esc(b.t)}</p>` : b.k === "tbl" ? `<table class="fd-t">${b.rows.map((r, ri) => `<tr>${r.map(c => ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : `<p>${esc(b.t).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
+  }
+  const w = document.createElement("div"); w.className = "pmodal";
+  const editable = !isFile && d.type !== "fiche";
+  w.innerHTML = `<div class="fiche" style="max-width:920px" role="dialog" aria-label="Aperçu"><header><span class="av2 big">${I("doc", 22)}</span><div class="fh"><h3>${esc(nm)}</h3><div class="m">${esc((ARM_KINDS[d.type] || ["Document"])[0])}${d.size ? " · " + bytes(d.size) : ""} · ${esc(armFolderOf(x) || "Armoire")}</div></div><div class="fx noprint">${ib("x", "pv-x", "", "Fermer")}</div></header>
+  <div class="pvbox">${view}</div>
+  <div class="bar noprint" style="padding:10px 18px 16px"><button class="pb pri" data-f="dl">${I("download", 15)}Télécharger${isFile ? "" : " (Word)"}</button>${url ? `<button class="pb" data-f="tab">${I("doc", 15)}Ouvrir dans un onglet</button>` : ""}${!isFile && d.type === "fiche" ? `<button class="pb" data-f="print">${I("print", 15)}Imprimer / PDF</button>` : ""}${editable ? `<button class="pb" data-f="edit">${I("edit", 15)}Ouvrir l'éditeur</button>` : ""}<button class="pb" data-f="x">Fermer</button></div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.onclick = e => {
+    if (e.target === w) return close(); const b = e.target.closest("[data-f],[data-act]"); if (!b) return; const f = b.dataset.f, a = b.dataset.act;
+    if (a === "pv-x" || f === "x") close(); else if (f === "dl") armDownload(id); else if (f === "tab") window.open(url, "_blank", "noopener");
+    else if (f === "print") { close(); openFicheDoc(id); } else if (f === "edit") { close(); armOpenRaw(id); }
+  };
+}
+
+const MAXF = 4 * 1024 * 1024;
+const readB64 = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => res(""); r.readAsDataURL(f); });
+async function importFiles(files, tree) {
+  const skipped = []; let n = 0, first = "";
+  const dirs = new Set();
+  for (const f of files) {
+    const rel = tree ? (f.webkitRelativePath || f.name) : f.name, base = rel.split("/").pop();
+    if (/^(Thumbs\.db|desktop\.ini|\.DS_Store)$/i.test(base) || /^~\$/.test(base)) continue;
+    if (f.size > MAXF) { skipped.push(rel + " (" + bytes(f.size) + ")"); continue; }
+    let folder = ARM.f || "Fichiers reçus";
+    if (tree) { const dp = rel.split("/").slice(0, -1).join("/"); folder = ARM.f ? ARM.f + "/" + dp : dp; if (!first) first = folder.split("/").slice(0, ARM.f ? ARM.f.split("/").length + 1 : 1).join("/"); folder.split("/").forEach((_, k) => dirs.add(folder.split("/").slice(0, k + 1).join("/"))); }
+    const b64 = await readB64(f); if (!b64 && f.size) { skipped.push(rel + " (illisible)"); continue; }
+    put("doc", { type: "fichier", name: base, mime: f.type || MIME_BY_EXT[extOf(base)] || "application/octet-stream", size: f.size, b64, folder, project: curProj() }); n++;
+  }
+  dirs.forEach(p => { if (!items.some(i => !i.deleted && i.kind === "doc" && i.data.type === "dossier" && i.data.path === p)) put("doc", { type: "dossier", path: p, project: curProj() }); });
+  if (first) ARM.f = first;
+  toast(n + " fichier" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + (skipped.length ? " · " + skipped.length + " trop lourd(s)" : "")); render(true);
+  if (skipped.length) { const w = document.createElement("div"); w.className = "pmodal"; w.innerHTML = `<div class="fiche" style="max-width:560px"><header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${skipped.length} fichier${skipped.length > 1 ? "s" : ""} non copié${skipped.length > 1 ? "s" : ""}</h3><div class="m">Limite : 4 Mo par fichier. Ces fichiers restent sur votre ordinateur.</div></div></header><div class="fgrid"><section class="wide">${skipped.slice(0, 40).map(s => `<p class="m">${esc(s)}</p>`).join("")}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="x">Fermer</button></div></div>`; document.body.appendChild(w); w.onclick = e => { if (e.target === w || e.target.closest("[data-f=x]")) w.remove(); }; }
+}
+function askName(title, ph, cb) {
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="max-width:460px" role="dialog"><header><span class="av2 big">${I("plus", 22)}</span><div class="fh"><h3>${esc(title)}</h3>${ARM.f ? `<div class="m">Dans : ${esc(ARM.f.replace(/\//g, " › "))}</div>` : ""}</div></header><div class="fgrid"><section class="wide"><input class="inp" data-f="nm" placeholder="${esc(ph)}" style="width:100%"></section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="ok">Créer</button><button class="pb" data-f="x">Annuler</button></div></div>`;
+  document.body.appendChild(w); const inp = w.querySelector("input"); inp.focus();
+  const go = () => { const v = inp.value.trim(); if (!v) return; w.remove(); cb(v); };
+  inp.onkeydown = e => { if (e.key === "Enter") go(); };
+  w.onclick = e => { if (e.target === w || e.target.closest("[data-f=x]")) w.remove(); else if (e.target.closest("[data-f=ok]")) go(); };
+}
+function openNewText() {
+  const w = document.createElement("div"); w.className = "pmodal";
+  w.innerHTML = `<div class="fiche" style="max-width:640px" role="dialog"><header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Nouveau fichier texte</h3><div class="m">Enregistré en .txt, téléchargeable. Dans : ${esc((ARM.f || "Fichiers reçus").replace(/\//g, " › "))}</div></div></header><div class="fgrid"><section class="wide"><input class="inp" data-f="nm" placeholder="Nom du fichier (ex. Notes réunion)" style="width:100%"><textarea class="inp" data-f="tx" placeholder="Votre texte…" style="width:100%;min-height:220px;margin-top:8px"></textarea></section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="ok">Enregistrer</button><button class="pb" data-f="x">Annuler</button></div></div>`;
+  document.body.appendChild(w);
+  w.onclick = e => {
+    if (e.target === w || e.target.closest("[data-f=x]")) return w.remove(); if (!e.target.closest("[data-f=ok]")) return;
+    const nm = w.querySelector('[data-f=nm]').value.trim(), tx = w.querySelector('[data-f=tx]').value; if (!nm) { toast("Donnez un nom au fichier"); return; }
+    const name = safeName(nm) + (/\.[A-Za-z0-9]{1,5}$/.test(nm) ? "" : ".txt"), bytesArr = new TextEncoder().encode(tx); let bin = ""; bytesArr.forEach(c => { bin += String.fromCharCode(c); });
+    put("doc", { type: "fichier", name, mime: "text/plain", size: bytesArr.length, b64: btoa(bin), folder: ARM.f || "Fichiers reçus", project: curProj() }); w.remove(); toast(name + " créé"); render(true);
+  };
+}
 V.arm = function () {
   const all = items.filter(i => !i.deleted && i.kind === "doc" && armFolderOf(i)).filter(inProj), q = nrm(ARM.q);
-  const used = new Set(all.map(armFolderOf)), fl = [];
-  ARM_TREE.forEach(([top, subs]) => { fl.push([top, 0]); subs.forEach(sb => fl.push([top + "/" + sb, 1])); });
-  used.forEach(u => { if (!fl.some(x => x[0] === u)) { const top = u.split("/")[0]; if (!fl.some(x => x[0] === top)) fl.push([top, 0]); fl.push([u, 1]); } });
+  const used = new Set(all.map(armFolderOf)), custom = new Set(), ord = new Map(), fl = [];
+  items.filter(i => !i.deleted && i.kind === "doc" && i.data.type === "dossier" && i.data.path).forEach(i => { const ps = i.data.path.split("/"); ps.forEach((_, k) => custom.add(ps.slice(0, k + 1).join("/"))); });
+  const addPath = p => { const ps = p.split("/"); ps.forEach((_, k) => { const q = ps.slice(0, k + 1).join("/"); if (!ord.has(q)) ord.set(q, ord.size); }); };
+  ARM_TREE.forEach(([top, subs]) => { addPath(top); subs.forEach(sb => addPath(top + "/" + sb)); });
+  [...used, ...custom].forEach(addPath);
+  const key = p => { const ps = p.split("/"); return ps.map((_, k) => ord.get(ps.slice(0, k + 1).join("/"))); };
+  [...ord.keys()].sort((p, q) => { const a1 = key(p), b1 = key(q); for (let k = 0; k < Math.min(a1.length, b1.length); k++) if (a1[k] !== b1[k]) return a1[k] - b1[k]; return a1.length - b1.length; }).forEach(p => fl.push([p, p.split("/").length - 1]));
   const inF = (it, f) => { const p = armFolderOf(it); return !f || p === f || p.startsWith(f + "/"); };
   const cnt = f => all.filter(x => inF(x, f)).length;
   const shown = all.filter(x => inF(x, ARM.f)).filter(x => !q || nrm([x.data.name, x.data.title, armFolderOf(x)].join(" ")).includes(q)).sort((a, b) => b.ts - a.ts);
   const card = x => { const d = x.data, [kl, ic] = ARM_KINDS[d.type] || ["Document", "doc"], ed = d.type === "fichier" || d.type === "fiche", nm = d.name || d.title || "Sans nom";
-    return `<article class="ar-card"><button type="button" class="ar-main" data-act="aropen" data-id="${x.id}" title="Ouvrir"><span class="ar-ic">${I(ic, 22)}</span><b>${esc(nm)}</b><span class="m">${esc(kl)}${d.size ? " · " + bytes(d.size) : ""} · ${esc(new Date(x.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }))}</span><span class="m ar-path">${esc(armFolderOf(x))}</span></button>${ed ? `<div class="ar-act noprint"><select data-armmove="${x.id}" aria-label="Déplacer"><option value="">Déplacer…</option>${fl.map(([p]) => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><button class="ib" data-act="ardel" data-id="${x.id}" title="Supprimer" aria-label="Supprimer">${I("trash", 15)}</button></div>` : ""}</article>`; };
-  return `${head("doc", "violet", "Armoire de documents", "Tous les documents CareWay, rangés par dossier. Les fiches se téléchargent en PDF.")}
+    return `<article class="ar-card"><button type="button" class="ar-main" data-act="aropen" data-id="${x.id}" title="Ouvrir"><span class="ar-ic">${I(ic, 22)}</span><b>${esc(nm)}</b><span class="m">${esc(kl)}${d.size ? " · " + bytes(d.size) : ""} · ${esc(new Date(x.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }))}</span><span class="m ar-path">${esc(armFolderOf(x))}</span></button><div class="ar-act noprint"><button type="button" class="pb sm" data-act="ardl" data-id="${x.id}" title="Télécharger">${I("download", 14)}Télécharger</button>${ed ? `<select data-armmove="${x.id}" aria-label="Déplacer"><option value="">Déplacer…</option>${fl.map(([p]) => `<option value="${esc(p)}">${esc(p)}</option>`).join("")}</select><button class="ib" data-act="ardel" data-id="${x.id}" title="Supprimer" aria-label="Supprimer">${I("trash", 15)}</button>` : ""}</div></article>`; };
+  return `${head("doc", "violet", "Armoire de documents", "Tous les documents CareWay, rangés par dossier. Tout se télécharge : Word, PDF, image ou texte.")}
   <input id="armup" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.pptx,.txt,.csv">
-  <div class="arm"><nav class="arm-t noprint" aria-label="Dossiers"><button type="button" class="${!ARM.f ? "on" : ""}" data-act="arf" data-v="">${I("home", 15)}Tout CareWay<b>${all.length}</b></button>${fl.filter(([p, lv]) => !lv || cnt(p) > 0 || ARM.f === p || ARM.f.startsWith(p + "/") || p.startsWith(ARM.f.split("/")[0] + "/") && ARM.f).map(([p, lv]) => `<button type="button" class="${ARM.f === p ? "on" : ""} lv${lv}" data-act="arf" data-v="${esc(p)}">${I("doc", 14)}${esc(p.split("/").pop())}<b>${cnt(p)}</b></button>`).join("")}</nav>
-  <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
+  <div class="arm"><nav class="arm-t noprint" aria-label="Dossiers"><button type="button" class="${!ARM.f ? "on" : ""}" data-act="arf" data-v="">${I("home", 15)}Tout CareWay<b>${all.length}</b></button>${fl.filter(([p, lv]) => !lv || custom.has(p) || cnt(p) > 0 || ARM.f === p || ARM.f.startsWith(p + "/") || p.startsWith(ARM.f.split("/")[0] + "/") && ARM.f).map(([p, lv]) => `<button type="button" class="${ARM.f === p ? "on" : ""} lv${lv}" style="padding-left:${10 + lv * 16}px" data-act="arf" data-v="${esc(p)}">${I("doc", 14)}${esc(p.split("/").pop())}<b>${cnt(p)}</b></button>`).join("")}</nav>
+  <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><button type="button" class="pb" data-act="arnewf">${I("plus", 15)}Nouveau dossier</button><button type="button" class="pb" data-act="arnewt">${I("edit", 15)}Nouveau texte</button><label class="pb" for="armdir">${I("upload", 15)}Importer un dossier</label><input id="armdir" type="file" webkitdirectory multiple hidden><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
   ${shown.length ? `<div class="ar-grid">${paged("arm" + ARM.f, shown, card, 12)}</div>` : '<div class="empty">Aucun document ici. Ajoutez un fichier, ou demandez une fiche à un agent.</div>'}</section></div>`;
 };
 function openFicheDoc(id) {
@@ -2398,6 +2524,9 @@ pv.addEventListener("click", e => {
   else if (a === "aropen") { armOpen(id); return; }
   else if (a === "arf") { ARM.f = b.dataset.v; }
   else if (a === "ardel") { del(id); toast("Supprimé"); }
+  else if (a === "ardl") { armDownload(id); return; }
+  else if (a === "arnewf") { askName("Nouveau dossier", "Nom du dossier", nm => { const nn = nm.replace(/[\/]+/g, " ").trim(); if (!nn) return; const path = ARM.f ? ARM.f + "/" + nn : nn; put("doc", { type: "dossier", path, project: curProj() }); ARM.f = path; toast("Dossier créé : " + path.replace(/\//g, " › ")); render(true); }); return; }
+  else if (a === "arnewt") { openNewText(); return; }
   else if (a === "cvsec") { UI.cv = b.dataset.v; }
   else if (a === "cvnewproj") { openProj(null); return; }
   else if (a === "cvprojedit") { openProj(id); return; }
@@ -2515,7 +2644,7 @@ pv.addEventListener("change", e => {
   const t = e.target, d = t.dataset || {};
   if (t.id === "pproj") { CFG.project = t.value; saveCfg(); render(); }
   else if (d.armmove !== undefined) { if (t.value) { put("doc", { folder: t.value }, d.armmove); render(true); } }
-  else if (t.id === "armup") { [...t.files].forEach(fl => { if (fl.size > 1500000) { toast(fl.name + " : trop lourd (1,5 Mo au plus)"); return; } const r = new FileReader(); r.onload = () => { put("doc", { type: "fichier", name: fl.name, mime: fl.type || "application/octet-stream", size: fl.size, b64: String(r.result).split(",")[1], folder: ARM.f || "Fichiers reçus", project: curProj() }); toast(fl.name + " ajouté"); render(true); }; r.readAsDataURL(fl); }); t.value = ""; }
+  else if (t.id === "armup" || t.id === "armdir") { importFiles([...t.files], t.id === "armdir"); t.value = ""; }
   else if (d.conc) { CONC[d.conc] = t.value; render(true); }
   else if (d.ipa) { put("task", { [d.ipa]: t.value }, d.id); render(true); }
   else if (d.sort) { UI[d.sort] = t.value; render(true); }
