@@ -283,6 +283,9 @@ body #pv .rsum .sd{all:unset;display:block;margin-top:6px;max-width:78ch}body #p
 .ex-bc{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 10px;font-size:14px}.ex-bc button{all:unset;cursor:pointer;padding:3px 8px;border-radius:8px;font-weight:600}.ex-bc button:hover{background:var(--bg2)}.ex-bc span{color:var(--muted)}
 .arm-t button svg:first-child{flex:none}.arm-t button .ic{flex:none}
 @media(max-width:900px){.ex-r{grid-template-columns:minmax(0,1fr) auto}.ex-r>.ex-c{display:none}.ex-h{display:none}}
+.agwork{--c:var(--violet)!important;background:color-mix(in srgb,var(--violet) 8%,var(--bg))!important}
+.vei-bar{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}body #pv .vei-bar .cfl{display:inline-flex!important;align-items:center;gap:10px;padding:11px 20px!important;font-size:16px!important;font-weight:700;border:2px solid color-mix(in srgb,var(--c) 55%,var(--line))!important;border-radius:14px!important;background:color-mix(in srgb,var(--c) 10%,var(--solid))!important;color:var(--fg)!important;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--c) 30%,transparent)}
+body #pv .vei-bar .cfl b{background:var(--c);color:#fff;border-radius:99px;padding:1px 10px;font-size:14px}body #pv .vei-bar .cfl.on{background:var(--c)!important;color:#fff!important;border-color:var(--c)!important}body #pv .vei-bar .cfl.on b{background:#fff;color:var(--c)}
 .rsum li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet);display:grid;place-items:center;font-weight:700;font-size:13px}
 .rep .tile b{white-space:normal;font-size:21px;overflow:visible}
 .rsec{background:var(--solid);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px var(--shadow);display:grid;gap:12px}
@@ -2409,6 +2412,11 @@ function openTask(id) {
   const reply = dm ? items.filter(i => !i.deleted && i.kind === "msg" && i.data.role === "agent" && i.ts > dm.ts).sort((a, b) => a.ts - b.ts)[0] : null;
   const nDocs = (d.docIds || []).filter(x => items.some(i => i.id === x && !i.deleted)).length, TT = st ? "agent" : "todo";
   const KL = { contact: ["Interlocuteur", "user"], mail: ["Mail", "mail"], event: ["Rendez-vous", "calendar"], deadline: ["Échéance", "flag"] };
+  const wk = []; { const seen = new Set(), add = (i, lab, ic, k) => { if (i && !seen.has(i.id)) { seen.add(i.id); wk.push({ i, lab, ic, k }); } };
+    items.filter(m => !m.deleted && m.kind === "mail" && (m.data.taskId === id || (d.src?.id && m.data.replyTo === d.src.id))).forEach(m => add(m, "Voir le brouillon", "mail", "mail"));
+    links.filter(r => r.kind === "mail").forEach(m => add(m, m.data.status === "draft" ? "Voir le brouillon" : "Voir le mail", "mail", "mail"));
+    (d.docIds || []).map(x => items.find(i => i.id === x && !i.deleted)).filter(Boolean).forEach(x => add(x, "Voir le document", "doc", "doc")); }
+  const agentWork = wk.length ? `<section class="wide agwork"><h4>${I("send", 14)}Travail de l'agent</h4>${wk.map(w2 => `<div class="row"><div class="t"><b>${esc(w2.i.data.subject || w2.i.data.title || w2.i.data.name || "Document")}</b><span class="m">${w2.i.data.to ? "Pour " + esc(w2.i.data.name || w2.i.data.to) + " · " : ""}${w2.i.data.status === "draft" || w2.i.data.status === "pending" ? "à valider avant envoi" : "prêt"}</span></div><button class="pb pri sm" data-f="open" data-k="${w2.k}" data-i="${w2.i.id}">${I(w2.ic, 14)}${w2.lab}</button></div>`).join("")}</section>` : "";
   const step = (k, label, on) => `<li class="${on ? "on" : ""}"><span></span>${label}</li>`;
   const ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
   const w = document.createElement("div"); w.className = "pmodal";
@@ -2417,6 +2425,7 @@ function openTask(id) {
   <div class="fx noprint">${ib("print", "t-print", id, "Imprimer")}${ib("edit", "t-edit", id, "Modifier")}${ib("x", "t-close", id, "Fermer")}</div></header>
   <div class="ftabs noprint" role="tablist">${[["todo", "À faire", "doc", ""], ["docs", "Documents", "clip", nDocs || ""], ["links", "Liens", "link", links.length || ""], ["agent", "Agent", "send", st ? "1" : ""]].map(t => `<button type="button" role="tab" class="ftab${TT === t[0] ? " on" : ""}" data-f="ttab" data-k="${t[0]}">${I(t[2], 15)}${t[1]}${t[3] !== "" ? `<i>${t[3]}</i>` : ""}</button>`).join("")}</div>
   <div class="fgrid fp${TT === "todo" ? " on" : ""}" data-p="todo">
+   ${agentWork}
    ${d.choices && d.choices.length && !d.done ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => `<button class="pb dcb" data-f="choose" data-k="${k}"><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(d.notes)}</section>
    ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
@@ -2448,7 +2457,7 @@ function openTask(id) {
     const a = e.target.closest("[data-act]")?.dataset.act, b = e.target.closest("[data-f]"), f = b?.dataset.f;
     if (a === "aropen") { armOpen(e.target.closest("[data-act]").dataset.id); return; }
     if (a === "t-close") close(); else if (a === "t-print") window.print(); else if (a === "t-edit") { close(); openEditor(null, id); }
-    else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else openEditor(null, i); }
+    else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else if (k === "doc") armOpen(i); else openEditor(null, i); }
     else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? d.choices[+b.dataset.k]?.label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); }
     else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
     else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
