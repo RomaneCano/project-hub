@@ -577,7 +577,7 @@ css4.textContent = `
 .tdw .step .t b,.tdw .trow .t>b{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:14px}
 .tdw .step{padding:8px 10px}.tdw .step .m{font-size:12px}.tdw .step .num{width:26px;height:26px;font-size:13px}
 .tdw .trow{padding:8px 8px}.own{font-size:11px;color:var(--muted)}.own::before{content:"→ "}.tdw .trow .tags{flex-wrap:wrap;gap:2px 12px}.tdw .trow .tg{font-size:11px;padding:1px 8px}
-.tdw .trow .ib{width:28px;height:28px}.tdw .trow .ib:nth-last-child(-n+3){display:none}.tdw .trow:hover .ib{display:inline-grid}.tdw .sortg b{display:none}.tdw .sortg{padding-left:4px}
+.tdw .trow .ib{width:28px;height:28px}.tdw .trow .ib:nth-last-child(-n+3){opacity:0;pointer-events:none}.tdw .trow:hover .ib{opacity:1;pointer-events:auto}.tdw .sortg b{display:none}.tdw .sortg{padding-left:4px}
 .tdw .pc>h3{margin-bottom:0}
 .tdf{display:grid;gap:6px}.tdf .syncl{margin:0!important}.tdf details{margin:0!important}
 .livre{display:grid;grid-template-columns:1fr 1fr;position:relative;height:calc(100vh - 180px);min-height:420px;border-radius:14px;background:light-dark(#fbf6e8,#2b2a1c);box-shadow:0 10px 30px var(--shadow),0 0 0 1px var(--line);overflow:hidden}
@@ -672,6 +672,10 @@ css4.textContent = `
 #pmain:has(.agw) .fab{display:none}
 #pmain:has(.agw){overflow:hidden;padding-bottom:10px!important}#pmain:has(.agw) .ph,#pmain:has(.agw) .sub{display:none}
 .prop{margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--mint) 14%,var(--solid));border:1px solid color-mix(in srgb,var(--mint) 40%,var(--line));border-left:5px solid var(--mint);display:grid;gap:4px;font-size:13.5px}.prop>b{display:flex;gap:6px;align-items:center}.prop .kv{display:grid;grid-template-columns:90px 1fr;gap:8px;text-align:left}.prop .kv b{font-weight:600;text-align:left}.prop .kv span{color:var(--muted)}.prop a{overflow-wrap:anywhere}
+.hero{margin-bottom:10px}.hero-t{padding:12px 20px;gap:6px}.hero-hi{font-size:26px}.hero-d{display:none}.hero-f{padding:9px 14px}.hero-f b{font-size:17px}.hero-i{min-height:0;max-height:170px}.hero-i svg{height:170px}
+.tdw .trow{min-height:58px;transition:none}.tdw .trow *{transition:none}
+.tdw .trow .t>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdw{height:calc(100vh - 330px)!important;min-height:340px}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,.pmodal{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -1382,7 +1386,6 @@ const V = {
     <div class="agt pc"><div class="agh">${faceSvg(sel, 46)}<div style="flex:1"><b>${A.name}</b><span class="m"><i class="onl${live ? " on" : ""}"></i>${A.role} · ${live ? "répond tout de suite" : "répond vers " + hh(np.at)}</span></div><span class="noprint" style="display:inline-flex;gap:6px">${ib("upload", "agphoto", sel, "Choisir une photo pour " + A.name)}${agPhoto(sel) ? ib("trash", "agphotodel", sel, "Retirer la photo", "no") : ""}</span></div>
     ${all.filter(mine).length > (PG.chat || 12) ? `<div class="more noprint"><button class="pb sm" data-act="more" data-k="chat" data-step="12">Messages précédents</button></div>` : ""}<div class="chat" id="chat">${ms.length ? ms.map((m, ix) => { const dk = new Date(m.ts).toDateString(), pk = ix ? new Date(ms[ix - 1].ts).toDateString() : "", sep = dk !== pk ? `<div class="dsep"><span>${new Date(m.ts).toDateString() === new Date().toDateString() ? "Aujourd'hui" : new Date(m.ts).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span></div>` : ""; return sep + `<div class="msg ${m.data.role}">${m.data.role === "agent" ? faceSvg(sel, 30) : ""}<div class="bub ${m.data.role}">${esc(String((m.data.files && m.data.files.length ? (m.data.shown || "Fichiers envoyés") : m.data.text) || "").replace(/\*\*/g, ""))}${(m.data.files || []).length ? `<div class="chls">${m.data.files.map(f => `<span class="chl" style="cursor:default">${I("doc", 13)}${esc(f.name)}</span>`).join("")}</div>` : ""}${m.data.role === "agent" ? chatLinks(m) : ""}${m.data.proposal ? propCard(m) : ""}<small>${new Date(m.ts).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}${m.data.status === "pending" ? ` · réponse vers ${hh(np.at)}` : ""}</small></div></div>`; }).join("") + (TYPING ? `<div class="msg agent">${faceSvg(sel, 30)}<div class="bub agent"><i class="typing"><b></b><b></b><b></b></i></div></div>` : "") : `<div class="empty">Dites bonjour à ${A.name}, ou choisissez une idée ci-dessous.</div>`}</div>
     <div class="bar noprint agq">${A.q.map(q => `<button class="pb sm" data-act="quick" data-v="${esc(q)}">${esc(q)}</button>`).join("")}<button class="pb sm" data-act="fab" data-k="recap" title="Résumer une visio et préparer le mail de récap">Résumer une visio</button></div>
-    ${sel === "lia" ? `<div class="bar noprint agq"><span class="m">Écrire directement à :</span>${AGENTS.filter(x => x.id !== "lia").slice(0, 8).map(x => `<button class="pb sm" data-act="agsel" data-v="${x.id}">${esc(x.name)} · ${esc(x.role.split(" ")[0].toLowerCase())}</button>`).join("")}</div>` : ""}
     ${ATT.length ? `<div class="chls noprint" style="margin-top:8px">${ATT.map((f, k) => `<button type="button" class="chl" data-act="attdel" data-id="${k}" title="Retirer ce fichier">${I("doc", 13)}${esc(f.name)}<b>×</b></button>`).join("")}</div>` : ""}<form class="bar noprint" data-form="msg" style="margin:8px 0 0">${ib("clip", "attadd", "x", "Joindre un fichier")}<textarea name="text" rows="1" class="msgin" placeholder="Écrire à ${A.name}…"${ATT.length ? "" : " required"}></textarea><button class="pb pri">${I("send", 15)}Envoyer</button></form></div></div>
     ${dl.length ? `<details class="noprint" style="margin-top:14px"><summary class="m" style="cursor:pointer">Tâches confiées aux agents (${dl.length})</summary>${dl.map(x => `<div class="row trow" data-act="otask" data-id="${x.id}" style="cursor:pointer"><div class="t"><b>${esc(x.data.title)}</b><div class="tags">${tg(AST[x.data.agentStatus || "queued"][0], AST[x.data.agentStatus || "queued"][1], "send")}</div></div></div>`).join("")}</details>` : ""}`;
   },
@@ -1957,6 +1960,15 @@ function chatLinks(m) {
   }
   const txt = nrm(String(m.data.text || ""));
   if (!t && /brouillon|valid/.test(txt)) add("go-pros", "x", "Mails à valider", "mail");
+  const sig = w => new Set(nrm(w).split(/[^a-z0-9]+/).filter(x => x.length > 3)), tw = sig(String(m.data.text || ""));
+  const LK = i => { const d = i.data;
+    if (i.kind === "task") return ["otask", d.title, "checkc"]; if (i.kind === "deadline") return ["odl", d.label, "flag"]; if (i.kind === "event") return ["edit", d.title, "calendar"];
+    if (i.kind === "contact") return ["ofiche", fullName(d) || d.name, "user"]; if (i.kind === "mail") return ["omail", (d.subject || d.name), "mail"];
+    if (i.kind === "doc") { if (d.type === "concours") return ["concopen", d.title, "flag"]; if (d.type === "projet") return ["cvprojedit", d.title, "target"]; if (d.type === "post") return ["opost", d.title, "chat"]; if (d.type === "deck") return ["go-sup", d.title, "doc"]; if (["procedure", "modele-mail", "guide-mail", "rh-profil", "rh-poste", "rh-mission", "rh-contrat"].includes(d.type)) return [d.type === "modele-mail" || d.type === "guide-mail" ? "go-models" : d.type.startsWith("rh-") ? "go-rh" : "go-sup", d.title, "doc"]; }
+    return null; };
+  const cands = items.filter(i => !i.deleted && LK(i) && LK(i)[1] && !(i.kind === "task" && i.data.done)).map(i => { const [act, lbl, ic] = LK(i), nl = nrm(lbl), iw = [...sig(lbl)]; let sc = 0; if (nl.length >= 6 && nrm(String(m.data.text || "")).includes(nl)) sc = 10 + nl.length; else if (iw.length >= 3) { const hit = iw.filter(x => tw.has(x)).length; if (hit >= 3 && hit / iw.length >= 0.7) sc = hit; } return { i, act, lbl, ic, sc }; }).filter(x => x.sc > 0).sort((x, y) => y.sc - x.sc).slice(0, 5);
+  cands.forEach(x => add(x.act, x.i.id, String(x.lbl).slice(0, 48), x.ic));
+  (String(m.data.text || "").match(/https?:\/\/[^\s<>")]+/g) || []).slice(0, 3).forEach(u => { if (!seen.has("url" + u)) { seen.add("url" + u); out.push(`<a class="chl" href="${esc(u)}" target="_blank" rel="noopener">${I("link", 13)}${esc(u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 36))}</a>`); } });
   const note = t && t.data.agentNote && !String(m.data.text || "").includes(t.data.agentNote) ? `<p class="m" style="margin:8px 0 0"><b>Résultat :</b> ${esc(t.data.agentNote)}</p>` : "";
   return note + (out.length ? `<div class="chls noprint">${out.join("")}</div>` : "");
 }
@@ -2126,6 +2138,9 @@ pv.addEventListener("click", e => {
   else if (a === "pgo") { PGP[b.dataset.k] = Math.max(0, +b.dataset.p); render(true); const m = $("#pmain"); if (m) m.scrollTop = 0; return; }
   else if (a === "less") { delete PG[b.dataset.k]; render(true); return; }
   else if (a === "opost") { openPost(id); return; }
+  else if (a === "go-sup") { goSec("sup:decks"); }
+  else if (a === "go-models") { goSec("models"); }
+  else if (a === "go-rh") { goSec("rh:profils"); }
   else if (a === "pcopy") { const x = items.find(i => i.id === id)?.data; if (x) copyTxt(x.text || ""); return; }
   else if (a === "pstat") { put("doc", { status: b.dataset.v }, id); if (b.dataset.v === "valide") { const px = items.find(i => i.id === id)?.data; if (px) publishDraft(px); } }
   else if (a === "pfilter") { UI.ps = b.dataset.v; render(true); return; }
