@@ -193,7 +193,7 @@ const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
 const CT = { q: "", g: "all" };
 const UI = { hz: "mois", hx: {}, ag: "lia", tf: "now", ts: "due", ms: "recent", cs: "name", ws: "name", ds: "date", ys: "date", yc: "all", dt: true };
-const KC = { ev: "violet", tk: "coral", dl: "gold" }, KL = { ev: "Rendez-vous", tk: "Tâche", dl: "Échéance" };
+const KC = { ev: "violet", tk: "coral", dl: "gold", cr: "blue" }, KL = { ev: "Rendez-vous", tk: "Tâche", dl: "Échéance", cr: "Cours" };
 const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrain", institution: "Institutions", interop: "Interopérabilité", industrie: "Industrie", recherche: "Recherche", financement: "Financement", mail: "Repérés dans vos mails", manuel: "Ajoutés à la main" };
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", mail: "muted", manuel: "muted" };
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; return c.data.source === "mail" ? "mail" : "manuel"; };
@@ -696,6 +696,7 @@ body #pv .ptabs>button{font-size:18px!important;padding:11px 14px!important}body
 body #pv .ptools .ibc{width:48px!important;height:48px!important}body #pv .ptools .ibc svg{width:22px;height:22px}
 body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pill{font-size:15px!important;padding:8px 14px!important}body #pv .seg button,body #pv .sort button{font-size:15px!important;padding:8px 14px!important}
 .tabgrp{margin:0 auto 14px;max-width:100%}.tabgrp .ftabs{padding:0;gap:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabgrp .ftab{font-size:16px;padding:10px 16px}.tabgrp .ftab.on{color:var(--violet);border-bottom-color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,transparent)}.tabgrp .tabpanel{padding:14px 2px 4px}
+.wge.cr{background:color-mix(in srgb,var(--blue) 16%,#fff);border-left:3px solid var(--blue);color:inherit}.wgh .ld{display:inline-block;margin:2px 0;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;background:var(--c)}.loadc .lbar{height:12px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:8px 0}.loadc .lbar i{display:block;height:100%;background:var(--c);border-radius:99px}.loadc .n{margin-left:auto;background:var(--c);color:#fff}
 .wge.past b,.wge.past small{text-decoration:line-through}.wge.past{opacity:.55}
 .wge{display:flex!important;flex-direction:column;gap:1px}.wge b,.wge small{flex:none}.wge small{white-space:nowrap}.wge b{font-size:14px!important;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wge small{font-size:12.5px!important}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
@@ -908,6 +909,7 @@ function calItems() {
   of("event").filter(inProj).forEach(e => { const st = e.data.start || ""; add(st.slice(0, 10), { k: "ev", done: evPast(e.data), id: e.id, t: evT(st), label: e.data.title, link: e.data.link, notes: e.data.notes, src: e.data.src, o: st.length > 10 ? st.slice(11, 16) : "00:00" }); });
   of("task").filter(inProj).filter(t => p.showDone || !t.data.done).forEach(t => add(t.data.due, { k: "tk", id: t.id, label: t.data.title, done: !!t.data.done, notes: t.data.notes, src: t.data.src, o: "99:98" }));
   of("deadline").filter(inProj).filter(d => !d.data.done).forEach(d => add(d.data.date, { k: "dl", id: d.id, label: d.data.label, notes: d.data.notes, src: d.data.src, o: "99:99" }));
+  { const byDay = {}; edtEvents().forEach(e => { (byDay[e.data.start.slice(0, 10)] ||= []).push(e); }); Object.entries(byDay).forEach(([k, a]) => add(k, { k: "cr", id: a[0].id, t: a[0].data.start.slice(11, 16), label: "Cours" + (a.length > 1 ? " (" + a.length + ")" : " : " + a[0].data.title), done: new Date(a[a.length - 1].data.end).getTime() < Date.now(), o: a[0].data.start.slice(11, 16) })); }
   Object.values(m).forEach(a => a.sort((x, y) => x.o.localeCompare(y.o)));
   return m;
 }
@@ -1300,6 +1302,7 @@ const V = {
       ${list.length ? paged("tk", list, taskRow, 5) : '<div class="empty">Rien dans cette liste.</div>'}</div>
 <div class="tdf">
     <p class="m syncl" style="margin:0 auto 12px"><a href="#" data-go="hz">Voir les semaines et mois à venir</a><span class="noprint"> · ${(() => { const st = of("doc").find(d => d.data.type === "sync-status"); const t = st && st.data.lastMailCheck ? new Date(st.data.lastMailCheck) : null; return t ? "Mails relus à " + t.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Mails relus chaque heure"; })()}</span> <button class="pb sm noprint" data-act="relire">${I("refresh", 14)}Relire mes mails maintenant</button></p>
+    ${loadCard(today())}
     ${(() => { const bg = of("task").filter(inProj).filter(t => !t.data.done && !t.data.dropped && bgTask(t) && !passedPrep(t)); if (!bg.length) return ""; const sh = bg.slice(0, 4); return `<section class="pc freet noprint"><h3>${I("clock", 16)}Si tu as du temps<span class="n">${bg.length}</span></h3><p class="m">Rien d'urgent : à faire quand tu as un moment.</p>${sh.map(t => `<div class="row" data-act="otask" data-id="${t.id}" style="cursor:pointer"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(t.data.title)}</b></div></div>`).join("")}${bg.length > sh.length ? `<p class="m">+ ${bg.length - sh.length} autres dans « Toutes ».</p>` : ""}</section>`; })()}
 </div>
     </div><div class="tdr">${weekGrid(true)}</div></div>
@@ -1308,7 +1311,7 @@ const V = {
   plan() {
     const td = today(), by = calItems(), mon = new Date(CAL.y, CAL.m, 1), title = mon.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }), p = PREF(), ws = p.weekStart === "0";
     const nosd = of("task").filter(inProj).filter(t => !t.data.due && !t.data.done);
-    const chipH = x => `<div class="cch${x.done ? " done" : ""}" style="--c:var(--${KC[x.k]})" data-act="edit" data-id="${x.id}" title="${esc((x.t ? x.t + " " : "") + x.label)}">${esc((x.t ? x.t + " " : "") + x.label)}</div>`;
+    const chipH = x => `<div class="cch${x.done ? " done" : ""}" style="--c:var(--${KC[x.k]})" data-act="${x.k === "tk" ? "otask" : x.k === "dl" ? "odl" : x.k === "cr" ? "ocr" : "oev"}" data-id="${x.id}" title="${esc((x.t ? x.t + " " : "") + x.label)}">${esc((x.t ? x.t + " " : "") + x.label)}</div>`;
     let grid = "";
     if (CAL.view === "month") {
       const off = ws ? mon.getDay() : (mon.getDay() + 6) % 7, names = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."], hdr = ws ? [names[6], ...names.slice(0, 6)] : names;
@@ -1321,10 +1324,10 @@ const V = {
       grid = days.length ? days.map(k => `<div class="agd"><div class="agd-h"><b>${esc(new Date(k + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</b><span>${esc(rel(k))}</span></div>${by[k].map(x => `<div class="agr${x.done ? " done" : ""}" data-act="${x.k === "tk" ? "otask" : x.k === "dl" ? "odl" : "oev"}" data-id="${x.id}" style="--c:var(--${KC[x.k]})"><time>${esc(x.t || (x.k === "ev" ? "" : "journée"))}</time><span class="dot"></span><div class="t"><b>${esc(x.label)}</b>${x.notes ? `<span class="m">${esc(String(x.notes).split(/[.\n]/)[0].slice(0, 90))}</span>` : ""}</div>${safeUrl(x.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(x.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}${ib("edit", "edit", x.id, "Modifier")}</div>`).join("")}</div>`).join("") : '<div class="empty">Rien à venir. Utilisez le bouton + pour ajouter un événement.</div>';
     }
     const sel = by[CAL.sel] || [];
-    const panel = `<div class="pc dayp"><h3>${I("calendar", 15)}${fmtD(CAL.sel)}</h3><div>${tg(rel(CAL.sel), urg(CAL.sel))}</div>${sel.length ? sel.map(x => `<div class="row${x.done ? " done" : ""}"><span class="dot" style="--c:var(--${KC[x.k]})"></span><div class="t"><b>${esc((x.t ? x.t + " " : "") + x.label)}</b><span class="m">${KL[x.k]}${x.notes ? " · " + esc(x.notes) : ""}</span>${srcChip(x.src)}</div>${x.k === "tk" ? `<input type="checkbox" data-act="tdone" data-id="${x.id}"${x.done ? " checked" : ""} aria-label="Fait">` : ""}${safeUrl(x.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(x.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}${ib("edit", "edit", x.id, "Modifier")}</div>`).join("") : '<div class="m">Rien ce jour-là.</div>'}<button class="pb pri" data-act="fab" data-k="event" data-d="${CAL.sel}">${I("plus", 15)}Ajouter ce jour</button></div>`;
+    const panel = `<div class="pc dayp"><h3>${I("calendar", 15)}${fmtD(CAL.sel)}</h3><div>${tg(rel(CAL.sel), urg(CAL.sel))}</div>${sel.length ? sel.map(x => `<div class="row${x.done ? " done" : ""}"><span class="dot" style="--c:var(--${KC[x.k]})"></span><div class="t"><b>${esc((x.t ? x.t + " " : "") + x.label)}</b><span class="m">${KL[x.k]}${x.notes ? " · " + esc(x.notes) : ""}</span>${srcChip(x.src)}</div>${x.k === "tk" ? `<input type="checkbox" data-act="tdone" data-id="${x.id}"${x.done ? " checked" : ""} aria-label="Fait">` : ""}${safeUrl(x.link) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(x.link)}" title="Rejoindre">${I("video", 16)}</a>` : ""}${x.k === "cr" ? "" : ib("edit", "edit", x.id, "Modifier")}</div>`).join("") : '<div class="m">Rien ce jour-là.</div>'}<button class="pb pri" data-act="fab" data-k="event" data-d="${CAL.sel}">${I("plus", 15)}Ajouter ce jour</button></div>`;
     return `${head("calendar", "blue", "Planning", "Rendez-vous, tâches et échéances au même endroit.")}
     <div class="cal-top noprint">${ib("chevl", "cal-prev", "", "Mois précédent", "", 'style="border-color:var(--line)"')}${ib("chevr", "cal-next", "", "Mois suivant", "", 'style="border-color:var(--line)"')}<h3>${esc(title)}</h3><button class="pb" data-act="cal-today">Aujourd'hui</button><span style="flex:1"></span><button class="pb${CAL.view === "month" ? " pri" : ""}" data-act="cal-view" data-v="month">Mois</button><button class="pb${CAL.view === "list" ? " pri" : ""}" data-act="cal-view" data-v="list">Agenda</button></div>
-    <div class="legend"><span><i style="background:var(--violet)"></i>Rendez-vous</span><span><i style="background:var(--coral)"></i>Tâches</span><span><i style="background:var(--gold)"></i>Échéances</span></div>
+    <div class="legend"><span><i style="background:var(--violet)"></i>Rendez-vous</span><span><i style="background:var(--coral)"></i>Tâches</span><span><i style="background:var(--gold)"></i>Échéances</span><span><i style="background:var(--blue)"></i>Cours</span></div>
     <div class="cal-wrap"><div>${grid}</div>${panel}</div>
     ${nosd.length ? `<details class="pc" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Tâches sans date (${nosd.length})</summary>${nosd.map(t => `<div class="row"><input type="checkbox" data-act="tdone" data-id="${t.id}" aria-label="Fait"><div class="t"><b>${esc(t.data.title)}</b></div>${ib("calendar", "edit", t.id, "Donner une date")}</div>`).join("")}</details>` : ""}`;
   },
@@ -1865,7 +1868,7 @@ function tabifyFiche(w) {
     const box = document.createElement("div"); box.className = "tabgrp"; box.style.gridColumn = "1/-1"; const bar = document.createElement("div"); bar.className = "ftabs"; bar.setAttribute("role", "tablist"); box.appendChild(bar); g.prepend(box); g.style.display = "block";
     const bt = secs.map(sc => { const h = sc.querySelector(":scope > h4"), b = document.createElement("button"); b.type = "button"; b.className = "ftab"; b.setAttribute("role", "tab"); b.innerHTML = h.innerHTML; h.style.display = "none"; bar.appendChild(b); return b; });
     const show = k => secs.forEach((sc, i) => { sc.hidden = i !== k; bt[i].classList.toggle("on", i === k); bt[i].setAttribute("aria-selected", i === k); });
-    bt.forEach((b, i) => b.onclick = () => show(i)); show(0);
+    bt.forEach((b, i) => b.onclick = () => show(i)); show(Math.max(0, secs.findIndex(sc => sc.dataset.def)));
   });
 }
 new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches(".pmodal,.modal-w,[class*=modal]") ) tabifyFiche(n); }))).observe(document.body, { childList: true });
@@ -2071,7 +2074,7 @@ function openMail(id) {
   <header><span class="av2 big">${I("mail", 22)}</span><div class="fh"><h3>${esc(d.name || "Destinataire")}</h3><div class="m">${esc(d.org || "")}</div><div class="tags">${tg(st[0], st[1], st[2])}${noAddr ? tg("adresse à trouver", "bad", "alert") : ""}${holes ? tg("champs à compléter", "warn", "edit") : ""}${mailIssues(d).map(x => tg(x, "warn", "alert")).join("")}</div></div><div class="fx noprint">${ib("print", "m-print", id, "Imprimer")}${ib("x", "m-close", id, "Fermer")}</div></header>
   <div class="fgrid"><section class="wide"><h4>${I("send", 14)}À</h4><p>${noAddr ? '<span class="m">Aucune adresse officielle trouvée : le mail ne peut pas partir.</span>' : esc(d.to)}</p></section>
   <section class="wide"><h4>${I("doc", 14)}Objet</h4><p><b>${esc(d.subject || "")}</b></p></section>
-  <section class="wide"><h4>${I("mail", 14)}Message</h4><p class="post" style="max-height:none">${esc(d.body || "")}</p></section>
+  <section class="wide" data-def="1"><h4>${I("mail", 14)}Message</h4><p class="m" style="margin:0 0 8px"><b>À :</b> ${noAddr ? "adresse manquante" : esc(d.to)} · <b>Objet :</b> ${esc(d.subject || "")}</p><p class="post" style="max-height:none">${esc(d.body || "")}</p></section>
   ${(d.attachments || []).length ? `<section class="wide"><h4>${I("doc", 14)}Pièces jointes (${d.attachments.length})</h4><div class="tags">${d.attachments.map(x => tg(x.filename || x.name || "Document", "violet", "doc")).join("")}</div><p class="m">Elles partent avec le mail une fois validé.</p></section>` : ""}
   ${d.why ? `<section class="wide"><h4>${I("link", 14)}Pourquoi cette cible et sources</h4><p>${lk(d.why)}</p></section>` : ""}</div>
   <div class="bar noprint" style="padding:0 18px 18px">${d.status === "sent" || d.status === "drafted" ? "" : `<button class="pb ok" data-f="ok"${noAddr || holes || mailIssues(d).length ? " disabled" : ""}>${I("check", 15)}Valider pour Gmail</button><button class="pb" data-f="edit">${I("edit", 15)}Modifier</button><button class="pb no" data-f="no">${I("x", 15)}Refuser</button>`}${noAddr || holes ? '<span class="m">Complétez l\'adresse et les champs entre crochets pour pouvoir valider.</span>' : mailIssues(d).length ? `<span class="m">À corriger avant validation : ${esc(mailIssues(d).join(", "))}. Cliquez sur Modifier.</span>` : ""}</div></div>`;
@@ -2197,10 +2200,27 @@ async function loadIcs(force) {
   ICS_BUSY = false; render(true, true);
 }
 const allEvents = () => { const mine = of("event").filter(inProj), seen = new Set(mine.map(e => (e.data.title || "").toLowerCase() + String(e.data.start || "").slice(0, 16))); return [...mine, ...ICS_EVENTS.filter(x => !seen.has(x.title.toLowerCase() + x.start.slice(0, 16))).map(x => ({ id: x.id, kind: "event", ts: 0, data: x }))]; };
+const edtRows = () => { const d = items.find(i => !i.deleted && i.kind === "doc" && i.data.type === "edt"); return d && Array.isArray(d.data.rows) ? d.data.rows : []; };
+const edtEvents = () => edtRows().map((r, i) => ({ id: "cr" + i, kind: "event", ts: 0, data: { title: r.t, start: r.s, end: r.e, dur: Math.max(15, Math.round((new Date(r.e) - new Date(r.s)) / 60000)), notes: (r.l ? "Salle : " + r.l + "\n" : "") + "Cours ISIS FIA5 (emploi du temps importé)", ics: true, course: true } }));
+const hmin = s => Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16));
+function dayLoad(date) {
+  const W0 = 480, W1 = 1080, iv = [], add = (a, b) => { a = Math.max(a, W0); b = Math.min(b, W1); if (b > a) iv.push([a, b]); };
+  let cours = 0; edtRows().filter(r => r.s.slice(0, 10) === date).forEach(r => { add(hmin(r.s), hmin(r.e)); cours += Math.max(0, Math.min(hmin(r.e), W1) - Math.max(hmin(r.s), W0)); });
+  allEvents().filter(e => String(e.data.start || "").length > 10 && e.data.start.slice(0, 10) === date).forEach(e => { const m = hmin(e.data.start); add(m, m + evDur(e.data)); });
+  iv.sort((a, b) => a[0] - b[0]); let busy = 0, end = W0; iv.forEach(([a, b]) => { if (b > end) { busy += b - Math.max(a, end); end = b; } });
+  const tk = of("task").filter(inProj).filter(t => !t.data.done && !t.data.dropped && t.data.due === date && !bgTask(t)).length, tmin = tk * 30;
+  const pct = Math.round((busy + tmin) / 6), free = Math.max(0, 600 - busy - tmin), lv = pct < 60 ? ["Légère", "mint"] : pct < 85 ? ["Chargée", "gold"] : ["Saturée", "coral"];
+  return { pct, busy, cours, rdv: busy - cours, tk, tmin, free, lab: lv[0], c: lv[1] };
+}
+const durH = m => { m = Math.round(m / 15) * 15; return Math.floor(m / 60) + " h" + (m % 60 ? " " + pad2(m % 60) : ""); };
+function loadCard(date) {
+  const L = dayLoad(date); if (!L.busy && !L.tk) return "";
+  return `<section class="pc loadc noprint" style="--c:var(--${L.c})"><h3>${I("clock", 16)}Ma journée de 8 h à 18 h<span class="n">${L.pct} %</span></h3><div class="lbar"><i style="width:${Math.min(100, L.pct)}%"></i></div><p class="m"><b>${L.lab}</b> · cours ${durH(L.cours)} · rendez-vous ${durH(Math.max(0, L.busy - L.cours))} · ${L.tk} tâche${L.tk > 1 ? "s" : ""} (environ ${durH(L.tmin)}) · temps libre ${durH(L.free)}</p></section>`;
+}
 function weekGrid(compact) {
   const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7) + 7 * UI.wk);
   const days = Array.from({ length: 7 }, (_, k) => { const d = new Date(t0); d.setDate(t0.getDate() + k); return d; }).filter(d => PREF().weekends !== false || (d.getDay() !== 0 && d.getDay() !== 6));
-  const evs = allEvents(), td = today();
+  const evs = allEvents().concat(edtEvents()), td = today();
   const onDay = d => evs.filter(e => String(e.data.start || "").slice(0, 10) === ymd(d));
   const timed = e => String(e.data.start || "").length > 10;
   let h0 = 8, h1 = 19;
@@ -2209,15 +2229,15 @@ function weekGrid(compact) {
   const col = d => { const es = onDay(d).filter(timed).sort((a, b) => a.data.start.localeCompare(b.data.start)), lanes = [];
     const blocks = es.map(e => { const m = Number(e.data.start.slice(11, 13)) * 60 + Number(e.data.start.slice(14, 16)), du = evDur(e.data); let l = lanes.findIndex(end => end <= m); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = m + du; return { e, m, du, l }; });
     const n = Math.max(1, lanes.length);
-    return blocks.map(({ e, m, du, l }) => `<div class="wge${evPast(e.data) ? " past" : ""}" style="top:${(m / 60 - h0) / (h1 - h0) * 100}%;height:${du / 60 / (h1 - h0) * 100}%;min-height:60px;left:calc(${l * 100 / n}% + 2px);width:calc(${100 / n}% - 4px)" data-act="oev" data-id="${e.id}" role="button" tabindex="0" title="${esc(e.data.title)} (${hm(m)} à ${hm(m + du)})"><b>${esc(e.data.title)}</b><small>${hm(m)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</small>${e.data.who && du >= 75 ? `<span>${esc(e.data.who)}</span>` : ""}</div>`).join(""); };
+    return blocks.map(({ e, m, du, l }) => `<div class="wge${e.data.course ? " cr" : ""}${evPast(e.data) ? " past" : ""}" style="top:${(m / 60 - h0) / (h1 - h0) * 100}%;height:${du / 60 / (h1 - h0) * 100}%;min-height:60px;left:calc(${l * 100 / n}% + 2px);width:calc(${100 / n}% - 4px)" data-act="oev" data-id="${e.id}" role="button" tabindex="0" title="${esc(e.data.title)} (${hm(m)} à ${hm(m + du)})"><b>${esc(e.data.title)}</b><small>${hm(m)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</small>${e.data.who && du >= 75 ? `<span>${esc(e.data.who)}</span>` : ""}</div>`).join(""); };
   const allDay = d => onDay(d).filter(e => !timed(e)).map(e => `<div class="wge ad${evPast(e.data) ? " past" : ""}" data-act="oev" data-id="${e.id}" role="button" tabindex="0">${esc(e.data.title)}</div>`).join("");
   return `<div class="pc wg"><div class="bar noprint" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">${I("calendar", 16)}Semaine du ${title}</h3><span class="bar" style="margin:0"><button class="pb sm" data-act="wkn" data-v="-1" aria-label="Semaine précédente">${I("chevl", 14)}</button><button class="pb sm" data-act="wkn" data-v="0">Cette semaine</button><button class="pb sm" data-act="wkn" data-v="1" aria-label="Semaine suivante" >${I("chevr", 14)}</button></span></div>
-  <div class="wgs"><div class="wgh" style="grid-template-columns:44px repeat(${days.length},1fr)"><span></span>${days.map(d => `<div class="${ymd(d) === td ? "now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b>${allDay(d)}</div>`).join("")}</div>
+  <div class="wgs"><div class="wgh" style="grid-template-columns:44px repeat(${days.length},1fr)"><span></span>${days.map(d => `<div class="${ymd(d) === td ? "now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b>${(() => { const L = dayLoad(ymd(d)); return L.busy || L.tk ? `<small class="ld" style="--c:var(--${L.c})" title="Charge de 8 h à 18 h : ${L.lab}">${L.pct} %</small>` : ""; })()}${allDay(d)}</div>`).join("")}</div>
   <div class="wgb" style="grid-template-columns:44px repeat(${days.length},1fr);min-height:${H}px"><div class="wgt">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:calc(${i / (h1 - h0) * 100}% - 7px)">${pad2(h0 + i)}h</span>`).join("")}</div>${days.map(d => `<div class="wgc${ymd(d) === td ? " now" : ""}" style="background-size:100% ${100 / (h1 - h0)}%">${col(d)}</div>`).join("")}</div></div></div>`;
 }
 const pickFile = (cb) => { const inp = document.createElement("input"); inp.type = "file"; inp.onchange = () => { const fl = inp.files[0]; if (!fl) return; if (fl.size > 4 * 1024 * 1024) { toast(fl.name + " dépasse 4 Mo"); return; } const r = new FileReader(); r.onload = () => cb({ name: fl.name, mime: fl.type || "application/octet-stream", size: fl.size, b64: String(r.result).split(",")[1] || "" }); r.readAsDataURL(fl); }; inp.click(); };
 function openEvent(id) {
-  const t = items.find(i => i.id === id) || allEvents().find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
+  const t = items.find(i => i.id === id) || allEvents().find(i => i.id === id) || edtEvents().find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:620px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${d.ics ? "" : ib("edit", "e-edit", id, "Modifier")}${ib("x", "e-close", id, "Fermer")}</div></header>
   <div class="fgrid">${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
@@ -2694,7 +2714,7 @@ pv.addEventListener("click", e => {
   else if (a === "relire") { const pend = of("msg").some(m => m.data.role === "user" && m.data.status === "pending" && m.data.urgent); if (pend) { toast("Déjà demandé : prise en charge au prochain passage"); return; } put("msg", { role: "user", text: "Relis mes mails maintenant et mets le Hub à jour : contacts, tâches, rendez-vous, échéances.", status: "pending", urgent: true, agent: "lia", project: curProj() }); render(true); toast("Demande envoyée : prise en charge au prochain passage, dans l'heure au plus tard"); return; }
   else if (a === "back") { const prev = HIST.pop(); if (prev) { SEC = prev; LAST[tabOf(SEC).id] = SEC; render(); const m = $("#pmain"); if (m) m.scrollTop = 0; } return; }
   else if (a === "snooze") { snoozeTask(id); return; }
-  else if (a === "oev") { openEvent(id); return; }
+  else if (a === "oev" || a === "ocr") { openEvent(id); return; }
   else if (a === "wkn") { UI.wk = b.dataset.v === "0" ? 0 : UI.wk + Number(b.dataset.v); }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }

@@ -31,3 +31,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Tâches de lecture (Lire, Relire, Consulter, Étudier…)
 - Quand Romane délègue une tâche de lecture, l'agent lit tout de suite la source et produit une fiche liée à la tâche : 1) résumé en 5 lignes, 2) pertinent pour CareWay (oui / non / en partie), 3) comment l'utiliser, 4) ce que ça change et actions proposées.
 - Même sans délégation, lors d'un passage de routine, toute tâche de lecture ouverte sans fiche reçoit ce résumé de manière proactive (les tâches de fond restent non urgentes).
+
+## Emploi du temps de cours (ISIS FIA5)
+- Le doc type 'edt' (id 6f1f1c0e-0000-4000-8000-0000000000e1) contient les cours : rows [{s,e,t,l}] en heure de Paris, sans noms d'enseignants. Le Hub l'affiche dans le planning (bloc « Cours ») et calcule la charge de 8 h à 18 h (cours + rendez-vous + environ 30 min par tâche du jour, hors tâches de fond).
+- À chaque passage de la routine : relire l'export ADE public (calendrier iCal, événements dont la description contient ISIS-FIA5, heures UTC converties en Europe/Paris) et mettre à jour le doc. Ne jamais ajouter de nom d'enseignant.
