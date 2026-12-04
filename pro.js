@@ -665,6 +665,8 @@ body #pv .ptabs>button{font-size:18px!important;padding:11px 14px!important}body
 .pgb .pb{min-width:42px!important;min-height:42px!important;font-size:16px!important;padding:8px 12px!important}.pager{font-size:15px}
 body #pv .ptools .ibc{width:48px!important;height:48px!important}body #pv .ptools .ibc svg{width:22px;height:22px}
 body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pill{font-size:15px!important;padding:8px 14px!important}body #pv .seg button,body #pv .sort button{font-size:15px!important;padding:8px 14px!important}
+.tabgrp{margin:0 auto 14px;max-width:100%}.tabgrp .ftabs{padding:0;gap:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}.tabgrp .ftab{font-size:16px;padding:10px 16px}.tabgrp .ftab.on{color:var(--violet);border-bottom-color:var(--violet);background:color-mix(in srgb,var(--violet) 8%,transparent)}.tabgrp .tabpanel{padding:14px 2px 4px}
+.wge{display:flex!important;flex-direction:column;gap:1px}.wge b,.wge small{flex:none}.wge small{white-space:nowrap}.wge b{font-size:14px!important;line-height:1.2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wge small{font-size:12.5px!important}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
@@ -1804,10 +1806,30 @@ function notifyAgents() {
   if (fresh.length) { NOTIF_LAST = fresh[fresh.length - 1].ts; lsSet("rph.notif.last", String(NOTIF_LAST)); if (!onChat) { const m = fresh[fresh.length - 1], a = (AGENTS.find(x => x.id === (m.data.agent || "lia")) || AGENTS[0]); toast(a.name + " vous a répondu"); try { if ("Notification" in window && Notification.permission === "granted" && PREF().notifOn !== false) new Notification(a.name + " vous a répondu", { body: String(m.data.text || "").slice(0, 120), tag: "agent-" + m.id }); } catch { /* notifications indisponibles */ } } }
 }
 let CH_BOTTOM = false;
+
+// remplace les « ▶ » (details) de page par de vrais onglets
+function tabify() {
+  const SKIP = ".reco,.rsec,.syn-d,.syn-item,.infod,.srow";
+  const cand = [...pv.querySelectorAll("#pmain details")].filter(d => !d.matches(SKIP) && !d.parentElement.closest("details"));
+  const groups = [];
+  cand.forEach(d => { const g = groups.find(x => x[x.length - 1] === d.previousElementSibling); g ? g.push(d) : groups.push([d]); });
+  groups.forEach(g => {
+    const box = document.createElement("div"); box.className = "tabgrp" + (g[0].classList.contains("noprint") ? " noprint" : ""); g[0].before(box);
+    const bar = document.createElement("div"); bar.className = "ftabs"; bar.setAttribute("role", "tablist"); box.appendChild(bar);
+    const items2 = g.map(d => {
+      const sm = d.querySelector(":scope > summary"), btn = document.createElement("button"), pan = document.createElement("div");
+      btn.type = "button"; btn.className = "ftab"; btn.setAttribute("role", "tab"); btn.innerHTML = sm ? sm.innerHTML : "Détail"; pan.className = "tabpanel"; pan.hidden = true;
+      [...d.childNodes].forEach(n => { if (n !== sm) pan.appendChild(n); }); bar.appendChild(btn); box.appendChild(pan); const open = d.open; d.remove(); return { btn, pan, open };
+    });
+    const show = k => items2.forEach((x, i) => { const on = i === k; x.btn.classList.toggle("on", on); x.btn.setAttribute("aria-selected", on); x.pan.hidden = !on; });
+    items2.forEach((x, i) => { x.btn.onclick = () => show(x.pan.hidden ? i : -1); });
+    show(items2.findIndex(x => x.open));
+  });
+}
 function render(keepScroll, bg) {
   if (pv.hidden) return;
   if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
-  const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()), ch0 = $("#chat"), nearEnd = CH_BOTTOM || !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
+  const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()).concat([...pv.querySelectorAll("#pmain .tabgrp .ftab.on")].map(b => b.textContent.trim())), ch0 = $("#chat"), nearEnd = CH_BOTTOM || !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
   pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain">${topbar()}<div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
   pv.classList.toggle("navoff", !!PREF().navOff);
@@ -1815,6 +1837,7 @@ function render(keepScroll, bg) {
   try { notifyAgents(); } catch { /* ne bloque jamais l'écran */ }
   if (keepScroll) $("#pmain").scrollTop = sc;
   pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
+  tabify();
   CH_BOTTOM = false;
   const ch = $("#chat"); if (ch) { ch.style.scrollBehavior = "auto"; ch.scrollTop = nearEnd ? ch.scrollHeight : chTop; requestAnimationFrame(() => { if (nearEnd) ch.scrollTop = ch.scrollHeight; }); }
 }
@@ -2111,11 +2134,11 @@ function weekGrid(compact) {
   const timed = e => String(e.data.start || "").length > 10;
   let h0 = 8, h1 = 19;
   days.forEach(d => onDay(d).filter(timed).forEach(e => { const m = Number(e.data.start.slice(11, 13)) * 60 + Number(e.data.start.slice(14, 16)); h0 = Math.min(h0, Math.floor(m / 60)); h1 = Math.max(h1, Math.ceil((m + evDur(e.data)) / 60)); }));
-  const PX = compact ? 30 : 44, H = (h1 - h0) * PX, title = days[0].toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " au " + days[days.length - 1].toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  const PX = compact ? 44 : 64, H = (h1 - h0) * PX, title = days[0].toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " au " + days[days.length - 1].toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
   const col = d => { const es = onDay(d).filter(timed).sort((a, b) => a.data.start.localeCompare(b.data.start)), lanes = [];
     const blocks = es.map(e => { const m = Number(e.data.start.slice(11, 13)) * 60 + Number(e.data.start.slice(14, 16)), du = evDur(e.data); let l = lanes.findIndex(end => end <= m); if (l < 0) { l = lanes.length; lanes.push(0); } lanes[l] = m + du; return { e, m, du, l }; });
     const n = Math.max(1, lanes.length);
-    return blocks.map(({ e, m, du, l }) => `<div class="wge" style="top:${(m / 60 - h0) / (h1 - h0) * 100}%;height:${du / 60 / (h1 - h0) * 100}%;min-height:26px;left:calc(${l * 100 / n}% + 2px);width:calc(${100 / n}% - 4px)" data-act="oev" data-id="${e.id}" role="button" tabindex="0" title="${esc(e.data.title)}">${du < 50 ? `<b>${hm(m)} ${esc(e.data.title)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</b>` : `<small>${hm(m)} à ${hm(m + du)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</small><b>${esc(e.data.title)}</b>`}${e.data.who && du >= 45 ? `<span>${esc(e.data.who)}</span>` : ""}</div>`).join(""); };
+    return blocks.map(({ e, m, du, l }) => `<div class="wge" style="top:${(m / 60 - h0) / (h1 - h0) * 100}%;height:${du / 60 / (h1 - h0) * 100}%;min-height:60px;left:calc(${l * 100 / n}% + 2px);width:calc(${100 / n}% - 4px)" data-act="oev" data-id="${e.id}" role="button" tabindex="0" title="${esc(e.data.title)} (${hm(m)} à ${hm(m + du)})"><b>${esc(e.data.title)}</b><small>${hm(m)}${safeUrl(e.data.link) ? " " + I("video", 11) : ""}</small>${e.data.who && du >= 75 ? `<span>${esc(e.data.who)}</span>` : ""}</div>`).join(""); };
   const allDay = d => onDay(d).filter(e => !timed(e)).map(e => `<div class="wge ad" data-act="oev" data-id="${e.id}" role="button" tabindex="0">${esc(e.data.title)}</div>`).join("");
   return `<div class="pc wg"><div class="bar noprint" style="margin:0 0 8px;justify-content:space-between"><h3 style="margin:0">${I("calendar", 16)}Semaine du ${title}</h3><span class="bar" style="margin:0"><button class="pb sm" data-act="wkn" data-v="-1" aria-label="Semaine précédente">${I("chevl", 14)}</button><button class="pb sm" data-act="wkn" data-v="0">Cette semaine</button><button class="pb sm" data-act="wkn" data-v="1" aria-label="Semaine suivante" >${I("chevr", 14)}</button></span></div>
   <div class="wgs"><div class="wgh" style="grid-template-columns:44px repeat(${days.length},1fr)"><span></span>${days.map(d => `<div class="${ymd(d) === td ? "now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b>${allDay(d)}</div>`).join("")}</div>
