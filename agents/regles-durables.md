@@ -35,3 +35,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Emploi du temps de cours (ISIS FIA5)
 - Le doc type 'edt' (id 6f1f1c0e-0000-4000-8000-0000000000e1) contient les cours : rows [{s,e,t,l}] en heure de Paris, avec p = enseignant et l = salle. Le Hub l'affiche dans le planning (bloc « Cours ») et calcule la charge de 8 h à 18 h (cours + rendez-vous + environ 30 min par tâche du jour, hors tâches de fond).
 - À chaque passage de la routine : relire l'export ADE public (calendrier iCal, événements dont la description contient ISIS-FIA5, heures UTC converties en Europe/Paris) et mettre à jour le doc. Format d'une ligne : {s,e,t,l (salle sans « ISIS - »),p (enseignant, ligne qui suit ISIS-FIA5-SEMESTRE09 dans la DESCRIPTION)}. Titre lisible : libellé long du cours + (CM|TD|TP). Fusionner les créneaux contigus d'un même cours et d'une même salle.
+
+## Alternance, jours fériés, charge
+- Calendrier d'alternance FIA5 (2026-2027) codé dans pro.js (constante ALT) : entreprise du 5 oct. au 15 nov. 2026, du 14 déc. 2026 au 17 janv. 2027, du 15 févr. au 2 mai 2027, du 31 mai au 31 août 2027 ; le reste est en école. Sur ces périodes, hors week-end, jours fériés et jours de cours, le Hub affiche « Docaposte » de 9 h à 12 h et de 13 h à 17 h. Ne jamais proposer de rendez-vous ou de tâche longue sur ces créneaux sans le dire.
+- Jours fériés français calculés automatiquement (Pâques, Ascension, Pentecôte incluses). Calendrier semaine et planning montrent les mêmes tâches, échéances et rendez-vous.
