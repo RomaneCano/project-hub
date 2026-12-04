@@ -855,7 +855,7 @@ function calItems() {
   const m = {}, add = (d, x) => { if (d) (m[d] ||= []).push(x); }, p = PREF();
   of("event").filter(inProj).forEach(e => { const st = e.data.start || ""; add(st.slice(0, 10), { k: "ev", id: e.id, t: evT(st), label: e.data.title, link: e.data.link, notes: e.data.notes, src: e.data.src, o: st.length > 10 ? st.slice(11, 16) : "00:00" }); });
   of("task").filter(inProj).filter(t => p.showDone || !t.data.done).forEach(t => add(t.data.due, { k: "tk", id: t.id, label: t.data.title, done: !!t.data.done, notes: t.data.notes, src: t.data.src, o: "99:98" }));
-  of("deadline").filter(inProj).forEach(d => add(d.data.date, { k: "dl", id: d.id, label: d.data.label, notes: d.data.notes, src: d.data.src, o: "99:99" }));
+  of("deadline").filter(inProj).filter(d => !d.data.done).forEach(d => add(d.data.date, { k: "dl", id: d.id, label: d.data.label, notes: d.data.notes, src: d.data.src, o: "99:99" }));
   Object.values(m).forEach(a => a.sort((x, y) => x.o.localeCompare(y.o)));
   return m;
 }
@@ -1180,7 +1180,7 @@ const V = {
     const rows = [];
     of("task").filter(inProj).filter(t => !t.data.done).forEach(t => rows.push({ n: t.data.due ? D(t.data.due) : null, ic: "checkc", c: "coral", t: t.data.title, id: t.id, k: "task", p: t.data.prio === "high" ? 40 : 0, ag: t.data.from === "agent" || t.data.from === "mail" }));
     of("event").filter(inProj).filter(e => e.data.start).forEach(e => rows.push({ n: D(e.data.start), ic: "calendar", c: "violet", t: e.data.title, id: e.id, k: "event", p: 30 }));
-    of("deadline").filter(inProj).filter(x => x.data.date).forEach(x => rows.push({ n: D(x.data.date), ic: "flag", c: "gold", t: x.data.label, id: x.id, k: "deadline", p: 35 }));
+    of("deadline").filter(inProj).filter(x => !x.data.done).filter(x => x.data.date).forEach(x => rows.push({ n: D(x.data.date), ic: "flag", c: "gold", t: x.data.label, id: x.id, k: "deadline", p: 35 }));
     const wd = t => new Set(String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 3));
     const jac = (x, y) => { const i = [...x].filter(w => y.has(w)).length, u = new Set([...x, ...y]).size; return u ? i / u : 0; };
     const seen = []; for (let k = rows.length - 1; k >= 0; k--) { const r = rows[k], w = wd(r.t); if (seen.some(o => o.n === r.n && jac(o.w, w) >= 0.45)) rows.splice(k, 1); else seen.push({ n: r.n, w }); }
@@ -1214,7 +1214,7 @@ const V = {
   today() {
     const td = today(), ts = of("task").filter(inProj), open = ts.filter(t => !t.data.done), late = open.filter(t => t.data.due && t.data.due < td);
     const evs = of("event").filter(inProj).filter(e => (e.data.start || "").slice(0, 10) >= td).sort((a, b) => a.data.start.localeCompare(b.data.start));
-    const dls = of("deadline").filter(inProj).filter(d => d.data.date >= td).sort((a, b) => a.data.date.localeCompare(b.data.date));
+    const dls = of("deadline").filter(inProj).filter(d => !d.data.done).filter(d => d.data.date >= td).sort((a, b) => a.data.date.localeCompare(b.data.date));
     const md = of("mail").filter(inProj).filter(m => m.data.status === "draft").length, hasCash = of("cash").filter(inProj).length;
     const list = ts.filter(taskFilter).sort(taskSort[UI.ts]), fl = [["now", "À faire maintenant", open.filter(nowTask).length], ["all", "Toutes", open.length], ["done", "Faites", ts.length - open.length]];
     const ne = evs[0], nd = dls[0];
