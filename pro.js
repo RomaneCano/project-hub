@@ -644,6 +644,12 @@ css4.textContent = `
  #pv.navoff .ptools{flex-direction:column;align-items:center;flex-wrap:nowrap}
 }
 @media(max-width:700px){.ptb-m::after{display:none}.ptb-m{padding:0 12px!important}}
+
+.hero-n{display:grid!important;gap:6px}.hero-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.hero-c{display:flex!important;align-items:center;gap:10px;border-radius:12px!important;padding:8px 12px!important;text-align:left;white-space:normal!important;border-left:5px solid var(--c)!important;background:color-mix(in srgb,var(--c) 9%,var(--solid))!important;box-shadow:0 2px 6px var(--shadow)}
+.hero-c:hover{box-shadow:0 4px 12px var(--shadow)}.hero-c i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);font-style:normal;background:var(--c);color:#fff}
+.hero-c span{flex:1;min-width:0}.hero-c b{display:block;font-weight:700;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hero-c small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.hero .hero-i{position:relative;overflow:hidden;min-height:180px;max-height:none;height:auto}.hero .hero-i svg{height:100%}.hero-i svg{position:absolute!important;inset:0}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
@@ -683,7 +689,7 @@ css4.textContent = `
 #pmain:has(.agw) .fab{display:none}
 #pmain:has(.agw){overflow:hidden;padding-bottom:10px!important}#pmain:has(.agw) .ph,#pmain:has(.agw) .sub{display:none}
 .prop{margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--mint) 14%,var(--solid));border:1px solid color-mix(in srgb,var(--mint) 40%,var(--line));border-left:5px solid var(--mint);display:grid;gap:4px;font-size:13.5px}.prop>b{display:flex;gap:6px;align-items:center}.prop .kv{display:grid;grid-template-columns:90px 1fr;gap:8px;text-align:left}.prop .kv b{font-weight:600;text-align:left}.prop .kv span{color:var(--muted)}.prop a{overflow-wrap:anywhere}
-.hero{margin-bottom:10px}.hero-t{padding:12px 20px;gap:6px}.hero-hi{font-size:26px}.hero-d{display:none}.hero-f{padding:9px 14px}.hero-f b{font-size:17px}.hero-i{min-height:0;max-height:170px}.hero-i svg{height:170px}
+.hero{margin-bottom:10px}.hero-t{padding:12px 20px;gap:6px}.hero-hi{font-size:26px}.hero-d{display:none}.hero-f{padding:9px 14px}.hero-f b{font-size:17px}
 .tdw .trow{min-height:58px;transition:none}.tdw .trow *{transition:none}
 .tdw .trow .t>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tdw{height:calc(100vh - 330px)!important;min-height:340px}
@@ -1921,7 +1927,7 @@ function friseHtml(tl, mn, act) {
 function heroToday(steps) {
   const sg = String(agentCfg().signature || "").split("\n")[0].trim().split(/\s+/)[0], hi = sg ? "Bonjour " + sg : "Bonjour";
   const f = steps[0], rest = steps.slice(1, 3), tgt = x => x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`;
-  return `<section class="hero"><div class="hero-t"><p class="hero-hi">${esc(hi)}</p><p class="hero-d">${esc(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</p>${f ? `<div class="hero-f" style="--c:var(--${f.c})"><span class="hero-k">À faire en premier</span><b>${esc(f.t)}</b><span class="m">${esc(f.s)}</span><button class="pb pri" ${tgt(f)}>${esc(f.l || "Ouvrir")}${I("chevr", 14)}</button></div>` : '<div class="hero-f"><b>Rien d\'urgent aujourd\'hui</b><span class="m">Profitez-en pour avancer sur ce qui compte.</span></div>'}${rest.length ? `<div class="hero-n"><span class="m">Ensuite</span>${rest.map(x => `<button type="button" class="hero-c" style="--c:var(--${x.c})" ${tgt(x)}>${esc(x.t)}</button>`).join("")}</div>` : ""}</div><div class="hero-i">${HERO_SVG}</div></section>`;
+  return `<section class="hero"><div class="hero-t"><p class="hero-hi">${esc(hi)}</p><p class="hero-d">${esc(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</p>${f ? `<div class="hero-f" style="--c:var(--${f.c})"><span class="hero-k">À faire en premier</span><b>${esc(f.t)}</b><span class="m">${esc(f.s)}</span><button class="pb pri" ${tgt(f)}>${esc(f.l || "Ouvrir")}${I("chevr", 14)}</button></div>` : '<div class="hero-f"><b>Rien d\'urgent aujourd\'hui</b><span class="m">Profitez-en pour avancer sur ce qui compte.</span></div>'}${rest.length ? `<div class="hero-n"><span class="hero-k">Ensuite</span><div class="hero-l">${rest.map((x, n) => `<button type="button" class="hero-c" style="--c:var(--${x.c})" ${tgt(x)}><i>${n + 2}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span>${I("chevr", 14)}</button>`).join("")}</div></div>` : ""}</div><div class="hero-i">${HERO_SVG.replace("<svg ", '<svg preserveAspectRatio="xMidYMax slice" ')}</div></section>`;
 }
 let ICS_EVENTS = [], ICS_AT = 0, ICS_ERR = "", ICS_BUSY = false;
 function parseIcs(txt, from, to) {
