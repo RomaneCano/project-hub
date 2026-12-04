@@ -272,12 +272,11 @@ writeFileSync(join(root, "dist/favicon.svg"), logo);
 mkdirSync(join(root, "dist/icons"), { recursive: true });
 for (const f of readdirSync(join(root, "icons"))) copyFileSync(join(root, "icons", f), join(root, "dist/icons", f));
 writeFileSync(join(root, "dist/manifest.webmanifest"), JSON.stringify({
-  id: "romys-hub", name: "Romy's Projects Hub", short_name: "Romy's Hub", start_url: "./?source=pwa", scope: ".", display: "standalone",
+  id: "romys-hub-rp", name: "Romy's Projects Hub", short_name: "Romy's Hub", start_url: "./?source=pwa", scope: ".", display: "standalone",
   background_color: "#1c010c", theme_color: "#1c010c", icons: [
-    { src: `icons/icon-192.png?v=${VER}`, sizes: "192x192", type: "image/png", purpose: "any" },
-    { src: `icons/icon-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "any" },
-    { src: `icons/icon-maskable-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
-    { src: `favicon.svg?v=${VER}`, sizes: "any", type: "image/svg+xml", purpose: "any" },
+    { src: `icons/rp-192.png?v=${VER}`, sizes: "192x192", type: "image/png", purpose: "any" },
+    { src: `icons/rp-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "any" },
+    { src: `icons/rp-maskable-512.png?v=${VER}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
 }));
 if (PW) {
