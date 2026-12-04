@@ -39,3 +39,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Alternance, jours fériés, charge
 - Calendrier d'alternance FIA5 (2026-2027) codé dans pro.js (constante ALT) : entreprise du 5 oct. au 15 nov. 2026, du 14 déc. 2026 au 17 janv. 2027, du 15 févr. au 2 mai 2027, du 31 mai au 31 août 2027 ; le reste est en école. Sur ces périodes, hors week-end, jours fériés et jours de cours, le Hub affiche « Docaposte » de 9 h à 12 h et de 13 h à 17 h. Ne jamais proposer de rendez-vous ou de tâche longue sur ces créneaux sans le dire.
 - Jours fériés français calculés automatiquement (Pâques, Ascension, Pentecôte incluses). Calendrier semaine et planning montrent les mêmes tâches, échéances et rendez-vous.
+
+## Adresses manquantes des brouillons
+- Chaque passage : jusqu'à 10 brouillons sans adresse (les plus anciens), recherche de l'adresse officielle publique (page contact ou direction du site de l'établissement). Jamais devinée, jamais personnelle. Source notée dans « why ». Introuvable : noter la date et ne pas retenter avant 14 jours.
+- Le statut reste « draft » : Romane valide. Les mails avec adresse passent seuls dans l'onglet Prospection du Hub.
