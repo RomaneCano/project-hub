@@ -633,6 +633,17 @@ css4.textContent = `
 .ptools .ibc:hover::after,.ptools .ibc:focus-visible::after{left:0;right:auto;transform:none;white-space:normal;width:max-content;max-width:150px}
 .ptools .ibc:nth-last-child(-n+2):hover::after{left:auto;right:0}
 .agw{min-width:0}.agt{min-width:0}.agw .chat{overflow-x:hidden}.agw .bub{overflow-wrap:anywhere}
+
+.ptb-t{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--solid);color:var(--muted);cursor:pointer;flex:none}.ptb-t:hover{color:var(--violet)}
+.ptools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.ptools .ibc{width:38px;height:38px;flex:none}
+.ptb-m{width:auto!important;border-radius:999px!important;padding:0 16px 0 12px;gap:8px;grid-auto-flow:column;height:44px!important}.ptb-m::after{content:"Messagerie";font-size:14px}
+@media(min-width:900px){
+ body #pv.navoff{--sw:68px}body #pv.navoff #phead{display:block}
+ #pv.navoff .ptop{padding:10px 8px;gap:4px}#pv.navoff .ptabs{width:100%}#pv.navoff .proj,#pv.navoff .psub{display:none}
+ #pv.navoff .ptabs>button{font-size:0;justify-content:center;padding:11px 0;position:relative}#pv.navoff .ptabs>button .n{position:absolute;top:2px;right:6px;font-size:10px;padding:0 5px}
+ #pv.navoff .ptools{flex-direction:column;align-items:center;flex-wrap:nowrap}
+}
+@media(max-width:700px){.ptb-m::after{display:none}.ptb-m{padding:0 12px!important}}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
@@ -1619,17 +1630,17 @@ const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft").length, "gold"]; if (l === "agent") return [0, "violet"]; return [0, ""]; }
 function topbar() {
   const u = agentUnread().length;
-  return `<div class="ptb noprint"><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
+  return `<div class="ptb noprint"><button type="button" class="ptb-t" data-act="navtoggle" aria-label="Replier ou afficher le menu" title="Replier ou afficher le menu">${I("sliders", 18)}</button><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
 }
 const sideTools = () => {
   const ln = /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "");
-  return `<div class="ptools">${ln ? `<a class="ibc" style="--c:#0A66C2" href="${esc(agentCfg().linkedin)}" target="_blank" rel="noopener" data-tip="Ouvrir LinkedIn" aria-label="LinkedIn">${I("linkedin", 18)}</a>` : ""}<button type="button" class="ibc" style="--c:var(--mint)" data-act="fab" data-k="notes" data-tip="Notes de réunion" aria-label="Notes de réunion">${I("edit", 18)}</button><button type="button" class="ibc" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser">${I("refresh", 18)}</button><button type="button" class="ibc" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button><button type="button" class="ibc" style="--c:var(--blue)" data-act="navtoggle" data-tip="Replier ou afficher le menu" aria-label="Replier le menu">${I("sliders", 18)}</button></div>`;
+  return `<div class="ptools">${ln ? `<a class="ibc" style="--c:#0A66C2" href="${esc(agentCfg().linkedin)}" target="_blank" rel="noopener" data-tip="Ouvrir LinkedIn" aria-label="LinkedIn">${I("linkedin", 18)}</a>` : ""}<button type="button" class="ibc" style="--c:var(--mint)" data-act="fab" data-k="notes" data-tip="Notes de réunion" aria-label="Notes de réunion">${I("edit", 18)}</button><button type="button" class="ibc" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser">${I("refresh", 18)}</button><button type="button" class="ibc" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button></div>`;
 };
 function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { if (id === "agent") { const u = agentUnread().length; return u && !(SEC.split(":")[0] === "agent") ? `<span class="n" style="--c:var(--coral)">${u}</span>` : ""; } const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
   return `<div class="ptop"><div class="proj"><img class="plogo" src="${LOGO}" alt="CareWay" height="34">${pr.length > 1 ? `<select id="pproj" aria-label="Projet" style="margin:0">${pr.map(p => `<option value="${esc(p.id)}"${curProj() === p.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}</select>` : `<span class="sr">${esc(pr[0].name)}</span>`}</div>
-  <div class="ptabs" role="tablist">${TABS.filter(t => t.id !== "agent").map(t => `<button role="tab" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>${t === cur && cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`).join("")}</div></div>${sideTools()}</div>`;
+  <div class="ptabs" role="tablist">${TABS.filter(t => t.id !== "agent").map(t => `<button role="tab" title="${t.label}" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-selected="${t === cur}">${I(t.icon, 16)}${t.label}${bd(t.id)}</button>${t === cur && cur.subs.length > 1 ? `<div class="psub" role="tablist">${cur.subs.map(([id, l]) => { const b = badgeOf(id); return `<button role="tab" data-sec="${id}" aria-selected="${SEC === id}">${l}${b[0] ? `<span class="n" style="--c:var(--${b[1]})">${b[0]}</span>` : ""}</button>`; }).join("")}</div>` : ""}`).join("")}</div></div>${sideTools()}</div>`;
 }
 let NOTIF_LAST = Number(lsGet("rph.notif.last", "0")) || Date.now();
 const seenMap = () => { let m = PREF().seenBy; if (!m) { m = {}; AGENTS.forEach(a => { m[a.id] = Date.now(); }); setPref("seenBy", m); } return m; };
@@ -2146,6 +2157,7 @@ function openTask(id) {
   const d = t.data, links = taskLinks(t), st = d.delegated ? (d.agentStatus || "queued") : null;
   const dm = items.filter(i => !i.deleted && i.kind === "msg" && i.data.taskId === id).sort((a, b) => a.ts - b.ts)[0];
   const reply = dm ? items.filter(i => !i.deleted && i.kind === "msg" && i.data.role === "agent" && i.ts > dm.ts).sort((a, b) => a.ts - b.ts)[0] : null;
+  const nDocs = (d.docIds || []).filter(x => items.some(i => i.id === x && !i.deleted)).length, TT = st ? "agent" : "todo";
   const KL = { contact: ["Interlocuteur", "user"], mail: ["Mail", "mail"], event: ["Rendez-vous", "calendar"], deadline: ["Échéance", "flag"] };
   const step = (k, label, on) => `<li class="${on ? "on" : ""}"><span></span>${label}</li>`;
   const ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
@@ -2153,13 +2165,22 @@ function openTask(id) {
   w.innerHTML = `<div class="fiche" style="--c:var(--${d.done ? "mint" : d.due ? urg(d.due) : "violet"})" role="dialog" aria-label="Fiche de la tâche">
   <header><span class="av2 big">${I("checkc", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${dueTag(d.due, d.done)}${d.prio && d.prio !== "normal" ? tg(PRIO[d.prio][0], PRIO[d.prio][1], "flag") : ""}${d.from === "agent" ? tg("proposée par l'agent", "violet", "bolt") : tg("créée par vous", "muted", "user")}${st ? tg(AST[st][0], AST[st][1], "send") : ""}${d.dropped ? tg(d.dropped === "hors-sujet" ? "non pertinente" : "abandonnée", "muted", "x") : d.done ? tg("faite", "mint", "check") : ""}</div></div>
   <div class="fx noprint">${ib("print", "t-print", id, "Imprimer")}${ib("edit", "t-edit", id, "Modifier")}${ib("x", "t-close", id, "Fermer")}</div></header>
-  <div class="fgrid">
+  <div class="ftabs noprint" role="tablist">${[["todo", "À faire", "doc", ""], ["docs", "Documents", "clip", nDocs || ""], ["links", "Liens", "link", links.length || ""], ["agent", "Agent", "send", st ? "1" : ""]].map(t => `<button type="button" role="tab" class="ftab${TT === t[0] ? " on" : ""}" data-f="ttab" data-k="${t[0]}">${I(t[2], 15)}${t[1]}${t[3] !== "" ? `<i>${t[3]}</i>` : ""}</button>`).join("")}</div>
+  <div class="fgrid fp${TT === "todo" ? " on" : ""}" data-p="todo">
    ${d.choices && d.choices.length && !d.done ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => `<button class="pb dcb" data-f="choose" data-k="${k}"><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(d.notes)}</section>
+   ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
+  </div>
+  <div class="fgrid fp${TT === "docs" ? " on" : ""}" data-p="docs">
    ${docsSection(d)}
    ${dossierHtml(d)}
-   ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
+   ${nDocs || d.dossier ? "" : `<section class="wide"><p class="m">Aucun document lié à cette tâche.</p></section>`}
+  </div>
+  <div class="fgrid fp${TT === "links" ? " on" : ""}" data-p="links">
    ${links.length ? `<section class="wide"><h4>${I("link", 14)}Éléments concernés (${links.length})</h4>${links.map(r => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(r.data.title || r.data.label || r.data.subject || fullName(r.data) || r.data.name)}</b><span class="m">${KL[r.kind][0]}${r.data.org ? " · " + esc(r.data.org) : ""}${r.data.date ? " · " + fmtD(r.data.date) : ""}${r.data.start ? " · " + fmtD(r.data.start) : ""}${r.data.status === "draft" ? " · à valider" : ""}</span></div><button class="pb sm" data-f="open" data-k="${r.kind}" data-i="${r.id}">Ouvrir</button></div>`).join("")}</section>` : ""}
+   ${links.length ? "" : `<section class="wide"><p class="m">Aucun rendez-vous, mail ou interlocuteur lié.</p></section>`}
+  </div>
+  <div class="fgrid fp${TT === "agent" ? " on" : ""}" data-p="agent">
    <section class="wide"><h4>${I("send", 14)}Délégation à l'agent</h4>
    ${st ? `<ol class="tl">${step("q", "Confiée à l'agent", true)}${step("d", "En cours de traitement", st === "doing" || st === "done")}${step("f", "Terminée", st === "done")}</ol>
      ${d.agentNote ? `<p><b>Résultat de l'agent :</b> ${esc(d.agentNote)}</p>` : reply ? `<p><b>Réponse de l'agent :</b> ${esc(reply.data.text)}</p>` : `<p class="m">Pas encore de retour. ${live ? "L'agent instantané traite les demandes en quelques secondes ; les recherches web et mails attendent son passage horaire (minute " + esc(String(ag.passMin)) + ")." : "Prochain passage de l'agent : minute " + esc(String(ag.passMin)) + " de chaque heure."}</p>`}
@@ -2192,7 +2213,8 @@ function openTask(id) {
     }
     else if (f === "del") { close(); delegateTask(id); }
     else if (f === "undel") { items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id)); put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
-    else if (f === "chat") { close(); goSec("agent"); render(true); }
+    else if (f === "ttab") { const k = b.dataset.k; w.querySelectorAll(".ftab").forEach(x => x.classList.toggle("on", x.dataset.k === k)); w.querySelectorAll(".fp").forEach(x => x.classList.toggle("on", x.dataset.p === k)); }
+    else if (f === "chat") { close(); const ag = dm?.data.agent || d.agent || "lia"; UI.ag = AGENTS.some(a => a.id === ag) ? ag : "lia"; PG.chat = 0; CH_BOTTOM = true; goSec("agent"); render(false); window.scrollTo(0, 0); }
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
     else if (f === "memo") { put("task", { memo: true, due: "", prio: "normal" }, id); close(); toast("Gardée en mémo, sans date"); render(true); }
     else if (f === "snooze") { close(); snoozeTask(id); }
