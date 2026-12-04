@@ -1847,6 +1847,17 @@ function notifyAgents() {
 let CH_BOTTOM = false;
 
 // remplace les « ▶ » (details) de page par de vrais onglets
+function tabifyFiche(w) {
+  w.querySelectorAll(".fiche .fgrid").forEach(g => {
+    if (g.dataset.tabs) return; const secs = [...g.children].filter(e => e.tagName === "SECTION" && e.querySelector(":scope > h4"));
+    if (secs.length < 3) return; g.dataset.tabs = "1";
+    const box = document.createElement("div"); box.className = "tabgrp"; box.style.gridColumn = "1/-1"; const bar = document.createElement("div"); bar.className = "ftabs"; bar.setAttribute("role", "tablist"); box.appendChild(bar); g.prepend(box); g.style.display = "block";
+    const bt = secs.map(sc => { const h = sc.querySelector(":scope > h4"), b = document.createElement("button"); b.type = "button"; b.className = "ftab"; b.setAttribute("role", "tab"); b.innerHTML = h.innerHTML; h.style.display = "none"; bar.appendChild(b); return b; });
+    const show = k => secs.forEach((sc, i) => { sc.hidden = i !== k; bt[i].classList.toggle("on", i === k); bt[i].setAttribute("aria-selected", i === k); });
+    bt.forEach((b, i) => b.onclick = () => show(i)); show(0);
+  });
+}
+new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches(".pmodal,.modal-w,[class*=modal]") ) tabifyFiche(n); }))).observe(document.body, { childList: true });
 function tabify() {
   const SKIP = ".reco,.rsec,.syn-d,.syn-item,.infod,.srow";
   const cand = [...pv.querySelectorAll("#pmain details")].filter(d => !d.matches(SKIP) && !d.parentElement.closest("details"));
