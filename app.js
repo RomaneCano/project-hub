@@ -211,7 +211,7 @@ function palFor(ph) {
 }
 
 /* ---------- barre du haut ---------- */
-$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's <em>Hub</em></b></span>`;
+$("#brand").innerHTML = `${LOGO}<span class="bt"><b>Romy's</b><i>Projects Hub</i></span>`;
 const PHICON = { auto: "clock", dawn: "sun", day: "sun", dusk: "moon", night: "moon" };
 let THEME = lsGet("rph.theme", "auto");
 function applyTheme() { if (THEME === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", THEME); }

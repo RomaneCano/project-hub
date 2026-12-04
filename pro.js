@@ -261,7 +261,15 @@ table.pt tr:hover td{background:color-mix(in srgb,var(--violet) 5%,transparent)}
 .rmeta{display:flex;gap:8px;flex-wrap:wrap}
 .rsum{background:var(--solid);border:1px solid var(--line);border-left:5px solid var(--violet);border-radius:12px;padding:18px 22px;box-shadow:0 1px 2px var(--shadow)}
 .rsum h3{margin:0 0 10px;font:700 12px var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--violet);display:flex;gap:8px;align-items:center}
-.rsum ol{margin:0;padding-left:0;list-style:none;counter-item:s;display:grid;gap:10px}.rsum li{counter-increment:s;position:relative;padding-left:42px;font-size:1.04em;line-height:1.55;min-height:28px}
+.rsum ol{margin:0;padding-left:0;list-style:none;counter-item:s;display:grid;gap:16px}.rsum li{counter-increment:s;position:relative;padding-left:42px;font-size:1.04em;line-height:1.55;min-height:28px}
+.rsum li .sh{font-weight:700;font-size:1.12em;line-height:1.4;max-width:78ch}.rsum li .sm{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+body #pv .rsum .sd{margin-top:4px;max-width:78ch;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}body #pv .rsum .sd>summary{display:inline-block!important;padding:0!important;border:0!important;background:none!important;font:600 13px var(--body)!important;min-height:0!important}body #pv .rsum .sd p{border:0}.rsum .sd summary{cursor:pointer;font-size:.85em;color:var(--violet);font-weight:600;list-style:none}.rsum .sd summary::before{content:"+ "}.rsum .sd[open] summary::before{content:"– "}.rsum .sd p{margin:6px 0 0;line-height:1.6;color:var(--fg);opacity:.85;font-size:.95em}
+.lnk{font-size:.85em;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--violet) 12%,transparent);color:var(--violet);text-decoration:none;white-space:nowrap;font-weight:600}.tile b{white-space:nowrap}body #pv .tile:not(:has(.ti)){grid-template-columns:minmax(0,1fr)!important}.tile:not(:has(.ti)) span{white-space:normal!important}
+.kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kp{--c:var(--violet);background:var(--solid);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:16px 18px 14px;display:grid;gap:6px;box-shadow:0 1px 2px var(--shadow)}
+.kp b{font:800 38px/1 var(--body);letter-spacing:-.03em;color:var(--c);white-space:nowrap}.kp span{font-size:14.5px;line-height:1.4;font-weight:600;color:var(--fg)}.kp em{font-style:normal;display:flex;gap:6px}
+.rsum .sdp{margin:5px 0 0;max-width:78ch;font-size:.95em;line-height:1.55;color:var(--muted)}.racts{border-left-color:var(--mint)}.racts h3{color:var(--mint)}
+body #pv .rsum .sd{all:unset;display:block;margin-top:6px;max-width:78ch}body #pv .rsum .sd>summary{all:unset;cursor:pointer;font:600 13px var(--body);color:var(--violet)}body #pv .rsum .sd>summary::before{content:"+ "}body #pv .rsum .sd[open]>summary::before{content:"– "}
 .rsum li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet);display:grid;place-items:center;font-weight:700;font-size:13px}
 .rep .tile b{white-space:normal;font-size:21px;overflow:visible}
 .rsec{background:var(--solid);border:1px solid var(--line);border-radius:12px;padding:20px 22px;box-shadow:0 1px 2px var(--shadow);display:grid;gap:12px}
@@ -885,9 +893,17 @@ const taskRow = t => { const d = t.data, td = today(), late = !d.done && d.due &
 // ---------- rapports de stratégie ----------
 const CONF = { H: ["Confiance haute", "mint"], M: ["Confiance moyenne", "gold"], L: ["Confiance faible", "bad"], F: ["Confiance faible", "bad"] };
 const fmt = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+  .replace(/https?:\/\/([^\s/<)]+)[^\s<)]*/g, (m, h) => `<a class="lnk" href="${m.replace(/[.,;]$/, "")}" target="_blank" rel="noopener">${h.replace(/^www\./, "")}</a>`)
   .replace(/\[([A-Z]\d{1,2})\]/g, (m, id) => `<a class="cite" data-act="src" data-id="${id}" href="#">${id}</a>`)
   .replace(/\{F\}/g, tg("Fait", "mint")).replace(/\{D\}/g, tg("Déclaratif", "blue")).replace(/\{E\}/g, tg("Estimation", "gold"))
   .replace(/\{H\}/g, tg("Confiance haute", "mint")).replace(/\{M\}/g, tg("Confiance moyenne", "gold")).replace(/\{L\}/g, tg("Confiance faible", "bad"));
+const sumItem = x => {
+  const TOK = /\[[A-Z]\d{1,2}\]|\{[FDEHML]\}/g, meta = [...new Set(x.match(TOK) || [])].join(" ");
+  const t = x.replace(TOK, "").replace(/\s+([.,;:])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  let k = t.indexOf(" : "); if (k < 0 || k > 95) { const m = t.match(/^.{25,150}?[.;](\s|$)/); k = m ? m[0].length : -1; }
+  const head = k > 0 ? t.slice(0, k).trim().replace(/\s*[:;.]$/, "") : t, rest = k > 0 ? t.slice(k).replace(/^\s*[:;.]?\s*/, "") : "";
+  return `<li><div class="sh">${fmt(head)}</div>${rest ? `<p class="sdp">${fmt(rest)}</p>` : ""}${meta ? `<div class="sm">${fmt(meta)}</div>` : ""}</li>`;
+};
 const PRIOC = { 1: "bad", 2: "gold", 3: "blue" }, IMPC = { Fort: "mint", Moyen: "gold", Faible: "muted" }, EFFC = { Faible: "mint", Moyen: "gold", Élevé: "bad" };
 const recHtml = c => `<details class="reco" style="--c:var(--${PRIOC[c.prio] || "violet"})"><summary><span class="rp">P${c.prio || "?"}</span><b>${fmt(c.t)}</b><span class="tags">${tg("Impact " + c.impact, IMPC[c.impact] || "muted", "trend")}${tg("Effort " + c.effort, EFFC[c.effort] || "muted", "clock")}</span></summary><div class="rw"><span>Prochaine étape</span><div>${fmt(c.next)}</div></div><div class="rw"><span>Pourquoi</span><div>${fmt(c.why)}</div></div>${c.risk ? `<div class="rw"><span>Risque</span><div>${fmt(c.risk)}</div></div>` : ""}</details>`;
 const tableHtml = t => `<div class="tscroll"><table class="pt rt"><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(rw => `<tr>${rw.map((c, j) => `<td${j === 0 ? ' class="fc"' : ""}>${fmt(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -898,15 +914,15 @@ const secBody = (x, syn) => `${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<u
     ${x.sim ? simHtml() : ""}
     ${x.note ? (syn ? `<div class="syn-note syn-t-${SYN_TONE[x.note.tone] || "wait"}">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>`) : ""}`;
 function reportHtml(r) {
-  const d = r.data, sec = (x, i) => `<details class="rsec"><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${secBody(x)}</details>`;
+  const d = r.data, sec = (x, i) => `<details class="rsec" open><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${secBody(x)}</details>`;
   const rec = recHtml;
   return `<article class="rep">
     <div class="rmeta noprint">${tg(d.status || "À jour", d.status === "À vérifier" ? "gold" : "mint", d.status === "À vérifier" ? "alert" : "check")}${tg("Mis à jour le " + (d.asof || ""), "muted", "clock")}${d.next ? tg("Prochaine révision : " + d.next, "blue", "refresh") : ""}</div>
-    ${d.summary ? `<div class="rsum"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(x => `<li>${fmt(x)}</li>`).join("")}</ol></div>` : ""}
-    ${d.kpis ? `<div class="tiles">${d.kpis.map(k => `<div class="tile" style="--c:var(--${k.tone || "violet"});cursor:default"><b>${esc(k.v)}</b><span style="white-space:normal">${fmt(k.l)}</span></div>`).join("")}</div>` : ""}
-    ${(d.sections || []).length ? `<div class="bar noprint"><span class="m">Détail du rapport : cliquez sur un titre pour l'ouvrir.</span><button class="pb sm" data-act="rep-all" data-v="1">Tout déplier</button><button class="pb sm" data-act="rep-all" data-v="0">Tout replier</button></div>` : ""}
+    ${d.kpis ? `<div class="kps">${d.kpis.map(k => { const cs = (k.l.match(/\[[A-Z]\d{1,2}\]/g) || []).join(" "); return `<div class="kp" style="--c:var(--${k.tone || "violet"})"><b>${esc(k.v)}</b><span>${fmt(k.l.replace(/\s*\[[A-Z]\d{1,2}\]/g, ""))}</span>${cs ? `<em>${fmt(cs)}</em>` : ""}</div>`; }).join("")}</div>` : ""}
+    ${d.summary ? `<div class="rsum"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(sumItem).join("")}</ol></div>` : ""}
+    ${d.recos ? `<div class="rsum racts"><h3>${I("check", 16)}Ce qu'on te recommande</h3><div class="recos">${d.recos.map(rec).join("")}</div></div>` : ""}
+    ${(d.sections || []).length ? `<div class="bar noprint"><span class="m">Détail du rapport</span><button class="pb sm" data-act="rep-all" data-v="1">Tout déplier</button><button class="pb sm" data-act="rep-all" data-v="0">Tout replier</button></div>` : ""}
     ${(d.sections || []).map(sec).join("")}
-    ${d.recos ? `<details class="rsec" open><summary><h3><i>${I("check", 14)}</i>Recommandations</h3></summary><div class="recos">${d.recos.map(rec).join("")}</div></details>` : ""}
     <p class="m legend2">Lecture : ${tg("Fait", "mint")} source lue, ${tg("Déclaratif", "blue")} affirmation de l'émetteur, ${tg("Estimation", "gold")} jugement à valider. Les numéros entre crochets renvoient à l'onglet Sources.</p></article>`;
 }
 // ---------- synthèse décisionnelle : écran compact, tout d'un coup d'oeil ----------
