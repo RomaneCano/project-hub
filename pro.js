@@ -659,7 +659,7 @@ css4.textContent = `
 .agw .agl{padding:8px!important}.agw .agi{padding:8px 10px!important}.agw .agn b{font-size:14px}.agw .agn .m{font-size:12.5px}
 .agw .agt{padding:0!important;gap:0!important;overflow:hidden}
 .agw .agh{padding:12px 20px!important;margin:0!important;background:var(--solid);border-bottom:1px solid var(--line)}
-.agw .chat{padding:16px 20px!important;gap:6px!important;scroll-behavior:smooth;background:light-dark(#faf7ef,#222313)}
+.agw .chat{padding:16px 20px!important;gap:6px!important;scroll-behavior:auto!important;background:light-dark(#faf7ef,#222313)}
 .agw .msg{max-width:100%}.agw .bub{max-width:min(680px,78%)!important;font-size:15px;line-height:1.5}
 .agw .msg.user{justify-content:flex-start}.agw .msg.agent .bub.agent{background:var(--solid)!important}
 .dsep{display:flex;align-items:center;gap:12px;margin:14px 0 6px;color:var(--muted);font-size:12px;text-transform:capitalize}.dsep::before,.dsep::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -1636,10 +1636,11 @@ function notifyAgents() {
   const fresh = of("msg").filter(m => m.data.role === "agent" && m.ts > NOTIF_LAST).sort((a, b) => a.ts - b.ts);
   if (fresh.length) { NOTIF_LAST = fresh[fresh.length - 1].ts; lsSet("rph.notif.last", String(NOTIF_LAST)); if (!onChat) { const m = fresh[fresh.length - 1], a = (AGENTS.find(x => x.id === (m.data.agent || "lia")) || AGENTS[0]); toast(a.name + " vous a répondu"); try { if ("Notification" in window && Notification.permission === "granted" && PREF().notifOn !== false) new Notification(a.name + " vous a répondu", { body: String(m.data.text || "").slice(0, 120), tag: "agent-" + m.id }); } catch { /* notifications indisponibles */ } } }
 }
+let CH_BOTTOM = false;
 function render(keepScroll, bg) {
   if (pv.hidden) return;
   if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
-  const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()), ch0 = $("#chat"), nearEnd = !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
+  const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()), ch0 = $("#chat"), nearEnd = CH_BOTTOM || !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
   pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain">${topbar()}<div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
   pv.classList.toggle("navoff", !!PREF().navOff);
@@ -1647,7 +1648,8 @@ function render(keepScroll, bg) {
   try { notifyAgents(); } catch { /* ne bloque jamais l'écran */ }
   if (keepScroll) $("#pmain").scrollTop = sc;
   pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
-  const ch = $("#chat"); if (ch) ch.scrollTop = nearEnd ? ch.scrollHeight : chTop;
+  CH_BOTTOM = false;
+  const ch = $("#chat"); if (ch) { ch.style.scrollBehavior = "auto"; ch.scrollTop = nearEnd ? ch.scrollHeight : chTop; requestAnimationFrame(() => { if (nearEnd) ch.scrollTop = ch.scrollHeight; }); }
 }
 
 // ---------- fenêtre d'ajout et de modification ----------
@@ -2199,7 +2201,7 @@ pv.addEventListener("submit", e => {
   const fd = Object.fromEntries(new FormData(f)), k = f.dataset.form, proj = curProj();
   if (k === "qtask") put("task", { title: fd.title, due: fd.due, project: proj, done: false, from: "me", ...(routeFor(String(fd.title || "")) ? { agent: routeFor(String(fd.title || "")) } : {}) });
   else if (k === "capture") put("task", { title: String(fd.title || "").slice(0, 140), project: proj, done: false, from: "me", memo: true, ...(routeFor(String(fd.title || "")) ? { agent: routeFor(String(fd.title || "")) } : {}) });
-  else if (k === "msg") {
+  else if (k === "msg") { CH_BOTTOM = true;
     if (ATT.length) {
       const files = ATT.map(a => { const d = put("doc", { type: "agent-file", title: a.name, name: a.name, mime: a.mime, size: a.size, b64: a.b64, agent: UI.ag || "lia", project: proj }); return { id: d.id, name: a.name }; });
       const note = "Fichiers joints (" + files.map(x => x.name + ", doc id " + x.id).join(" ; ") + "). Pour les lire, ouvre ces lignes de pro_items (kind='doc', data type 'agent-file') : le contenu est dans data.b64 en base64, avec data.mime. Lis-les, exploite-les pour répondre, et n'envoie jamais un fichier à un tiers sans validation.";
@@ -2272,7 +2274,7 @@ pv.addEventListener("click", e => {
   else if (a === "delegate") { delegateTask(id); return; }
   else if (a === "otask") { openTask(id); return; }
   else if (a === "odl") { openDeadline(id); return; }
-  else if (a === "agsel") { UI.ag = b.dataset.v; PG.chat = 0; render(true); return; }
+  else if (a === "agsel") { UI.ag = b.dataset.v; PG.chat = 0; CH_BOTTOM = true; render(true); return; }
   else if (a === "drop") { dropTask(id); return; }
   else if (a === "sfset") { (UI.sf = UI.sf || { cat: "all", dur: "all", intent: "all" })[b.dataset.k] = b.dataset.v; render(true); return; }
   else if (a === "rhadd") { rhForm(b.dataset.t); return; }
