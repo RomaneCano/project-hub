@@ -1706,6 +1706,7 @@ const fromForm = {
 const NEWD = { task: { done: false, from: "me" }, contact: { source: "manuel" } };
 function openEditor(kind, id, dateDef, carry) {
   const it = id && items.find(i => i.id === id); kind = it ? it.kind : kind;
+  if (it && !toForm[kind]) { armOpen(it.id); return; }
   const v0 = it ? toForm[kind](it.data) : { date: dateDef || (kind === "cash" ? today() : ""), sign: "-1", prio: "normal", time: kind === "event" ? PREF().defTime : "", ...(carry || {}) };
   const [ic, c, lab] = FK[kind], cats = [...new Set(of("cash").map(x => x.data.cat).filter(Boolean))];
   const fld = ([k, l, t, req]) => { const val = v0[k] ?? ""; if (t === "area") return `<label>${l}<textarea name="${k}" style="min-height:70px">${esc(val)}</textarea></label>`; if (t.startsWith("sel:")) return `<label>${l}<select name="${k}">${t.slice(4).split("|").map(o => { const [a, b] = o.split("="); return `<option value="${a}"${String(val) === a ? " selected" : ""}>${b}</option>`; }).join("")}</select></label>`; return `<label>${l}<input name="${k}" type="${t}"${req ? " required" : ""}${t === "number" ? ' step="0.01" min="0"' : ""}${k === "cat" ? ' list="pcats"' : ""} value="${esc(val)}"></label>`; };
@@ -2124,7 +2125,7 @@ function chatLinks(m) {
   const prev = of("msg").filter(x => x.data.role === "user" && x.ts <= m.ts && (x.data.agent || "lia") === (m.data.agent || "lia")).sort((a, b) => b.ts - a.ts)[0];
   const tid = m.data.taskId || prev?.data.taskId, t = tid ? items.find(i => i.id === tid && !i.deleted) : null, out = [], seen = new Set();
   const add = (act, id, label, ic) => { if (!id || seen.has(act + id)) return; seen.add(act + id); out.push(`<button type="button" class="chl" data-act="${act}" data-id="${id}">${I(ic, 13)}${esc(label)}</button>`); };
-  (m.data.refs || []).forEach(r => { const i = items.find(x => x.id === r.id && !x.deleted); if (i) add(i.kind === "mail" ? "omail" : i.kind === "contact" ? "ofiche" : i.kind === "task" ? "otask" : "edit", i.id, r.label || "Ouvrir", i.kind === "mail" ? "mail" : i.kind === "contact" ? "user" : "checkc"); });
+  (m.data.refs || []).forEach(r => { const i = items.find(x => x.id === r.id && !x.deleted); if (i) add(i.kind === "mail" ? "omail" : i.kind === "contact" ? "ofiche" : i.kind === "task" ? "otask" : i.kind === "doc" ? "aropen" : "edit", i.id, r.label || "Ouvrir", i.kind === "mail" ? "mail" : i.kind === "contact" ? "user" : i.kind === "doc" ? "doc" : "checkc"); });
   if (t) {
     add("otask", t.id, "Ouvrir la tâche", "checkc");
     taskLinks(t).forEach(r => { if (r.kind === "mail") add("omail", r.id, "Lire le brouillon : " + (r.data.name || r.data.subject || "mail"), "mail"); else if (r.kind === "contact") add("ofiche", r.id, "Fiche de " + (fullName(r.data) || r.data.name), "user"); });
