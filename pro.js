@@ -709,6 +709,12 @@ css4.textContent = `
 @media(max-width:1100px){.cal-wrap{grid-template-columns:1fr!important}}
 .agd{margin-bottom:14px}.agd-h{display:flex;gap:10px;align-items:baseline;padding:4px 2px 6px;border-bottom:2px solid var(--line);margin-bottom:6px}.agd-h b{font:700 17px var(--serif);text-transform:capitalize}.agd-h span{font-size:12px;color:var(--muted)}
 .agr{display:grid;grid-template-columns:58px 12px 1fr auto auto;gap:10px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer}.agr:hover{background:var(--bg2)}.agr time{font-size:13px;color:var(--muted);text-align:right}.agr .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}.agr .t b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agr .t .m{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftabs{display:flex;gap:6px;padding:10px 22px 0;border-bottom:1px solid var(--line);overflow-x:auto}.ftab{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:10px 14px;border-radius:10px 10px 0 0;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}.ftab i{font-style:normal;font-size:11px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);border-radius:99px;padding:1px 7px}.ftab.on{color:var(--c);border-bottom-color:var(--c)}.ftab:hover{background:color-mix(in srgb,var(--c) 7%,transparent)}
+.fp:not(.on){display:none}.fgrid h5{margin:12px 0 4px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ftf{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.ftfc{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--muted)}.ftfc.on{background:var(--c);border-color:var(--c);color:#fff}
+.ftl{position:relative}.ftli{display:grid;grid-template-columns:130px 14px 1fr;gap:12px;padding:0 0 16px}.ftw{display:block!important;text-align:right;font-size:12.5px;align-self:start;line-height:1.35}.ftw b{display:block}.ftw span{display:block!important;margin:0!important;color:var(--muted);font-size:12px}.ftd{position:relative;width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:4px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent)}.ftli::before{content:"";position:absolute;left:150px;top:18px;bottom:-4px;width:2px;background:var(--line)}.ftli{position:relative}.ftli:last-child::before{display:none}.ftb{background:color-mix(in srgb,var(--c) 6%,var(--bg));border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:9px 12px}.ftb>b{display:block;margin-top:4px}.ftx{margin-top:6px}
+.ftl[data-k=event] .ftli:not([data-t=event]),.ftl[data-k=mail] .ftli:not([data-t=mail]),.ftl[data-k=doc] .ftli:not([data-t=doc]),.ftl[data-k=task] .ftli:not([data-t=task]),.ftl[data-k=note] .ftli:not([data-t=note]){display:none}
+@media(max-width:640px){.tli{grid-template-columns:1fr}.ftli::before,.tld{display:none}.tlw{text-align:left}}
 #pv{background:var(--bg)}
 #pv,.pmodal{color:var(--fg)}
 #pv,.pmodal{font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
@@ -1953,19 +1959,20 @@ function weekGrid(compact) {
   <div class="wgs"><div class="wgh" style="grid-template-columns:44px repeat(${days.length},1fr)"><span></span>${days.map(d => `<div class="${ymd(d) === td ? "now" : ""}"><b>${d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</b>${allDay(d)}</div>`).join("")}</div>
   <div class="wgb" style="grid-template-columns:44px repeat(${days.length},1fr);height:${H}px"><div class="wgt">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:${i * PX - 7}px">${pad2(h0 + i)}h</span>`).join("")}</div>${days.map(d => `<div class="wgc${ymd(d) === td ? " now" : ""}" style="background-size:100% ${PX}px">${col(d)}</div>`).join("")}</div></div></div>`;
 }
+const pickFile = (cb) => { const inp = document.createElement("input"); inp.type = "file"; inp.onchange = () => { const fl = inp.files[0]; if (!fl) return; if (fl.size > 4 * 1024 * 1024) { toast(fl.name + " dépasse 4 Mo"); return; } const r = new FileReader(); r.onload = () => cb({ name: fl.name, mime: fl.type || "application/octet-stream", size: fl.size, b64: String(r.result).split(",")[1] || "" }); r.readAsDataURL(fl); }; inp.click(); };
 function openEvent(id) {
   const t = items.find(i => i.id === id) || allEvents().find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:620px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${d.ics ? "" : ib("edit", "e-edit", id, "Modifier")}${ib("x", "e-close", id, "Fermer")}</div></header>
   <div class="fgrid">${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
-  ${docsSection(d)}
+  ${docsBlock(d)}
   ${d.who ? `<section class="wide"><h4>${I("users", 14)}Participants</h4><p>${esc(d.who)}</p></section>` : ""}
   <section class="wide"><h4>${I("doc", 14)}Informations</h4><p>${esc(d.notes || "Aucune remarque.").replace(/\n/g, "<br>")}</p></section>
   ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source</h4>${d.src.id ? `<a class="pb sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}${esc(d.src.label || "Ouvrir le mail")}</a>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}</div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
-  w.onclick = e => { if (e.target === w) return close(); const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "aropen") { armOpen(b.dataset.id); return; } if (b.dataset.act === "e-close") close(); else if (b.dataset.act === "e-edit") { close(); openEditor(null, id); } };
+  w.onclick = e => { if (e.target === w) return close(); if (e.target.closest("[data-f=attach]")) { pickFile(a => { const dd = put("doc", { type: "fichier", name: a.name, mime: a.mime, size: a.size, b64: a.b64, folder: "Fichiers reçus", project: curProj() }); linkDoc(t.id, dd.id); toast(a.name + " joint au rendez-vous"); w.remove(); document.removeEventListener("keydown", kd); openEvent(id); }); return; } const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "aropen") { armOpen(b.dataset.id); return; } if (b.dataset.act === "e-close") close(); else if (b.dataset.act === "e-edit") { close(); openEditor(null, id); } };
 }
 function openRecap() {
   const w = document.createElement("div"); w.className = "pmodal";
@@ -2061,6 +2068,27 @@ function dossierHtml(d) {
   <div class="bar noprint" style="margin:8px 0 0">${ok ? `<button class="pb ok" data-f="dsent">${I("check", 15)}C'est envoyé, clore la tâche</button>` : ""}<label class="m" style="display:flex;gap:6px;align-items:center">Objectif <input data-d="target" type="number" min="0" value="${tg2}" style="width:90px"> €</label></div></section>`;
 }
 const docsSection = d => { const ids = (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean); return ids.length ? `<section class="wide"><h4>${I("doc", 14)}Documents liés</h4>${ids.map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button></div>`).join("")}</section>` : ""; };
+const docRows = d => (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean).map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))} · ajouté le ${esc(new Date(x.ts || Date.now()).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button></div>`).join("");
+const docsBlock = d => `<section class="wide"><h4>${I("clip", 14)}Fichiers et documents</h4>${docRows(d) || '<p class="m">Aucun fichier. Les PDF envoyés dans la messagerie s\'y rangent automatiquement quand le nom de la personne ou du rendez-vous y figure.</p>'}<div class="bar noprint" style="margin:8px 0 0"><button class="pb sm" data-f="attach">${I("upload", 14)}Joindre un fichier</button></div></section>`;
+function linkDoc(tid, docId) {
+  const t = items.find(i => i.id === tid), f = items.find(i => i.id === docId); if (!t || !f) return "";
+  const ids = t.data.docIds || []; if (ids.includes(docId)) return "";
+  put(t.kind, { docIds: [...ids, docId] }, tid);
+  const nm = t.kind === "contact" ? fullName(t.data) : (t.data.title || t.data.label || t.data.name || "");
+  const j = { id: uid(), kind: "doc", data: { type: "journal", at: new Date().toISOString(), text: "Fichier « " + (f.data.name || f.data.title) + " » joint à " + ({ contact: "la fiche de ", event: "le rendez-vous ", task: "la tâche " }[t.kind] || "") + nm, ic: "clip", c: "violet", ref: tid, of: t.kind }, ts: Date.now() };
+  items.push(j); saveLocal(); if (CFG.sb && SESSION) pushQ.push(j);
+  return nm;
+}
+function autoLink(text, docIds) {
+  const tx = nrm(text), words = new Set(tx.split(/[^a-z0-9]+/).filter(w => w.length >= 5)), out = [], td = today();
+  const hit = t => { const w = nrm(t).split(/[^a-z0-9]+/).filter(x => x.length >= 5); return new Set(w.filter(x => words.has(x))).size >= 2; };
+  const targets = [];
+  for (const c of of("contact")) { const [fn, ln] = nameParts(c.data), k = nrm(ln || fn); if (k.length >= 4 && tx.includes(k)) targets.push(c); }
+  for (const e of of("event")) if ((e.data.start || "") >= td && (hit(e.data.title) || targets.some(c => { const k = nrm(nameParts(c.data)[1] || nameParts(c.data)[0]); return nrm((e.data.title || "") + " " + (e.data.who || "")).includes(k); }))) targets.push(e);
+  for (const t of of("task")) if (!t.data.done && hit(t.data.title)) targets.push(t);
+  for (const t of targets.slice(0, 5)) for (const id of docIds) { const n = linkDoc(t.id, id); if (n) out.push(n); }
+  return out;
+}
 function notesHtml(t) {
   const txt = String(t || "").trim(); if (!txt) return '<p class="m">Aucune précision.</p>';
   const parts = txt.split(/\n{2,}|(?<=[.!?])\s+(?=(?:Question \d|Q\d|À éviter|À noter|Objectif|Attention|Important)\b)/).map(x => x.trim()).filter(Boolean);
@@ -2131,7 +2159,9 @@ function openTask(id) {
   };
 }
 
-function openFiche(id) {
+let FT = "resume";
+function openFiche(id, tab) {
+  if (tab) FT = tab;
   const c = items.find(i => i.id === id); if (!c) return;
   const d = c.data, [fn, ln] = nameParts(d), g = ctGroup(c), col = CT_COL[g], nm = fullName(d), key = nrm(ln || fn);
   const related = items.filter(i => !i.deleted && i.id !== id && ["task", "event", "deadline", "mail"].includes(i.kind) && key.length > 2 && nrm([i.data.title, i.data.label, i.data.notes, i.data.name, i.data.subject, i.data.to].join(" ")).includes(key)).slice(0, 6);
@@ -2141,27 +2171,52 @@ const srcTs = x => { const l = String(x.label || ""); let m = l.match(/(\d{4})-(
 const srcSort = a => [...(a || [])].sort((x, y) => srcTs(y) - srcTs(x));
 const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "muted", "calendar") : "";
   const kv = (l, v) => v ? `<div class="kv"><span>${l}</span><b>${v}</b></div>` : "";
+  const NOW = Date.now(), tdt = v => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/); return m ? { ms: new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime(), time: m[4] ? m[4] + "h" + m[5] : "" } : { ms: 0, time: "" }; };
+  const relAll = items.filter(i => !i.deleted && i.id !== id && ["task", "event", "deadline", "mail"].includes(i.kind) && key.length > 2 && nrm([i.data.title, i.data.label, i.data.notes, i.data.name, i.data.subject, i.data.to, i.data.who].join(" ")).includes(key));
+  const evs = relAll.filter(r => r.kind === "event").sort((a, b) => String(b.data.start).localeCompare(String(a.data.start)));
+  const TL = [];
+  const dl = ms => ms ? new Date(ms).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" }) : "Date inconnue";
+  const hmm = ms => new Date(ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+  (d.history || []).forEach(h => { const q = tdt(h.date); TL.push({ ms: q.ms, time: q.time, t: "ech", tag: "Échange", c: "violet", title: String(h.text || "").slice(0, 160), sub: "", act: "" }); });
+  srcSort(d.sources).forEach(x => TL.push({ ms: srcTs(x), time: "", t: "mail", tag: "Mail", c: "gold", title: x.label, sub: "", act: x.id ? `<a class="pb sm" href="${gmBase()}${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a>` : "" }));
+  relAll.forEach(r => { if (r.kind === "event") { const q = tdt(r.data.start); TL.push({ ms: q.ms, time: q.time, t: "event", tag: q.ms > NOW ? "Rendez-vous à venir" : "Rendez-vous", c: "blue", title: r.data.title, sub: r.data.notes ? String(r.data.notes).slice(0, 220) : "", act: `<button class="pb sm" data-f="oi" data-k="event" data-i="${r.id}">${I("calendar", 14)}Ouvrir</button>`, docs: docRows(r.data) }); } else if (r.kind === "task") { const q = tdt(r.data.due || new Date(r.ts).toISOString()); TL.push({ ms: r.data.due ? q.ms : r.ts, time: r.data.due ? "" : hmm(r.ts), t: "task", tag: r.data.done ? "Tâche faite" : "Tâche", c: "coral", title: r.data.title, sub: "", act: `<button class="pb sm" data-f="oi" data-k="task" data-i="${r.id}">Ouvrir</button>` }); } else if (r.kind === "deadline") { const q = tdt(r.data.date); TL.push({ ms: q.ms, time: "", t: "task", tag: "Échéance", c: "gold", title: r.data.label, sub: "", act: "" }); } else if (r.kind === "mail") TL.push({ ms: r.ts, time: hmm(r.ts), t: "mail", tag: "Brouillon de mail", c: "gold", title: r.data.subject || r.data.name, sub: "", act: `<button class="pb sm" data-f="oi" data-k="mail" data-i="${r.id}">${I("mail", 14)}Ouvrir</button>` }); });
+  (d.docIds || []).map(x => items.find(i => i.id === x && !i.deleted)).filter(Boolean).forEach(x => TL.push({ ms: x.ts || 0, time: hmm(x.ts || 0), t: "doc", tag: "Fichier", c: "violet", title: x.data.name || x.data.title, sub: armFolderOf(x), act: `<button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button>` }));
+  items.filter(j => !j.deleted && j.kind === "doc" && j.data.type === "journal" && (j.data.ref === id || relAll.some(r => r.id === j.data.ref))).forEach(j => { const ms = new Date(j.data.at).getTime(); TL.push({ ms, time: hmm(ms), t: "note", tag: "Trace", c: "muted", title: j.data.text, sub: "", act: "" }); });
+  TL.sort((a, b) => b.ms - a.ms);
+  const tlHtml = TL.length ? TL.map(x => `<div class="ftli" data-t="${x.t}" style="--c:var(--${x.c})"><div class="ftw"><b>${esc(dl(x.ms))}</b><span>${x.time ? esc(x.time) : "heure non enregistrée"}</span></div><span class="ftd"></span><div class="ftb"><div class="tags">${tg(x.tag, x.c)}</div><b>${esc(x.title)}</b>${x.sub ? `<p class="m">${esc(x.sub)}</p>` : ""}${x.docs ? `<div class="ftx">${x.docs}</div>` : ""}${x.act ? `<div class="bar noprint" style="margin:6px 0 0">${x.act}</div>` : ""}</div></div>`).join("") : '<p class="m">Rien à afficher pour le moment.</p>';
+  const rdvHtml = evs.length ? evs.map(r => { const q = tdt(r.data.start), du = evDur(r.data); return `<section class="wide" style="--c:var(--blue)"><h4>${I("calendar", 14)}${esc(dl(q.ms))}${q.time ? " · " + esc(q.time) + " à " + esc(hm(Number(q.time.slice(0, 2)) * 60 + Number(q.time.slice(3)) + du)) : ""}${q.ms > NOW ? " · à venir" : ""}</h4><b>${esc(r.data.title)}</b>${r.data.who ? `<p class="m">Avec : ${esc(r.data.who)}</p>` : ""}<h5>Résumé</h5>${r.data.notes ? `<p>${esc(r.data.notes).replace(/\n/g, "<br>")}</p>` : '<p class="m">Aucun résumé. Demandez-le à un agent avec « Résumer une visio ».</p>'}<h5>Documents</h5>${docRows(r.data) || '<p class="m">Aucun document.</p>'}<div class="bar noprint" style="margin:8px 0 0"><button class="pb sm" data-f="attach" data-i="${r.id}">${I("upload", 14)}Joindre un fichier</button><button class="pb sm" data-f="oi" data-k="event" data-i="${r.id}">Ouvrir le rendez-vous</button></div></section>`; }).join("") : '<p class="m">Aucun rendez-vous lié à cette personne.</p>';
+  const nDocs = (d.docIds || []).length;
+  const tabs = [["resume", "Résumé", "user", ""], ["chrono", "Chronologie", "clock", TL.length], ["rdv", "Rendez-vous", "calendar", evs.length], ["docs", "Documents", "clip", nDocs], ["ech", "Échanges", "mail", (d.sources || []).length + (d.history || []).length]];
+  const tabHtml = `<div class="ftabs noprint" role="tablist">${tabs.map(t => `<button type="button" role="tab" class="ftab${FT === t[0] ? " on" : ""}" data-f="tab" data-k="${t[0]}">${I(t[2], 15)}${t[1]}${t[3] !== "" ? `<i>${t[3]}</i>` : ""}</button>`).join("")}</div>`;
+  const P = (k, inner, cls) => `<div class="fgrid fp${FT === k ? " on" : ""}" data-p="${k}"${cls || ""}>${inner}</div>`;
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--${col})" role="dialog" aria-label="Fiche de ${esc(nm)}">
   <header><span class="av2 big" style="--c:var(--${col})">${esc(initials(d.name))}</span><div class="fh"><h3>${esc(fn)} <b>${esc(ln.toUpperCase())}</b></h3><div class="m">${esc(d.role || "Fonction non renseignée")}${d.org ? " · " + esc(d.org) : ""}</div><div class="tags">${tg(CT_GROUPS[g], col)}${d.org ? tg(d.org, "muted", "brief") : ""}${d.source ? tg(d.source.replace(/\s*\(.*\)/, ""), "muted", "link") : ""}</div></div>
   <div class="fx noprint">${safeUrl(d.linkedin) ? `<a class="ib" href="${esc(d.linkedin)}" target="_blank" rel="noopener" title="Voir le profil LinkedIn" aria-label="LinkedIn">${I("linkedin", 16)}</a>` : ""}${ib("print", "f-print", id, "Imprimer la fiche")}${ib("edit", "f-edit", id, "Modifier")}${ib("x", "f-close", id, "Fermer")}</div></header>
   <div class="fq noprint">${srcSort(d.sources)[0] ? `<a class="ibc" style="--c:var(--violet)" data-tip="Lire le dernier mail" title="Lire le dernier mail" aria-label="Lire le dernier mail" href="${gmBase()}${encodeURIComponent(srcSort(d.sources)[0].id)}" target="_blank" rel="noopener">${I("mail", 18)}</a>` : ""}${d.email ? `<a class="ibc" style="--c:var(--blue)" data-tip="Écrire un mail" title="Écrire un mail" aria-label="Écrire un mail" href="mailto:${esc(d.email)}?subject=${encodeURIComponent("CareWay : ")}">${I("send", 18)}</a>` : `<span class="ibc off" data-tip="Pas d'adresse e-mail" title="Pas d'adresse e-mail" aria-label="Pas d'adresse e-mail">${I("send", 18)}</span>`}${d.phone ? `<a class="ibc" style="--c:var(--mint)" data-tip="Appeler" title="Appeler" aria-label="Appeler" href="tel:${esc(d.phone)}">${I("phone", 18)}</a>` : ""}<button class="ibc" style="--c:var(--gold)" data-f="draft" data-tip="Rédiger via la prospection" title="Rédiger via la prospection" aria-label="Rédiger via la prospection">${I("edit", 18)}</button><button class="ibc" style="--c:var(--coral)" data-f="agent" data-tip="Demander un mail à l'agent" title="Demander un mail à l'agent" aria-label="Demander un mail à l'agent">${I("bolt", 18)}</button><button class="ibc" style="--c:var(--blue)" data-f="rdv" data-tip="Planifier un RDV" title="Planifier un RDV" aria-label="Planifier un RDV">${I("calendar", 18)}</button><button class="ibc" style="--c:var(--warn)" data-f="task" data-tip="Tâche de relance" title="Tâche de relance" aria-label="Tâche de relance">${I("checkc", 18)}</button><button class="ibc" style="--c:var(--muted)" data-f="copy" data-tip="Copier la fiche" title="Copier la fiche" aria-label="Copier la fiche">${I("copy", 18)}</button></div>
-  <div class="fgrid">
-   <section><h4>${I("user", 14)}Coordonnées</h4>${kv("Prénom", esc(fn))}${kv("Nom", esc(ln))}${kv("Fonction", esc(d.role))}${kv("Entreprise", esc(d.org))}${kv("E-mail", d.email ? `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : "")}${kv("Téléphone", d.phone ? `<a href="tel:${esc(d.phone)}">${esc(d.phone)}</a>` : "")}${!d.email && !d.phone ? '<div class="m">Aucune coordonnée enregistrée. Utilisez Modifier pour les ajouter.</div>' : ""}</section>
-   <section><h4>${I("chat", 14)}Contexte de rencontre</h4>${d.context || d.notes ? sl(d.context || d.notes) : '<p class="m">À renseigner : où, quand et pourquoi vous vous êtes rencontrés.</p>'}</section>
-   <section><h4>${I("clock", 14)}Dernière action</h4>${d.lastAction ? `${sl(d.lastAction)}<div class="tags">${dtag(d.lastActionDate)}</div>` : '<p class="m">Aucune action enregistrée.</p>'}</section>
-   <section style="--c:var(--${d.nextAction ? (d.nextActionDate ? urg(d.nextActionDate) : "violet") : "muted"})"><h4>${I("flag", 14)}Prochaine action</h4>${d.nextAction ? `${sl(d.nextAction)}<div class="tags">${d.nextActionDate ? dtag(d.nextActionDate, urg) : tg("date à fixer", "violet", "clock")}</div>` : '<p class="m">Aucune action prévue.</p>'}</section>
-   ${d.notes && d.context ? `<section class="wide"><h4>${I("doc", 14)}Notes</h4><p>${esc(d.notes)}</p></section>` : ""}
-   ${(d.sources || []).length || (d.history || []).length ? `<section class="wide"><h4>${I("mail", 14)}Sources et historique des échanges</h4>${(d.history || []).map(h => `<div class="hrow"><b>${fmtD(h.date)}</b>${sl(h.text)}</div>`).join("")}${(d.sources || []).length ? `<div class="srcl">${srcSort(d.sources).map(x => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(x.label || "Mail")}</b></div><a class="pb sm" href="${gmBase()}${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>`).join("")}</div>` : ""}</section>` : ""}
-   ${related.length ? `<section class="wide"><h4>${I("link", 14)}Éléments liés</h4>${related.map(r => `<div class="row"><span class="dot" style="--c:var(--${{ task: "coral", event: "violet", deadline: "gold", mail: "gold" }[r.kind]})"></span><div class="t"><b>${esc(r.data.title || r.data.label || r.data.subject || r.data.name)}</b><span class="m">${{ task: "Tâche", event: "Rendez-vous", deadline: "Échéance", mail: "Mail" }[r.kind]}</span></div></div>`).join("")}</section>` : ""}
-  </div></div>`;
+  ${tabHtml}
+  ${P("resume", `<section><h4>${I("user", 14)}Coordonnées</h4>${kv("Prénom", esc(fn))}${kv("Nom", esc(ln))}${kv("Fonction", esc(d.role))}${kv("Entreprise", esc(d.org))}${kv("E-mail", d.email ? `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : "")}${kv("Téléphone", d.phone ? `<a href="tel:${esc(d.phone)}">${esc(d.phone)}</a>` : "")}${!d.email && !d.phone ? '<div class="m">Aucune coordonnée enregistrée. Utilisez Modifier pour les ajouter.</div>' : ""}</section>
+<section><h4>${I("chat", 14)}Contexte de rencontre</h4>${d.context || d.notes ? sl(d.context || d.notes) : '<p class="m">À renseigner : où, quand et pourquoi vous vous êtes rencontrés.</p>'}</section>
+<section><h4>${I("clock", 14)}Dernière action</h4>${d.lastAction ? `${sl(d.lastAction)}<div class="tags">${dtag(d.lastActionDate)}</div>` : '<p class="m">Aucune action enregistrée.</p>'}</section>
+<section style="--c:var(--${d.nextAction ? (d.nextActionDate ? urg(d.nextActionDate) : "violet") : "muted"})"><h4>${I("flag", 14)}Prochaine action</h4>${d.nextAction ? `${sl(d.nextAction)}<div class="tags">${d.nextActionDate ? dtag(d.nextActionDate, urg) : tg("date à fixer", "violet", "clock")}</div>` : '<p class="m">Aucune action prévue.</p>'}</section>
+${d.notes && d.context ? `<section class="wide"><h4>${I("doc", 14)}Notes</h4><p>${esc(d.notes)}</p></section>` : ""}`)}
+  ${P("chrono", `<section class="wide"><div class="ftf noprint">${[["all", "Tout"], ["event", "Rendez-vous"], ["mail", "Mails"], ["doc", "Fichiers"], ["task", "Tâches"], ["note", "Traces"]].map(x => `<button type="button" class="ftfc${x[0] === "all" ? " on" : ""}" data-f="tlf" data-k="${x[0]}">${x[1]}</button>`).join("")}</div><div class="ftl" data-k="all">${tlHtml}</div></section>`)}
+  ${P("rdv", rdvHtml)}
+  ${P("docs", `${docsBlock(d)}`)}
+  ${P("ech", `${(d.sources || []).length || (d.history || []).length ? `<section class="wide"><h4>${I("mail", 14)}Sources et historique des échanges</h4>${(d.history || []).map(h => `<div class="hrow"><b>${fmtD(h.date)}</b>${sl(h.text)}</div>`).join("")}${(d.sources || []).length ? `<div class="srcl">${srcSort(d.sources).map(x => `<div class="row"><span class="dot" style="--c:var(--violet)"></span><div class="t"><b>${esc(x.label || "Mail")}</b></div><a class="pb sm" href="${gmBase()}${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>`).join("")}</div>` : ""}</section>` : ""}`)}
+  </div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
   w.onclick = e => {
     if (e.target === w) return close();
     const a = e.target.closest("[data-act]")?.dataset.act, f = e.target.closest("[data-f]")?.dataset.f;
-    if (a === "f-close") close();
+    if (a === "aropen") armOpen(e.target.closest("[data-act]").dataset.id);
+    else if (f === "tab") { FT = e.target.closest("[data-f]").dataset.k; w.querySelectorAll(".ftab").forEach(x => x.classList.toggle("on", x.dataset.k === FT)); w.querySelectorAll(".fp").forEach(x => x.classList.toggle("on", x.dataset.p === FT)); }
+    else if (f === "tlf") { const k = e.target.closest("[data-f]").dataset.k; w.querySelector(".ftl").dataset.k = k; w.querySelectorAll(".ftfc").forEach(x => x.classList.toggle("on", x.dataset.k === k)); }
+    else if (f === "oi") { const b = e.target.closest("[data-f]"), k = b.dataset.k, i = b.dataset.i; close(); if (k === "event") openEvent(i); else if (k === "mail") mailModal(i); else openEditor(null, i); }
+    else if (f === "attach") { const tid = e.target.closest("[data-f]").dataset.i || id; pickFile(x => { const dd = put("doc", { type: "fichier", name: x.name, mime: x.mime, size: x.size, b64: x.b64, folder: "Fichiers reçus", project: curProj() }); linkDoc(tid, dd.id); if (tid !== id) linkDoc(id, dd.id); toast(x.name + " joint"); close(); openFiche(id); }); }
+    else if (a === "f-close") close();
     else if (a === "f-edit") { close(); openEditor("contact", id); }
     else if (a === "f-print") { document.body.classList.add("pm"); const done = () => { document.body.classList.remove("pm"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); window.print(); }
     else if (f === "copy") { copyTxt([nm, d.role, d.org, d.email, d.phone, "Contexte : " + (d.context || d.notes || ""), "Dernière action : " + (d.lastAction || "") + " " + (d.lastActionDate || ""), "Prochaine action : " + (d.nextAction || "") + " " + (d.nextActionDate || "")].filter(Boolean).join("\n")); }
@@ -2205,7 +2260,8 @@ pv.addEventListener("submit", e => {
     if (ATT.length) {
       const files = ATT.map(a => { const d = put("doc", { type: "agent-file", title: a.name, name: a.name, mime: a.mime, size: a.size, b64: a.b64, agent: UI.ag || "lia", project: proj }); return { id: d.id, name: a.name }; });
       const um = put("msg", { role: "user", text: (fd.text || "").trim() || "Voici un fichier : lis-le et dis-moi ce qu'il contient et ce que je dois en faire.", shown: (fd.text || "").trim() || "", status: "pending", files, project: proj, agent: UI.ag || "lia" });
-      ATT = []; render(true); askNow(um); return;
+      const lk = autoLink((fd.text || "") + " " + files.map(x => x.name).join(" "), files.map(x => x.id));
+      ATT = []; render(true); if (lk.length) toast("Classé dans : " + [...new Set(lk)].join(", ")); askNow(um); return;
     }
     let target = UI.ag || "lia";
     if (target === "lia") { const r = routeFor(String(fd.text || "")); if (r) { const a = agOf(r), um = put("msg", { role: "user", text: fd.text, status: "pending", project: proj, agent: r, }); put("msg", { role: "agent", text: "Cette demande relève de " + a.name + ", " + a.role.toLowerCase() + ". Je la lui transmets, la suite se passe avec elle ou lui.", status: "done", project: proj, agent: "lia" }); UI.ag = r; render(true); toast("Transmis à " + a.name); askNow(um); return; } }
