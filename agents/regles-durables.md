@@ -1,0 +1,29 @@
+# Règles durables du Hub Pro
+
+Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute session de développement et pour tout futur changement du Hub. Aucune donnée personnelle ici.
+
+## Charge et urgence
+- Ne jamais surcharger la fondatrice. Seules les tâches urgentes ou à échéance proche s'affichent dans « À faire maintenant », dans les retards et dans « À faire en premier ».
+- Tâches de fond, jamais urgentes : valider des publications, la lettre d'information, des brouillons de prospection, relancer des prospects, lire des guides. Elles n'ont pas de date, `memo=true`, `prio=low`, une seule tâche regroupée par famille, jamais de doublon avec ce que le Hub affiche déjà.
+- Le Hub les propose seulement comme « à faire si tu as du temps libre ». Code : `bgTask` dans `pro.js`.
+- Une tâche de préparation dont le rendez-vous est passé n'est plus proposée (`passedPrep`). L'agent la passe en faite.
+
+## Titres de tâches
+- Le titre commence toujours par un verbe d'action à l'infinitif (Répondre, Rédiger, Valider, Préparer, Relire, Envoyer, Signer, Décider, Appeler, Rechercher, Confirmer, Remplir, Payer).
+- Titre court (80 caractères au plus), le détail va dans les notes.
+
+## Réponse par lien
+- Quand un mail demande de répondre, confirmer, s'inscrire, signer ou payer via un lien (formulaire, Doodle, Calendly, portail), la tâche porte `action = {type:"link", url, label, note}` et aucun mail n'est rédigé.
+- Le lien est celui du mail, jamais deviné. Le Hub affiche un bouton « Ouvrir le lien ».
+
+## Mails
+- Aucun mail ne part sans validation. Les mails validés vont dans les brouillons Gmail, jamais d'envoi direct.
+- Tutoiement ou vouvoiement selon la liste de l'interlocuteur (doc « Style par interlocuteur »).
+- Une réponse à un mail reçu a `cat="reponse"` et `replyTo`.
+
+## Affichage
+- Les rendez-vous dont l'heure est passée sont barrés (`evPast`).
+- Les fenêtres de plus de trois sections passent en onglets (`tabifyFiche`).
+- Les rapports montrent d'abord les chiffres clés, puis l'essentiel, puis les recommandations.
+- L'Armoire se présente comme un explorateur de fichiers.
+- Réponses courtes, en français, sous la forme Fait, Décision pour toi, Limites.
