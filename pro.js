@@ -651,6 +651,7 @@ css4.textContent = `
 .hero-c span{flex:1;min-width:0}.hero-c b{display:block;font-weight:700;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hero-c small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
 .hero .hero-i{position:relative;overflow:hidden;min-height:180px;max-height:none;height:auto}.hero .hero-i svg{height:100%}.hero-i svg{position:absolute!important;inset:0}
 @media(min-width:1180px){.tdr{display:flex;flex-direction:column}.tdr .wg{display:flex;flex-direction:column;flex:1}.tdr .wgs{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}.tdr .wgb{flex:1 0 auto}}
+.progx{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}.progx i{display:block;height:100%;width:40%;border-radius:99px;background:var(--mint);animation:pgx 1.2s ease-in-out infinite}@keyframes pgx{0%{margin-left:-40%}100%{margin-left:100%}}
 .chatfab{position:fixed;left:auto;right:92px;bottom:26px;width:54px;height:54px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px var(--shadow);z-index:45;display:grid;place-items:center}.chatfab:hover{filter:brightness(1.1)}.chatfab b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
 .cv-row{grid-template-columns:minmax(0,1fr) 150px 150px auto!important;display:grid;gap:8px;align-items:center}.cv-res{cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 @media(max-width:900px){.cv-row{grid-template-columns:1fr 1fr!important}}
@@ -2031,7 +2032,33 @@ function openMeetingNotes(eid) {
     const ev = evs.find(x => x.id === g("ev").value), label = ev ? ev.data.title : (g("title").value.trim() || "Réunion"), date = ev ? String(ev.data.start).slice(0, 10) : td;
     const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ".\nNotes brutes :\n" + notes.slice(0, 9000);
     const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notes.slice(0, 9000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label });
-    w.remove(); UI.ag = "scribe"; CH_BOTTOM = true; toast("Maysilee met vos notes en ordre : réponse dans quelques secondes"); render(true); askNow(it);
+    // traitement sur place : pas de redirection vers la messagerie
+    const box = w.querySelector(".fiche"), t0 = Date.now() - 2000, back = box.innerHTML;
+    box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Commercial > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide"><div class="progx"><i></i></div></section></div>`;
+    const fail = msg => { box.innerHTML = `<header><span class="av2 big">${I("x", 22)}</span><div class="fh"><h3>Pas enregistré</h3><div class="m">${esc(msg)} Vos notes sont gardées.</div></div></header><div class="bar noprint" style="padding:8px 18px 16px"><button class="pb pri" data-f="retry">Réessayer</button><button class="pb" data-f="x">Fermer</button></div>`; };
+    const show = () => {
+      const doc = items.filter(i => !i.deleted && i.kind === "doc" && i.data.meeting && i.ts >= t0).sort((a, b) => b.ts - a.ts)[0];
+      if (!doc) return fail("Le compte rendu n'a pas pu être créé.");
+      const d = doc.data, ppl = (d.people || []).map(id => items.find(i => i.id === id)).filter(Boolean), tk = (d.taskIds || []).length;
+      box.innerHTML = `<header><span class="av2 big">${I("check", 22)}</span><div class="fh"><h3>Compte rendu prêt</h3><div class="m">${esc(d.title)}</div></div></header><div class="fgrid"><section class="wide"><h4>${I("doc", 14)}Ce qui est retenu</h4><p>${esc(d.summary || "")}</p></section>
+      <section class="wide"><h4>${I("folder" in ICONS ? "folder" : "doc", 14)}Où le trouver</h4><div class="row"><div class="t"><b>Compte rendu</b><span class="m">Documents > Commercial > Comptes rendus</span></div><button class="pb pri sm" data-f="odoc">Ouvrir</button></div>
+      ${ppl.map(p => `<div class="row"><div class="t"><b>${esc(fullName(p.data) || p.data.name)}</b><span class="m">Fiche mise à jour (onglet Chronologie)</span></div><button class="pb sm" data-f="ofi" data-i="${p.id}">Ouvrir</button></div>`).join("")}
+      ${tk ? `<div class="row"><div class="t"><b>${tk} tâche${tk > 1 ? "s" : ""} créée${tk > 1 ? "s" : ""}</b><span class="m">Pilotage > Aujourd'hui > Mes tâches</span></div></div>` : ""}
+      ${(d.unknownPeople || []).length ? `<p class="m">Pas encore dans le Hub : ${esc(d.unknownPeople.join(", "))}.</p>` : ""}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb" data-f="x">Fermer</button></div>`;
+      box.onclick = ev => { const b = ev.target.closest("[data-f]"); if (!b) return; if (b.dataset.f === "x") w.remove(); else if (b.dataset.f === "odoc") { w.remove(); armOpen(doc.id); } else if (b.dataset.f === "ofi") { w.remove(); openFiche(b.dataset.i); } };
+      render(true);
+    };
+    (async () => {
+      try {
+        if (!(CFG.sb && SESSION)) throw new Error("Hors connexion.");
+        await sbPush([it]); if (!(await sbFresh())) throw new Error("Session expirée.");
+        const r = await fetch(fnUrl(), { method: "POST", headers: sbH(), body: JSON.stringify({ message_id: it.id, agent_name: "Maysilee" }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error ? "Erreur : " + j.error + "." : "Erreur " + r.status + ".");
+        await sbPull(); show();
+      } catch (e) { fail(String(e.message || e)); }
+    })();
+    box.onclick = ev => { const b = ev.target.closest("[data-f]"); if (!b) return; if (b.dataset.f === "x") w.remove(); else if (b.dataset.f === "retry") { box.innerHTML = back; box.onclick = null; g("notes").value = notes; g("ev").value = ev ? ev.id : ""; g("title").style.display = ev ? "none" : "block"; g("ev").onchange = () => { g("title").style.display = g("ev").value ? "none" : "block"; }; } };
   });
 }
 function openRecap() {
