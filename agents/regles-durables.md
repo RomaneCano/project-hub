@@ -139,3 +139,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Premier contact : jamais de créneau, jamais de note de connexion
 - Dans un premier message à une personne que Romane n'a jamais contactée (mail, LinkedIn), ne proposer AUCUN créneau, aucune date ni heure de rendez-vous. Présenter CareWay en deux phrases et poser une seule question simple. Les créneaux se proposent seulement une fois l'échange engagé. Cette règle remplace la « proposition concrète de créneau » du style habituel pour tout premier contact.
 - Demande de connexion LinkedIn : aucune note de connexion. Le Hub ne prépare que le profil à valider (lien, aperçu de la fonction) ; Romane valide le profil, puis la demande est envoyée sans texte. Aucun contact avant cette validation.
+
+## Dossier de décision : format des données
+- Dans un doc fiche, `sections[].table` s'écrit `{head:[…], rows:[[…]]}` ; le Hub accepte aussi `cols` à la place de `head`. `sections[].note` est un texte ou `{text, tone}`. Une section sans titre de colonne, ou un format inconnu, ne doit jamais empêcher l'ouverture : tester l'ouverture du dossier dans le Hub après l'avoir écrit.
