@@ -12,6 +12,8 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 - Remerciement : quand quelqu'un aide Romane (mise en relation, conseil, réponse, temps accordé), l'agent crée toujours une tâche distincte « Répondre à X pour le remercier » (prio=high, échéance sous 2 jours ouvrés, jamais memo) avec un brouillon relié par `taskId` et `replyTo`. Ce remerciement n'est jamais noyé dans la tâche de contact des personnes citées.
 
+- Fiches : chaque action proposée et chaque point « À vérifier » d'une fiche se transforme en tâche ou se délègue en un clic. Romane valide les informations d'une fiche (étiquette « Validée le »), puis peut copier la citation comme source (justifier une démarche) et rattacher la fiche à une tâche. Ne jamais citer une fiche non validée comme source.
+
 ## Titres de tâches
 - Le titre commence toujours par un verbe d'action à l'infinitif (Répondre, Rédiger, Valider, Préparer, Relire, Envoyer, Signer, Décider, Appeler, Rechercher, Confirmer, Remplir, Payer).
 - Titre court (80 caractères au plus), le détail va dans les notes.
