@@ -406,3 +406,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Une décision que Romane prend dans une tâche (choisir collaboration ou prestation, un tarif, un modèle, une forme juridique…) est une décision de stratégie : l'agent l'enregistre dans le rapport de stratégie concerné et dans Stratégie/Décisions, met à jour les documents et tâches qui en dépendent, et ne propose AUCUN mail.
 - Un brouillon de réponse n'est rédigé que si la tâche porte sur un mail reçu qui attend une réponse (répondre, relancer, confirmer un créneau, accepter ou refuser). Dans le doute, ne pas écrire de mail et le dire.
 - Le Hub affiche alors « Choix enregistré dans la stratégie » et non « l'agent rédige le brouillon ».
+
+## Calendrier : le dimanche, la semaine suivante
+- Le dernier jour de la semaine (le dimanche), la vue Aujourd'hui et le planning affichent automatiquement la semaine suivante, jamais la semaine écoulée. « Cette semaine » ramène à cette vue. Les flèches avancent ou reculent à partir d'elle.
