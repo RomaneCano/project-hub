@@ -110,3 +110,10 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Décisions de Romane
 - 6 décembre 2026 : la forme juridique de CareWay sera une SASU (doc decision validée, doc societe avec forme SASU, created=false). Toute stratégie, tout dossier juridique et tout concours en tient compte.
+
+## Priorité, pièces jointes et cartographie des acteurs
+- Priorité haute : la tâche prend une couleur distincte (orange) et un « ⚑ » dans le calendrier, passe en tête du jour ; priorité basse : gris. La couleur de type (préparation, lecture…) ne s'applique qu'à la priorité normale.
+- Tâches, rendez-vous et échéances acceptent des pièces jointes à la création (liens `urls` et fichiers, rangés comme documents liés `docIds`). Les afficher dans les onglets Liens et Documents.
+- Identifier les personnes : pour toute équipe citée (ex. équipe juridique M2 Droit : Léandre Chaubet, Ambre, Charline, Amandine, Hind, Emma, Jérémy), créer une fiche par membre, avec lien « même équipe » vers le porte-parole et vers son encadrant (Emmanuel Cordelier). Nom de famille et e-mail à compléter dès qu'ils apparaissent dans un mail.
+- Cartographie des acteurs : relire à chaque passage. Relier les personnes d'une même structure (le Hub trace automatiquement « même structure ») et noter les collaborations entre structures dans `links` (ex. BeProject collabore avec la Technopole de Castres-Mazamet : Julien Virgili relié à Yann Peter et Marjorie Lefort). Lien toujours posé dans les deux sens (`inverse:true`). Fusionner les doublons (ex. Jaffré, Steinbach, Mestre-Meynard au CHIC).
+- Notifications : une seule à la fois à l'écran, jamais superposées. « Actualiser » recharge seulement les données du Hub, sans appel à un agent.
