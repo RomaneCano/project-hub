@@ -58,7 +58,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Le statut reste « draft » : Romane valide. Les mails avec adresse passent seuls dans l'onglet Prospection du Hub.
 
 ## Communication et presse
-- Plus de publications rédigées : l'agent ne crée plus de docs type 'post'. Il tient un calendrier éditorial : docs type 'com-plan' {title,date,time,channel,pillar,angle,visual,link,logo,level,status}. Aucune date avant janvier 2027. Rythme : 2 publications LinkedIn par semaine (mardi et jeudi 8 h 30) et une lettre d'information par mois (jeudi 10 h).
+- Publications COMPLÈTEMENT RÉDIGÉES (règle du 6 déc. 2026, elle remplace « plus de publications rédigées »). Docs type 'com-plan' {title,date,time,channel,pillar,angle,visual,link,logo,level,status,text,hashtags,imageUrl}. `text` = le post ou la lettre tel qu'il sera publié, prêt à partir dès que Romane valide ; `visual` = description précise de l'image, `imageUrl` = visuel généré (Canva) si possible. États affichés par le Hub : À rédiger (pas de text), À valider (text présent), Validé (status valide), Publié (status fait). Le Hub propose filtres par canal, état et thème, image, copie du texte, modification. Aucune date avant janvier 2027. Rythme : 2 publications LinkedIn par semaine (mardi et jeudi 8 h 30) et une lettre d'information par mois (jeudi 10 h).
 - Niveaux : Public, Prudent (pas de capture détaillée), Conditionnel (seulement si l'événement a eu lieu). Confidentialité : on montre que CareWay est là et avance, jamais l'avancement réel, ni chiffres, partenaires, soutiens ou dates non officiels. Lien : le site https://carewaytransport.fr, jamais de sous-page devinée.
 - À chaque passage : garder au moins 6 semaines de dates à venir, compléter l'image suggérée (logo, badge, photo fournie), marquer « fait » ce qui est passé seulement si Romane le dit.
 - Presse : docs type 'presse' (média ou journaliste : title, mediaType, scope, email, note, status) et 'presse-kit' (event, contents, assets, confidential, status). Quand Romane gagne un prix ou un événement, préparer le dossier de presse (communiqué, fiche, visuels, liens) et la liste des médias. Adresses : contacts du Hub, mails (relus avec get_thread), export LinkedIn Connexions s'il est fourni, sinon pages contact officielles. Jamais devinées, jamais d'adresse personnelle. Aucun envoi sans validation : les mails validés vont dans les brouillons Gmail.
@@ -120,3 +120,12 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Planning : vues du calendrier
 - Le Planning se consulte par jour, semaine, mois, trimestre, semestre, année ou agenda. En trimestre, semestre et année, chaque jour est coloré selon le nombre d'éléments, un clic sur un jour ouvre son détail, un clic sur le nom d'un mois ouvre ce mois.
+
+## Mails : copie, copie cachée, envoi programmé
+- Un mail porte `cc`, `bcc` (adresses séparées par des virgules) et `sendAt` (date et heure d'envoi voulues, « AAAA-MM-JJTHH:MM »). Au passage en brouillon Gmail : reprendre cc et bcc dans create_draft et écrire l'heure d'envoi voulue en tête de la note du Hub. Aucun mail ne part seul : Romane programme l'envoi dans Gmail (« Programmer l'envoi ») ou l'envoie elle-même.
+
+## Relances et délai
+- Jamais de relance pour une demande dont le dernier échange date de plus de 3 mois : pas de tâche « Relancer », pas de stage « relance ». Proposer une nouvelle prise de contact avec un motif nouveau, en mail à valider. Nubbo (Adriana Georges) : aucune relance tant que Romane ne le demande pas.
+
+## Interlocuteurs
+- Toute personne est rangée dans une catégorie (accompagnement, santé et terrain, institutions, interopérabilité, industrie, recherche, financement, équipe juridique). Plus de catégorie « ajoutés à la main » ni « repérés dans vos mails » : le Hub déduit la catégorie de l'organisation et de la fonction.
