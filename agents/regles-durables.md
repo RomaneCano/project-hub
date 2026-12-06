@@ -8,7 +8,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Le Hub les propose seulement comme « à faire si tu as du temps libre ». Code : `bgTask` dans `pro.js`.
 - Une tâche de préparation dont le rendez-vous est passé n'est plus proposée (`passedPrep`). L'agent la passe en faite.
 
-- Exception absolue : tout mail ou suite venant de la CPAM, de l'ARS, de Bpifrance, d'un jury ou d'un financeur (réponse, remerciement, prise de contact après une mise en relation) est prioritaire : prio=high, échéance sous 2 jours ouvrés, jamais memo ni tâche de fond, et placé en tête de « À faire en premier ».
+- Exception absolue : tout mail ou suite venant de la CPAM, de l'ARS, de Bpifrance, d'un jury, d'un financeur ou d'un établissement de santé (CHU, hôpital, clinique, CPTS) (réponse, remerciement, prise de contact après une mise en relation) est prioritaire : prio=high, échéance sous 2 jours ouvrés, jamais memo ni tâche de fond, et placé en tête de « À faire en premier ». Une tâche en prio=high n'est jamais reléguée en tâche de fond (`bgTask`), même si son titre parle de prospection.
 
 ## Titres de tâches
 - Le titre commence toujours par un verbe d'action à l'infinitif (Répondre, Rédiger, Valider, Préparer, Relire, Envoyer, Signer, Décider, Appeler, Rechercher, Confirmer, Remplir, Payer).

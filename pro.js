@@ -975,7 +975,7 @@ const choiceTyp = c => { const l = c.label || "", t = l + " " + (c.detail || "")
   if (/\d\s?h|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|\b\d{1,2}\s(janv|f[ée]vr|mars|avr|mai|juin|juil|ao[uû]t|sept|oct|nov|d[ée]c)/i.test(t)) return ["Créneau", "#2f80ed", "calendar"];
   return ["Choix", "#6a45f0", "flag"]; };
 const ttag = ty => `<span class="ttag" style="--c:${ty[1]}">${ty[0]}</span>`;
-const bgTask = t => !!t.data.memo || passedPrep(t) || /(valid|relire|publi|prépar).*(publication|post\b|linkedin|lettre d.information|newsletter|prospection|brouillons? de mails?)|prospection/i.test(t.data.title || "");
+const bgTask = t => !!t.data.memo || passedPrep(t) || (t.data.prio !== "high" && /(valid|relire|publi|prépar).*(publication|post\b|linkedin|lettre d.information|newsletter|prospection|brouillons? de mails?)|prospection/i.test(t.data.title || ""));
 const nowTask = t => { const d = t.data; if (d.done || bgTask(t)) return false; if (d.choices && d.choices.length && !d.chosen) return true; const td = today(); return (d.due && d.due <= td) || (d.from === "mail" && d.prio === "high" && d.due && dd(d.due) <= 3); };
 const taskFilter = t => { const td = today(), d = t.data.due; switch (UI.tf) { case "now": return nowTask(t); case "late": return !t.data.done && d && d < td; case "today": return !t.data.done && d === td; case "week": return !t.data.done && d && dd(d) >= 0 && dd(d) <= 7; case "nodate": return !t.data.done && !d; case "done": return t.data.done; default: return !t.data.done; } };
 function calItems() {
