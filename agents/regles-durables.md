@@ -76,3 +76,14 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Un PDF ou une page cités se téléchargent (curl, puis pdftotext pour un PDF) et se lisent en entier. Se contenter de la presse ou d'un résumé d'organisateur est interdit tant que le fichier est accessible ; le dire clairement seulement s'il est réellement inaccessible, après un essai de téléchargement.
 - Le résumé suit le document partie par partie, avec les pages, les chiffres et les exemples utiles, puis la pertinence, l'usage concret et les décisions.
 - Pertinence : CareWay a pour objectif d'être co-développé avec des établissements de santé. Un document sur la collaboration, le co-développement, l'expérimentation ou le partage de valeur avec les hôpitaux est donc pertinent (« oui »), même s'il ne parle pas de transport.
+
+## Propositions de prestataires (RH)
+- Un mail de prestataire qui propose ses services (refonte de site, agence, outil, collaboration) n'est jamais une priorité : pas dans « À ne pas rater », jamais prio=high. Renseigner `solicit` sur la tâche (name, org, service, email, phone, tarif, notes) pour que le Hub garde la fiche dans RH > Propositions reçues (doc rh-propo, statut « À garder »). Romane peut ainsi solliciter plus tard quelqu'un déjà intéressé par CareWay.
+- Que la réponse soit « Ne pas répondre » ou « Décliner », la fiche est gardée, le contact est conservé.
+
+## Décisions financières et recherche de contacts : travail de l'agent
+- Décider de la tarification, de la commission, d'un prix ou d'un budget, et identifier le bon contact (ARS, CPAM, institution…) : c'est toujours à l'agent de le faire, après étude approfondie de tous les documents et des avancées de CareWay. Tâche agentOnly=true, delegated=true ; l'agent propose une décision argumentée (chiffres, sources) que Romane valide ou refuse (Valider / Refuser / Discuter), jamais une tâche « Décider » laissée à Romane.
+
+## Priorités et couleurs
+- « À ne pas rater » : les institutions et établissements de santé (prio=high) passent avant tout, avant les retards ordinaires. Les tâches de l'agent, mémos et sollicitations de prestataires n'y figurent pas.
+- Couleurs douces : pas de rouge saturé en aplat ; teintes pastel, bordure fine.
