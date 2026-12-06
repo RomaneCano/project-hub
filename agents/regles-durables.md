@@ -415,3 +415,12 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Mises à jour du Hub : alerte de nouvelle version
 - Une fenêtre ou une application installée garde l'ancien code tant qu'elle n'est pas rechargée. Le Hub vérifie toutes les trois minutes (et au retour sur l'onglet) si la page publiée a changé et affiche « Une nouvelle version du Hub est disponible » avec un bouton « Mettre à jour ». Après chaque correction, dire à Romane de recharger tant que cette alerte n'est pas apparue.
+
+## Tâche : « Ce qu'il y a à faire » est toujours une action
+- Le champ `notes` d'une tâche commence par un verbe à l'infinitif et dit quoi faire (« Rechercher… », « Rédiger… », « Choisir… »). Jamais une simple provenance (« Issu de la fiche… »). Une tâche terminée garde l'action et ajoute le résultat (« Choix retenu : collaboration »). Le Hub remplace une provenance par le titre de la tâche.
+
+## Mails : jamais « heureuse », site de CareWay une seule fois
+- Interdit dans tous les mails, relances et publications : « heureuse », « très heureuse », « heureux ». Écrire « je souhaiterais recueillir votre regard », « je souhaiterais échanger ». Cette consigne l'emporte sur toute formule de style plus ancienne.
+- Pas de ligne « Pour en savoir plus : … ». Le site est cité une seule fois, entre parenthèses, à la première mention de CareWay dans le corps du mail : « CareWay (https://carewaytransport.fr) ». Pas dans la signature.
+- Les trois documents « Historique du projet », « Dossier technique : synthèse » et « Prix et coûts connus » sont désormais des fiches structurées (nettoyage terminé).
+- Objet des mails de première prise de contact : sobre, « Présentation de CareWay » ou « Échange sur la coordination des transports sanitaires ». Jamais « Un échange sur les transports de vos patients » ni « …: un échange ? ». Pas de ville ni de service dans l'objet.
