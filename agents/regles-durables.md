@@ -288,3 +288,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Armoire : seulement les dossiers à la racine
 - « Tout CareWay » n'affiche que les dossiers ; chaque dossier n'affiche que ses fichiers directs et ses sous-dossiers. Les fichiers ne sont mélangés que dans une recherche. Tout document sans dossier connu va dans « Fichiers reçus », jamais à la racine.
+
+## Notifications : courtes et sobres
+- Une notification tient en quelques mots (« Mail validé », « Brouillon créé dans Gmail »), jamais une explication. Police sans empattement, petite, comme les pastilles du Hub. Le détail se lit dans l'écran concerné, pas dans la notification.
