@@ -249,7 +249,7 @@ const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue",
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; const t = ((c.data.org || "") + " " + (c.data.role || "") + " " + (c.data.name || "")).toLowerCase();
   return /m2 droit|équipe juridique|juridique|avocat|cordelier/.test(t) ? "juridique" : /chercheu|ergonomie|recherche clinique|drci/.test(t) ? "recherche" : /bpifrance|bpi |financement|initiative |prêt d'honneur|iii-/.test(t) ? "financement" : /fhir|fyrstain|docaposte|géo soft|ptah|numih|connected health|nid stratégie|car-go|marenostrum|mayday|media start|miss mandarine|nubbo/.test(t) ? "industrie" : /\bars\b|assurance maladie|cpam|cnam|ad'occ|agence du numérique|sicoval|comue|\bcci\b|ministère|région|département/.test(t) ? "institution" : /chu\b|centre hospitalier|\bchic?\b|hôpital|hopital|clinique|\bght\b|fehap|\bfhf\b|\bfhp\b|dialyse|ramsay|emeis|institut (du cancer|bergonié|paoli)|\bcpts\b|ambulance|adru|fondation|groupe hospitalier|groupement hospitalier/.test(t) ? "terrain" : /université|champollion|isis|pépite|pepite|enstab|ptut|étudiant|fnege|\biut\b|\binu\b|technopole|beproject|widid|ri2s|tiers-lieu|silverocc|incubat|accélér/.test(t) ? "accompagnement" : "accompagnement"; };
 const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "blue", "check"], drafted: ["brouillon Gmail", "mint", "mail"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
-const acct = () => agentCfg().account || "";
+const acct = () => agentCfg().account || ((String(agentCfg().signature || "").match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [""])[0]);
 const gmq = () => acct() ? "authuser=" + encodeURIComponent(acct()) + "&" : "";
 const gmBase = () => "https://mail.google.com/mail/" + (acct() ? "?authuser=" + encodeURIComponent(acct()) : "") + "#all/";
 const srcChip = x => !x ? "" : x.url && /^https:\/\/(www\.)?google\.com\/calendar\//.test(x.url) ? `<a class="tg src" href="${esc(x.url)}" target="_blank" rel="noopener" title="Ouvrir l'événement dans Google Agenda">${I("calendar", 12)}${esc(x.label || "Google Agenda")}</a>` : x.id ? `<a class="tg src" href="${gmBase()}${encodeURIComponent(x.id)}" target="_blank" rel="noopener" title="Ouvrir le mail d'origine">${I("mail", 12)}${esc(x.label || "mail d'origine")}</a>` : "";
@@ -874,6 +874,7 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .mview .mthr>h3,.mview .mthr>h3 small{font-family:var(--body)}.mview .mthr>h3{font-size:12px;font-weight:700}
 [data-sp][hidden]{display:none!important}
 .ptoast{font-family:var(--body)!important;font-size:13px;font-weight:600;letter-spacing:0;padding:8px 16px;max-width:min(380px,calc(100vw - 32px))}
+.ptb-m.ptb-g::after{content:"Gmail"}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -2128,7 +2129,7 @@ const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td && !bgTask(t)).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft" && (m.data.to || "").includes("@")).length, "gold"]; if (l === "agent") return [0, "violet"]; return [0, ""]; }
 function topbar() {
   const u = agentUnread().length;
-  return `<div class="ptb noprint"><button type="button" class="ptb-t" data-act="navtoggle" aria-label="Masquer ou afficher le menu" title="Masquer ou afficher le menu">${I("sidebar", 18)}</button><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
+  return `<div class="ptb noprint"><button type="button" class="ptb-t" data-act="navtoggle" aria-label="Masquer ou afficher le menu" title="Masquer ou afficher le menu">${I("sidebar", 18)}</button><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m ptb-g" data-act="gmail" aria-label="Ouvrir Gmail" title="Ouvrir Gmail avec le compte CareWay">${I("mail", 22)}</button><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
 }
 const sideTools = () => {
   const ln = /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "");
@@ -3297,6 +3298,7 @@ pv.addEventListener("click", e => {
     else { const parts = String(p.name || "").trim().split(/\s+/); c = put("contact", { ...patch, name: p.name, first: parts[0] || "", last: parts.slice(1).join(" "), stage: "a-contacter", history: [hist], project: curProj() }); }
     put("msg", { proposal: { ...p, applied: true, contactId: c.id } }, m.id); toast("Ajouté à la fiche de " + (p.name || "la personne")); render(true); return; }
   else if (a === "notifon") { if (!("Notification" in window)) { toast("Votre navigateur ne gère pas les notifications"); return; } Notification.requestPermission().then(p => { setPref("notifOn", p === "granted"); toast(p === "granted" ? "Notifications activées" : "Notifications refusées par le navigateur"); render(true); }); return; }
+  else if (a === "gmail") { if (!acct()) { toast("Ajoutez la signature dans Réglages"); return; } window.open("https://mail.google.com/mail/?authuser=" + encodeURIComponent(acct()) + "#inbox", "_blank", "noopener"); return; }
   else if (a === "navtoggle") { setPref("navOff", !PREF().navOff); render(true); return; }
   else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
