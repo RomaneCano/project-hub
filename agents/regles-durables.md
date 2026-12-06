@@ -270,7 +270,7 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 - Un cahier manuscrit se déchiffre fidèlement : tout passage incertain est signalé, jamais inventé.
 
 ## Logo
-- Le logo doit être coloré (dégradé orange, rose, violet, lettres blanches, point jaune), jamais sombre.
+- Le logo doit être coloré (dégradé orange vif, sans violet ni rose, lettres blanches, point jaune), jamais sombre.
 
 ## Fiche de tâche : ouverture et brouillons
 - La fiche d'une tâche s'ouvre toujours sur « À faire », même si la tâche est confiée à l'agent.
