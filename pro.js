@@ -2890,7 +2890,8 @@ function openTask(id) {
   <div class="fgrid fp${TT === "todo" ? " on" : ""}" data-p="todo">
    ${actHtml}${agentWork}
    ${d.choices && d.choices.length && !d.done && !act ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => { const ct = choiceTyp(c); return `<button class="pb dcb" style="--c:${ct[1]}" data-f="choose" data-k="${k}"><span class="dct">${I(ct[2], 13)}${ct[0]}</span><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`; }).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
-   <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(d.notes)}</section>
+   ${isSolicit(t) ? `<section class="wide" style="--c:var(--mint)"><h4>${I("users", 14)}Rangée dans RH</h4><p class="m" style="margin:0 0 8px">Cette proposition est déjà dans RH, Propositions reçues. Cette tâche sert seulement à décider de répondre ou non.</p><button type="button" class="pb sm" data-f="rhgo">${I("users", 14)}Voir dans RH</button></section>` : ""}
+  <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(d.notes)}</section>
    ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
   </div>
   <div class="fgrid fp${TT === "docs" ? " on" : ""}" data-p="docs">
@@ -2943,6 +2944,7 @@ function openTask(id) {
     else if (f === "chat") { close(); const ag = dm?.data.agent || d.agent || "lia"; UI.ag = AGENTS.some(a => a.id === ag) ? ag : "lia"; PG.chat = 0; CH_BOTTOM = true; goSec("agent"); render(false); window.scrollTo(0, 0); }
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
     else if (f === "opendoc") { const dc = b.dataset.doc; close(); armOpen(dc); }
+    else if (f === "rhgo") { close(); goSec("rh:propos"); render(true); }
     else if (f === "rhkeep") { keepPropo(id); close(); goSec("rh:propos"); render(true); }
     else if (f === "memo") { put("task", { memo: true, due: "", prio: "normal" }, id); close(); toast("Gardée en mémo, sans date"); render(true); }
     else if (f === "snooze") { close(); snoozeTask(id); }
