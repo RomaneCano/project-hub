@@ -193,3 +193,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Pilotes : qui est le client (6 décembre 2026)
 - Les pilotes sont des établissements de santé : ce sont eux qui coordonnent le parcours et qui paient. Les transporteurs viennent ensuite, comme partenaires proposés par l'établissement.
 - Toute hypothèse de prix ou de validation d'un pilote se valide d'abord avec un établissement, jamais avec un transporteur.
+
+## Onglet Levée de fonds (6 décembre 2026)
+- Stratégie > Levée de fonds : besoin calculé en direct depuis le simulateur (trois scénarios, creux de trésorerie), ordre de financement (sans dilution avant dilution), prérequis avant de lever.
+- Aucun montant d'investisseur, de prêt ou de subvention n'est écrit tant qu'il n'a pas été lu sur une source officielle. Ne jamais prendre contact avec un investisseur sans validation de Romane.
