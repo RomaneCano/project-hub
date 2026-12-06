@@ -2704,7 +2704,7 @@ function keepPropo(id, quiet) {
 function decideTask(id, label, other) {
   const t = items.find(i => i.id === id); if (!t) return;
   if (isSolicit(t)) keepPropo(id, true);
-  put("task", { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString() }, id);
+  put("task", { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString(), done: true, doneAt: new Date().toISOString() }, id);
   put("msg", { role: "user", text: "Décision prise (tâche id " + id + ") : " + t.data.title + ". Mon choix : « " + label + " »" + (other ? " (réponse libre, à reprendre telle quelle)" : "") + ". Rédige maintenant le brouillon de mail de réponse avec ce choix, dans le style propre à cet interlocuteur, sans rien inventer de plus que ce choix et le contenu du mail reçu. Enregistre-le comme brouillon à valider (jamais envoyé), puis mets la tâche à jour avec agentStatus:'done' et agentNote:'brouillon prêt'.", status: "pending", taskId: id, urgent: true, agent: "lia", project: t.data.project });
   toast("Choix enregistré : l'agent rédige le brouillon"); render(true);
 }

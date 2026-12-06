@@ -197,3 +197,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Onglet Levée de fonds (6 décembre 2026)
 - Stratégie > Levée de fonds : besoin calculé en direct depuis le simulateur (trois scénarios, creux de trésorerie), ordre de financement (sans dilution avant dilution), prérequis avant de lever.
 - Aucun montant d'investisseur, de prêt ou de subvention n'est écrit tant qu'il n'a pas été lu sur une source officielle. Ne jamais prendre contact avec un investisseur sans validation de Romane.
+
+## Tâches : agir = sortir de la liste (6 décembre 2026)
+- Dès que Romane agit sur une tâche (choix d'une réponse, réponse libre), la tâche passe en faite (`done`, `doneAt`) et quitte toutes les listes ouvertes ; le suite se suit dans Mails à valider.
+- Une tâche de sollicitation est aussi rangée dans RH > Propositions reçues (`rh-propo`), avec un lien direct depuis la fiche de la tâche.
