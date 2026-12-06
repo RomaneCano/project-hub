@@ -87,3 +87,10 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Priorités et couleurs
 - « À ne pas rater » : les institutions et établissements de santé (prio=high) passent avant tout, avant les retards ordinaires. Les tâches de l'agent, mémos et sollicitations de prestataires n'y figurent pas.
 - Couleurs douces : pas de rouge saturé en aplat ; teintes pastel, bordure fine.
+
+## Concours : société non créée
+- CareWay n'est pas encore une société créée. Ne proposer que des concours, prix et appels à projets auxquels une société non créée peut candidater (porteur de projet, étudiant entrepreneur, incubateur). Chaque concours porte `elig` : « ok » (ouvert avant création, règlement lu), « a-verifier » (règlement non lu) ou « societe » (société exigée, masqué dans le Hub tant que la société n'est pas créée). Ne jamais créer de nouveau concours « societe ».
+- Quand Romane déclare la société créée (bouton « La société est créée », doc type `societe`, created=true) : réévaluer `elig` de tous les concours, alimenter automatiquement chaque dossier de concours avec les informations de la société, créer ou mettre à jour le fiche « Dossier juridique CareWay » (statuts, SIRET, immatriculation, dirigeants, capital), créer les tâches qui en découlent, et demander en une seule fois les informations manquantes.
+
+## Menu latéral replié
+- Replié, le menu n'affiche que les icônes (pastille de compteur sur l'icône), jamais de texte coupé.
