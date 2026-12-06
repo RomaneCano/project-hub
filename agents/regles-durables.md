@@ -275,3 +275,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 ## Fiche de tâche : ouverture et brouillons
 - La fiche d'une tâche s'ouvre toujours sur « À faire », même si la tâche est confiée à l'agent.
 - Une tâche n'affiche que les brouillons qui la concernent : lien explicite (taskId, réponse au mail source), sinon nom de personne cité. Jamais de brouillon rattaché par un mot générique comme « numérique » ou un nom de direction.
+
+## Copier une discussion pour une IA externe
+- Le mail (vue et éditeur) a un bouton « Copier toute la discussion en Markdown » : contexte CareWay, fiche et historique de l'interlocuteur, autres mails, échange reçu en entier, pourquoi ce mail, brouillon en cours, questions à poser. Toute nouvelle donnée utile sur un échange doit être ajoutée à cette copie.
