@@ -816,7 +816,7 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 @media(max-width:900px){.arm{grid-template-columns:1fr}.arm-t{position:static;max-height:none;grid-template-columns:repeat(2,1fr)}}
 .fd{max-width:860px;width:min(860px,100%);padding:0;background:var(--bg)}.fd-bar{display:flex;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--solid);z-index:2}
 .fd-doc{padding:22px 34px 30px;display:grid;gap:12px;background:#fffdf8;color:#2f3012;font-family:var(--serif)!important}.fd-doc *{font-family:inherit;font-weight:400}.fd-doc b,.fd-doc th,.fd-doc h2,.fd-doc h3,.fd-t td.k{font-weight:700}.fd-doc h2{margin:0;font:700 24px/1.2 var(--serif)!important;color:#2f3012}.fd-sub{margin:2px 0 0;color:#6d6e45;font-size:13px}
-.fd-s h3{margin:6px 0 6px;font:700 15px var(--serif)!important;color:#4f5020}.fd-s p,.fd-s li{font-size:13.5px;line-height:1.55;margin:0 0 6px}.fd-s ul{margin:0;padding-left:20px}.fd-n{color:#6d6e45;font-size:12px!important}
+.fd-s h3{margin:6px 0 6px;font:700 15px var(--serif)!important;color:#4f5020}.fd-s p,.fd-s li{font-size:13.5px;line-height:1.55;margin:0 0 6px}.fd-act{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.fd-bt{display:flex;gap:6px;flex:none}.fd-bt .pb{padding:3px 9px;font-size:12px}@media(max-width:760px){.fd-act{flex-direction:column;gap:4px}}.fd-s ul{margin:0;padding-left:20px}.fd-n{color:#6d6e45;font-size:12px!important}
 .fd-c{padding:10px 14px;border-radius:10px;background:#e8efd8;border-left:4px solid #4f5020;font-size:13.5px;line-height:1.55}.fd-c.warn{background:#f8ecd6;border-left-color:#d1a42c}
 .fd-t{width:100%;border-collapse:collapse;font-size:12.5px}.fd-t th{background:#4f5020;color:#fff;text-align:left;padding:6px 8px}.fd-t td{border:1px solid #d6d3b4;padding:6px 8px;vertical-align:top;line-height:1.45}.fd-t td.k{font-weight:700;width:18%}.fd-src a{overflow-wrap:anywhere}
 .fd-doc footer{border-top:1px solid #d6d3b4;padding-top:8px;color:#6d6e45;font-size:12px}
@@ -1754,6 +1754,23 @@ function armDownload(id) {
 }
 const extOf = n => (String(n).match(/\.([A-Za-z0-9]+)$/) || [, ""])[1].toLowerCase();
 const MIME_BY_EXT = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", txt: "text/plain", md: "text/plain", csv: "text/csv", json: "application/json", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", doc: "application/msword", xls: "application/vnd.ms-excel" };
+function fdAct(fd, b, id, close) {
+  const x = items.find(i => i.id === id); if (!x) return; const d = x.data;
+  if (fd === "otask") { close(); openTask(b.dataset.id); return; }
+  if (fd === "val") { put("doc", { validated: d.validated ? null : { at: new Date().toISOString() } }, id); toast(d.validated ? "Validation retirée" : "Informations validées"); close(); render(true); armOpen(id); return; }
+  if (fd === "cite") {
+    const src = (d.sources || [])[0], dt = d.validated ? new Date(d.validated.at).toLocaleDateString("fr-FR") : "";
+    const txt = "Source : " + (d.title || "fiche") + (/fiche de lecture/i.test(d.title || "") ? ", fiche CareWay validée le " : ", fiche de lecture CareWay validée le ") + dt + (src ? ", d'après " + (src.label || "") + (src.url ? " (" + src.url + ")" : "") : "") + ".";
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast("Citation copiée"), () => toast(txt)); return;
+  }
+  if (fd === "mk" || fd === "dg") {
+    const txt = b.dataset.txt || ""; if (!txt) return;
+    const t = put("task", { title: txt.length > 80 ? txt.slice(0, 77) + "…" : txt, notes: "Issu de la fiche « " + (d.title || "") + " »." + (txt.length > 80 ? "\n\n" + txt : ""), docIds: [id], from: "fiche", prio: "normal", done: false, project: curProj() });
+    put("doc", { tasks: { ...(d.tasks || {}), [txt]: t.id }, citedIn: [...new Set([...(d.citedIn || []), t.id])] }, id);
+    close(); render(true);
+    if (fd === "dg") delegateTask(t.id); else { toast("Tâche créée"); armOpen(id); }
+  }
+}
 // aperçu avant ouverture
 function armOpen(id) {
   const x = items.find(i => i.id === id); if (!x) return; const d = x.data, isFile = d.type === "fichier" || d.type === "agent-file";
@@ -1766,20 +1783,22 @@ function armOpen(id) {
     else if (/^image\//.test(mime)) { url = URL.createObjectURL(b); view = `<div class="pvi"><img src="${url}" alt="${esc(nm)}"></div>`; }
     else if (mime.startsWith("text/") || ["txt", "md", "csv", "json"].includes(ext)) { let s = ""; try { s = new TextDecoder().decode(Uint8Array.from(atob(d.b64), c => c.charCodeAt(0))); } catch { s = "(illisible)"; } view = `<pre class="pvt">${esc(s.slice(0, 30000))}${s.length > 30000 ? "\n…" : ""}</pre>`; }
     else view = `<div class="empty"><b>${esc(ext ? ext.toUpperCase() : "Fichier")}</b><br>Pas d'aperçu pour ce format. Téléchargez-le pour l'ouvrir dans son application (Word, Excel…).</div>`;
-  } else if (d.type === "fiche") view = ficheArticle(x);
+  } else if (d.type === "fiche") view = ficheArticle(x, true);
   else {
     view = `<div class="pvd">${docBlocks(x).map(b => b.k === "h1" ? "" : b.k === "h2" ? `<h4>${esc(b.t)}</h4>` : b.k === "sub" ? `<p class="m">${esc(b.t)}</p>` : b.k === "call" ? `<p class="pvc">${esc(b.t)}</p>` : b.k === "li" ? `<p class="pvl">• ${esc(b.t)}</p>` : b.k === "tbl" ? `<table class="fd-t">${b.rows.map((r, ri) => `<tr>${r.map(c => ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : `<p>${esc(b.t).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
   }
   const w = document.createElement("div"); w.className = "pmodal";
   const editable = !isFile && d.type !== "fiche";
-  w.innerHTML = `<div class="fiche" style="max-width:920px" role="dialog" aria-label="Aperçu"><header><span class="av2 big">${I("doc", 22)}</span><div class="fh"><h3>${esc(nm)}</h3><div class="m">${esc((ARM_KINDS[d.type] || ["Document"])[0])}${d.size ? " · " + bytes(d.size) : ""} · ${esc(armFolderOf(x) || "Armoire")}</div></div><div class="fx noprint">${ib("x", "pv-x", "", "Fermer")}</div></header>
+  w.innerHTML = `<div class="fiche" style="max-width:920px" role="dialog" aria-label="Aperçu"><header><span class="av2 big">${I("doc", 22)}</span><div class="fh"><h3>${esc(nm)}</h3><div class="m">${esc((ARM_KINDS[d.type] || ["Document"])[0])}${d.size ? " · " + bytes(d.size) : ""} · ${esc(armFolderOf(x) || "Armoire")}${d.validated ? " · " + tg("Validée le " + new Date(d.validated.at).toLocaleDateString("fr-FR"), "mint", "check") : ""}${(d.citedIn || []).length ? " · citée dans " + (d.citedIn || []).length + " tâche" + ((d.citedIn || []).length > 1 ? "s" : "") : ""}</div></div><div class="fx noprint">${ib("x", "pv-x", "", "Fermer")}</div></header>
   <div class="pvbox">${view}</div>
-  <div class="bar noprint" style="padding:10px 18px 16px"><button class="pb pri" data-f="dl">${I("download", 15)}Télécharger${isFile ? "" : " (Word)"}</button>${url ? `<button class="pb" data-f="tab">${I("doc", 15)}Ouvrir dans un onglet</button>` : ""}${!isFile && d.type === "fiche" ? `<button class="pb" data-f="print">${I("print", 15)}Imprimer / PDF</button>` : ""}${editable ? `<button class="pb" data-f="edit">${I("edit", 15)}Ouvrir l'éditeur</button>` : ""}<button class="pb" data-f="x">Fermer</button></div></div>`;
+  <div class="bar noprint" style="padding:10px 18px 16px"><button class="pb pri" data-f="dl">${I("download", 15)}Télécharger${isFile ? "" : " (Word)"}</button>${url ? `<button class="pb" data-f="tab">${I("doc", 15)}Ouvrir dans un onglet</button>` : ""}${!isFile && d.type === "fiche" ? `<button class="pb" data-f="print">${I("print", 15)}Imprimer / PDF</button><button class="pb ${d.validated ? "" : "pri"}" data-fd="val" title="Je confirme que les informations de cette fiche sont justes">${I("check", 15)}${d.validated ? "Retirer la validation" : "Valider les informations"}</button>${d.validated ? `<button class="pb" data-fd="cite">${I("copy", 15)}Copier la citation</button>` : ""}<select class="pb" data-fdatt aria-label="Rattacher à une tâche"><option value="">Rattacher à une tâche…</option>${items.filter(i => i.kind === "task" && !i.deleted && !i.data.done).sort((a2, b2) => b2.ts - a2.ts).slice(0, 60).map(i => `<option value="${i.id}">${esc(String(i.data.title || "").slice(0, 70))}</option>`).join("")}</select>` : ""}${editable ? `<button class="pb" data-f="edit">${I("edit", 15)}Ouvrir l'éditeur</button>` : ""}<button class="pb" data-f="x">Fermer</button></div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
+  w.onchange = e => { const sel = e.target.closest("[data-fdatt]"); if (!sel || !sel.value) return; const t = items.find(i => i.id === sel.value), fx = items.find(i => i.id === id); if (!t || !fx) return; put("task", { docIds: [...new Set([...(t.data.docIds || []), id])] }, t.id); put("doc", { citedIn: [...new Set([...(fx.data.citedIn || []), t.id])] }, id); toast("Fiche rattachée à la tâche"); close(); render(true); armOpen(id); };
   w.onclick = e => {
-    if (e.target === w) return close(); const b = e.target.closest("[data-f],[data-act]"); if (!b) return; const f = b.dataset.f, a = b.dataset.act;
+    if (e.target === w) return close(); const b = e.target.closest("[data-f],[data-act],[data-fd]"); if (!b) return; const f = b.dataset.f, a = b.dataset.act, fd = b.dataset.fd;
+    if (fd) return fdAct(fd, b, id, close);
     if (a === "pv-x" || f === "x") close(); else if (f === "dl") armDownload(id); else if (f === "tab") window.open(url, "_blank", "noopener");
     else if (f === "print") { close(); openFicheDoc(id); } else if (f === "edit") { close(); armOpenRaw(id); }
   };
@@ -1848,10 +1867,11 @@ V.arm = function () {
   <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><button type="button" class="pb" data-act="arnewf">${I("plus", 15)}Nouveau dossier</button><button type="button" class="pb" data-act="arnewt">${I("edit", 15)}Nouveau texte</button><label class="pb" for="armdir">${I("upload", 15)}Importer un dossier</label><input id="armdir" type="file" webkitdirectory multiple hidden><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
   ${crumbs}<div class="ex"><div class="ex-r ex-h"><span>Nom</span><span>Modifié le</span><span>Type</span><span class="ex-s">Taille</span><span></span></div>${subs.map(frow).join("")}${paged("arm" + ARM.f, shown, card, 40)}${!subs.length && !shown.length ? '<div class="empty">Dossier vide. Ajoutez un fichier, ou demandez une fiche à un agent.</div>' : ""}</div></section></div>`;
 };
-function ficheArticle(x) {
+function ficheArticle(x, live) {
   const d = x.data;
   const cell = t => String(t == null ? "" : t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-  const KEY = /décision|action|à faire|à vérifier|risque|prochaine|alerte|attention/i, sec = s => `<section class="fd-s${KEY.test(s.h || "") ? " key" : ""}"><h3>${cell(s.h)}</h3>${s.p ? `<p>${cell(s.p)}</p>` : ""}${s.callout ? `<div class="fd-c ${s.tone || ""}">${cell(s.callout)}</div>` : ""}${s.table ? `<table class="fd-t"><thead><tr>${s.table.head.map(h => `<th>${cell(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map(r => `<tr>${r.map((c, k) => `<td${k === 0 ? " class=\"k\"" : ""}>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}${(s.items || []).length ? `<ul>${s.items.map(it => `<li>${cell(it)}</li>`).join("")}</ul>` : ""}${s.note ? `<p class="fd-n">${cell(s.note)}</p>` : ""}</section>`;
+  const ACT = /action|propos|à faire|à vérifier|prochaine|décision|recommand/i, li = (it, act) => { const raw = String(it).replace(/^☐\s*/, ""); if (!live || !act) return `<li>${cell(it)}</li>`; const tk = items.find(i => i.id === (d.tasks || {})[raw] && !i.deleted); return `<li class="fd-act"><span>${cell(raw)}</span><span class="fd-bt noprint">${tk ? `<button type="button" class="pb" data-fd="otask" data-id="${tk.id}">${I("check", 13)}Tâche créée, ouvrir</button>` : `<button type="button" class="pb" data-fd="mk" data-txt="${esc(raw)}">${I("plus", 13)}Tâche</button><button type="button" class="pb" data-fd="dg" data-txt="${esc(raw)}">${I("send", 13)}Déléguer</button>`}</span></li>`; };
+  const KEY = /décision|action|à faire|à vérifier|risque|prochaine|alerte|attention/i, sec = s => `<section class="fd-s${KEY.test(s.h || "") ? " key" : ""}"><h3>${cell(s.h)}</h3>${s.p ? `<p>${cell(s.p)}</p>` : ""}${s.callout ? `<div class="fd-c ${s.tone || ""}">${cell(s.callout)}</div>` : ""}${s.table ? `<table class="fd-t"><thead><tr>${s.table.head.map(h => `<th>${cell(h)}</th>`).join("")}</tr></thead><tbody>${s.table.rows.map(r => `<tr>${r.map((c, k) => `<td${k === 0 ? " class=\"k\"" : ""}>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}${(s.items || []).length ? `<ul>${s.items.map(it => li(it, ACT.test(s.h || ""))).join("")}</ul>` : ""}${s.note ? `<p class="fd-n">${cell(s.note)}</p>` : ""}</section>`;
   return `<article class="fd-doc"><header><h2>${cell(d.title)}</h2>${d.sub ? `<p class="fd-sub">${cell(d.sub)}</p>` : ""}</header>${d.summary ? `<div class="fd-c fd-sum"><span>En bref</span>${cell(d.summary)}</div>` : ""}${(d.sections || []).map(sec).join("")}${(d.checks || []).length ? sec({ h: "À vérifier", items: d.checks.map(c => "☐ " + c) }) : ""}${(d.sources || []).length ? `<section class="fd-s"><h3>Sources</h3><ul class="fd-src">${d.sources.map(u => `<li>${safeUrl(u.url) ? `<a href="${esc(u.url)}" target="_blank" rel="noopener">${cell(u.label || u.url)}</a>` : cell(u.label)}</li>`).join("")}</ul></section>` : ""}<footer>Document de travail CareWay · ${esc(new Date(x.ts).toLocaleDateString("fr-FR"))}</footer></article>`;
 }
 function openFicheDoc(id) {
