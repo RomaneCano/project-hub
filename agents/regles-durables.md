@@ -427,3 +427,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Adresses de Romane
 - Les adresses romycn1802@gmail.com, romanecano.pro@gmail.com et carewaypro@gmail.com sont celles de Romane elle-même. Un mail venant de l'une d'elles n'est jamais un interlocuteur externe : ne pas créer de contact, de tâche de réponse ni de brouillon à son attention. La signature des mails reste carewaypro@gmail.com.
+
+## Jours ménagés (données privées)
+- Le Hub tient un document privé de type « cycle », uniquement dans la base de Romane (jamais dans ce dépôt, ni dans l'Armoire, un mail, une publication ou un message à un tiers). Il ne contient que ce qu'il faut pour calculer les jours ménagés ; ne jamais y recopier un export brut ni ses dates dans un fichier du dépôt.
+- Jours ménagés : aucun rendez-vous, visio ou déplacement pendant la période, et une charge légère les jours qui la précèdent (Romane l'a demandé le 6 décembre 2026).
+- Avant de proposer ou d'accepter un créneau, consulter le planning du Hub : ne jamais proposer un jour ménagé. Si un rendez-vous existant tombe un jour ménagé, le signaler à Romane avec une alternative, sans jamais en donner la raison à un tiers.
+- Le Hub les affiche en violet discret (« ménagée » et « veille » dans la semaine, teinte dans le mois), sans autre mention.
