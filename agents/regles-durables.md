@@ -94,3 +94,12 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Menu latéral replié
 - Replié, le menu n'affiche que les icônes (pastille de compteur sur l'icône), jamais de texte coupé.
+
+## Éditeur de mail
+- Le mail se rédige dans un grand éditeur (police, taille, gras, italique, souligné, couleur, listes, lien, pièces jointes, Ctrl+B, I, U, K, S). Le mail porte `body` (texte brut) et `html` (mise en forme) ; `attachments` contient {filename, size, source}. Une pièce ajoutée par Romane a source {hub:{docId}} : doc type agent-file avec b64 et mime.
+- Au passage des brouillons Gmail : si `html` existe, create_draft avec htmlBody = html et body = body ; pour une pièce {hub:{docId}}, décoder le b64 du doc en fichier de travail puis l'attacher (référence de fichier) ; sans `html`, texte brut comme avant. Ne jamais reformuler le contenu validé.
+
+## Notifications et navigation
+- Cliquer « (agent) vous a répondu », en alerte ou dans l'activité, ouvre la discussion avec cet agent.
+- Le bouton Retour n'apparaît qu'après plusieurs changements d'onglet.
+- Une fenêtre ne se ferme jamais quand on relâche la souris hors d'elle après avoir sélectionné du texte.
