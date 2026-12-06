@@ -391,3 +391,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Fiche : pas de menu « Rattacher à… »
 - Les rattachements (tâches, interlocuteurs, échéances) sont faits par l'agent, jamais par Romane : le menu « Rattacher à… » est retiré de la fiche. Les boutons icônes (télécharger, imprimer) sont des cercles de même taille, alignés avec les autres boutons.
+
+## Une seule fiche de référence, pas de documents orphelins
+- Un rendez-vous n'a qu'une fiche de référence : si un second document existe pour le même sujet, fusionner son contenu dans la fiche puis le supprimer et le retirer de `docIds` du rendez-vous.
+- Quand Romane annule, abandonne ou remplace un sujet (rendez-vous, mail, tâche, projet), supprimer aussi les documents que cela avait créés et qui ne servent plus ; ne pas les laisser dans l'Armoire ni dans les onglets « Fichiers et documents ».
+- Avant de terminer une tâche, vérifier qu'aucun document créé pendant le travail n'est resté inutilisé.
