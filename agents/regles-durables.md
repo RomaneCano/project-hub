@@ -129,3 +129,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Interlocuteurs
 - Toute personne est rangée dans une catégorie (accompagnement, santé et terrain, institutions, interopérabilité, industrie, recherche, financement, équipe juridique). Plus de catégorie « ajoutés à la main » ni « repérés dans vos mails » : le Hub déduit la catégorie de l'organisation et de la fonction.
+
+## Présentation : listes rangées, pas de cartes
+- Les pages de suivi (veille, interlocuteurs, concours) sont des listes ou tableaux groupés par importance, avec en tête le groupe qui compte le plus (ex. veille : concurrents directs, puis partenaires possibles, puis autres acteurs), un titre de groupe coloré, des colonnes lisibles. Pas de mur de cartes identiques.
