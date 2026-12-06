@@ -445,7 +445,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .th-marine{--bg:#0A2A6B;--fg:#DCE8FF;--hc:#fff;--tt:uppercase;--ls:.01em;--fh:'Montserrat',sans-serif;--fh2:'Montserrat',sans-serif;--fhw:800;--fb:'Open Sans',sans-serif;--card:#123A8C;--cf:#fff;--c3:#fff;--ac:#43B02A;--ac2:#1A73E8;--ac3:#66B8A8;--ac4:#E8A33D;--acf:#fff;--num:#7FD6FF}
 .sx{align-content:start}.th-clair .sx,.th-clair .cd2,.th-clair .sp,.th-clair .cl{box-shadow:0 2px 10px rgba(30,60,80,.1)}.th-vert .chw .chart,.th-bleu .chw .chart{color:#1F4F46}
 .deckbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.dtitle{font-size:1.1em}.deckw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
-.rail{display:grid;gap:8px;max-height:72vh;overflow:auto;padding-right:4px}.rt{position:relative;border:2px solid transparent;border-radius:12px;cursor:pointer}.rt.on{border-color:var(--violet)}.rt span{position:absolute;left:5px;top:3px;z-index:2;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:0 5px}
+.rail{display:grid;gap:8px;max-height:72vh;overflow:auto;padding-right:4px}.rail .rt{position:relative;border:2px solid transparent;border-radius:12px;cursor:pointer}.rail .rt.on{border-color:var(--violet)}.rail .rt span{position:absolute;left:5px;top:3px;z-index:2;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:0 5px}
 .mini{pointer-events:none}.stage{display:grid;gap:10px}.sbar{display:flex;gap:6px;align-items:center}
 .swg{display:grid;gap:8px}.sw2{display:flex;align-items:center;gap:10px;font-weight:600}.sw2 i{width:28px;height:28px;border-radius:8px;border:1px solid var(--line)}.sw2 small{color:var(--muted);margin-left:auto}.plist{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.5}
 .present{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center}.pstage{width:min(100vw,calc(100vh * 16 / 9))}.pstage .slw{border-radius:0;box-shadow:none}.phud{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(20,20,30,.8);color:#fff;border-radius:99px;padding:6px 12px;opacity:.25;transition:.2s}.phud:hover{opacity:1}.pnotes{position:fixed;left:14px;bottom:14px;max-width:360px;background:rgba(20,20,30,.85);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;opacity:.25}.pnotes:hover{opacity:1}
@@ -467,6 +467,8 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .vhd,.vrw{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(0,2.4fr) minmax(120px,1fr) 24px;gap:16px;align-items:center;padding:10px 16px}.vhd{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}.vrw{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-left:5px solid var(--c);cursor:pointer}.vrw:last-child{border-bottom:0}.vrw:hover{background:color-mix(in srgb,var(--c) 8%,var(--solid))}.vrw .vn{font-size:14.5px}.vgp.main .vrw .vn{font-size:15.5px}.vrw .vt{font-size:13.5px;line-height:1.4;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vrw .vp{font-size:13px;color:var(--muted)}.vrw .vg{color:var(--muted)}
 .cv-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-left:5px solid var(--c);cursor:pointer;font-size:14.5px;line-height:1.4}.cv-t b{flex:1 1 320px;min-width:0;font-weight:600}.cv-t:hover{background:color-mix(in srgb,var(--c) 8%,var(--solid))}
 .rtp.off{display:none}@media print{.rtp.off{display:block!important}}.rtp{display:grid;gap:14px}.rsum.wide2 ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px 36px}.rsum.wide2 li .sh,.rsum.wide2 .sdp{max-width:none}.rsec.flat{padding:20px 24px}.rtp .recos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
+.sim .simtabs{margin:0 0 10px}.sim table.simt{width:100%}.sim table.simt td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.sim table.simt td.why{font-size:13px;line-height:1.5;color:var(--muted);min-width:320px;max-width:560px}.sim table.simt td.fc{min-width:200px}.sim table.simr{width:100%}.sim table.simr td.fc{width:42%}.sim table.simr td,.sim table.simr th{text-align:right}.sim table.simr th:first-child,.sim table.simr td.fc{text-align:left}.simch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px;margin:14px 0}.simch .chart{max-height:none;min-height:340px}.simch .pc{padding:16px 18px}
+.rtp .rsec.flat{border-top:5px solid var(--c)}.rtp .rsec.flat h3 i{background:var(--c);color:#fff}.rtp table.rt th{background:color-mix(in srgb,var(--c) 16%,var(--solid));color:var(--fg);border-bottom:2px solid var(--c)}.rtp table.rt tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--c) 4%,transparent)}.rtp table.rt td.fc{color:color-mix(in srgb,var(--c) 70%,var(--fg))}.rtp .rsum{border-left-color:var(--c)}.rtp .rsum h3{color:var(--c)}.rtp .rsum li::before{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}.rtp .callout,.rtp .syn-note{border-left:5px solid var(--c)}.rtp .canvas .cv{border-top:4px solid var(--c)}
 @media(max-width:760px){.vhd{display:none}.vrw{grid-template-columns:1fr 24px;gap:4px}.vrw .vt,.vrw .vp{grid-column:1}}
 .eatt{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;display:grid;gap:6px}.eatt>b{display:flex;gap:6px;align-items:center;font-size:13px}.eal{display:flex;gap:6px;flex-wrap:wrap}.eal .tg button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;margin-left:4px;color:inherit}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;justify-content:center}
@@ -957,7 +959,7 @@ function chart(c) {
   }
   const nf = v => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(v) + " €";
   if (!Vv.length || Vv.every(v => v === 0)) return `<p class="m" style="padding:20px 6px">Rien à afficher pour l'instant.</p>`;
-  const W2 = 760, H2 = 300, pl = 24, pr = 24, pt = 40, pb = 40, bw = (W2 - pl - pr) / Math.max(1, L.length);
+  const W2 = 760, H2 = c.h || 300, pl = 24, pr = 24, pt = 40, pb = 40, bw = (W2 - pl - pr) / Math.max(1, L.length);
   if (c.type === "line") {
     const lo = Math.min(...Vv), hi = Math.max(...Vv), span = hi - lo || Math.max(1, Math.abs(hi) * .1), y0 = lo - span * .25, y1 = hi + span * .25;
     const Y = v => pt + (H2 - pt - pb) * (1 - (v - y0) / (y1 - y0)), pts = Vv.map((v, i) => [pl + bw * (i + .5), Y(v)]);
@@ -1054,12 +1056,13 @@ function reportHtml(r) {
   const d = r.data, secs = d.sections || [], tabs = [["bref", "En bref", "target", d.summary ? d.summary.length : 0]];
   if (d.recos) tabs.push(["reco", "Recommandations", "check", d.recos.length]);
   secs.forEach((x, i) => tabs.push(["s" + i, String(x.h || "Section").replace(/^\d+\s*[.)]\s*/, ""), "doc", 0]));
-  const cur = ((UI.rt || {})[r.id] && tabs.some(t => t[0] === UI.rt[r.id]) ? UI.rt[r.id] : "bref"), pn = (k, h) => `<div class="rtp${cur === k ? "" : " off"}" data-rp="${k}">${h}</div>`;
+  const PAL = ["violet", "blue", "mint", "gold", "coral", "violet"], tcol = k => k === "bref" ? "violet" : k === "reco" ? "mint" : PAL[(1 + (+String(k).slice(1) || 0)) % PAL.length];
+  const cur = ((UI.rt || {})[r.id] && tabs.some(t => t[0] === UI.rt[r.id]) ? UI.rt[r.id] : "bref"), pn = (k, h) => `<div class="rtp${cur === k ? "" : " off"}" data-rp="${k}" style="--c:var(--${tcol(k)})">${h}</div>`;
   const kp = d.kpis ? `<div class="kps">${d.kpis.map(k => { const cs = (k.l.match(/\[[A-Z]\d{1,2}\]/g) || []).join(" "); return `<div class="kp" style="--c:var(--${k.tone || "violet"})"><b>${esc(k.v)}</b><span>${fmt(k.l.replace(/\s*\[[A-Z]\d{1,2}\]/g, ""))}</span>${cs ? `<em>${fmt(cs)}</em>` : ""}</div>`; }).join("")}</div>` : "";
   const sm = d.summary ? `<div class="rsum wide2"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(sumItem).join("")}</ol></div>` : "";
   return `<article class="rep">
     <div class="rmeta noprint">${tg(d.status || "À jour", d.status === "À vérifier" ? "gold" : "mint", d.status === "À vérifier" ? "alert" : "check")}${tg("Mis à jour le " + (d.asof || ""), "muted", "clock")}${d.next ? tg("Prochaine révision : " + d.next, "blue", "refresh") : ""}</div>
-    <div class="vei-bar noprint" role="tablist">${tabs.map(([k, l, ic, n]) => `<button type="button" role="tab" class="cfl${cur === k ? " on" : ""}" style="--c:var(--violet)" data-act="rtab" data-id="${r.id}" data-v="${k}">${I(ic, 14)}${esc(l)}${n ? `<b>${n}</b>` : ""}</button>`).join("")}</div>
+    <div class="vei-bar noprint" role="tablist">${tabs.map(([k, l, ic, n]) => `<button type="button" role="tab" class="cfl${cur === k ? " on" : ""}" style="--c:var(--${tcol(k)})" data-act="rtab" data-id="${r.id}" data-v="${k}">${I(ic, 14)}${esc(l)}${n ? `<b>${n}</b>` : ""}</button>`).join("")}</div>
     ${pn("bref", kp + sm)}
     ${d.recos ? pn("reco", `<div class="rsum racts wide2"><h3>${I("check", 16)}Ce qu'on te recommande</h3><div class="recos">${d.recos.map(recHtml).join("")}</div></div>`) : ""}
     ${secs.map((x, i) => pn("s" + i, `<section class="rsec flat"><h3><i>${i + 1}</i>${esc(x.h)}</h3>${secBody(x)}</section>`)).join("")}
@@ -1138,7 +1141,23 @@ const SIM_PRE = {
   ambitieux: { pilots: [2, 3, 5], pilotPrice: [25000, 30000, 30000], vehEnd: [20, 100, 400], vehPrice: 55, trips: [2000, 40000, 250000], tripFee: 0.5, salary: [0, 30000, 48000] },
 };
 const SIM_BASE = { hosting: [21, 250, 250], tools: [100, 100, 100], security: [8000, 0, 0], legal: [2400, 2400, 2400], funding: [12250, 0, 0] };
-const simP = () => ({ sc: "central", ...SIM_BASE, ...SIM_PRE.central, ...(CFG.plan || {}) });
+const SIM_WHY = {
+  pilots: ["Sites pilotes en prestation", "Un contrat par site. Les contrats sous 60 000 € HT sont dispensés de procédure [M1]. Aucun contrat signé à ce jour. {E}"],
+  pilotPrice: ["Prix d'un pilote (€ HT)", "Devis reçus de 4 000 à 40 000 € ; 20 000 à 25 000 € = milieu de fourchette, sous le seuil de 60 000 € HT [M1]. {E}", " €"],
+  vehEnd: ["Véhicules abonnés fin d'année", "À valider avec trois transporteurs. Aucun client à ce jour. {E}"],
+  vehPrice: ["Prix par véhicule et par mois (€ HT)", "Grille testée de 30, 45 et 60 € HT. Repères publics : Drivesoft à partir de 60 € [B4], Ambly 39 € par agence, non vérifiés. {E}", " €", 1],
+  trips: ["Courses tracées par an", "Part variable, hypothèse : dépend du volume de courses passées par la plateforme. {E}"],
+  tripFee: ["Forfait par course tracée (€)", "Hypothèse sans commission sur le transporteur, à tester. ProxiSoins prélève 7 à 12 % (site, non vérifié). {E}", " €", 1],
+  hosting: ["Hébergement (€ par mois)", "VPS actuel 20,99 € TTC, payé le 25/11/2026 [C1] ; hébergement certifié HDS estimé de 200 à 300 € par mois, aucun tarif comparable trouvé [D1]. {E}"],
+  tools: ["Outils et IA (€ par mois)", "À renseigner avec les abonnements réels. {E}"],
+  security: ["Audit de sécurité (€)", "Hypothèse, devis à obtenir. {E}"],
+  legal: ["Juridique, comptabilité, société (€ par an)", "Hypothèse. Statuts rédigés gratuitement par l'équipe M2 Droit ; Kbis 253 € ; expert-comptable à chiffrer (premier exercice décalé possible). {E}"],
+  salary: ["Rémunération de la fondatrice (€ par an)", "Choix à faire : rien avant la première facturation, puis 24 000 et 36 000 € dans le scénario central. {E}"],
+  funding: ["Financements non dilutifs (€)", "Dotations déjà obtenues : 12 250 € = CRECE 4 500 + jury 750 + Pépite régional 2 000 + Pépite national 5 000 à la société [D1]. {F}"]
+};
+const simSheets = () => { if (!Array.isArray(CFG.sheets)) { CFG.sheets = []; if (CFG.plan && CFG.plan.sc === "perso") CFG.sheets.push({ id: uid(), name: "Ma simulation", p: { ...SIM_BASE, ...SIM_PRE.central, ...CFG.plan } }); saveCfg(); } return CFG.sheets; };
+const simCur = () => { const sh = simSheets(); return UI.sim && UI.sim !== "base" ? sh.find(x => x.id === UI.sim) || null : null; };
+const simP = () => { const c = simCur(); return c ? { ...SIM_BASE, ...SIM_PRE.central, ...c.p } : { ...SIM_BASE, ...SIM_PRE[UI.simSc || "central"] }; };
 function simCalc(p) {
   let prev = 0, cash = 0; const out = [];
   for (let i = 0; i < 3; i++) {
@@ -1149,20 +1168,23 @@ function simCalc(p) {
   return out;
 }
 function simHtml() {
-  const p = simP(), o = simCalc(p), arr = (k, l, hint, step = 1) => `<tr><td class="fc">${l}${hint ? `<div class="m">${hint}</div>` : ""}</td>${[0, 1, 2].map(i => `<td><input type="number" step="${step}" min="0" data-plan="${k}" data-i="${i}" value="${p[k][i]}"></td>`).join("")}</tr>`;
-  const one = (k, l, hint, step = 1) => `<tr><td class="fc">${l}${hint ? `<div class="m">${hint}</div>` : ""}</td><td colspan="3"><input type="number" step="${step}" min="0" data-plan="${k}" value="${p[k]}"></td></tr>`;
-  const be = o.find(x => x.res > 0);
-  return `<div class="sim"><div class="bar noprint" style="margin-bottom:8px"><b style="margin-right:6px">Scénario</b>${["prudent", "central", "ambitieux"].map(k => `<button class="pb${p.sc === k ? " pri" : ""}" data-act="simsc" data-v="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}<span class="m">Chaque case est modifiable. Ce sont des hypothèses, pas une prévision.</span></div>
-  <div class="tscroll"><table class="pt rt"><thead><tr><th>Hypothèse</th><th>2027</th><th>2028</th><th>2029</th></tr></thead><tbody>
-  ${arr("pilots", "Sites pilotes en prestation", "Contrats sous 60 000 € HT : dispense de procédure [M1]")}${arr("pilotPrice", "Prix d'un pilote (€ HT)", "Hypothèse : repère devis reçus 4 000 à 40 000 €", 500)}${arr("vehEnd", "Véhicules abonnés fin d'année", "À valider avec 3 transporteurs")}${one("vehPrice", "Prix par véhicule et par mois (€ HT)", "Repère : à partir de 60 € chez Drivesoft [B4]", 1)}${arr("trips", "Courses tracées par an", "Part variable, hypothèse", 500)}${one("tripFee", "Forfait par course tracée (€)", "Hypothèse, sans commission sur le transporteur", 0.05)}
-  ${arr("hosting", "Hébergement (€ par mois)", "VPS actuel 21 € [C1] ; HDS estimé 200 à 300 € [D1]")}${arr("tools", "Outils et IA (€ par mois)", "À renseigner : abonnements réels")}${arr("security", "Audit de sécurité (€)", "Hypothèse, devis à obtenir")}${arr("legal", "Juridique, comptabilité, société (€ par an)", "Hypothèse")}${arr("salary", "Rémunération de la fondatrice (€ par an)", "Choix à faire")}${arr("funding", "Financements non dilutifs (€)", "Dotations déjà obtenues : 12 250 € [D1]")}
+  const sheets = simSheets(), cur = simCur(), p = simP(), o = simCalc(p), nf = v => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(v);
+  const row = (k, arr) => { const w = SIM_WHY[k], u = w[2] || "", why = `<td class="why">${fmt(w[1])}</td>`;
+    const cells = arr ? [0, 1, 2].map(n => cur ? `<td><input type="number" step="${w[3] || (/Price|trips/.test(k) ? 500 : 1)}" min="0" data-sp="${k}" data-i="${n}" data-sh="${cur.id}" value="${p[k][n]}"></td>` : `<td class="num">${nf(p[k][n])}${u}</td>`).join("") : (cur ? `<td colspan="3"><input type="number" step="${k === "tripFee" ? 0.05 : 1}" min="0" data-sp="${k}" data-sh="${cur.id}" value="${p[k]}"></td>` : `<td colspan="3" class="num">${nf(p[k])}${u}</td>`);
+    return `<tr><td class="fc">${w[0]}</td>${cells}${why}</tr>`; };
+  const be = o.find(x => x.res > 0), SC = ["prudent", "central", "ambitieux"];
+  const tabs = `<div class="vei-bar simtabs noprint" role="tablist"><button type="button" class="cfl${cur ? "" : " on"}" style="--c:var(--violet)" data-act="simtab" data-v="base">${I("check", 14)}Base justifiée</button>${sheets.map(x => `<button type="button" class="cfl${cur && cur.id === x.id ? " on" : ""}" style="--c:var(--blue)" data-act="simtab" data-v="${x.id}">${esc(x.name)}</button>`).join("")}<button type="button" class="cfl" style="--c:var(--mint)" data-act="simnew">${I("plus", 14)}Nouvelle feuille</button></div>`;
+  const bar = cur ? `<div class="bar noprint" style="margin:0 0 10px"><span class="m">Feuille de travail : modifiez les cases, la base reste intacte.</span><span style="flex:1"></span><button class="pb sm" data-act="simren" data-id="${cur.id}">Renommer</button><button class="pb sm" data-act="simdup" data-id="${cur.id}">Dupliquer</button><button class="pb sm" data-act="simdel" data-id="${cur.id}">Supprimer</button></div>` : `<div class="bar noprint" style="margin:0 0 10px"><b style="margin-right:6px">Scénario</b>${SC.map(k => `<button class="pb${(UI.simSc || "central") === k ? " pri" : ""}" data-act="simsc" data-v="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}<span class="m">La base est la référence : chaque ligne indique d'où vient le chiffre. Pour tester d'autres chiffres, ouvrez une nouvelle feuille.</span></div>`;
+  return `<div class="sim">${tabs}${bar}
+  <div class="tscroll"><table class="pt rt simt"><thead><tr><th>Hypothèse</th><th>2027</th><th>2028</th><th>2029</th><th>D'où vient le chiffre</th></tr></thead><tbody>
+  ${row("pilots", 1)}${row("pilotPrice", 1)}${row("vehEnd", 1)}${row("vehPrice")}${row("trips", 1)}${row("tripFee")}${row("hosting", 1)}${row("tools", 1)}${row("security", 1)}${row("legal", 1)}${row("salary", 1)}${row("funding", 1)}
   </tbody></table></div>
-  <div class="tscroll"><table class="pt rt res"><thead><tr><th>Résultat du modèle</th>${o.map(x => `<th>${x.y}</th>`).join("")}</tr></thead><tbody>
+  <div class="tscroll"><table class="pt rt simr"><thead><tr><th>Résultat du modèle</th>${o.map(x => `<th>${x.y}</th>`).join("")}</tr></thead><tbody>
   <tr><td class="fc">Chiffre d'affaires pilotes</td>${o.map(x => `<td>${eur(x.pil)}</td>`).join("")}</tr><tr><td class="fc">Chiffre d'affaires abonnements</td>${o.map(x => `<td>${eur(x.sub)}</td>`).join("")}</tr><tr><td class="fc">Chiffre d'affaires variable</td>${o.map(x => `<td>${eur(x.vr)}</td>`).join("")}</tr>
   <tr class="tot"><td class="fc">Chiffre d'affaires total</td>${o.map(x => `<td>${eur(x.ca)}</td>`).join("")}</tr><tr><td class="fc">Charges</td>${o.map(x => `<td>${eur(x.ch)}</td>`).join("")}</tr>
   <tr class="tot"><td class="fc">Résultat d'exploitation</td>${o.map(x => `<td style="color:var(--${x.res < 0 ? "bad" : "mint"})">${eur(x.res)}</td>`).join("")}</tr><tr class="tot"><td class="fc">Trésorerie cumulée, financements inclus</td>${o.map(x => `<td style="color:var(--${x.cash < 0 ? "bad" : "mint"})">${eur(x.cash)}</td>`).join("")}</tr></tbody></table></div>
-  <div class="pcards"><div class="pc"><h3>Résultat par année</h3>${chart({ type: "bar", labels: o.map(x => x.y), values: o.map(x => Math.round(x.res)) })}</div><div class="pc"><h3>Trésorerie cumulée</h3>${chart({ type: "line", labels: o.map(x => x.y), values: o.map(x => Math.round(x.cash)) })}</div></div>
-  <div class="callout" style="--c:var(--${be ? "mint" : "gold"})">${I("bolt", 16)}<div>${be ? `Dans ce scénario, le résultat d'exploitation devient positif en <b>${be.y}</b>.` : "Dans ce scénario, le résultat d'exploitation reste négatif jusqu'en 2029 : la trésorerie dépend des financements non dilutifs."} ${p.pilotPrice.some(v => v > 60000) ? "Un prix de pilote au-dessus de 60 000 € HT sort de la dispense de procédure [M1]." : ""}</div></div></div>`;
+  <div class="simch"><div class="pc"><h3>Résultat par année</h3>${chart({ type: "bar", h: 420, labels: o.map(x => x.y), values: o.map(x => Math.round(x.res)) })}</div><div class="pc"><h3>Trésorerie cumulée</h3>${chart({ type: "line", h: 420, labels: o.map(x => x.y), values: o.map(x => Math.round(x.cash)) })}</div></div>
+  <div class="callout" style="--c:var(--${be ? "mint" : "gold"})">${I("bolt", 16)}<div>${be ? `Dans cette simulation, le résultat d'exploitation devient positif en <b>${be.y}</b>.` : "Dans cette simulation, le résultat d'exploitation reste négatif jusqu'en 2029 : la trésorerie dépend des financements non dilutifs."} ${p.pilotPrice.some(v => v > 60000) ? "Un prix de pilote au-dessus de 60 000 € HT sort de la dispense de procédure [M1]." : ""}</div></div></div>`;
 }
 function srcTable() {
   const m = of("strategy").find(x => x.data.master); const L = (m?.data.sources || []).slice().sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true }));
@@ -3141,7 +3163,12 @@ pv.addEventListener("click", e => {
   else if (a === "deckprint") { printDeck(DECK.id); return; }
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:sources"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
-  else if (a === "simsc") { CFG.plan = { ...(CFG.plan || {}), ...SIM_PRE[b.dataset.v], sc: b.dataset.v }; saveCfg(); }
+  else if (a === "simsc") { UI.simSc = b.dataset.v; }
+  else if (a === "simtab") { UI.sim = b.dataset.v; }
+  else if (a === "simnew") { const sh = simSheets(), n = { id: uid(), name: "Feuille " + (sh.length + 1), p: JSON.parse(JSON.stringify(simP())) }; delete n.p.sc; sh.push(n); UI.sim = n.id; saveCfg(); toast("Nouvelle feuille créée : copie du scénario affiché"); }
+  else if (a === "simdup") { const sh = simSheets(), c = sh.find(x => x.id === id); if (c) { const n = { id: uid(), name: c.name + " (copie)", p: JSON.parse(JSON.stringify(c.p)) }; sh.push(n); UI.sim = n.id; saveCfg(); } }
+  else if (a === "simren") { const c = simSheets().find(x => x.id === id); if (c) { askName("Renommer la feuille", "Nom de la feuille", nm => { const v = nm.trim(); if (!v) return; c.name = v.slice(0, 40); saveCfg(); render(true); }); return; } }
+  else if (a === "simdel") { const sh = simSheets(), c = sh.find(x => x.id === id); if (c && window.confirm("Supprimer la feuille « " + c.name + " » ?")) { CFG.sheets = sh.filter(x => x.id !== id); UI.sim = "base"; saveCfg(); } else return; }
   else if (a === "mset") { if (b.dataset.v === "approved" && noTo(id)) { toast("Ajoutez d'abord l'adresse du destinataire, puis validez."); return; } if (b.dataset.v === "approved" && mailBlocked(id)) { toast("Ce mail mélange tu et vous, ou donne trop de détail : corrigez-le d'abord."); return; } if (b.dataset.v === "approved" && hasHoles(id)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } if (b.dataset.v === "approved") approveMail(id); else put("mail", { status: b.dataset.v }, id); }
   else if (a === "mnew") { const m = put("mail", { name: "", org: "", to: "", subject: "", body: "Bonjour,\n\n\n\nCordialement,\n\n" + (agentCfg().signature || ""), status: "draft", _new: true, project: curProj(), ...(MAIL_TYPE === "rep" ? { cat: "reponse" } : {}) }); render(true); mailModal(m.id); return; }
   else if (a === "medit") { mailModal(id); return; }
@@ -3191,7 +3218,7 @@ pv.addEventListener("change", e => {
   else if (d.act === "dtoggle") { UI.dt = t.checked; render(true); }
   else if (d.act === "tdone") { put("task", { done: t.checked, doneAt: t.checked ? new Date().toISOString() : null }, d.id); render(true); }
   else if (d.act === "msel1") { t.checked ? MAIL_SEL.add(d.id) : MAIL_SEL.delete(d.id); render(true); }
-  else if (d.plan) { const p = simP(), i = d.i; const v = parseFloat(t.value) || 0; CFG.plan = { ...(CFG.plan || {}), sc: "perso" }; if (i === undefined) CFG.plan[d.plan] = v; else { const arr = [...p[d.plan]]; arr[+i] = v; CFG.plan[d.plan] = arr; } saveCfg(); render(true); }
+  else if (d.sp) { const c = simSheets().find(x => x.id === d.sh); if (c) { const v = parseFloat(t.value) || 0, base = { ...SIM_BASE, ...SIM_PRE.central, ...c.p }; if (d.i === undefined) c.p[d.sp] = v; else { const arr = [...base[d.sp]]; arr[+d.i] = v; c.p[d.sp] = arr; } saveCfg(); render(true); } }
   else if (d.set) setPref(d.set, t.type === "checkbox" ? t.checked : t.value);
   else if (d.ag) { saveAgent({ [d.ag]: t.type === "checkbox" ? (t.checked ? "on" : "off") : t.value }); toast("Enregistré"); render(true); }
   else if (d.agseg) { const cur = new Set(agentCfg().segments); t.checked ? cur.add(d.agseg) : cur.delete(d.agseg); saveAgent({ segments: [...cur] }); toast("Enregistré"); }
