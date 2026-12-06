@@ -2532,7 +2532,8 @@ function openMeetingNotes(eid) {
   w.innerHTML = `<div class="fiche" style="max-width:680px;--c:var(--mint)" role="dialog" aria-label="Notes de réunion"><header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Notes de réunion</h3><div class="m">Écrivez en vrac, comme ça vient. L'agent remet en ordre, retient l'essentiel, met à jour les fiches des personnes citées, crée les tâches et relie les acteurs.</div></div></header>
   <div class="fgrid"><section class="wide"><label class="m">Quelle réunion ?</label><select class="inp" data-f="ev" style="width:100%"><option value="">Autre réunion (non planifiée)</option>${evs.map(e => `<option value="${e.id}"${e.id === sel0 ? " selected" : ""}>${esc(lab(e))}</option>`).join("")}</select>
   <input class="inp" data-f="title" placeholder="Titre de la réunion (si autre réunion)" style="width:100%;margin-top:8px;display:${sel0 ? "none" : "block"}">
-  <label class="m" style="margin-top:10px;display:block">Vos notes</label><textarea class="inp" data-f="notes" placeholder="Qui était là, ce qui a été dit, ce qui est décidé, ce que chacun doit faire, qui recommande qui…" style="width:100%;min-height:240px"></textarea></section></div>
+  <label class="m" style="margin-top:10px;display:block">Vos notes</label><textarea class="inp" data-f="notes" placeholder="Qui était là, ce qui a été dit, ce qui est décidé, ce que chacun doit faire, qui recommande qui…" style="width:100%;min-height:200px"></textarea>
+  <label class="m" style="margin-top:10px;display:block">Ou le lien de la transcription : je la lis moi-même</label><input class="inp" data-f="link" type="url" placeholder="https://… (Notion, Google Drive, TurboScribe, Google Docs)" style="width:100%"><p class="m" style="margin:4px 0 0">Avec un lien, la lecture se fait au prochain passage de l'agent (moins d'une heure) et vous n'avez rien d'autre à écrire.</p></section></div>
   <div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="go">${I("check", 15)}Mettre en ordre</button><button class="pb" data-f="x">Annuler</button></div></div>`;
   document.body.appendChild(w);
   const g = k => w.querySelector(`[data-f="${k}"]`);
@@ -2540,8 +2541,13 @@ function openMeetingNotes(eid) {
   w.addEventListener("click", e => {
     const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") return w.remove();
     if (f !== "go") return;
-    const notes = g("notes").value.trim(); if (notes.length < 15) { toast("Écrivez au moins quelques lignes"); return; }
+    const notes = g("notes").value.trim(), lnk = g("link").value.trim(); if (notes.length < 15 && !lnk) { toast("Écrivez quelques lignes ou collez le lien de la transcription"); return; }
+    if (lnk && !safeUrl(lnk)) { toast("Le lien doit commencer par https://"); return; }
     const ev = evs.find(x => x.id === g("ev").value), label = ev ? ev.data.title : (g("title").value.trim() || "Réunion"), date = ev ? String(ev.data.start).slice(0, 10) : td;
+    if (lnk) {
+      put("msg", { role: "user", agent: "scribe", status: "pending", urgent: true, project: curProj(), meeting: true, eventId: ev ? ev.id : undefined, shown: "Transcription à lire : " + label, text: "Transcription de réunion à lire et traiter : ouvre ce lien toi-même (connecteur Notion, Google Drive ou lecture de la page), lis toute la transcription, puis fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Lien : " + lnk + (notes ? "\nNotes de Romane en plus :\n" + notes.slice(0, 6000) : "") + "\nSi le lien est illisible (accès refusé), dis-le dans un message à Romane au lieu d'inventer." });
+      w.remove(); toast("Lien reçu : la transcription est lue au prochain passage, moins d'une heure"); return;
+    }
     const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ".\nNotes brutes :\n" + notes.slice(0, 9000);
     const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notes.slice(0, 9000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label });
     // traitement sur place : pas de redirection vers la messagerie
