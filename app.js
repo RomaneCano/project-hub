@@ -74,7 +74,11 @@ const embKey = p => {
   const s = (p.id + " " + p.name).toLowerCase();
   return /care|sant[eé]|m[eé]dic|health/.test(s) ? "medic" : /mariage|wedding|noces/.test(s) ? "rings" : /cin[eé]|film|movie/.test(s) ? "clap" : null;
 };
+const useSite = p => !!p.favicon && (p.logo === "site" || !EDITS[p.id]?.logo);   // le vrai logo du site, sauf choix contraire fait sur l'appareil
+const SITEIMG = {};
+const siteImg = p => { let im = SITEIMG[p.id]; if (!im || im.src !== p.favicon) { im = SITEIMG[p.id] = new Image(); im.src = p.favicon; } return im.complete && im.naturalWidth ? im : null; };
 function emb(p, px = 24) {
+  if (p.id !== "x" && useSite(p) || p.logo === "site" && p.favicon) return `<span class="emb embimg" style="width:${px}px;height:${px}px;border-radius:${Math.round(px * .24)}px"><img src="${p.favicon}" alt="" width="${px}" height="${px}" draggable="false"></span>`;
   const e = EMB[embKey(p)];
   if (!e) return `<svg class="emb" width="${px}" height="${px}" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="${p.col}"/><text x="6" y="8.6" text-anchor="middle" font-family="'Press Start 2P',monospace" font-size="6.5" fill="#fff">${esc((p.name.trim()[0] || "?").toUpperCase())}</text></svg>`;
   let r = ""; e.forEach((row, y) => [...row].forEach((c, x) => { if (c !== ".") r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${EMBCOL[c]}"/>`; }));
@@ -82,6 +86,7 @@ function emb(p, px = 24) {
 }
 function drawEmblem(p, x, y) {   // enseigne sur le toit (canvas, 14×14)
   R(x, y, 14, 14, "#1b1740"); R(x, y, 14, 1, p.col); R(x, y + 13, 14, 1, p.col); R(x, y, 1, 14, p.col); R(x + 13, y, 1, 14, p.col);
+  if (useSite(p)) { const im = siteImg(p); if (im) { R(x + 1, y + 1, 12, 12, "#fff"); G.imageSmoothingEnabled = true; G.drawImage(im, x + 1, y + 1, 12, 12); G.imageSmoothingEnabled = false; return; } }
   const e = EMB[embKey(p)];
   if (!e) { G.font = '8px "Press Start 2P",monospace'; G.textBaseline = "top"; G.fillStyle = "#fff"; G.fillText((p.name.trim()[0] || "?").toUpperCase(), x + 3, y + 3); return; }
   e.forEach((row, j) => [...row].forEach((c, i) => { if (c !== ".") R(x + 1 + i, y + 1 + j, 1, 1, EMBCOL[c]); }));
@@ -243,7 +248,7 @@ function renderHud() {
     + chip("flame", "var(--violet)", streak, "semaines d'affilée", "", "Semaines consécutives avec au moins un commit");
   if (!DETAIL) $$("#hud .chip").forEach(c => { if (!["commit", "pr", "alert"].includes(c.dataset.k)) c.remove(); });
   const n = $("#inboxN"); n.textContent = prs; n.hidden = !prs;
-  $$("#hud [data-act]").forEach(b => b.onclick = () => b.dataset.act === "inbox" ? openInbox() : b.dataset.act === "alerts" ? openAlerts() : openUsage());
+  $$("#hud [data-act]").forEach(b => b.onclick = () => b.dataset.act === "inbox" ? openInbox() : b.dataset.act === "alerts" ? (alerts().length === 1 ? goAlert(alerts()[0]) : openAlerts()) : openUsage());
 }
 
 /* ===================== VILLAGE ===================== */
@@ -678,16 +683,29 @@ function convList(p) {
   const m = mainOf(p);
   return `<h3>Conversations avec Claude (${p.sessions.length})</h3>${p.sessions.length ? `<ul class="list">${p.sessions.map(s => `<li class="two"><a ${ext(s.url)}><span class="t"><b>${esc(s.title)}</b><small>${esc(s.repo)} · ${rel(s.date)}${s.n ? ` · ${s.n} commit${s.n > 1 ? "s" : ""}` : ""}</small></span>${ic("ext")}</a><button class="mini" data-setmain="${esc(s.url)}">${m?.url === s.url ? "★ Principale" : "☆ Principale"}</button></li>`).join("")}</ul>` : '<p class="hint">Aucune trouvée dans les commits des 12 dernières semaines.</p>'}`;
 }
-const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, "0") === "1" ? " open" : ""}><summary><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
+const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, id === "req" && badge ? "1" : "0") === "1" ? " open" : ""}><summary><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
 function openSec(id) { const a = $(`details.acc[data-sec="${id}"]`); if (a) { a.open = true; setTimeout(() => a.scrollIntoView({ block: "start", behavior: "smooth" }), 40); } }
 const repoList = p => `<ul class="list">${p.repos.map(r => { const nx = (r.authors || []).filter(a => kindOf(a, p) === "ext").length; return `<li><button data-r="${esc(r.full)}"><span class="st s-${ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"}"></span><span class="t"><b>${esc(r.name)}${nx ? ` <span class="xt">👥 ${nx}</span>` : ""}</b><small>${rel(r.pushed)} · ${esc(r.recent?.[0]?.msg || "—")}</small></span></button></li>`; }).join("")}</ul>`;
+function ovHTML(p, us) {   // aperçu : l'essentiel d'un coup d'œil
+  const lc = p.repos.map(r => r.recent?.[0] && { ...r.recent[0], repo: r.name }).filter(Boolean).sort((x, y) => String(y.date).localeCompare(String(x.date)))[0], ck = p.checks?.[0];
+  const dl = p.deadline?.date ? Math.ceil((new Date(p.deadline.date + "T12:00") - Date.now()) / 864e5) : null;
+  const rows = [
+    ck && ["Site", ck.ok ? `En ligne · ${(ck.ms / 1000).toFixed(1)} s${ck.certDays != null && ck.certDays < 30 ? ` · certificat ${ck.certDays} j` : ""}` : "Injoignable"],
+    dl != null && ["Échéance", `${p.deadline.label || "Échéance"} · ${dueTxt(dl)}`],
+    lc && ["Dernier commit", `${String(lc.msg).split("\n")[0].slice(0, 70)}${String(lc.msg).split("\n")[0].length > 70 ? "…" : ""} · ${rel(lc.date)}`],
+    us && us.st !== "na" && ["Usage du site", UST[us.st][0]],
+    p.exts.length ? ["Externes", `${p.exts.length} personne${p.exts.length > 1 ? "s" : ""}`] : null,
+  ].filter(Boolean);
+  return rows.length ? `<div class="ov">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div>` : "";
+}
 function projHTML(p) {
   const m = mainOf(p), main = p.repos[0], cur = cP(p.days), h = health(p), al = alerts().filter(a => a.p === p), us = usageOf(p), nt = todoGet(p.id).filter(x => !x.d).length, noteV = lsGet("rph.note." + p.id, p.next || "");
   const nd = (p.deadline?.date ? 1 : 0) + (p.renewals || []).length, up = p.checks?.length ? (p.checks.every(c => c.ok) ? "en ligne" : "problème") : "";
   return `<div class="dh"><div class="dt">${emb(p, 46)}<div style="min-width:0"><h2>${esc(p.name)}</h2><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]} · Niveau ${p.lvl}</span></div></div><div class="dbtn"><button class="x" id="dedit" aria-label="Modifier le projet" title="Modifier le nom, le logo, les dépôts">${ic("edit")}</button><button class="x" id="dx" aria-label="Fermer">${ic("close")}</button></div></div>
   <p class="hint">${esc(p.description)}</p>
   <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : `<button class="btn main" data-opensec="conv">${ic("chat")}Choisir la conversation</button>`}${p.sites[0] ? `<a class="btn" ${ext(p.sites[0])}>${ic("ext")}Ouvrir le site</a>` : ""}${main ? `<a class="btn" ${ext(main.url)}>${ic("repo")}Code</a>` : ""}${(p.links || []).map(l => `<a class="btn" ${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>
-  <div class="tiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(p.prs, "Propositions en attente")}</div>
+  <div class="tiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "Propositions · tâches")}${tile(`${h.score}/100`, "Santé du projet")}</div>
+  ${ovHTML(p, us)}
   ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${esc(a.title)}</a>` : `<div class="al ${a.sev}">${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
   <div class="accs">
     ${sec("req", "📬", "Demandes en attente", p.prs + p.issues ? `${p.prs} · ${p.issues}` : "", reqBlock(p, p.pulls, p.issuesL, p.prs, p.issues))}
@@ -833,7 +851,7 @@ const TOUR_STEPS = {
     { sel: '.ptabs button[title="Commercial"]', t: "Aucun mail ne part sans vous", x: "Les mails sont préparés, vous les validez, puis ils vont dans vos brouillons Gmail." },
   ],
 };
-let TOURING = false;
+let TOURING = false, TOUR_END = null;
 const curView = () => document.body.classList.contains("inpro") ? "pro" : $("#sv") && !$("#sv").hidden ? "stats" : "village";
 function maybeTour(v) {   // une seule fois par onglet, à la première visite
   if (TOURING || lsGet("rph.tour." + v, "") === "1" || (v === "village" && lsGet("rph.tour", "") === "1")) return;
@@ -845,7 +863,7 @@ function startTour(view) {
   const steps = TOUR_STEPS[view] || TOUR_STEPS.village;
   let i = 0; const spot = document.createElement("div"), dim = document.createElement("div"), card = document.createElement("div");
   spot.className = "spot"; dim.className = "tdim"; card.className = "tcard"; layer.append(dim, spot, card);
-  const end = () => { spot.remove(); dim.remove(); card.remove(); document.removeEventListener("keydown", key, true); lsSet("rph.tour." + view, "1"); if (view === "village") lsSet("rph.tour", "1"); TOURING = false; };
+  const finish = silent => { spot.remove(); dim.remove(); card.remove(); document.removeEventListener("keydown", key, true); if (!silent) { lsSet("rph.tour." + view, "1"); if (view === "village") lsSet("rph.tour", "1"); } TOURING = false; TOUR_END = null; }, end = () => finish(false); TOUR_END = () => finish(true);
   const key = e => { if (e.key === "Escape") { end(); e.stopPropagation(); } else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
   document.addEventListener("keydown", key, true);
   function go(d) { i = Math.max(0, Math.min(steps.length - 1, i + d)); show(); }
@@ -863,35 +881,33 @@ function startTour(view) {
 }
 
 /* --- demandes en attente : une boîte aux lettres par projet --- */
-function openInbox(pid = "all", tab = "pr") {
+function openInbox(pid = "all", tab = "pr", opt = {}) {
   const one = REAL().find(p => p.id === pid);
   if (one && tab === "pr" && !one.prs && one.issues) tab = "is";
-  const st = { pid, tab, old: true }, sh = modal(`<div id="inb"></div>`), box = $("#inb", sh);
-  const rowHTML = (x, p) => `<li><a ${ext(x.url)} style="--c:${p.col}">${emb(p, 22)}<span class="t"><b>${st.tab === "pr" ? "🔀" : "📌"} ${esc(x.title)}</b><small>${esc(x.repo)}#${x.n} · par ${esc(x.by || "?")} · ${st.tab === "pr" ? "attend depuis " + esc(rel(x.created).replace("il y a ", "")) : "maj " + esc(rel(x.updated))}${x.draft ? " · brouillon" : ""}${x.reviewers?.some(r => ME.has(lower(r))) ? ' · <b class="warnt">votre avis est demandé</b>' : ""}${x.comments ? ` · ${x.comments} commentaire(s)` : ""}</small></span>${ic("ext")}</a></li>`;
-  const sorted = p => [...(st.tab === "pr" ? p.pulls : p.issuesL)].sort((a, b) => st.tab === "pr" ? (st.old ? a.created.localeCompare(b.created) : b.created.localeCompare(a.created)) : b.updated.localeCompare(a.updated));
+  const st = { pid, tab, old: true, min: opt.min || 0, lim: 25 }, sh = modal(`<div id="inb"></div>`), box = $("#inb", sh);
+  const age = x => st.tab === "pr" ? rel(x.created).replace("il y a ", "") : rel(x.updated);
+  const rowHTML = (x, p) => `<li><a ${ext(x.url)} style="--c:${p.col}">${emb(p, 22)}<span class="t"><b>${esc(x.title)}</b><small><span><span class="iq-repo">${esc(x.repo)} #${x.n}</span> · ${st.tab === "pr" ? `<span class="iq-age${ageDays(x.created) > 30 ? " old" : ""}">${esc(age(x))}</span>` : "maj " + esc(age(x))}${x.by && !ME.has(lower(x.by)) ? ` · par ${esc(x.by)}` : ""}${x.draft ? " · brouillon" : ""}${x.reviewers?.some(r => ME.has(lower(r))) ? ' · <b class="warnt">votre avis est demandé</b>' : ""}${x.comments ? ` · ${x.comments} commentaire${x.comments > 1 ? "s" : ""}` : ""}</span></small></span>${ic("ext")}</a></li>`;
+  const cmp = (a, b) => st.tab === "pr" ? (st.old ? a.created.localeCompare(b.created) : b.created.localeCompare(a.created)) : b.updated.localeCompare(a.updated);
+  const keep = x => st.tab !== "pr" || !st.min || ageDays(x.created) > st.min;
+  const listOf = p => (st.tab === "pr" ? p.pulls : p.issuesL).filter(keep).map(x => ({ ...x, _p: p }));
   const draw = () => {
     const RP = REAL(), totPR = RP.reduce((s, p) => s + p.prs, 0), totIS = RP.reduce((s, p) => s + p.issues, 0), cnt = p => st.tab === "pr" ? p.prs : p.issues;
-    const cur = RP.find(p => p.id === st.pid);
-    let body;
-    if (cur) {
-      const items = sorted(cur), hidden = Math.max(0, cnt(cur) - items.length);
-      body = `<ul class="list">${items.map(x => rowHTML(x, cur)).join("") || '<li><span class="hint">Boîte vide : rien en attente ici. 🎉</span></li>'}</ul>
-        ${hidden ? `<p class="hint">${hidden} autre(s) non listée(s) ici (seules ${st.tab === "pr" ? "les 15 plus anciennes propositions" : "les 15 tâches les plus récentes"} de chaque dépôt sont chargées). Tout voir sur GitHub : ${cur.repos.filter(r => (st.tab === "pr" ? r.prs : r.issues) > 0).map(r => `<a ${ext(r.url + (st.tab === "pr" ? "/pulls" : "/issues"))}>${esc(r.name)}</a>`).join(", ")}.</p>` : ""}`;
-    } else {
-      body = RP.map(p => { const items = sorted(p), n = cnt(p);
-        return `<section class="mb" style="--c:${p.col}"><div class="mbh">${emb(p, 26)}<b>${esc(p.name)}</b><span class="mbn">${n}</span><button class="mini" data-pid="${esc(p.id)}">${n ? (n > 5 ? `Voir les ${n}` : "Ouvrir la boîte") : "Boîte vide"}</button></div>
-          ${items.length ? `<ul class="list">${items.slice(0, 5).map(x => rowHTML(x, p)).join("")}</ul>` : '<p class="hint" style="margin:0">Rien en attente. 🎉</p>'}</section>`; }).join("");
-    }
-    box.innerHTML = `${shead(cur ? `Boîte aux lettres · ${esc(cur.name)}` : "Demandes en attente")}
-      <p class="hint">Cliquez une demande : elle s'ouvre sur GitHub dans un nouvel onglet, où vous pouvez répondre, relire ou fusionner.</p>
+    const cur = RP.find(p => p.id === st.pid), items = (cur ? listOf(cur) : RP.flatMap(listOf)).sort(cmp), shown = items.slice(0, st.lim);
+    const hidden = cur ? Math.max(0, cnt(cur) - (st.min ? items.length : (st.tab === "pr" ? cur.pulls : cur.issuesL).length)) : 0;
+    const body = `<ul class="list wrapt">${shown.map(x => rowHTML(x, x._p)).join("") || '<li><span class="hint">Rien en attente ici.</span></li>'}</ul>
+      ${items.length > shown.length ? `<div class="acts"><button class="btn" id="imore">Afficher la suite (${items.length - shown.length})</button></div>` : ""}
+      ${cur && hidden && !st.min ? `<p class="hint">${hidden} autre(s) non listée(s) ici (seules ${st.tab === "pr" ? "les 15 plus anciennes propositions" : "les 15 tâches les plus récentes"} de chaque dépôt sont chargées). Tout voir sur GitHub : ${cur.repos.filter(r => (st.tab === "pr" ? r.prs : r.issues) > 0).map(r => `<a ${ext(r.url + (st.tab === "pr" ? "/pulls" : "/issues"))}>${esc(r.name)}</a>`).join(", ")}.</p>` : ""}`;
+    box.innerHTML = `${shead(cur ? `${esc(cur.name)}` : "Demandes en attente")}
       <div class="seg" role="group"><button data-t="pr" aria-pressed="${st.tab === "pr"}">Propositions (${cur ? cur.prs : totPR})</button><button data-t="is" aria-pressed="${st.tab === "is"}">Tâches (${cur ? cur.issues : totIS})</button></div>
-      <div class="chips2"><button data-pid="all" aria-pressed="${st.pid === "all"}">Tous les projets</button>${RP.map(p => `<button data-pid="${esc(p.id)}" aria-pressed="${st.pid === p.id}">${emb(p, 16)}${esc(p.name)} <b>${cnt(p)}</b></button>`).join("")}</div>
-      ${st.tab === "pr" ? `<div><button class="mini" id="isort">${st.old ? "Les plus anciennes d'abord" : "Les plus récentes d'abord"} ⇅</button></div>` : ""}
+      <div class="chips2"><button data-pid="all" aria-pressed="${st.pid === "all"}">Tous</button>${RP.map(p => `<button data-pid="${esc(p.id)}" aria-pressed="${st.pid === p.id}">${emb(p, 16)}${esc(p.name)} <b>${cnt(p)}</b></button>`).join("")}</div>
+      <div class="acts" style="margin:0">${st.tab === "pr" ? `<button class="mini" id="isort">${st.old ? "Les plus anciennes d'abord" : "Les plus récentes d'abord"} ⇅</button>` : ""}${st.min && st.tab === "pr" ? `<button class="mini" id="imin">Plus de ${st.min} jours ✕</button>` : ""}</div>
       ${body}`;
     $("[data-close]", box).onclick = closeModal;
-    $$("[data-t]", box).forEach(b => b.onclick = () => { st.tab = b.dataset.t; draw(); });
-    $$("[data-pid]", box).forEach(b => b.onclick = () => { st.pid = b.dataset.pid; draw(); sh.scrollTop = 0; });
+    $$("[data-t]", box).forEach(b => b.onclick = () => { st.tab = b.dataset.t; st.lim = 25; draw(); });
+    $$("[data-pid]", box).forEach(b => b.onclick = () => { st.pid = b.dataset.pid; st.lim = 25; draw(); sh.scrollTop = 0; });
     const so = $("#isort", box); if (so) so.onclick = () => { st.old = !st.old; draw(); };
+    const sm = $("#imin", box); if (sm) sm.onclick = () => { st.min = 0; draw(); };
+    const mo = $("#imore", box); if (mo) mo.onclick = () => { st.lim += 25; draw(); };
   };
   draw();
 }
@@ -971,7 +987,7 @@ function repoPicker(host, initial, selfId) {
 
 /* --- formulaire projet (ajout et modification) --- */
 const SWATCH = ["#19c3b1", "#ff7ab6", "#ffb23f", "#8b6bff", "#4aa8ff", "#7ae25c", "#ff6b6b", "#c084fc"];
-const LOGOS = ["initial", ...Object.keys(EMB)];
+const LOGOS = ["site", "initial", ...Object.keys(EMB)];
 const formHTML = init => `<div class="field"><label for="fn">Nom du projet</label><input id="fn" class="fi" type="text" value="${esc(init.name || "")}" placeholder="Ex. Mon appli de recettes" maxlength="60"></div>
   <div class="field"><label>Logo</label><div class="logos" id="flogos"></div></div>
   <div class="field"><label>Couleur de la maison</label><div class="sw" id="fsw"></div></div>
@@ -980,8 +996,8 @@ const formHTML = init => `<div class="field"><label for="fn">Nom du projet</labe
   <div class="field"><label for="frn">Renouvellements (un par ligne : libellé | AAAA-MM-JJ | coût)</label><textarea id="frn" rows="2" placeholder="Domaine mon-site.fr | 2027-03-01 | 12 €">${esc((init.renewals || []).map(r => [r.label, r.date, r.cost || ""].filter((x, i) => i < 2 || x).join(" | ")).join("\n"))}</textarea></div>
   <div class="field"><label>Dépôts GitHub du projet</label><div id="frepos"></div></div>`;
 function bindForm(sh, init, selfId, repos) {
-  let color = init.color || SWATCH[3], logo = init.logo || "initial";
-  const drawLogos = () => { $("#flogos", sh).innerHTML = LOGOS.map(kk => `<button type="button" data-l="${kk}" aria-pressed="${kk === logo}" title="${kk === "initial" ? "Initiale" : EMBNAME[kk]}">${emb({ id: "x", name: $("#fn", sh).value || "?", col: tune(color), logo: kk }, 34)}<span>${kk === "initial" ? "Initiale" : EMBNAME[kk]}</span></button>`).join("");
+  let color = init.color || SWATCH[3], logo = init.logo || (init.favicon ? "site" : "initial");
+  const drawLogos = () => { $("#flogos", sh).innerHTML = LOGOS.filter(kk => kk !== "site" || init.favicon).map(kk => { const nm = kk === "initial" ? "Initiale" : kk === "site" ? "Logo du site" : EMBNAME[kk]; return `<button type="button" data-l="${kk}" aria-pressed="${kk === logo}" title="${nm}">${emb({ id: "x", name: $("#fn", sh).value || "?", col: tune(color), logo: kk, favicon: init.favicon }, 34)}<span>${nm}</span></button>`; }).join("");
     $$("[data-l]", sh).forEach(b => b.onclick = () => { logo = b.dataset.l; drawLogos(); }); };
   const drawSw = () => { const all = SWATCH.includes(color) ? SWATCH : [color, ...SWATCH]; $("#fsw", sh).innerHTML = all.map((c, n) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="Couleur ${n + 1}" aria-pressed="${c === color}"></button>`).join("");
     $$("[data-c]", sh).forEach(b => b.onclick = () => { color = b.dataset.c; drawSw(); drawLogos(); }); };
@@ -990,7 +1006,7 @@ function bindForm(sh, init, selfId, repos) {
   return { values: () => ({ name: $("#fn", sh).value.trim(), color, logo, description: $("#fd", sh).value.trim(), deadline: $("#fdd", sh).value ? { date: $("#fdd", sh).value, label: $("#fdl", sh).value.trim() } : null, renewals: parseRenewals($("#frn", sh).value), repos: picker.get() }) };
 }
 function openAdd(existing) {
-  const init = existing ? { id: existing.id, name: existing.name, color: existing.orig?.color || existing.color, logo: existing.logo, description: existing.description } : {};
+  const init = existing ? { id: existing.id, name: existing.name, color: existing.orig?.color || existing.color, logo: useSite(existing) ? "site" : existing.logo, favicon: existing.favicon, description: existing.description } : {};
   const sh = modal(`${shead(existing ? "Revoir l'ajout du projet" : "Ajouter un projet")}
     <p class="hint">Pour votre sécurité, cette page ne peut pas modifier vos secrets GitHub. Elle prépare la configuration, vous la collez en 3 clics, et un chantier apparaît dans le village en attendant.</p>
     ${formHTML(init)}<p id="aerr" class="warn" hidden></p><div class="acts"><button class="btn main" id="agen">Préparer la configuration</button></div><div id="aout"></div>`);
@@ -1231,12 +1247,22 @@ function alerts() {
   });
   const o = { high: 0, med: 1, low: 2 }; return A.sort((a, b) => o[a.sev] - o[b.sev]);
 }
+function goAlert(a) {   // ouvre directement l'élément concerné, sans passer par la liste
+  if (a.url) { window.open(a.url, "_blank", "noopener"); return; }
+  if (a.inbox) {
+    const stale = /plus de 30/.test(a.title), list = stale ? a.p.pulls.filter(x => ageDays(x.created) > 30) : a.p.pulls, one = list.length === 1 ? list[0] : null;
+    if (one?.url) { window.open(one.url, "_blank", "noopener"); return; }
+    openInbox(a.p.id, "pr", stale ? { min: 30 } : {}); return;
+  }
+  if (a.usage) { openUsageChoice(a.p); return; }
+  $("#tabVillage").click(); select(a.p, null);
+}
 const SEVN = { high: ["Urgent", "var(--bad)"], med: ["À voir", "var(--warn)"], low: ["Info", "#8d8ab8"] };
 function openAlerts() {
   const A = alerts(), sh = modal(`${shead("À surveiller")}<p class="hint">Ce qui demande votre attention, tous projets confondus : tests en échec, site injoignable, certificats, propositions qui traînent, échéances, usage.</p>
     ${A.length ? `<ul class="list">${A.map((a, i) => `<li class="two">${a.url ? `<a ${ext(a.url)} style="--c:${a.p.col}">` : `<button data-al="${i}" style="--c:${a.p.col}">`}${emb(a.p, 24)}<span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span>${a.url ? "</a>" : "</button>"}</li>`).join("")}</ul>` : '<p class="warn" style="--w:var(--mint)">✅ Rien à signaler. Tout est au vert.</p>'}
     <div class="acts"><button class="btn" id="alsum">${ic("copy")}Copier le résumé de la semaine</button></div>`);
-  $$("[data-al]", sh).forEach(b => b.onclick = () => { const a = A[+b.dataset.al]; closeModal(); if (a.inbox) openInbox(a.p.id, "pr"); else if (a.usage) openUsageChoice(a.p); else { $("#tabVillage").click(); select(a.p, null); } });
+  $$("[data-al]", sh).forEach(b => b.onclick = () => { const a = A[+b.dataset.al]; closeModal(); goAlert(a); });
   copyTo($("#alsum", sh), weeklySummary());
 }
 function weeklySummary() {
@@ -1343,11 +1369,12 @@ function renderStats() {
   $$("[data-go]", $("#sv")).forEach(b => b.onclick = () => { $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.go), null); });
   $$("[data-usage]", $("#sv")).forEach(b => b.onclick = () => openUsageChoice(P.find(p => p.id === b.dataset.usage)));
   const aa = $("#alall"); if (aa) aa.onclick = openAlerts;
+  $$("[data-al]", $("#sv")).forEach(b => b.onclick = () => goAlert(alerts()[+b.dataset.al]));
   $$("[data-inb]", $("#sv")).forEach(b => b.onclick = () => openInbox(b.dataset.inb, "pr"));
 }
 function alertsPanel() {
   const A = alerts();
-  return `<section class="panel"><h2>À surveiller${A.length ? ` · ${A.length}` : ""}</h2>${A.length ? `<ul class="list">${A.slice(0, 3).map(a => `<li><div class="who"><span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></div></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
+  return `<section class="panel"><h2>À surveiller${A.length ? ` · ${A.length}` : ""}</h2>${A.length ? `<ul class="list wrapt">${A.slice(0, 3).map((a, i) => `<li class="two"><button data-al="${i}" style="--c:${a.p.col}">${emb(a.p, 22)}<span class="t"><b>${esc(a.title)}</b><small>${esc(a.p.name)} · ${esc(a.detail || "")}</small></span><span class="kind" style="--kc:${SEVN[a.sev][1]}">${SEVN[a.sev][0]}</span></button></li>`).join("")}</ul><div class="acts"><button class="btn" id="alall">Tout voir</button></div>` : '<p class="hint">✅ Rien à signaler. Tout est au vert.</p>'}</section>`;
 }
 function miniCard(p) {
   const m = mainOf(p), cur = cP(p.days);
@@ -1402,6 +1429,7 @@ function openSettings() {
 }
 function refreshAll() { renderHud(); buildPlates(); if (!$("#sv").hidden) renderStats(); if (SEL) renderDrawer(); if (REDUCE) frame(); }
 function showView(v) {
+  if (TOUR_END) TOUR_END();
   const vil = v === "village"; $("#per").hidden = vil; $("#vv").hidden = !vil; $("#sv").hidden = vil; $("#tabVillage").setAttribute("aria-pressed", vil); $("#tabStats").setAttribute("aria-pressed", !vil);
   try { history.replaceState(null, "", "#" + v); } catch {}
   if (vil) { layout(); ensureNav(); frame(); } else renderStats();

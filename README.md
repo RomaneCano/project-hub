@@ -62,6 +62,7 @@ En local : `node scripts/add.mjs owner/repo [--project id] [--name ...] [--emoji
 Si le propriétaire du dépôt est nouveau (autre organisation), créez un token en lecture seule, ajoutez-le comme secret `HUB_TOKEN_<PROPRIÉTAIRE>` et déclarez-le dans `.github/workflows/sync.yml`.
 
 ## Logos
+Le hub reprend **le vrai logo de chaque site** : à chaque mise à jour, il lit l'icône déclarée dans la page du site (apple-touch-icon, SVG, PNG, `favicon.ico`) et l'intègre à la page chiffrée. Sans site ou sans icône, il retombe sur les logos ci-dessous. L'option « Logo du site » du crayon permet d'y revenir sur un appareil.
 12 logos au choix (santé, mariage, cinéma, maison, fusée, cœur, étoile, livre, photo, code, boutique, musique) ou l'initiale du projet. Un projet sans choix explicite reçoit un logo selon son nom. Pour ajouter un logo : une grille 12×12 dans `EMB` (`app.js`).
 
 ## Principe de sécurité (dépôt public)

@@ -938,6 +938,7 @@ $("#app").insertBefore(Object.assign(document.createElement("main"), { id: "pv",
 const pv = $("#pv");
 const _show = showView;
 showView = function (v) {
+  if (typeof TOUR_END === "function" && TOUR_END) TOUR_END();
   if (v === "pro") {
     $("#vv").hidden = true; $("#sv").hidden = true; pv.hidden = false; document.body.classList.add("inpro");
     $("#tabVillage").setAttribute("aria-pressed", false); $("#tabStats").setAttribute("aria-pressed", false); $("#tabPro").setAttribute("aria-pressed", true);
