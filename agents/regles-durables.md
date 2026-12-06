@@ -170,3 +170,15 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Financements comptés : 2 000 € Pépite régional (2027, en nature) et 5 000 € Pépite national (2028, date de versement non confirmée, société à créer avant le 30/06/2028, décision de Romane du 6 décembre). CRECE 4 500 € (personnel) et jury 750 € ne sont pas comptés sans date écrite.
 - Les devis de développement (BeProject, NID) ne sont jamais présentés comme des prix de vente.
 - Message sous le simulateur : toujours une alerte « aucun client signé » et le besoin de financement maximal, jamais un simple « résultat positif ».
+
+## Mails : ton et ouverture (6 décembre 2026)
+- Ton sobre et formel avec les institutions et les établissements : jamais « gentillesse », « très précieuses », « J'espère que vous allez bien », ni de détails inutiles (par exemple le nombre de mises en relation).
+- Un premier contact ne ressemble jamais à un mailing froid. Il commence par « Je me permets de vous contacter car… » ; s'il y a une redirection, par « Je me permets de vous contacter sur les conseils de [nom, fonction] ».
+- Les brouillons existants ont été réécrits ainsi. Toute écriture directe en base doit aussi mettre `updated_at = now()`, sinon le Hub de Romane garde sa copie locale et ne voit pas le changement.
+
+## Fiches de veille (acteurs concurrents)
+- Chaque fiche a des onglets colorés : Fiche, Tarif, Dernière actu, Partenaires, Zone (carte), Contacts. Champs de données : `tarif {resume, detail[], source, date_consultation}`, `actu[] {date, titre, resume, source}`, `partenaires[] {nom, nature, source}`, `zone {portee, regions[], villes[], source}`, `contacts[] {nom, role, source, linkedin}`, `entreprise {email, tel}` (publiés par l'entreprise), `manque` (ce qui n'est pas vérifié).
+- Les agents complètent ces champs à chaque veille, avec des sources officielles ou datées, et signalent « déclaration de l'entreprise » pour ses propres chiffres. Les contacts sont des personnes citées publiquement dans un cadre professionnel : jamais d'email ou de téléphone inventé, aucun contact avant validation de Romane.
+
+## Mails : vue et édition
+- « Retour au mail » dans l'édition ramène à la vue du mail, il ne ferme pas tout. La vue présente un mail comme un courriel (de, à, objet, message sur papier blanc, pièces jointes, pourquoi ce mail).
