@@ -301,3 +301,7 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 ## Besoins identifiés
 - Quand un interlocuteur exprime un besoin qui ne relève pas du transport (outil de rédaction de courriers de sortie, interopérabilité avec un logiciel), il est rangé dans une fiche du dossier Stratégie/Besoins identifiés : le besoin, qui l'exprime, les logiciels concernés. Ce sont des projets futurs possibles, annexes à CareWay, jamais une promesse faite à l'interlocuteur.
 - Un interlocuteur qui ne travaille qu'avec un seul transporteur n'a pas d'intérêt à court terme pour CareWay : pas de mail de retour tant que Romane ne le décide pas.
+
+## Mails : jamais se dégrader, registre soutenu
+- Dans un mail, Romane ne se rabaisse jamais : pas de « je suis désolée de ce gros retard », « pardon encore ». Une excuse tient en une phrase sobre, sans exagérer le délai (« Je m'excuse pour le délai de ce récapitulatif : sa rédaction a demandé plus de temps que prévu »), et ne se répète pas.
+- Registre soutenu et professionnel, même au tutoiement : pas de « vraiment », « très heureuse », « dis-moi si j'ai oublié ». Préférer « une aide précieuse », « je souhaiterais », « je te remercie de me signaler ». Romane est une professionnelle.
