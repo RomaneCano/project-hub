@@ -353,3 +353,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Retouches de Romane sur le mail à Mme Nedjari
 - Elle a ajouté « infiniment » à « Je vous remercie » : un remerciement appuyé mais soutenu est bienvenu envers une interlocutrice institutionnelle qui a pris du temps (« vraiment » reste banni).
 - Pas de paragraphe vide parasite avant « Cordialement » dans le html.
+
+## Leçon : variable non définie dans un rendu
+- Un `q` oublié dans la liste des interlocuteurs l'a rendue vide et non cliquable (ReferenceError silencieux). Avant toute fusion, ouvrir chaque écran touché et vérifier qu'aucune erreur de page n'apparaît ; lancer un contrôle `no-undef` sur pro.js (les seuls signalements admis sont les globals d'autres fichiers : esc, $, lsGet, lsSet, showView, THEME, D, TOUR_END, maybeTour).
