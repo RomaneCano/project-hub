@@ -567,7 +567,7 @@ function openEggs() {
 /* --- clavier : code secret, mot « claude », marche --- */
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let kseq = [], typed = "";
 document.addEventListener("keydown", e => {
-  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || ""); if (typing || e.ctrlKey || e.metaKey) return;
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !!document.activeElement?.isContentEditable || !!e.target?.isContentEditable; if (typing || e.ctrlKey || e.metaKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   kseq.push(key); kseq = kseq.slice(-10); if (kseq.join() === KONAMI.join() && !$("#vv").hidden) party();
   if (e.key.length === 1) { typed = (typed + key).slice(-6); if (typed === "claude" && !$("#vv").hidden && !ROBOT) { ROBOT = { x: -10, y: Math.min(LH - 10, hz + 40) }; say("🤖 Besoin d'une modification du hub ? Cliquez sur moi.", { x: 120, y: ROBOT.y - 6 }, 5200); egg("claude", "", { x: 120, y: ROBOT.y - 16 }); } }
@@ -1444,7 +1444,7 @@ $$("#per [data-p]").forEach(b => b.onclick = () => { PERIOD = +b.dataset.p; lsSe
 $("#btnConvs").onclick = openConvs; $("#btnHub").onclick = openHubMenu; $("#btnWalk").onclick = () => WALK ? stopWalk() : startWalk(); $("#btnSettings").onclick = openSettings; $("#btnDetail").onclick = () => setDetail(!DETAIL); detailBtn(); $("#btnInbox").onclick = () => openInbox();
 $("#btnAdd").onclick = () => openAdd(); $("#btnSearch").onclick = openSearch; $("#btnHelp").onclick = openHelp; $("#btnGuide").onclick = openHelp;
 document.addEventListener("keydown", e => {
-  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "");
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !!document.activeElement?.isContentEditable || !!e.target?.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
   else if (e.key === "/" && !typing) { e.preventDefault(); openSearch(); }
   else if (e.key === "Escape") { if ($(".modal", layer)) closeModal(); else if (SEL) deselect(); }
