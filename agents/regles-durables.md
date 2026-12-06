@@ -278,3 +278,7 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Copier une discussion pour une IA externe
 - Le mail (vue et éditeur) a un bouton « Copier toute la discussion en Markdown » : contexte CareWay, fiche et historique de l'interlocuteur, autres mails, échange reçu en entier, pourquoi ce mail, brouillon en cours, questions à poser. Toute nouvelle donnée utile sur un échange doit être ajoutée à cette copie.
+
+## Valider un mail : jamais la fenêtre Gmail du navigateur
+- « Valider » n'ouvre jamais Gmail dans le navigateur : il s'ouvrirait avec le compte personnel de Romane, au risque d'un envoi depuis la mauvaise adresse. Le mail passe en « validé » et l'agent crée le brouillon dans le compte carewaypro@gmail.com (ou le pont Gmail le fait tout de suite).
+- Envoi programmé : l'API Gmail ne sait pas programmer un envoi. Si un mail a une date d'envoi voulue, le Hub crée une tâche prioritaire « Programmer l'envoi dans Gmail » à cette date, et l'agent écrit la date en tête de la note du brouillon.

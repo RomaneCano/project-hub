@@ -2302,6 +2302,7 @@ function publishDraft(x) {
   const t = x.text || "";
   copyTxt(t);
   if (isLI(x.channel)) { window.open("https://www.linkedin.com/feed/?shareActive=true&text=" + encodeURIComponent(t), "_blank", "noopener"); toast("LinkedIn s'ouvre avec le texte prêt. Il est aussi copié : publie ou enregistre en brouillon"); }
+  else if (!acct()) { toast("Copiez la lettre : aucun compte Gmail CareWay n'est réglé, Gmail s'ouvrirait avec un autre compte."); }
   else { window.open("https://mail.google.com/mail/?" + gmq() + "view=cm&fs=1&su=" + encodeURIComponent(x.title || "") + "&body=" + encodeURIComponent(t), "_blank", "noopener"); toast("Gmail s'ouvre avec la lettre prête. Elle est aussi copiée"); }
 }
 function openPost(id) {
@@ -2356,17 +2357,19 @@ function mailHtml(body) {
 }
 function approveMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, pf = PREF();
+  /* Jamais de fenêtre Gmail du navigateur : elle s'ouvrirait avec le compte personnel connecté. Le brouillon est créé dans le compte CareWay par le pont ou par l'agent. */
+  if (d.sendAt && !items.some(t => !t.deleted && t.kind === "task" && t.data.mailId === id)) {
+    const dd = String(d.sendAt).slice(0, 10), hh = String(d.sendAt).slice(11, 16);
+    put("task", { title: "Programmer l'envoi dans Gmail : " + (d.subject || d.name || "mail"), due: dd, prio: "high", from: "me", mailId: id, project: d.project || curProj(), notes: "Envoi voulu le " + dd + (hh ? " à " + hh : "") + " pour " + (d.name || d.to || "") + ". Ouvrir le brouillon dans Gmail (compte carewaypro@gmail.com) puis Envoyer > Programmer l'envoi." });
+  }
+  const note = d.sendAt ? " Envoi voulu le " + String(d.sendAt).slice(0, 10).split("-").reverse().join("/") + (String(d.sendAt).slice(11, 16) ? " à " + String(d.sendAt).slice(11, 16) : "") + " : une tâche vous rappelle de le programmer dans Gmail." : "";
   if (pf.bridgeUrl && pf.bridgeKey && !(d.attachments || []).length) {
     put("mail", { status: "drafted", via: "pont", draftedAt: new Date().toISOString() }, id);
-    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "", body: d.body || "", ...(pf.sigLogo !== false ? { html: mailHtml(d.body) } : {}) }) })
-      .then(() => toast("Brouillon envoyé à Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Le pont Gmail ne répond pas : la routine s'en chargera dans l'heure"); });
+    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", cc: d.cc || "", bcc: d.bcc || "", subject: d.subject || "", body: d.body || "", ...(pf.sigLogo !== false ? { html: mailHtml(d.body) } : {}) }) })
+      .then(() => toast("Brouillon envoyé à Gmail." + note), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Le pont Gmail ne répond pas : la routine s'en chargera dans l'heure"); });
     toast("Brouillon en cours de création dans Gmail"); return;
   }
-  if (!(d.attachments || []).length) {
-    const url = "https://mail.google.com/mail/?" + gmq() + "view=cm&fs=1&to=" + encodeURIComponent(d.to || "") + "&su=" + encodeURIComponent(d.subject || "") + "&body=" + encodeURIComponent(d.body || "");
-    if (url.length < 7500) { put("mail", { status: "drafted", via: "compose", draftedAt: new Date().toISOString() }, id); window.open(url, "_blank", "noopener"); toast("Gmail s'ouvre avec le mail prêt : il se range dans vos brouillons"); return; }
-  }
-  put("mail", { status: "approved" }, id); toast("Mail validé : il arrive dans vos brouillons Gmail au prochain passage");
+  put("mail", { status: "approved" }, id); toast("Mail validé : il arrive dans les brouillons du compte CareWay au prochain passage." + note);
 }
 function mailMd(id, ov) {
   const m = items.find(i => i.id === id); if (!m) return ""; const d = { ...m.data, ...(ov || {}) };
