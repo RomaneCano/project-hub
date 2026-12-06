@@ -285,3 +285,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Statuts des mails : ne jamais dire « envoyé » à tort
 - À valider, validé (le brouillon Gmail n'existe pas encore), brouillon Gmail (créé dans le compte CareWay, Romane l'envoie ou le programme elle-même), envoyé (le mail est réellement parti). Un mail validé ou en brouillon Gmail n'est jamais affiché « envoyé ».
+
+## Armoire : seulement les dossiers à la racine
+- « Tout CareWay » n'affiche que les dossiers ; chaque dossier n'affiche que ses fichiers directs et ses sous-dossiers. Les fichiers ne sont mélangés que dans une recherche. Tout document sans dossier connu va dans « Fichiers reçus », jamais à la racine.
