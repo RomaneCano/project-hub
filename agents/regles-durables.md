@@ -282,3 +282,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 ## Valider un mail : jamais la fenêtre Gmail du navigateur
 - « Valider » n'ouvre jamais Gmail dans le navigateur : il s'ouvrirait avec le compte personnel de Romane, au risque d'un envoi depuis la mauvaise adresse. Le mail passe en « validé » et l'agent crée le brouillon dans le compte carewaypro@gmail.com (ou le pont Gmail le fait tout de suite).
 - Envoi programmé : l'API Gmail ne sait pas programmer un envoi. Si un mail a une date d'envoi voulue, le Hub crée une tâche prioritaire « Programmer l'envoi dans Gmail » à cette date, et l'agent écrit la date en tête de la note du brouillon.
+
+## Statuts des mails : ne jamais dire « envoyé » à tort
+- À valider, validé (le brouillon Gmail n'existe pas encore), brouillon Gmail (créé dans le compte CareWay, Romane l'envoie ou le programme elle-même), envoyé (le mail est réellement parti). Un mail validé ou en brouillon Gmail n'est jamais affiché « envoyé ».
