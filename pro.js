@@ -189,7 +189,7 @@ const urg = s => { const n = dd(s); return n < 0 ? "bad" : n <= 2 ? "coral" : n 
 const dueTag = (s, done) => !s ? "" : done ? tg(fmtD(s), "muted", "check") : tg(fmtD(s) + " · " + rel(s), urg(s), "calendar");
 const jBadge = s => { const n = dd(s); return `<span class="jb" style="--c:var(--${urg(s)})"><b>${n === 0 ? "J" : n > 0 ? "J-" + n : "J+" + -n}</b></span>`; };
 const hue = v => ["violet", "coral", "gold", "mint", "blue", "warn"][[...String(v || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % 6];
-const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+const initials = n => String(n || "?").split(/\s+/).filter(w => w && !/^(de|du|des|la|le|les|l['’]|d['’]|et|en|sur)$/i.test(w)).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 
 // ---------- préférences ----------
 const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
@@ -1795,7 +1795,7 @@ function ctList() {
   const byName = (a, b) => (a.data.name || "").localeCompare(b.data.name || "", "fr");
   const cmp = UI.cs === "org" ? (a, b) => (a.data.org || "").localeCompare(b.data.org || "", "fr") || byName(a, b) : UI.cs === "group" ? (a, b) => ctGroup(a).localeCompare(ctGroup(b)) || byName(a, b) : UI.cs === "recent" ? (a, b) => b.ts - a.ts : byName;
   const row = c => { const d = c.data, g = ctGroup(c), col = CT_COL[g], nt = d.nextAction ? tg(d.nextActionDate ? fmtD(d.nextActionDate) + " · " + rel(d.nextActionDate) : "à planifier", d.nextActionDate ? urg(d.nextActionDate) : "violet", "flag") : "";
-    return `<div class="ctr" data-act="fiche" data-id="${c.id}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${esc(d.name)}"><span class="av2" style="--c:var(--${col})">${esc(initials(d.name))}</span><span class="nm">${esc(fullName(d))}<span class="m">${esc(d.role || "")}</span></span><span class="m org">${esc(d.org || "")}</span><span class="tg-col">${tg(CT_GROUPS[g], col)}</span><span class="tg-col">${nt}</span><span class="ra">${d.email ? `<a class="ib" data-noact href="mailto:${esc(d.email)}" title="Écrire" aria-label="Écrire">${I("mail", 16)}</a>` : "<span class=\"ib0\"></span>"}${d.phone ? `<a class="ib" data-noact href="tel:${esc(d.phone)}" title="Appeler" aria-label="Appeler">${I("link", 16)}</a>` : "<span class=\"ib0\"></span>"}${ib("edit", "edit", c.id, "Modifier")}</span></div>`; };
+    return `<div class="ctr" data-act="fiche" data-id="${c.id}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${esc(d.name)}"><span class="av2" style="--c:var(--${col})">${esc(initials(isGeneric(d) ? orgShort(d.org) || d.name : d.name))}</span><span class="nm">${esc(fullName(d))}<span class="m">${esc(d.role || "")}</span></span><span class="m org">${esc(d.org || "")}</span><span class="tg-col">${tg(CT_GROUPS[g], col)}</span><span class="tg-col">${nt}</span><span class="ra">${d.email ? `<a class="ib" data-noact href="mailto:${esc(d.email)}" title="Écrire" aria-label="Écrire">${I("mail", 16)}</a>` : "<span class=\"ib0\"></span>"}${d.phone ? `<a class="ib" data-noact href="tel:${esc(d.phone)}" title="Appeler" aria-label="Appeler">${I("link", 16)}</a>` : "<span class=\"ib0\"></span>"}${ib("edit", "edit", c.id, "Modifier")}</span></div>`; };
   if (!all.length) return '<div class="empty">Aucun interlocuteur trouvé.</div>';
   if (CT.g !== "all" || CT.q || UI.cs !== "name") return paged("ct", all.sort(cmp), row, 12);
   return Object.keys(CT_GROUPS).map(g => { const l = all.filter(c => ctGroup(c) === g).sort(byName); return l.length ? `<div class="gh">${esc(CT_GROUPS[g])} (${l.length})</div>` + paged("ct" + g, l, row, 6) : ""; }).join("");
@@ -2265,7 +2265,11 @@ function openEditor(kind, id, dateDef, carry) {
 }
 
 const nameParts = d => { if (d.first || d.last) return [d.first || "", d.last || ""]; const t = String(d.name || "").trim().split(/\s+/); return [t[0] || "", t.slice(1).join(" ")]; };
-const fullName = d => { const [f, l] = nameParts(d); return (f + " " + (l ? l.toUpperCase() : "")).trim(); };
+const GENERIC_NAME = /^(direction|secr[ée]tariat|service|cellule|p[ôo]le|d[ée]partement|accueil|standard|pharmacie|dsi|dim)\b/i;
+const orgShort = o => String(o || "").replace(/\s*\([^)]*\)/g, "").replace(/Centre hospitalier intercommunal/i, "CHI").replace(/Centre hospitalier universitaire/i, "CHU").replace(/Centre hospitalier/i, "CH").trim();
+const isGeneric = d => GENERIC_NAME.test(String(d.name || "").trim()) && !d.first && !d.last;
+const genericLabel = d => { let n = String(d.name || "").trim(); n = n.replace(/^([^(]*)/, m => /\b[A-ZÉÈÀ]{2,}\b/.test(m.slice(1)) ? m.charAt(0).toUpperCase() + m.slice(1).toLowerCase() : m); const o = orgShort(d.org); return o && !/[(,]/.test(n) && !n.toLowerCase().includes(o.toLowerCase()) ? n + " · " + o : n; };
+const fullName = d => { if (isGeneric(d)) return genericLabel(d); const [f, l] = nameParts(d); return (f + " " + (l ? l.toUpperCase() : "")).trim(); };
 function actFeed() {
   const now = Date.now(), ago = ts => { const m = Math.round((now - ts) / 60000); return m < 2 ? "à l'instant" : m < 90 ? "il y a " + m + " min" : m < 2880 ? "il y a " + Math.round(m / 60) + " h" : "il y a " + Math.round(m / 1440) + " j"; };
   const ev = [];
@@ -3071,7 +3075,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
   const P = (k, inner, cls) => `<div class="fgrid fp${FT === k ? " on" : ""}" data-p="${k}"${cls || ""}>${inner}</div>`;
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--${col})" role="dialog" aria-label="Fiche de ${esc(nm)}">
-  <header><span class="av2 big" style="--c:var(--${col})">${esc(initials(d.name))}</span><div class="fh"><h3>${esc(fn)} <b>${esc(ln.toUpperCase())}</b></h3><div class="m">${esc(d.role || "Fonction non renseignée")}${d.org ? " · " + esc(d.org) : ""}</div><div class="tags">${tg(CT_GROUPS[g], col)}${d.org ? tg(d.org, "muted", "brief") : ""}${d.source ? tg(d.source.replace(/\s*\(.*\)/, ""), "muted", "link") : ""}</div></div>
+  <header><span class="av2 big" style="--c:var(--${col})">${esc(initials(isGeneric(d) ? orgShort(d.org) || d.name : d.name))}</span><div class="fh"><h3>${isGeneric(d) ? `<b>${esc(fullName(d))}</b>` : `${esc(fn)} <b>${esc(ln.toUpperCase())}</b>`}</h3><div class="m">${esc(d.role || "Fonction non renseignée")}${d.org ? " · " + esc(d.org) : ""}</div><div class="tags">${tg(CT_GROUPS[g], col)}${d.org ? tg(d.org, "muted", "brief") : ""}${d.source ? tg(d.source.replace(/\s*\(.*\)/, ""), "muted", "link") : ""}</div></div>
   <div class="fx noprint">${safeUrl(d.linkedin) ? `<a class="ib" href="${esc(d.linkedin)}" target="_blank" rel="noopener" title="Voir le profil LinkedIn" aria-label="LinkedIn">${I("linkedin", 16)}</a>` : ""}${ib("print", "f-print", id, "Imprimer la fiche")}${ib("edit", "f-edit", id, "Modifier")}${ib("x", "f-close", id, "Fermer")}</div></header>
   <div class="fq noprint"><button class="ibc" style="--c:var(--blue)" data-f="draft" data-tip="Écrire un mail" title="Écrire un mail" aria-label="Écrire un mail">${I("mail", 18)}</button>${d.phone ? `<a class="ibc" style="--c:var(--mint)" data-tip="Appeler" title="Appeler" aria-label="Appeler" href="tel:${esc(d.phone)}">${I("phone", 18)}</a>` : ""}<button class="ibc" style="--c:var(--violet)" data-f="rdv" data-tip="Planifier un rendez-vous" title="Planifier un rendez-vous" aria-label="Planifier un rendez-vous">${I("calendar", 18)}</button><button class="ibc" style="--c:var(--warn)" data-f="task" data-tip="Créer une tâche" title="Créer une tâche" aria-label="Créer une tâche">${I("checkc", 18)}</button></div>
   ${tabHtml}
