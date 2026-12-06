@@ -189,3 +189,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Les messages de Romane (expéditeur CareWay / Romane Cano) restent dans le fil : l'éditeur les affiche en teinte dorée.
 - Écriture directe en base : `updated_at = now()`.
 - L'éditeur affiche toujours le fil à gauche et le brouillon à droite. La ligne « Pourquoi cette cible » n'apparaît plus dans l'éditeur (le motif reste dans la vue du mail).
+
+## Pilotes : qui est le client (6 décembre 2026)
+- Les pilotes sont des établissements de santé : ce sont eux qui coordonnent le parcours et qui paient. Les transporteurs viennent ensuite, comme partenaires proposés par l'établissement.
+- Toute hypothèse de prix ou de validation d'un pilote se valide d'abord avec un établissement, jamais avec un transporteur.
