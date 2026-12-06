@@ -227,3 +227,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Pas de bouton « Retour » en haut des pages (6 décembre 2026)
 - Le bouton « Retour » en haut à droite des pages Pro est supprimé : la navigation se fait par le menu. Seul « Retour au mail » reste dans l'éditeur de mail, car il ramène à la vue du mail.
+
+## Onglets figés (6 décembre 2026)
+- Toutes les barres d'onglets (pages, fiches, simulateur, Prospection / Réponses et échanges) restent collées en haut pendant le défilement. Tout nouvel onglet suit la même règle.
