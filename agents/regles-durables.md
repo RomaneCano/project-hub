@@ -409,3 +409,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Calendrier : le dimanche, la semaine suivante
 - Le dernier jour de la semaine (le dimanche), la vue Aujourd'hui et le planning affichent automatiquement la semaine suivante, jamais la semaine écoulée. « Cette semaine » ramène à cette vue. Les flèches avancent ou reculent à partir d'elle.
+
+## Agenda et année lisibles par la couleur
+- Agenda : chaque ligne porte la couleur de son type (barre à gauche, fond teinté, heure en pastille), chaque jour a un badge date et ses pastilles de couleur. L'année colore chaque jour selon l'élément le plus important (férié, visio, rendez-vous, échéance, décision…) avec jusqu'à trois points de couleur ; les jours de cours sont en bleu clair.
