@@ -424,3 +424,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Pas de ligne « Pour en savoir plus : … ». Le site est cité une seule fois, entre parenthèses, à la première mention de CareWay dans le corps du mail : « CareWay (https://carewaytransport.fr) ». Pas dans la signature.
 - Les trois documents « Historique du projet », « Dossier technique : synthèse » et « Prix et coûts connus » sont désormais des fiches structurées (nettoyage terminé).
 - Objet des mails de première prise de contact : sobre, « Présentation de CareWay » ou « Échange sur la coordination des transports sanitaires ». Jamais « Un échange sur les transports de vos patients » ni « …: un échange ? ». Pas de ville ni de service dans l'objet.
+
+## Adresses de Romane
+- Les adresses romycn1802@gmail.com, romanecano.pro@gmail.com et carewaypro@gmail.com sont celles de Romane elle-même. Un mail venant de l'une d'elles n'est jamais un interlocuteur externe : ne pas créer de contact, de tâche de réponse ni de brouillon à son attention. La signature des mails reste carewaypro@gmail.com.
