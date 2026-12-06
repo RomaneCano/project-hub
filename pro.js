@@ -2746,7 +2746,9 @@ function openDeadline(id) {
 }
 function taskDrafts(t) {
   const txt = nrm([t.data.title, t.data.notes, t.data.agentNote].join(" ")), seen = new Set();
-  return items.filter(m => m.kind === "mail" && !m.deleted && inProj(m) && ["draft", "approved", "drafted"].includes(m.data.status || "draft") && (() => { const k = nrm(String(m.data.name || "").split(/\s+/).slice(-1)[0]); return k.length > 3 && txt.includes(k); })()).filter(m => { const k = m.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  const ok = m => ["draft", "approved", "drafted"].includes(m.data.status || "draft"), ex = items.filter(m => m.kind === "mail" && !m.deleted && ok(m) && (m.data.taskId === t.id || (t.data.src?.id && m.data.replyTo === t.data.src.id)));
+  if (ex.length) return ex;
+  return items.filter(m => m.kind === "mail" && !m.deleted && inProj(m) && ok(m) && (() => { const nm = String(m.data.name || "").trim(); if (/^(direction|service|centre|cellule|p[ôo]le|d[ée]partement|secr[ée]tariat)\b/i.test(nm) || nm.split(/\s+/).length < 2) return false; const k = nrm(nm.split(/\s+/).slice(-1)[0]); return k.length > 3 && txt.includes(k); })()).filter(m => { const k = m.id; if (seen.has(k)) return false; seen.add(k); return true; });
 }
 function draftsHtml(t) {
   const ds = taskDrafts(t); if (!ds.length) return "";
@@ -2888,7 +2890,7 @@ function openTask(id) {
   const d = t.data, links = taskLinks(t), st = d.delegated ? (d.agentStatus || "queued") : null;
   const dm = items.filter(i => !i.deleted && i.kind === "msg" && i.data.taskId === id).sort((a, b) => a.ts - b.ts)[0];
   const reply = dm ? items.filter(i => !i.deleted && i.kind === "msg" && i.data.role === "agent" && i.ts > dm.ts).sort((a, b) => a.ts - b.ts)[0] : null;
-  const nDocs = (d.docIds || []).filter(x => items.some(i => i.id === x && !i.deleted)).length, TT = st ? "agent" : "todo";
+  const nDocs = (d.docIds || []).filter(x => items.some(i => i.id === x && !i.deleted)).length, TT = "todo";
   const KL = { contact: ["Interlocuteur", "user"], mail: ["Mail", "mail"], event: ["Rendez-vous", "calendar"], deadline: ["Échéance", "flag"] };
   const wk = []; { const seen = new Set(), add = (i, lab, ic, k) => { if (i && !seen.has(i.id)) { seen.add(i.id); wk.push({ i, lab, ic, k }); } };
     items.filter(m => !m.deleted && m.kind === "mail" && (m.data.taskId === id || (d.src?.id && m.data.replyTo === d.src.id))).forEach(m => add(m, "Voir le brouillon", "mail", "mail"));

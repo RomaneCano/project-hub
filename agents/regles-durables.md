@@ -271,3 +271,7 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Logo
 - Le logo doit être coloré (dégradé orange, rose, violet, lettres blanches, point jaune), jamais sombre.
+
+## Fiche de tâche : ouverture et brouillons
+- La fiche d'une tâche s'ouvre toujours sur « À faire », même si la tâche est confiée à l'agent.
+- Une tâche n'affiche que les brouillons qui la concernent : lien explicite (taskId, réponse au mail source), sinon nom de personne cité. Jamais de brouillon rattaché par un mot générique comme « numérique » ou un nom de direction.
