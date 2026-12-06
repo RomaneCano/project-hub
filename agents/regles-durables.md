@@ -142,3 +142,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Dossier de décision : format des données
 - Dans un doc fiche, `sections[].table` s'écrit `{head:[…], rows:[[…]]}` ; le Hub accepte aussi `cols` à la place de `head`. `sections[].note` est un texte ou `{text, tone}`. Une section sans titre de colonne, ou un format inconnu, ne doit jamais empêcher l'ouverture : tester l'ouverture du dossier dans le Hub après l'avoir écrit.
+
+## Deuxième cerveau : mots simples
+- Les onglets s'appellent « Par domaine » (première page), « À ranger », « Chantiers », « Documents utiles » et « Terminé » ; plus de jargon Inbox, Projets, Aires, Ressources, Archives dans l'affichage. « Par domaine » est une liste groupée (un bloc par domaine, tâches en retard puis prioritaires puis par date, titres complets), pas un mur de cartes. Dans les consignes aux agents, Inbox, Projet, Aire et Archive désignent toujours les champs `proj` et `area` des tâches.
