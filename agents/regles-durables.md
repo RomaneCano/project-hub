@@ -324,3 +324,16 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Raccourcis clavier
 - Le raccourci « / » (recherche) ne doit jamais s'activer dans un champ de saisie, y compris l'éditeur de mail (zone modifiable) : on doit pouvoir écrire une date comme 25/11. Tout nouveau raccourci vérifie input, textarea, select et zone modifiable.
+
+## Leçons du récap à Léandre (6 déc. 2026), version corrigée par Romane
+Différences entre ma version et la sienne, à reproduire dans tous les récaps :
+- Excuse de délai supprimée, remplacée par une phrase chaleureuse sur la rencontre (« ce fut un réel plaisir de tous vous rencontrer ! »). Pas d'excuse sauf si elle la demande. Un point d'exclamation sobre est accepté dans un remerciement.
+- Invitation à corriger fusionnée dans la phrase d'introduction : « Voici les éléments que j'en retiens, n'hésite pas à me dire si un point mérite d'être corrigé. »
+- Puces courtes, sans point final. Détails internes retirés : « seule », « solde en compte courant », « et du cabinet », « Charline en possédant plusieurs », remerciement appuyé dans la puce.
+- Dates utiles ajoutées (SASU à créer début 2027). Seule la personne qui valide est nommée (M. Cordelier).
+- Ce que l'équipe propose est un fait neutre (« L'équipe a proposé de préparer les statuts »), le merci vient une seule fois à la fin. Pas de « merci à l'équipe » dans chaque puce.
+- Pas de promesse d'envoyer des documents : Romane décrit elle-même les catégories de profils (établissements de santé, transporteurs sanitaires, institutions CNAM ANS CPAM ARS, médecins, structures d'accompagnement, entrepreneurs, éditeurs de logiciels, patients et aidants, profils commerciaux, développement, marketing) et reste prudente sur le NDA.
+- Elle annonce sa propre prochaine étape avec une date (relancer vendredi si nécessaire).
+- « De mon côté » : une seule phrase, aucune nouvelle demande à l'équipe (ni relecture de contrats, ni contacts bancaires).
+- Fait à retenir : les fonds Bpifrance de 2 000 € peuvent être débloqués à tout moment par attestation sur l'honneur, sans dépôt préalable en banque, pour les intégrer au capital ou autre. La procédure du Prix Pépite dans l'Armoire est à relire avec cette précision.
+- Orthographe : « à créer », « j'interviewe » (corrigés dans son texte).
