@@ -321,3 +321,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Mails : jamais d'ordre déguisé
 - Aucune formule qui sonne comme une consigne de cheffe : jamais « merci de me signaler », « je vous demande de », « l'équipe prépare », « l'équipe m'indique ». Présenter chaque tâche d'autrui comme une proposition qu'elle a faite et qu'on remercie (« L'équipe a proposé de préparer les statuts, et j'en suis très reconnaissante », « si elles veulent bien m'en transmettre »). Pour inviter à corriger : « N'hésite pas à me dire si un point mérite d'être précisé ». Le mail reste cordial, reconnaissant, jamais directif.
+
+## Raccourcis clavier
+- Le raccourci « / » (recherche) ne doit jamais s'activer dans un champ de saisie, y compris l'éditeur de mail (zone modifiable) : on doit pouvoir écrire une date comme 25/11. Tout nouveau raccourci vérifie input, textarea, select et zone modifiable.
