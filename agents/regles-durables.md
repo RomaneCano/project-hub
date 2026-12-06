@@ -360,3 +360,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Toujours un brouillon Gmail, jamais d'envoi direct
 - Valider un mail crée aussitôt une demande urgente à l'agent : créer le brouillon dans Gmail, puis passer le mail en « drafted ». Tant que ce n'est pas fait, le mail s'affiche « brouillon en préparation ».
 - Aucun mail ne part jamais directement, ni par l'agent ni par le Hub. Seule Romane envoie depuis Gmail.
+
+## Statut d'un mail : toujours vérifié dans la boîte Gmail
+- Avant d'écrire ou de confirmer le statut d'un mail (brouillon Gmail, programmé, envoyé), regarder la boîte carewaypro@gmail.com : list_drafts pour les brouillons, search_threads « in:sent » pour les envoyés, « in:scheduled » pour les programmés. Ne jamais déduire le statut du Hub seul.
+- Statuts : drafted (brouillon présent), scheduled (« programmé dans Gmail », envoi planifié), sent (envoyé). Vérifier aussi l'adresse du destinataire réellement présente dans Gmail : si Romane l'a corrigée, la reporter dans le Hub.
