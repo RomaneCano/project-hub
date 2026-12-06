@@ -201,3 +201,13 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Tâches : agir = sortir de la liste (6 décembre 2026)
 - Dès que Romane agit sur une tâche (choix d'une réponse, réponse libre), la tâche passe en faite (`done`, `doneAt`) et quitte toutes les listes ouvertes ; le suite se suit dans Mails à valider.
 - Une tâche de sollicitation est aussi rangée dans RH > Propositions reçues (`rh-propo`), avec un lien direct depuis la fiche de la tâche.
+
+## Fiche d'entretien pour chaque visio ou rendez-vous (6 décembre 2026)
+- Dès qu'une visio ou un rendez-vous s'ajoute à l'agenda du Hub, les agents préparent sans attendre une fiche de préparation, exactement sur le modèle « Visio CPAM 31 : fiche de préparation » (type `fiche`, dossier `Commercial/Fiches de visio`).
+- Contenu : ligne `sub` (jour, heure, personne, fonction), résumé « En une phrase » avec le rôle de Romane, sections numérotées avec tableaux, mini-glossaire, « Vos questions, expliquées », « Posture et précautions », `checks` (à vérifier) et `sources` officielles. Ce qui n'est pas vérifié est signalé « non vérifié ».
+- La fiche est rattachée à l'événement (`eventId` dans la fiche, `docIds` dans l'événement) et reprend les documents déjà liés.
+- Exemple : visio El Fassi du 7 décembre 2026.
+- Aucun contact avec la personne n'est pris par les agents.
+
+## Logo (6 décembre 2026)
+- Logo RP orange (#f27a0f) avec halo orange doux, comme un hub. Ni ombre portée ni animation.
