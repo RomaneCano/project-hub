@@ -291,3 +291,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Notifications : courtes et sobres
 - Une notification tient en quelques mots (« Mail validé », « Brouillon créé dans Gmail »), jamais une explication. Police sans empattement, petite, comme les pastilles du Hub. Le détail se lit dans l'écran concerné, pas dans la notification.
+
+## Bouton Gmail
+- Un bouton « Gmail » en haut du Hub ouvre la boîte du compte CareWay (adresse prise dans la signature des mails, réglage Brouillons Gmail), jamais celle du compte connecté par défaut dans le navigateur.
