@@ -423,4 +423,4 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Interdit dans tous les mails, relances et publications : « heureuse », « très heureuse », « heureux ». Écrire « je souhaiterais recueillir votre regard », « je souhaiterais échanger ». Cette consigne l'emporte sur toute formule de style plus ancienne.
 - Pas de ligne « Pour en savoir plus : … ». Le site est cité une seule fois, entre parenthèses, à la première mention de CareWay dans le corps du mail : « CareWay (https://carewaytransport.fr) ». Pas dans la signature.
 - Les trois documents « Historique du projet », « Dossier technique : synthèse » et « Prix et coûts connus » sont désormais des fiches structurées (nettoyage terminé).
-- Objet des mails de première prise de contact : sobre, « Présentation de CareWay ». Jamais « Un échange sur… » ni « …: un échange ? ».
+- Objet des mails de première prise de contact : sobre, « Présentation de CareWay » ou « Échange sur la coordination des transports sanitaires ». Jamais « Un échange sur les transports de vos patients » ni « …: un échange ? ». Pas de ville ni de service dans l'objet.
