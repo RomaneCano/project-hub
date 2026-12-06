@@ -230,3 +230,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Onglets figés (6 décembre 2026)
 - Toutes les barres d'onglets (pages, fiches, simulateur, Prospection / Réponses et échanges) restent collées en haut pendant le défilement. Tout nouvel onglet suit la même règle.
+
+## Mails : place disponible (6 décembre 2026)
+- La vue et l'éditeur du mail occupent presque toute la largeur (98 % de l'écran, 96 % de la hauteur). Quand il n'y a pas de mail d'origine, le volet de gauche se réduit et le mail prend les trois quarts de la largeur.
