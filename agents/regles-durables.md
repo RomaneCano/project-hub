@@ -356,3 +356,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Leçon : variable non définie dans un rendu
 - Un `q` oublié dans la liste des interlocuteurs l'a rendue vide et non cliquable (ReferenceError silencieux). Avant toute fusion, ouvrir chaque écran touché et vérifier qu'aucune erreur de page n'apparaît ; lancer un contrôle `no-undef` sur pro.js (les seuls signalements admis sont les globals d'autres fichiers : esc, $, lsGet, lsSet, showView, THEME, D, TOUR_END, maybeTour).
+
+## Toujours un brouillon Gmail, jamais d'envoi direct
+- Valider un mail crée aussitôt une demande urgente à l'agent : créer le brouillon dans Gmail, puis passer le mail en « drafted ». Tant que ce n'est pas fait, le mail s'affiche « brouillon en préparation ».
+- Aucun mail ne part jamais directement, ni par l'agent ni par le Hub. Seule Romane envoie depuis Gmail.
