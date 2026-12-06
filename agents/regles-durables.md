@@ -433,3 +433,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Jours ménagés : aucun rendez-vous, visio ou déplacement pendant la période, et une charge légère les jours qui la précèdent (Romane l'a demandé le 6 décembre 2026).
 - Avant de proposer ou d'accepter un créneau, consulter le planning du Hub : ne jamais proposer un jour ménagé. Si un rendez-vous existant tombe un jour ménagé, le signaler à Romane avec une alternative, sans jamais en donner la raison à un tiers.
 - Le Hub les affiche en violet discret (« ménagée » et « veille » dans la semaine, teinte dans le mois), sans autre mention.
+
+## Conseil du jour (foi chrétienne)
+- La page Aujourd'hui affiche un « Conseil du jour » : un mot bref adapté à la journée de Romane, suivi d'un verset (traduction Louis Segond). Il change chaque jour et dépend de la situation : jour ménagé ou veille, journée saturée ou légère, dimanche, lundi, Avent, Noël, sinon un conseil général. Les textes sont dans `CONSEILS` de pro.js.
+- Ton sobre et professionnel, sans exhortation ni culpabilisation. Le conseil ne mentionne jamais la raison d'un jour ménagé. Tout nouveau verset est cité exactement et avec sa référence.
+- Les périodes passées sont affichées au planning comme les jours ménagés à venir (teinte légère dans le mois).
