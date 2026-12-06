@@ -350,7 +350,7 @@ body #pv .vei-bar .cfl b{background:var(--c);color:#fff;border-radius:99px;paddi
 .rsec h3 i{width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet);display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
 .rsec p{margin:0;line-height:1.6}.rsec ul{margin:0;padding-left:20px;display:grid;gap:6px;line-height:1.55}
 .tscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.tscroll table{min-width:620px}
-table.rt th{background:var(--bg2);position:sticky;top:0}table.rt td{font-size:13.5px;line-height:1.45;vertical-align:top}table.rt td.fc{font-weight:600;min-width:150px}
+table.rt th{background:var(--bg2)}table.rt td{font-size:13.5px;line-height:1.45;vertical-align:top}table.rt td.fc{font-weight:600;min-width:150px}
 table.rt.res td{text-align:right}table.rt.res td.fc{text-align:left}table.rt tr.tot td{font-weight:700;background:color-mix(in srgb,var(--violet) 6%,transparent)}
 .sim input[type=number]{width:110px;text-align:right}
 .callout{--c:var(--gold);display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-left:4px solid var(--c);line-height:1.5}
