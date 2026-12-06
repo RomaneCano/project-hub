@@ -215,3 +215,8 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Mails : volet de gauche en onglets (6 décembre 2026)
 - Le volet de gauche (vue et édition) affiche un seul message à la fois, en grand, avec une pastille d'onglet par message (le plus récent d'abord affiché) et un onglet « Historique » : autres mails au même destinataire et échanges notés sur sa fiche contact. Jamais de fil qui défile à l'infini.
 - Les tags du mail (catégorie, organisation, statut, réponse ou nouveau message, pièces jointes) sont affichés en haut du volet.
+
+## Mails : où ranger un brouillon (6 décembre 2026)
+- Seul un premier contact froid vers une organisation est de la « Prospection ». Tout autre brouillon (récap pour un proche, suite d'un échange, mise en relation reçue, relance) porte `cat: "echange"` (ou `reponse` s'il répond à un mail) et apparaît dans « Réponses et échanges ».
+- Les brouillons créés par une délégation sont montrés directement dans la tâche (onglet Agent, « Brouillons créés »), avec un bouton pour ouvrir chacun.
+- Présentation : réutiliser les composants existants (cartes `.pc` à titre en petites majuscules, onglets `ftab`, lignes `.row`, tags `tg`). Ne pas créer de nouveau style de widget.
