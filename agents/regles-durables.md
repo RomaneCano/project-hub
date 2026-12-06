@@ -220,3 +220,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Seul un premier contact froid vers une organisation est de la « Prospection ». Tout autre brouillon (récap pour un proche, suite d'un échange, mise en relation reçue, relance) porte `cat: "echange"` (ou `reponse` s'il répond à un mail) et apparaît dans « Réponses et échanges ».
 - Les brouillons créés par une délégation sont montrés directement dans la tâche (onglet Agent, « Brouillons créés »), avec un bouton pour ouvrir chacun.
 - Présentation : réutiliser les composants existants (cartes `.pc` à titre en petites majuscules, onglets `ftab`, lignes `.row`, tags `tg`). Ne pas créer de nouveau style de widget.
+
+## Carte des acteurs et calendrier (6 décembre 2026)
+- La carte des acteurs n'est plus un cercle de noms : c'est une liste « Liens notés » puis « Par structure » (personnes en boutons, pages de 8), au style des autres listes. Elle suit les mêmes filtres que la liste (catégorie et recherche).
+- Dans Aujourd'hui, le calendrier de la semaine reste figé en haut pendant le défilement de la page (colonne collante, défilement interne si trop haute).
