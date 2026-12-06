@@ -868,7 +868,7 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .hero{width:100%}
 /* Aujourd'hui : plus de défilement interne */
 .tdw{height:auto!important;min-height:0!important}.tdl,.tdr{overflow:visible!important;height:auto!important}.tdr .wg{height:auto!important}
-@media(min-width:1100px){.tdw{grid-template-columns:minmax(0,5fr) minmax(0,6fr)!important;align-items:stretch}}
+@media(min-width:1100px){.tdw{grid-template-columns:minmax(0,5fr) minmax(0,6fr)!important;align-items:start}.tdr{position:sticky!important;top:0;align-self:start;max-height:calc(100vh - 110px);overflow:auto!important}.tdr .wg{height:auto!important}.tdr .wgs{overflow:auto}}
 /* Planning : jours plus grands, volet jour plus large */
 .cal-wrap{grid-template-columns:minmax(0,1fr) 380px!important}.cd{min-height:104px!important}
 @media(max-width:1100px){.cal-wrap{grid-template-columns:1fr!important}}
@@ -1579,7 +1579,7 @@ const V = {
     return `${head("users", "mint", "Interlocuteurs", `${cs.length} personnes. Cherchez par nom, organisation ou fonction, ou filtrez par catégorie.`)}
     <div class="ctbar noprint"><div style="position:relative;flex:1;min-width:200px"><input type="search" id="ctq" placeholder="Rechercher…" value="${esc(CT.q)}" aria-label="Rechercher" style="width:100%"></div>${sortSel("cs", [["name", "Nom"], ["org", "Organisation"], ["group", "Catégorie"], ["recent", "Récents"]])}<div class="seg noprint" role="group" aria-label="Affichage"><button type="button" class="cfl${UI.cm === "map" ? "" : " on"}" style="--c:var(--violet)" data-act="ctm" data-v="list">${I("doc", 14)}Liste</button><button type="button" class="cfl${UI.cm === "map" ? " on" : ""}" style="--c:var(--violet)" data-act="ctm" data-v="map">${I("users", 14)}Carte des acteurs</button></div></div>
     <div class="ctbar noprint">${[["all", "Tous"], ...Object.entries(CT_GROUPS)].filter(([g]) => g === "all" || cnt(g)).map(([g, l]) => `<button class="cfl${CT.g === g ? " on" : ""}" style="--c:var(--${g === "all" ? "violet" : CT_COL[g] || "muted"})" data-act="ctg" data-v="${g}">${esc(l)}<b>${cnt(g)}</b></button>`).join("")}</div>
-    <div class="pc wide" id="ctlist">${UI.cm === "map" ? networkHtml(cs) : ctList()}</div>`;
+    <div class="pc wide" id="ctlist">${UI.cm === "map" ? networkHtml(ctFiltered()) : ctList()}</div>`;
   },
   sup(sub) {
     sub = sub || "decks"; fontsOnce();
@@ -1777,8 +1777,9 @@ const V = {
   },
 };
 
+function ctFiltered() { const q = nrm(CT.q); return of("contact").filter(inProj).filter(c => (CT.g === "all" || ctGroup(c) === CT.g) && (!q || nrm([c.data.name, c.data.org, c.data.role, c.data.notes].join(" ")).includes(q))); }
 function ctList() {
-  const q = nrm(CT.q), all = of("contact").filter(inProj).filter(c => (CT.g === "all" || ctGroup(c) === CT.g) && (!q || nrm([c.data.name, c.data.org, c.data.role, c.data.notes].join(" ")).includes(q)));
+  const all = ctFiltered();
   const byName = (a, b) => (a.data.name || "").localeCompare(b.data.name || "", "fr");
   const cmp = UI.cs === "org" ? (a, b) => (a.data.org || "").localeCompare(b.data.org || "", "fr") || byName(a, b) : UI.cs === "group" ? (a, b) => ctGroup(a).localeCompare(ctGroup(b)) || byName(a, b) : UI.cs === "recent" ? (a, b) => b.ts - a.ts : byName;
   const row = c => { const d = c.data, g = ctGroup(c), col = CT_COL[g], nt = d.nextAction ? tg(d.nextActionDate ? fmtD(d.nextActionDate) + " · " + rel(d.nextActionDate) : "à planifier", d.nextActionDate ? urg(d.nextActionDate) : "violet", "flag") : "";
@@ -2613,12 +2614,12 @@ function networkHtml(cs) {
   const nodes = cs.filter(c => deg.has(c.id)).sort((x, y) => String(x.data.org || "").localeCompare(String(y.data.org || "")) || fullName(x.data).localeCompare(fullName(y.data)));
   const alone = cs.length - nodes.length;
   if (!nodes.length) return `<div class="empty">Aucun lien pour le moment. Entrez vos notes après une réunion (bouton « Notes de réunion ») : les personnes citées et leurs liens apparaissent ici.${alone ? " " + alone + " interlocuteur(s) sans lien." : ""}</div>`;
-  const W = 900, H = 560, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 80, pos = new Map();
-  nodes.forEach((c, i) => { const a = -Math.PI / 2 + (i / nodes.length) * Math.PI * 2; pos.set(c.id, { x: cx + R * 1.25 * Math.cos(a), y: cy + R * Math.sin(a), a }); });
-  const svgE = edges.map(e => { const p = pos.get(e.a), q = pos.get(e.b); if (!p || !q) return ""; const mx = (p.x + q.x) / 2 + (cx - (p.x + q.x) / 2) * .25, my = (p.y + q.y) / 2 + (cy - (p.y + q.y) / 2) * .25; const nmA = fullName(byId.get(e.a).data), nmB = fullName(byId.get(e.b).data); return `<path d="M${p.x.toFixed(1)},${p.y.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${q.x.toFixed(1)},${q.y.toFixed(1)}" fill="none" stroke="var(--${e.kind === "lien" ? "violet" : e.kind === "structure" ? "blue" : "muted"})" stroke-width="${e.kind === "lien" ? 2.2 : 1.2}"${e.kind === "lien" ? "" : ' stroke-dasharray="4 4"'} opacity=".75"><title>${esc(nmA + " : " + e.label + " : " + nmB)}</title></path>`; }).join("");
-  const svgN = nodes.map(c => { const p = pos.get(c.id), col = CT_COL[ctGroup(c)] || "muted", right = Math.cos(p.a) >= 0, nm = fullName(c.data); return `<g data-act="ofiche" data-id="${c.id}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(nm)}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${10 + Math.min(8, (deg.get(c.id) || 0) * 2)}" fill="var(--${col})" stroke="var(--bg)" stroke-width="3"/><text x="${(p.x + (right ? 20 : -20)).toFixed(1)}" y="${(p.y - 2).toFixed(1)}" text-anchor="${right ? "start" : "end"}" font-size="13" font-weight="700" fill="currentColor">${esc(nm)}</text><text x="${(p.x + (right ? 20 : -20)).toFixed(1)}" y="${(p.y + 13).toFixed(1)}" text-anchor="${right ? "start" : "end"}" font-size="11" fill="var(--muted)">${esc(String(c.data.org || "").slice(0, 28))}</text></g>`; }).join("");
-  const rows = edges.filter(e => e.kind === "lien").map(e => { const A = byId.get(e.a), B = byId.get(e.b); return `<div class="row"><div class="t"><b>${esc(fullName(A.data))} <span class="m">${esc(e.label)}</span> ${esc(fullName(B.data))}</b></div></div>`; }).join("");
-  return `<div class="netw"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Carte des acteurs et de leurs liens">${svgE}${svgN}</svg></div><div class="tags noprint" style="margin:8px 0">${tg("trait plein : lien noté", "violet"), tg("trait bleu : même structure", "blue")}${tg("pointillé : même réunion", "muted")}${alone ? tg(alone + " sans lien", "muted") : ""}</div>${rows ? `<h4 style="margin:10px 0 4px">Liens enregistrés</h4>${rows}` : ""}`;
+  const grpN = {}; nodes.forEach(c => { const k = String(c.data.org || "Sans organisation"); (grpN[k] ||= []).push(c); });
+  const groups = Object.entries(grpN).sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0]));
+  const who = c => `<button type="button" class="pb sm" data-act="ofiche" data-id="${c.id}">${esc(fullName(c.data))}</button>`;
+  const grow = ([org, list]) => `<div class="row"><span class="dot" style="--c:var(--${CT_COL[ctGroup(list[0])] || "muted"})"></span><div class="t"><b>${esc(org)}</b><span class="m">${list.length} personne${list.length > 1 ? "s" : ""}</span><div class="tags" style="margin-top:6px">${list.map(who).join("")}</div></div></div>`;
+  const rows = edges.filter(e => e.kind === "lien" || e.kind === "reunion").map(e => { const A = byId.get(e.a), B = byId.get(e.b); return `<div class="row"><span class="dot" style="--c:var(--${e.kind === "lien" ? "violet" : "muted"})"></span><div class="t"><b>${esc(fullName(A.data))} <span class="m">${esc(e.label)}</span> ${esc(fullName(B.data))}</b></div></div>`; }).join("");
+  return `<div class="tags noprint" style="margin:0 0 8px">${tg(nodes.length + " personnes reliées", "violet", "users")}${tg(groups.length + " structures", "blue", "target")}${alone ? tg(alone + " sans lien", "muted") : ""}</div>${rows ? `<h4 style="margin:10px 0 4px">Liens notés</h4>${rows}` : ""}<h4 style="margin:14px 0 4px">Par structure</h4>${paged("netorg", groups, grow, 8)}`;
 }
 function openMeetingNotes(eid) {
   const td = today(), from = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
@@ -3370,7 +3371,7 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); document.querySelectorAll("#pmain details").forEach(x => { x.open = true; }); } });
 window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render(true); } });
-pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = ctList(); } });
+pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = UI.cm === "map" ? networkHtml(ctFiltered()) : ctList(); } });
 
 // synchro périodique + ouverture directe
 if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); }
