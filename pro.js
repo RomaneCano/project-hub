@@ -1841,7 +1841,7 @@ function fdAct(fd, b, id, close) {
 }
 // aperçu avant ouverture
 function armOpen(id, sc) {
-  const x = items.find(i => i.id === id); if (!x) return; const d = x.data, isFile = d.type === "fichier" || d.type === "agent-file";
+  const x = items.find(i => i.id === id); if (!x) return; if (x.kind === "mail") { openMail(id); return; } const d = x.data, isFile = d.type === "fichier" || d.type === "agent-file";
   const nm = d.name || d.title || "Document", ext = extOf(nm), mime = (d.mime || MIME_BY_EXT[ext] || "").toLowerCase();
   let view = "", url = "";
   if (isFile) {
@@ -2128,7 +2128,7 @@ const fromForm = {
 const NEWD = { task: { done: false, from: "me" }, contact: { source: "manuel" } };
 function openEditor(kind, id, dateDef, carry) {
   const it = id && items.find(i => i.id === id); kind = it ? it.kind : kind;
-  if (it && !toForm[kind]) { armOpen(it.id); return; }
+  if (it && kind === "mail") { mailModal(it.id); return; } if (it && !toForm[kind]) { armOpen(it.id); return; }
   const v0 = it ? toForm[kind](it.data) : { date: dateDef || (kind === "cash" ? today() : ""), sign: "-1", prio: "normal", time: kind === "event" ? PREF().defTime : "", ...(carry || {}) };
   const [ic, c, lab] = FK[kind], cats = [...new Set(of("cash").map(x => x.data.cat).filter(Boolean))];
   const fld = ([k, l, t, req]) => { const val = v0[k] ?? ""; if (t === "area") return `<label>${l}<textarea name="${k}" style="min-height:70px">${esc(val)}</textarea></label>`; if (t.startsWith("sel:")) return `<label>${l}<select name="${k}">${t.slice(4).split("|").map(o => { const [a, b] = o.split("="); return `<option value="${a}"${String(val) === a ? " selected" : ""}>${b}</option>`; }).join("")}</select></label>`; return `<label>${l}<input name="${k}" type="${t}"${req ? " required" : ""}${t === "number" ? ' step="0.01" min="0"' : ""}${k === "cat" ? ' list="pcats"' : ""} value="${esc(val)}"></label>`; };
