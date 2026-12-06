@@ -877,6 +877,41 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .ptoast{font-family:var(--body)!important;font-size:13px;font-weight:600;letter-spacing:0;padding:8px 16px;max-width:min(380px,calc(100vw - 32px))}
 .ptb-m.ptb-g::after{content:"Gmail"}
 .mthr .oldp{text-align:left}.mthr .orow{display:block;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}.mthr .orow summary{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d s" "t t";gap:4px 12px;align-items:center;cursor:pointer;list-style:none}.mthr .orow time{grid-area:d;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.mthr .orow em{grid-area:s;justify-self:end;font-style:normal;font-size:12px;font-weight:700;color:var(--violet);background:color-mix(in srgb,var(--violet) 10%,transparent);border-radius:99px;padding:2px 10px}.mthr .orow .ot{grid-area:t;font-size:14.5px;font-weight:400;line-height:1.55;color:var(--fg);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mthr .orow[open] .ot{display:block;-webkit-line-clamp:unset}.mthr .orow:hover{background:color-mix(in srgb,var(--violet) 5%,transparent)}
+/* Impression des fiches : charte graphique CareWay, ordre fixe */
+.fd-prh{display:none}
+@media print{
+@page{size:A4 portrait;margin:16mm 16mm 18mm;@bottom-right{content:"Page " counter(page) " sur " counter(pages);font:600 9pt "Plus Jakarta Sans",Arial,sans-serif;color:#5B6B80}@bottom-left{content:"CareWay · Document de travail";font:600 9pt "Plus Jakarta Sans",Arial,sans-serif;color:#5B6B80}}
+html,body{background:#fff!important}
+.pmodal.printable .fd{width:100%!important;max-width:none!important;background:#fff!important}
+.pmodal.printable .fd-prh{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;margin:0 0 14px;border-bottom:3px solid #0B6FD9}
+.fd-prh img{height:30px;width:auto;display:block}.fd-prh span{font:700 9pt "Plus Jakarta Sans",Arial,sans-serif;color:#5B6B80;text-transform:uppercase;letter-spacing:.08em}
+.pmodal.printable .fd-doc{display:block!important;background:#fff!important;color:#0B2545!important;font:400 10.5pt/1.55 "Plus Jakarta Sans",Arial,sans-serif!important;padding:0!important}
+.pmodal.printable .fd-doc *{font-family:"Plus Jakarta Sans",Arial,sans-serif!important;color:inherit}
+.pmodal.printable .fd-doc header h2{display:block!important;font:800 22pt/1.2 "Plus Jakarta Sans",Arial,sans-serif!important;color:#0B2545!important;margin:0 0 4px}
+.pmodal.printable .fd-sub{color:#5B6B80!important;font-size:10.5pt!important;margin:0 0 14px!important}
+.pmodal.printable .fd-sum{background:#E3F0FE!important;border:0!important;border-left:5px solid #0B6FD9!important;border-radius:6px;padding:10px 14px!important;margin:0 0 16px;font:500 11pt/1.55 "Plus Jakarta Sans",Arial,sans-serif!important;color:#0B2545!important;break-inside:avoid}
+.pmodal.printable .fd-sum span{font:800 8.5pt "Plus Jakarta Sans",Arial,sans-serif!important;text-transform:uppercase;letter-spacing:.1em;color:#0A4FA6!important;margin:0 0 4px;display:block}
+.pmodal.printable .fd-s{display:block!important;background:none!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 16px!important;break-inside:auto!important}
+.pmodal.printable .fd-s>summary,.pmodal.printable .fd-s>h3{display:flex!important;align-items:center;gap:9px;list-style:none;margin:0 0 8px!important;padding:0 0 5px!important;border-bottom:1.5pt solid #0B6FD9!important;break-after:avoid;font:800 13pt "Plus Jakarta Sans",Arial,sans-serif!important;color:#0B2545!important;pointer-events:none}
+.pmodal.printable .fd-s>summary::-webkit-details-marker{display:none}.pmodal.printable .fd-s>summary,.pmodal.printable .fd-s>h3{background:none!important}.pmodal.printable .fd-s>summary::after,.pmodal.printable .fd-s>summary::before,.pmodal.printable .fd-s>h3::after{display:none!important;content:none!important}
+.pmodal.printable .fd-num{display:inline-grid!important;place-items:center;min-width:22px;height:22px;border-radius:50%;background:#0B6FD9!important;color:#fff!important;font:800 10pt "Plus Jakarta Sans",Arial,sans-serif!important}
+.pmodal.printable .fd-num svg{width:12px;height:12px}.pmodal.printable .fd-num svg *{stroke:#fff!important}
+.pmodal.printable .fd-cnt{display:none!important}
+.pmodal.printable .fd-s.key>summary{border-bottom-color:#94490A!important}.pmodal.printable .fd-s.key .fd-num{background:#94490A!important}
+.pmodal.printable .fd-b{display:block!important}.pmodal.printable .fd-s p,.pmodal.printable .fd-s li{font-size:10.5pt!important;line-height:1.55;margin:0 0 5px;color:#0B2545!important}
+.pmodal.printable .fd-s ul,.pmodal.printable .fd-s ol{margin:0 0 6px;padding-left:18px}.pmodal.printable .fd-s li::marker{color:#0B6FD9}
+.pmodal.printable .fd-act{display:list-item!important;break-inside:avoid}.pmodal.printable .fd-ck,.pmodal.printable .fd-bt{display:none!important}
+.pmodal.printable .fd-c:not(.fd-sum){background:#E3F0FE!important;border:0!important;border-left:4px solid #0B6FD9!important;border-radius:6px;padding:8px 12px!important;margin:8px 0;font-size:10.5pt!important;color:#0B2545!important;break-inside:avoid}
+.pmodal.printable .fd-c.warn{background:#FDEFD8!important;border-left-color:#94490A!important}.pmodal.printable .fd-c.ok{background:#E3F6EA!important;border-left-color:#11703A!important}
+.pmodal.printable .fd-t{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:9.5pt!important}
+.pmodal.printable .fd-t th{background:#0B2545!important;color:#fff!important;text-align:left;padding:6px 8px;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pmodal.printable .fd-t td{border:1px solid #D5DEEA!important;padding:6px 8px;vertical-align:top;color:#0B2545!important}.pmodal.printable .fd-t td.k{font-weight:700;background:#F3F8FE!important}
+.pmodal.printable .fd-t thead{display:table-header-group}.pmodal.printable .fd-t tr{break-inside:avoid}
+.pmodal.printable .fd-doc b,.pmodal.printable .ld{font-weight:700;color:#0B2545!important}
+.pmodal.printable .fd-src a{color:#0A4FA6!important;text-decoration:none}
+.pmodal.printable .fd-doc footer{margin-top:18px;padding-top:8px;border-top:1px solid #D5DEEA;color:#5B6B80!important;font-size:9pt!important}
+.pmodal.printable *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -1853,6 +1888,8 @@ function openProj(id) {
 const ARM = { f: "", q: "", shut: new Set() };
 const ARM_TREE = [["Administratif et juridique", ["Statuts et confidentialité", "Conventions", "Comptes rendus"]], ["Finance", ["Factures", "Justificatifs Pépite", "Procédures"]], ["Commercial", ["Fiches de visio", "Comptes rendus", "Modèles de mails", "Prospection"]], ["Partenaires et institutions", ["CPAM", "ARS", "Technopole", "Université"]], ["Stratégie", ["Décisions", "Besoins identifiés"]], ["Communication", ["Supports", "LinkedIn", "Presse"]], ["RH", []], ["Concours et financements", []], ["Veille et réglementaire", []], ["Fichiers reçus", []]];
 const armFolderOf = i => { const d = i.data, t = d.type; if (t === "fichier" || t === "fiche") return d.folder || (t === "fiche" ? "Commercial/Fiches de visio" : "Fichiers reçus"); if (t === "modele-mail" || t === "guide-mail") return "Commercial/Modèles de mails"; if (t === "deck") return "Communication/Supports"; if (t === "post") return "Communication/LinkedIn"; if (t === "procedure") return "Finance/Procédures"; if (t === "decision") return "Stratégie/Décisions"; if (t === "concours") return "Concours et financements"; if (/^rh-/.test(t || "")) return "RH"; if (t === "agent-file") return d.folder || "Fichiers reçus"; if (t === "autre") return d.folder || "Stratégie"; if (t === "revue-securite" || t === "revue-inventaire" || t === "societe") return "Administratif et juridique"; if (t === "canva") return "Communication/Supports"; if (t === "presse" || t === "presse-kit") return "Communication/Presse"; if (["business-plan", "instructions-dev", "financement", "prix-releves"].includes(t)) return d.folder || "Stratégie"; if (t === "veille-reglementaire" || t === "source-sure") return "Veille et réglementaire"; if (t === "historique-prospection") return "Commercial/Prospection"; if (t === "edt") return "Fichiers reçus"; return d.folder || "Fichiers reçus"; };
+/* Fiches techniques de l'application : jamais montrées comme documents */
+const ARM_HIDE = /^(journal|reglages-agent|sync-status|memoire|consignes-.*|lecons-style|revue-.*|societe|projet|dossier)$/;
 const ARM_KINDS = { fichier: ["Fichier", "doc"], fiche: ["Fiche", "brief"], "modele-mail": ["Modèle de mail", "mail"], "guide-mail": ["Guide de mail", "mail"], deck: ["Support", "doc"], post: ["Publication", "chat"], procedure: ["Procédure", "doc"], concours: ["Concours", "flag"], decision: ["Décision", "flag"], "agent-file": ["Fichier", "doc"] };
 const bytes = n => n > 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1e3)) + " Ko";
 function armOpenRaw(id) {
@@ -1944,6 +1981,19 @@ function fdAct(fd, b, id, close) {
   }
 }
 // aperçu avant ouverture
+/* Un document texte brut n'est jamais montré tel quel : on le met en forme comme une fiche (titres, listes, résumé). */
+const textBody = d => !(d.sections && d.sections.length) && !["fichier", "agent-file", "fiche", "deck", "post", "concours", "journal"].includes(d.type) && typeof (d.body || d.text) === "string" && String(d.body || d.text).trim().length > 40;
+function bodyFiche(x) {
+  const d = x.data, raw = String(d.body || d.text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+  const HEAD = /^[A-ZÉÈÀÂÊÎÔÛÇ][A-ZÉÈÀÂÊÎÔÛÇ0-9 '’\/,.&+\-]{3,}(\s\([^)]*\))?\s*:?$/, BUL = /^(?:[-•·▪–]|\d+[.)])\s+/;
+  const sentence = t => { t = t.replace(/\s*:$/, ""); const m = /^([^(]*)(\(.*\))?$/.exec(t); const a = (m ? m[1] : t).trim(); return a.charAt(0) + a.slice(1).toLowerCase() + (m && m[2] ? " " + m[2] : ""); };
+  const secs = []; let cur = null, pre = [];
+  raw.forEach(l => { if (HEAD.test(l) && !BUL.test(l) && l.length < 90) { cur = { h: sentence(l), items: [], ps: [] }; secs.push(cur); } else if (!cur) pre.push(l); else if (BUL.test(l)) cur.items.push(l.replace(BUL, "")); else cur.ps.push(l); });
+  const sections = secs.map((c, i) => ({ h: (i + 1) + ". " + c.h, ...(c.ps.length ? { p: c.ps.join(" ") } : {}), ...(c.items.length ? { items: c.items } : {}) }));
+  if (!sections.length) sections.push({ h: "1. Contenu", p: pre.splice(0).join(" "), items: [] });
+  const src = pre.find(l => /^sources?\s*:/i.test(l)), rest = pre.filter(l => l !== src);
+  return { id: x.id, ts: x.ts, data: { ...d, type: "fiche", title: d.title || d.name || "Document", summary: rest.join(" ") || (src ? "" : undefined), sources: src ? [{ url: "", label: src.replace(/^sources?\s*:\s*/i, "") }] : d.sources, sections } };
+}
 function armOpen(id, sc) {
   const x = items.find(i => i.id === id); if (!x) return; if (x.kind === "mail") { openMail(id); return; } const d = x.data, isFile = d.type === "fichier" || d.type === "agent-file";
   const nm = d.name || d.title || "Document", ext = extOf(nm), mime = (d.mime || MIME_BY_EXT[ext] || "").toLowerCase();
@@ -1956,6 +2006,7 @@ function armOpen(id, sc) {
     else if (mime.startsWith("text/") || ["txt", "md", "csv", "json"].includes(ext)) { let s = ""; try { s = new TextDecoder().decode(Uint8Array.from(atob(d.b64), c => c.charCodeAt(0))); } catch { s = "(illisible)"; } view = `<pre class="pvt">${esc(s.slice(0, 30000))}${s.length > 30000 ? "\n…" : ""}</pre>`; }
     else view = `<div class="empty"><b>${esc(ext ? ext.toUpperCase() : "Fichier")}</b><br>Pas d'aperçu pour ce format. Téléchargez-le pour l'ouvrir dans son application (Word, Excel…).</div>`;
   } else if (d.type === "fiche") view = ficheArticle(x, true);
+  else if (textBody(d)) view = ficheArticle(bodyFiche(x), true);
   else {
     view = `<div class="pvd">${docBlocks(x).map(b => b.k === "h1" ? "" : b.k === "h2" ? `<h4>${esc(b.t)}</h4>` : b.k === "sub" ? `<p class="m">${esc(b.t)}</p>` : b.k === "call" ? `<p class="pvc">${esc(b.t)}</p>` : b.k === "li" ? `<p class="pvl">• ${esc(b.t)}</p>` : b.k === "tbl" ? `<table class="fd-t">${b.rows.map((r, ri) => `<tr>${r.map(c => ri ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</table>` : `<p>${esc(b.t).replace(/\n/g, "<br>")}</p>`).join("")}</div>`;
   }
@@ -1963,7 +2014,7 @@ function armOpen(id, sc) {
   const editable = !isFile && d.type !== "fiche";
   w.innerHTML = `<div class="fiche" style="max-width:920px" role="dialog" aria-label="Aperçu"><header><span class="av2 big">${I("doc", 22)}</span><div class="fh"><h3>${esc(nm)}</h3><div class="m">${esc((ARM_KINDS[d.type] || ["Document"])[0])}${d.size ? " · " + bytes(d.size) : ""} · ${esc(armFolderOf(x) || "Armoire")}${d.validated ? " · " + tg("Validée le " + new Date(d.validated.at).toLocaleDateString("fr-FR"), "mint", "check") : ""}${(d.citedIn || []).length ? " · rattachée à " + (d.citedIn || []).length + " élément" + ((d.citedIn || []).length > 1 ? "s" : "") : ""}</div></div><div class="fx noprint">${ib("x", "pv-x", "", "Fermer")}</div></header>
   <div class="pvbox">${view}</div>
-  <div class="bar noprint" style="padding:10px 18px 16px">${!isFile && d.type === "fiche" ? `<button class="pb ${d.validated ? "" : "pri"}" data-fd="val" title="Je confirme que les informations de cette fiche sont justes">${I("check", 15)}${d.validated ? "Retirer la validation" : "Valider"}</button>${d.validated ? `<button class="pb" data-fd="cite">${I("copy", 15)}Citer</button>` : ""}` : `<button class="pb pri" data-f="dl">${I("download", 15)}Télécharger${isFile ? "" : " (Word)"}</button>`}${url ? `<button class="pb" data-f="tab">${I("doc", 15)}Ouvrir dans un onglet</button>` : ""}${!isFile && d.type === "fiche" ? `<span class="fdsel noprint" hidden><b></b><button class="pb sm" data-fd="mkSel" title="Ajouter ces actions à ta liste de tâches">${I("plus", 13)}Les ajouter à mes tâches</button><button class="pb sm" data-fd="dgSel" title="L'agent s'en occupe à ta place">${I("send", 13)}Les confier à l'agent</button></span>` : ""}${editable ? `<button class="pb" data-f="edit">${I("edit", 15)}Ouvrir l'éditeur</button>` : ""}${!isFile && d.type === "fiche" ? `<button class="pb ic" data-f="dl" title="Télécharger (Word)" aria-label="Télécharger">${I("download", 15)}</button><button class="pb ic" data-f="print" title="Imprimer / PDF" aria-label="Imprimer">${I("print", 15)}</button>` : ""}</div></div>`;
+  <div class="bar noprint" style="padding:10px 18px 16px">${!isFile && d.type === "fiche" ? `<button class="pb ${d.validated ? "" : "pri"}" data-fd="val" title="Je confirme que les informations de cette fiche sont justes">${I("check", 15)}${d.validated ? "Retirer la validation" : "Valider"}</button>${d.validated ? `<button class="pb" data-fd="cite">${I("copy", 15)}Citer</button>` : ""}` : `<button class="pb pri" data-f="dl">${I("download", 15)}Télécharger${isFile ? "" : " (Word)"}</button>`}${url ? `<button class="pb" data-f="tab">${I("doc", 15)}Ouvrir dans un onglet</button>` : ""}${!isFile && d.type === "fiche" ? `<span class="fdsel noprint" hidden><b></b><button class="pb sm" data-fd="mkSel" title="Ajouter ces actions à ta liste de tâches">${I("plus", 13)}Les ajouter à mes tâches</button><button class="pb sm" data-fd="dgSel" title="L'agent s'en occupe à ta place">${I("send", 13)}Les confier à l'agent</button></span>` : ""}${editable ? `<button class="pb" data-f="edit">${I("edit", 15)}Ouvrir l'éditeur</button>` : ""}${!isFile && (d.type === "fiche" || textBody(d)) ? `<button class="pb ic" data-f="dl" title="Télécharger (Word)" aria-label="Télécharger">${I("download", 15)}</button><button class="pb ic" data-f="print" title="Imprimer / PDF" aria-label="Imprimer">${I("print", 15)}</button>` : ""}</div></div>`;
   document.body.appendChild(w); if (sc) { const pb = w.querySelector(".pvbox"); if (pb) pb.scrollTop = sc; }
   w.addEventListener("change", e => { if (!e.target.matches("[data-fdsel]")) return; const n = w.querySelectorAll("[data-fdsel]:checked").length, bx = w.querySelector(".fdsel"); if (bx) { bx.hidden = !n; bx.querySelector("b").textContent = n + " action" + (n > 1 ? "s" : "") + " choisie" + (n > 1 ? "s" : "") + " :"; } });
   { const fl = w.querySelector(".fd-live"); if (fl) { const c = +fl.dataset.cur || 0; fl.querySelectorAll(".fd-pn").forEach(p => p.classList.toggle("on", +p.dataset.p === c)); } }
@@ -2017,7 +2068,7 @@ function openNewText() {
   };
 }
 V.arm = function () {
-  const all = items.filter(i => !i.deleted && i.kind === "doc" && armFolderOf(i)).filter(inProj), q = nrm(ARM.q);
+  const all = items.filter(i => !i.deleted && i.kind === "doc" && !ARM_HIDE.test(i.data.type || "") && armFolderOf(i)).filter(inProj), q = nrm(ARM.q);
   const used = new Set(all.map(armFolderOf)), custom = new Set(), ord = new Map(), fl = [];
   items.filter(i => !i.deleted && i.kind === "doc" && i.data.type === "dossier" && i.data.path).forEach(i => { const ps = i.data.path.split("/"); ps.forEach((_, k) => custom.add(ps.slice(0, k + 1).join("/"))); });
   const addPath = p => { const ps = p.split("/"); ps.forEach((_, k) => { const q = ps.slice(0, k + 1).join("/"); if (!ord.has(q)) ord.set(q, ord.size); }); };
@@ -2060,9 +2111,10 @@ function ficheArticle(x, live) {
   return `<article class="fd-doc${live ? " fd-live" : ""}" data-cur="${cur}"><header><h2>${cell(d.title)}</h2>${d.sub ? `<p class="fd-sub">${cell(d.sub)}</p>` : ""}</header>${live ? tabs + brief : d.summary ? `<div class="fd-c fd-sum"><span>En bref</span>${cell(d.summary)}</div>` : ""}${body}${srcB}<footer>Document de travail CareWay · ${esc(new Date(x.ts).toLocaleDateString("fr-FR"))}</footer></article>`;
 }
 function openFicheDoc(id) {
-  const x = items.find(i => i.id === id); if (!x) return; const d = x.data;
+  let x = items.find(i => i.id === id); if (!x) return; if (textBody(x.data)) x = bodyFiche(x); const d = x.data;
   const w = document.createElement("div"); w.className = "pmodal printable";
-  w.innerHTML = `<div class="fiche fd" role="dialog" aria-label="${esc(d.title)}"><div class="fd-bar noprint"><button class="pb pri" data-f="print">${I("print", 15)}Imprimer ou enregistrer en PDF</button><button class="pb" data-f="x">Fermer</button></div>${ficheArticle(x)}</div>`;
+  if (!document.getElementById("pjs")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pjs", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" }));
+  w.innerHTML = `<div class="fiche fd" role="dialog" aria-label="${esc(d.title)}"><div class="fd-bar noprint"><button class="pb pri" data-f="print">${I("print", 15)}Imprimer ou enregistrer en PDF</button><button class="pb" data-f="x">Fermer</button></div><div class="fd-prh"><img src="${SIGLOGO}" alt="CareWay" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'CareWay'}))"><span>Document de travail</span></div>${ficheArticle(x)}</div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);

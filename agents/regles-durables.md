@@ -396,3 +396,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Un rendez-vous n'a qu'une fiche de référence : si un second document existe pour le même sujet, fusionner son contenu dans la fiche puis le supprimer et le retirer de `docIds` du rendez-vous.
 - Quand Romane annule, abandonne ou remplace un sujet (rendez-vous, mail, tâche, projet), supprimer aussi les documents que cela avait créés et qui ne servent plus ; ne pas les laisser dans l'Armoire ni dans les onglets « Fichiers et documents ».
 - Avant de terminer une tâche, vérifier qu'aucun document créé pendant le travail n'est resté inutilisé.
+
+## Documents stockés toujours mis en page, impression à la charte
+- Un document stocké n'est jamais un bloc de texte brut. Les agents écrivent en `sections` (résumé, sections numérotées, tableaux, listes courtes, sources) ou, au minimum, un `body` avec des titres EN MAJUSCULES et des lignes « - » : le Hub les met alors en forme comme une fiche (onglets, titres numérotés, sources). Les documents anciens en texte brut s'affichent déjà ainsi.
+- Les fiches techniques de l'application (journal, réglages de l'agent, statut de synchronisation, mémoire, consignes, leçons, revues d'inventaire ou de sécurité, fiche société, projets, dossiers) n'apparaissent jamais dans l'Armoire ni dans Documents.
+- Impression et PDF d'une fiche : A4 portrait, charte CareWay (Plus Jakarta Sans, texte #0B2545, bleu #0B6FD9, logo CareWay en tête), ordre fixe : logo et mention, titre, sous-titre, « En bref », sections numérotées dans l'ordre, À vérifier, Sources, pied de page avec le numéro de page. Pas de bandeaux colorés ni de pastilles pastel à l'impression.
