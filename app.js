@@ -810,41 +810,49 @@ function openHelp() {
     <div class="legrow"><div class="ico">🚩</div><div><b>Drapeau et fumée</b><span>Drapeau vert : actif cette semaine. Orange : actif ce mois-ci. Gris : endormi. Fumée et fenêtres allumées : activité très récente.</span></div></div>
     <div class="legrow"><div class="ico">🌧️</div><div><b>Nuage de pluie sur la maison</b><span>Au moins un dépôt du projet a des tests automatiques en échec.</span></div></div>
     <p class="hint">Astuces : Ctrl+K pour chercher, ← → pour passer d'un projet à l'autre, le bouton 🌗 change l'heure de la journée dans le village.</p>`);
-  $$("canvas[data-m]", sh).forEach(c => miniSprite(c, c.dataset.m, c.dataset.x)); $("#goTour", sh).onclick = startTour;
+  $$("canvas[data-m]", sh).forEach(c => miniSprite(c, c.dataset.m, c.dataset.x)); $("#goTour", sh).onclick = () => startTour();
 }
 
 /* --- visite guidée --- */
-function startTour() {
-  closeModal(); deselect(); $("#tabVillage").click();
-  const steps = [
-    { t: "Bienvenue dans votre village", x: "Ici, tous vos projets sont réunis. Cette visite dure une minute." },
-    { sel: ".plate", t: "Une maison = un projet", x: "Au-dessus de chaque maison, une plaque affiche le nom du projet et son niveau. La barre montre la progression vers le niveau suivant." },
-    { sel: ".plchat", t: "Sa conversation principale", x: "Le bouton à droite de la plaque ouvre en un clic la conversation principale du projet, pas la dernière de n'importe quel agent. Vous la choisissez dans la fiche du projet." },
-    { sel: ".plreq", t: "Les demandes en attente", x: "Le bouton à gauche indique les propositions de modifications qui attendent une réponse. Un clic les liste, un second ouvre la demande sur GitHub pour y répondre." },
-    { t: "Un personnage = un dépôt de code", x: "Il travaille s'il y a eu du code récemment, se promène un peu après, et dort quand rien ne bouge depuis plus de 14 jours. Un visiteur au gilet orange est un collaborateur externe." },
-    { sel: ".plate", t: "Cliquez pour ouvrir", x: "Un clic sur une maison ou un personnage ouvre sa fiche : conversation principale, demandes, qui contribue, activité, liens et vos notes. Les liens s'ouvrent dans un nouvel onglet. Le crayon permet de changer le nom et le logo." },
-    { sel: "#hud", t: "Les chiffres du moment", x: "Commits, projets actifs, demandes à traiter, ce qui est à surveiller et l'usage de vos sites. Les puces violettes et roses sont cliquables." },
-    { sel: "#per", t: "Choisir la période", x: "7 jours, 30 jours ou 12 semaines : les chiffres, les statistiques et le classement s'adaptent." },
-    { sel: "#btnConvs", t: "Toutes les conversations", x: "La conversation principale de chaque projet, et les dernières de tous les agents, en un seul endroit." },
-    { sel: "#btnSearch", t: "Tout retrouver vite", x: "Cherchez un projet, un dépôt, une proposition ou une conversation. Raccourci : Ctrl+K." },
-    { sel: "#tabStats", t: "Les statistiques", x: "Calendrier d'activité, classement des dépôts, qui alimente chaque projet, langages et fiches détaillées." },
-    { sel: "#btnDetail", t: "Simple ou détaillé", x: "Le village s'ouvre en mode simple : l'essentiel. Passez en mode détaillé pour voir tous les petits éléments (arc-en-ciel, camion, ballon, guirlandes…)." },
-    { sel: "#btnSettings", t: "Réglages", x: "Affichage, heure du village, saison, thème, trophées, sauvegarde et déconnexion." },
-    { sel: "#btnWalk", t: "Se balader", x: "Marchez dans le village avec les flèches ou en cliquant au sol. Approchez d'une porte, d'une boîte aux lettres, d'un arbre : Entrée pour interagir. Certaines choses sont cachées, regardez les trophées." },
-    { sel: "#btnHub", t: "Modifier le hub", x: "Ce bouton ouvre la conversation avec Claude dédiée au hub, plus des raccourcis vers le code, la mise à jour et les secrets." },
-    { sel: "#btnAdd", t: "Ajouter un projet", x: "Choisissez vos dépôts dans une liste ou collez un lien : la page prépare la configuration, et un chantier apparaît dans le village." },
-    { t: "C'est parti !", x: "Vous pouvez relancer cette visite à tout moment depuis le bouton « ? » en haut à droite." },
-  ];
+const TOUR_STEPS = {
+  village: [
+    { sel: ".plate", t: "Une maison = un projet", x: "La plaque donne le nom du projet. À gauche, ses demandes en attente ; à droite, sa conversation principale. Un clic sur la maison ouvre sa fiche." },
+    { sel: "#hud", t: "Les chiffres du moment", x: "Commits, demandes à traiter et points à surveiller. Les pastilles cliquables ouvrent le détail." },
+    { sel: "#btnDetail", t: "Simple ou détaillé", x: "Le village s'ouvre en mode simple. Le mode détaillé ajoute les petits repères liés à vos données." },
+    { sel: "#btnHelp", t: "Besoin d'aide ?", x: "Ce bouton relance la visite de l'onglet où vous êtes. Les onglets Stats et Pro ont la leur." },
+  ],
+  stats: [
+    { sel: "#per", t: "Choisir la période", x: "7 jours, 30 jours ou 12 semaines : tous les chiffres de la page s'adaptent." },
+    { sel: ".kpis", t: "Les chiffres clés", x: "Commits, projets actifs, demandes en attente et dépôts suivis, en un coup d'œil." },
+    { sel: ".srow", t: "Activité et alertes", x: "À gauche, les commits par jour. À droite, ce qui mérite votre attention." },
+    { sel: "#stMore", t: "Plus de détails", x: "Calendrier, classement des dépôts, équipe, usage des sites et langages : tout est dans cette fenêtre." },
+  ],
+  pro: [
+    { sel: ".ptabs", t: "Votre espace de travail", x: "Chaque onglet regroupe un métier : pilotage, commercial, stratégie, finance, documents…" },
+    { sel: '.ptabs button[title="Pilotage"]', t: "Commencez par Pilotage", x: "« Aujourd'hui » n'affiche que l'urgent. Le reste attend sans vous surcharger." },
+    { sel: '.ptabs button[title="Commercial"]', t: "Aucun mail ne part sans vous", x: "Les mails sont préparés, vous les validez, puis ils vont dans vos brouillons Gmail." },
+  ],
+};
+let TOURING = false;
+const curView = () => document.body.classList.contains("inpro") ? "pro" : $("#sv") && !$("#sv").hidden ? "stats" : "village";
+function maybeTour(v) {   // une seule fois par onglet, à la première visite
+  if (TOURING || lsGet("rph.tour." + v, "") === "1" || (v === "village" && lsGet("rph.tour", "") === "1")) return;
+  setTimeout(() => { if (!TOURING && curView() === v && !$(".modal", layer)) startTour(v); }, v === "village" ? 2200 : 900);
+}
+function startTour(view) {
+  if (typeof view !== "string") view = curView();
+  if (TOURING) return; TOURING = true; closeModal(); deselect();
+  const steps = TOUR_STEPS[view] || TOUR_STEPS.village;
   let i = 0; const spot = document.createElement("div"), dim = document.createElement("div"), card = document.createElement("div");
   spot.className = "spot"; dim.className = "tdim"; card.className = "tcard"; layer.append(dim, spot, card);
-  const end = () => { spot.remove(); dim.remove(); card.remove(); document.removeEventListener("keydown", key, true); lsSet("rph.tour", "1"); };
+  const end = () => { spot.remove(); dim.remove(); card.remove(); document.removeEventListener("keydown", key, true); lsSet("rph.tour." + view, "1"); if (view === "village") lsSet("rph.tour", "1"); TOURING = false; };
   const key = e => { if (e.key === "Escape") { end(); e.stopPropagation(); } else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
   document.addEventListener("keydown", key, true);
   function go(d) { i = Math.max(0, Math.min(steps.length - 1, i + d)); show(); }
   function show() {
     while (steps[i].sel && !($(steps[i].sel)?.getClientRects().length) && i < steps.length - 1) i++;
     const s = steps[i], el = s.sel && $(s.sel), last = i === steps.length - 1;
-    card.innerHTML = `<h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="tnav"><div class="dots">${steps.map((_, n) => `<i class="${n === i ? "on" : ""}"></i>`).join("")}</div>${i ? '<button class="btn" id="tp">Précédent</button>' : '<button class="btn" id="ts">Passer</button>'}<button class="btn main" id="tn">${last ? "Terminer" : "Suivant"}</button></div>`;
+    card.innerHTML = `<h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="tnav"><div class="dots">${steps.map((_, n) => `<i class="${n === i ? "on" : ""}"></i>`).join("")}</div><button class="btn" id="ts">${last ? "Fermer" : "Passer"}</button>${i ? '<button class="btn" id="tp">Précédent</button>' : ""}<button class="btn main" id="tn">${last ? "Terminer" : "Suivant"}</button></div>`;
     $("#tn", card).onclick = () => last ? end() : go(1); const p = $("#tp", card); if (p) p.onclick = () => go(-1); const sk = $("#ts", card); if (sk) sk.onclick = end;
     const W = innerWidth, H = innerHeight, cw = card.offsetWidth || 340, ch = card.offsetHeight || 160;
     if (el) { const r = el.getBoundingClientRect(), pad = 6; dim.style.display = "none"; spot.style.display = "block"; Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
@@ -1262,7 +1270,7 @@ function openHubMenu() {
     <h3>Accès rapides</h3><div class="acts"><a class="btn" ${ext(`https://github.com/${HUBREPO}`)}>${ic("repo")}Code du hub</a><a class="btn" ${ext(`https://github.com/${HUBREPO}/actions/workflows/sync.yml`)}>${ic("play")}Lancer la mise à jour</a><a class="btn" ${ext(`https://github.com/${HUBREPO}/settings/secrets/actions`)}>${ic("ext")}Secrets</a></div>
     <div class="acts"><button class="btn" id="hct">${ic("help")}Visite guidée</button><button class="btn" id="hbk">Sauvegarder mes réglages</button><button class="btn" id="hsum">${ic("copy")}Copier le résumé</button></div>`);
   const hs = $("#hcs", sh); if (hs) hs.onclick = () => { const v = $("#hc", sh).value.trim(); if (v && !/^https?:\/\//i.test(v)) return; lsSet("rph.hubconv", v); openHubMenu(); };
-  $("#hct", sh).onclick = startTour; $("#hbk", sh).onclick = openBackup; copyTo($("#hsum", sh), weeklySummary());
+  $("#hct", sh).onclick = () => startTour(); $("#hbk", sh).onclick = openBackup; copyTo($("#hsum", sh), weeklySummary());
 }
 
 /* --- nouveautés depuis la dernière visite --- */
@@ -1397,6 +1405,7 @@ function showView(v) {
   const vil = v === "village"; $("#per").hidden = vil; $("#vv").hidden = !vil; $("#sv").hidden = vil; $("#tabVillage").setAttribute("aria-pressed", vil); $("#tabStats").setAttribute("aria-pressed", !vil);
   try { history.replaceState(null, "", "#" + v); } catch {}
   if (vil) { layout(); ensureNav(); frame(); } else renderStats();
+  maybeTour(v);
 }
 $("#tabVillage").onclick = () => showView("village"); $("#tabStats").onclick = () => showView("stats"); $("#brand").onclick = () => { showView("village"); deselect(); };
 $$("#per [data-p]").forEach(b => b.onclick = () => { PERIOD = +b.dataset.p; lsSet("rph.period", String(PERIOD)); $$("#per [data-p]").forEach(x => x.setAttribute("aria-pressed", x === b)); refreshAll(); });
@@ -1415,4 +1424,4 @@ renderHud();
 showView(location.hash === "#stats" ? "stats" : "village");
 if (!REDUCE) rafId = requestAnimationFrame(loop);
 if (SINCE) setTimeout(() => showToast(SINCE), 2600);
-if (lsGet("rph.tour", "") !== "1") setTimeout(() => { if (!$(".modal", layer)) startTour(); }, 2200);
+maybeTour(curView());

@@ -8,7 +8,7 @@ Activité, niveau, liens, conversations avec Claude, statistiques, recherche, no
 - **Reprendre** : ouvre la conversation Claude la plus récente.
 - **Recherche** : `Ctrl+K` (projets, dépôts, conversations). Flèches `←` `→` : projet suivant ou précédent.
 - **Stats** : calendrier d'activité, classement des dépôts, langages, fiches détaillées.
-- **?** : visite guidée et explication de chaque symbole du village.
+- **?** : explication de chaque symbole du village, et visite guidée courte de l'onglet affiché. Chaque onglet (Village, Stats, Pro) a sa visite de 3 à 4 étapes, lancée une seule fois à la première visite. « Passer » ou Échap la ferment à tout moment.
 - **Connexion** : la case « Garder cet appareil connecté » mémorise une clé non exportable dans le navigateur. Le bouton de sortie l'efface.
 
 ## Mode simple et mode détaillé

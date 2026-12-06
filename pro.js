@@ -934,7 +934,7 @@ showView = function (v) {
   if (v === "pro") {
     $("#vv").hidden = true; $("#sv").hidden = true; pv.hidden = false; document.body.classList.add("inpro");
     $("#tabVillage").setAttribute("aria-pressed", false); $("#tabStats").setAttribute("aria-pressed", false); $("#tabPro").setAttribute("aria-pressed", true);
-    try { history.replaceState(null, "", "#pro"); } catch {} render(); return;
+    try { history.replaceState(null, "", "#pro"); } catch {} render(); maybeTour("pro"); return;
   }
   pv.hidden = true; document.body.classList.remove("inpro"); $("#tabPro").setAttribute("aria-pressed", false); _show(v);
 };
