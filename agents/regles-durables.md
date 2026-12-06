@@ -54,3 +54,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - La fondatrice n'est notifiée que si une action urgente est demandée de son côté (réponse ou signature sous 48 heures, échéance imminente, décision bloquante). Sinon le message final de la routine horaire tient en une ligne : « RAS » et trois mots au plus. Pas de résumé, tout est dans le Hub. Une action urgente commence par « URGENT : » et dit quoi faire et pour quand.
 - La règle est en tête du doc de consignes de la scribe (lu à chaque passage). Ne pas ajouter de notification, de mail ou de push pour des brouillons, de la veille ou des publications prêtes.
 - L'export ADE ne couvre que la semaine en cours et la suivante : refaire l'import à chaque passage, sans filtre sur l'étiquette ISIS-FIA5. Contrôle : chaque jour ouvré hors vacances, hors alternance en entreprise, doit avoir au moins un cours ou un motif connu.
+
+## Examens et types de cours
+- Dans le doc 'edt', une ligne a x=true quand la description ADE contient « EPREUVE », « évaluation », « examen », « partiel » ou « soutenance ». Le Hub l'affiche avec le tag rouge « Examen » ; CM, TD et TP sont lus à la fin du titre entre parenthèses.
+- Les choix de réponse d'une tâche (champ choices) sont colorés selon leur nature : Accepter (vert), Décliner (rouge), Sans réponse (gris), Contre-proposition (orange), Créneau (bleu). Rédiger les libellés clairement : « Accepter ... », « Décliner ... », « Ne pas répondre ».
