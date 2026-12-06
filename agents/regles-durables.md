@@ -377,3 +377,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Listes à puces : vraies listes Gmail, jamais des « • » en texte
 - Dans un mail, toute liste est une vraie liste HTML (`<ul><li>…</li></ul>`), le titre du bloc étant un paragraphe en gras juste avant. Ne jamais écrire « • » ou « - » en début de ligne dans `html` (elles ne se mettent pas en forme et obligent Romane à reformater dans Gmail). Dans `body` (texte brut), utiliser « - » en début de ligne.
 - Le Hub convertit déjà les lignes « • » ou « - » en vraies listes à l'aperçu, à l'éditeur et à l'envoi vers Gmail. Les agents doivent écrire le html directement avec `<ul>`.
+
+## Fiche de tâche : l'état réel des mails
+- Dans « Travail de l'agent », chaque mail affiche son vrai statut (à valider avant envoi, brouillon en préparation, brouillon Gmail, programmé dans Gmail, envoyé) et le bouton dit « Voir le brouillon » seulement tant qu'il est à valider ; sinon « Voir le mail ».
+- Quand Romane dit avoir envoyé ou programmé un mail, vérifier Gmail (envoyés, programmés), passer le mail au bon statut dans le Hub et mettre à jour la tâche liée.
