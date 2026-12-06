@@ -238,6 +238,7 @@ const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const HIST = [];
 let LASTSIG = "";
 let ATT = [];
+const SENT_ST = ["approved", "drafted", "sent"], mfil = (m, f) => f === "all" || (f === "sent" ? SENT_ST.includes(m.data.status) : m.data.status === f);
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", MAIL_TYPE = "pro";
 const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo || (m.data.cat !== "prospection" && /^\s*(re|ré|tr|fwd?)\s*:|relance|suite à|suite a |rappel|merci /i.test(m.data.subject || ""));
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
@@ -1534,7 +1535,7 @@ const V = {
     ${groups.length ? (UI.ds === "date" ? groups.map(g => `<div class="pc" style="margin-bottom:14px"><h3 style="color:var(--${g.b[1]})">${I(g.b[2], 16)}${g.b[0]} (${g.l.length})</h3>${paged("dl" + g.b[0], g.l, row, 3)}</div>`).join("") : `<div class="pc">${paged("dl", all, row, 8)}</div>`) : '<div class="empty">Aucune échéance. Utilisez le bouton + pour en ajouter.</div>'}`;
   },
   pros() {
-    const SENT_ST = ["approved", "drafted", "sent"], mfil = (m, f) => f === "all" || (f === "sent" ? SENT_ST.includes(m.data.status) : m.data.status === f), mcat = m => mailRep(m) ? "rep" : m.data.status === "draft" && noTo(m.id) ? "noaddr" : "pro", every = of("mail").filter(inProj), nRep = every.filter(m => mcat(m) === "rep" && m.data.status === "draft").length, nPro = every.filter(m => mcat(m) === "pro" && m.data.status === "draft").length, nNo = every.filter(m => mcat(m) === "noaddr").length, all = every.filter(m => m.data.status !== "rejected" && mcat(m) === MAIL_TYPE), cnt = s => all.filter(m => mfil(m, s)).length;
+    const mcat = m => mailRep(m) ? "rep" : m.data.status === "draft" && noTo(m.id) ? "noaddr" : "pro", every = of("mail").filter(inProj), nRep = every.filter(m => mcat(m) === "rep" && m.data.status === "draft").length, nPro = every.filter(m => mcat(m) === "pro" && m.data.status === "draft").length, nNo = every.filter(m => mcat(m) === "noaddr").length, all = every.filter(m => m.data.status !== "rejected" && mcat(m) === MAIL_TYPE), cnt = s => all.filter(m => mfil(m, s)).length;
     const shown = all.filter(m => mfil(m, MAIL_FILTER)).sort((a, b) => UI.ms === "org" ? (a.data.org || "").localeCompare(b.data.org || "", "fr") : UI.ms === "name" ? (a.data.name || "").localeCompare(b.data.name || "", "fr") : UI.ms === "subject" ? (a.data.subject || "").localeCompare(b.data.subject || "", "fr") : b.ts - a.ts);
     return `${head("mail", "gold", "Mails à valider", `${nPro + nRep} à valider : ${nPro} de prospection et ${nRep} réponse${nRep > 1 ? "s" : ""}${nNo ? ". " + nNo + " autres n'ont pas d'adresse (onglet « Sans adresse »)" : ""}. Rien ne part sans votre validation.`)}
     <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button><button type="button" class="cfl${MAIL_TYPE === "noaddr" ? " on" : ""}" style="--c:var(--coral)" data-act="mtype" data-v="noaddr">Sans adresse<b>${nNo}</b></button></div>
@@ -1796,7 +1797,7 @@ function ctList() {
   const row = c => { const d = c.data, g = ctGroup(c), col = CT_COL[g], nt = d.nextAction ? tg(d.nextActionDate ? fmtD(d.nextActionDate) + " · " + rel(d.nextActionDate) : "à planifier", d.nextActionDate ? urg(d.nextActionDate) : "violet", "flag") : "";
     return `<div class="ctr" data-act="fiche" data-id="${c.id}" tabindex="0" role="button" aria-label="Ouvrir la fiche de ${esc(d.name)}"><span class="av2" style="--c:var(--${col})">${esc(initials(d.name))}</span><span class="nm">${esc(fullName(d))}<span class="m">${esc(d.role || "")}</span></span><span class="m org">${esc(d.org || "")}</span><span class="tg-col">${tg(CT_GROUPS[g], col)}</span><span class="tg-col">${nt}</span><span class="ra">${d.email ? `<a class="ib" data-noact href="mailto:${esc(d.email)}" title="Écrire" aria-label="Écrire">${I("mail", 16)}</a>` : "<span class=\"ib0\"></span>"}${d.phone ? `<a class="ib" data-noact href="tel:${esc(d.phone)}" title="Appeler" aria-label="Appeler">${I("link", 16)}</a>` : "<span class=\"ib0\"></span>"}${ib("edit", "edit", c.id, "Modifier")}</span></div>`; };
   if (!all.length) return '<div class="empty">Aucun interlocuteur trouvé.</div>';
-  if (CT.g !== "all" || q || UI.cs !== "name") return paged("ct", all.sort(cmp), row, 12);
+  if (CT.g !== "all" || CT.q || UI.cs !== "name") return paged("ct", all.sort(cmp), row, 12);
   return Object.keys(CT_GROUPS).map(g => { const l = all.filter(c => ctGroup(c) === g).sort(byName); return l.length ? `<div class="gh">${esc(CT_GROUPS[g])} (${l.length})</div>` + paged("ct" + g, l, row, 6) : ""; }).join("");
 }
 
