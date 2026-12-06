@@ -2668,7 +2668,7 @@ function loadCard(date) {
   return `<section class="pc loadc noprint" style="--c:var(--${L.c})"><h3>${I("clock", 16)}Ma journée de 8 h à 18 h<span class="n">${L.pct} %</span></h3><div class="lbar"><i style="width:${Math.min(100, L.pct)}%"></i></div><p class="m"><b>${L.lab}</b> · ${L.work ? "Docaposte " + durH(L.work) + " · " : ""}cours ${durH(L.cours)} · rendez-vous ${durH(Math.max(0, L.rdv))} · ${L.tk} tâche${L.tk > 1 ? "s" : ""} (environ ${durH(L.tmin)}) · temps libre ${durH(L.free)}</p></section>`;
 }
 function weekGrid(compact, only, noNav) {
-  const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7) + 7 * UI.wk);
+  const ws = Number(PREF().weekStart || 1), t0 = new Date(); t0.setHours(0, 0, 0, 0); const roll = (t0.getDay() - ws + 7) % 7 === 6 ? 1 : 0; /* le dernier jour de la semaine (dimanche), on voit déjà la semaine suivante */ t0.setDate(t0.getDate() - ((t0.getDay() - ws + 7) % 7) + 7 * (UI.wk + roll));
   const days = only || Array.from({ length: 7 }, (_, k) => { const d = new Date(t0); d.setDate(t0.getDate() + k); return d; }).filter(d => PREF().weekends !== false || (d.getDay() !== 0 && d.getDay() !== 6));
   const evs = allEvents().concat(edtEvents()), td = today();
   const onDay = d => evs.filter(e => String(e.data.start || "").slice(0, 10) === ymd(d));
