@@ -367,3 +367,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Contacts de service : nom différenciant
 - Un contact dont le nom est une fonction ou un service (Direction, Secrétariat, Service, Pôle, Accueil…) s'affiche avec son établissement : « Direction · CH de Périgueux », en casse normale (jamais tout en majuscules), initiales tirées de l'établissement. À la création d'une fiche de ce type, nommer d'emblée « Fonction · Établissement » (CH, CHU, CHI abrégés) plutôt que « Direction » seul.
+
+## Signature Gmail de Romane dans tous les brouillons
+- Tout brouillon Gmail est créé avec `includeSignature: true` : la signature Gmail de carewaypro@gmail.com (Romane Cano, Fondatrice de CareWay, téléphone, adresse, logo CareWay) s'ajoute seule.
+- Le corps envoyé à create_draft (body et htmlBody) s'arrête donc après « Cordialement, » : retirer le bloc signature écrit en texte (Romane Cano / Fondatrice de CareWay / 07 82 91 56 93 / carewaypro@gmail.com), sinon il apparaît en double. Le Hub garde la signature texte pour l'aperçu.
+- Après création, vérifier avec get_draft (FULL_CONTENT) que `gmail_signature` est présent une seule fois.
+- Point à corriger par Romane dans Gmail : le lien de l'adresse dans la signature pointe vers careway.pro@gmail.com (avec un point) alors que le texte affiche carewaypro@gmail.com.
