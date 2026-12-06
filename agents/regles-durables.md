@@ -58,3 +58,8 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Examens et types de cours
 - Dans le doc 'edt', une ligne a x=true quand la description ADE contient « EPREUVE », « évaluation », « examen », « partiel » ou « soutenance ». Le Hub l'affiche avec le tag rouge « Examen » ; CM, TD et TP sont lus à la fin du titre entre parenthèses.
 - Les choix de réponse d'une tâche (champ choices) sont colorés selon leur nature : Accepter (vert), Décliner (rouge), Sans réponse (gris), Contre-proposition (orange), Créneau (bleu). Rédiger les libellés clairement : « Accepter ... », « Décliner ... », « Ne pas répondre ».
+
+## Tâches de lecture : lire le document lui-même
+- Un PDF ou une page cités se téléchargent (curl, puis pdftotext pour un PDF) et se lisent en entier. Se contenter de la presse ou d'un résumé d'organisateur est interdit tant que le fichier est accessible ; le dire clairement seulement s'il est réellement inaccessible, après un essai de téléchargement.
+- Le résumé suit le document partie par partie, avec les pages, les chiffres et les exemples utiles, puis la pertinence, l'usage concret et les décisions.
+- Pertinence : CareWay a pour objectif d'être co-développé avec des établissements de santé. Un document sur la collaboration, le co-développement, l'expérimentation ou le partage de valeur avec les hôpitaux est donc pertinent (« oui »), même s'il ne parle pas de transport.
