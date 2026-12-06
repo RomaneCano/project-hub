@@ -102,9 +102,9 @@ P.forEach(p => { p.repos.sort((a, b) => (b.pushed || "").localeCompare(a.pushed 
 let EDITS = {}; try { EDITS = JSON.parse(lsGet("rph.edits", "{}")); } catch {}
 const saveEdits = () => lsSet("rph.edits", JSON.stringify(EDITS));
 function applyEdit(p) {
-  if (!p.orig) p.orig = { name: p.name, color: p.color, logo: p.logo, description: p.description, deadline: p.deadline, renewals: p.renewals, usage: p.usage };
+  if (!p.orig) p.orig = { name: p.name, color: p.color, logo: p.logo, logoUrl: p.logoUrl, description: p.description, deadline: p.deadline, renewals: p.renewals, usage: p.usage };
   Object.assign(p, p.orig); const e = EDITS[p.id];
-  if (e) { if (e.name) p.name = e.name; if (e.color) p.color = e.color; if (e.logo) p.logo = e.logo; if (e.description !== undefined) p.description = e.description; if ("deadline" in e) p.deadline = e.deadline || undefined; if (e.renewals) p.renewals = e.renewals; if (e.usage) p.usage = e.usage; }
+  if (e) { if (e.name) p.name = e.name; if (e.color) p.color = e.color; if (e.logo) p.logo = e.logo; if (e.logoUrl !== undefined) p.logoUrl = e.logoUrl || undefined; if (e.description !== undefined) p.description = e.description; if ("deadline" in e) p.deadline = e.deadline || undefined; if (e.renewals) p.renewals = e.renewals; if (e.usage) p.usage = e.usage; }
 }
 // qui contribue : moi, équipe, externe ou agent IA
 let LOCALTEAM = []; try { LOCALTEAM = JSON.parse(lsGet("rph.team", "[]")); } catch {}
@@ -939,7 +939,7 @@ function openConvs() {
 function fullConfig(extra) {
   const team = [...new Set([...(D.team || []), ...LOCALTEAM])];
   const strip = p => { const e = EDITS[p.id] || {}, o = { id: p.id, name: p.name, emoji: p.emoji || "🚀", color: p.color, description: p.description || "", next: p.next || "", links: p.links || [], repos: e.repos || p.repos.map(r => r.full) };
-    if (p.logo) o.logo = p.logo; if (p.usage) o.usage = p.usage; if (p.deadline) o.deadline = p.deadline; if (p.renewals?.length) o.renewals = p.renewals; const mn = lsGet("rph.main." + p.id, "") || p.main; if (mn) o.main = mn; if (p.team?.length) o.team = p.team; return o; };
+    if (p.logo) o.logo = p.logo; if (p.logoUrl) o.logoUrl = p.logoUrl; if (p.usage) o.usage = p.usage; if (p.deadline) o.deadline = p.deadline; if (p.renewals?.length) o.renewals = p.renewals; const mn = lsGet("rph.main." + p.id, "") || p.main; if (mn) o.main = mn; if (p.team?.length) o.team = p.team; return o; };
   const pend = PENDING.filter(q => q.id !== extra?.id).map(q => ({ id: q.id, name: q.name, emoji: q.emoji || "🚀", color: q.color, description: q.description || "", next: "", links: [], repos: q.repos, ...(q.logo ? { logo: q.logo } : {}), ...(q.deadline ? { deadline: q.deadline } : {}), ...(q.renewals?.length ? { renewals: q.renewals } : {}) }));
   return { ...(D.me?.length ? { me: D.me } : {}), ...(team.length ? { team } : {}), ...(D.hub && Object.keys(D.hub).length ? { hub: D.hub } : {}), projects: [...REAL().map(strip), ...pend, ...(extra ? [extra] : [])] };
 }
@@ -991,6 +991,7 @@ const LOGOS = ["site", "initial", ...Object.keys(EMB)];
 const formHTML = init => `<div class="field"><label for="fn">Nom du projet</label><input id="fn" class="fi" type="text" value="${esc(init.name || "")}" placeholder="Ex. Mon appli de recettes" maxlength="60"></div>
   <div class="field"><label>Logo</label><div class="logos" id="flogos"></div></div>
   <div class="field"><label>Couleur de la maison</label><div class="sw" id="fsw"></div></div>
+  <div class="field"><label for="flu">Adresse du logo (facultatif)</label><input id="flu" class="fi" type="url" inputmode="url" value="${esc(init.logoUrl || "")}" placeholder="https://mon-site.fr/logo.png"><p class="hint">Un lien vers l'image, ou vers le site. Sans adresse, le hub utilise l'icône du site déclaré sur GitHub. Le logo apparaît à la prochaine mise à jour.</p></div>
   <div class="field"><label for="fd">Description (facultatif)</label><input id="fd" class="fi" type="text" value="${esc(init.description || "")}"></div>
   <div class="field"><label for="fdd">Échéance importante (facultatif)</label><div class="row3"><input id="fdd" class="fi" type="date" value="${esc(init.deadline?.date || "")}"><input id="fdl" class="fi" type="text" placeholder="Ex. Mariage, lancement" value="${esc(init.deadline?.label || "")}"></div></div>
   <div class="field"><label for="frn">Renouvellements (un par ligne : libellé | AAAA-MM-JJ | coût)</label><textarea id="frn" rows="2" placeholder="Domaine mon-site.fr | 2027-03-01 | 12 €">${esc((init.renewals || []).map(r => [r.label, r.date, r.cost || ""].filter((x, i) => i < 2 || x).join(" | ")).join("\n"))}</textarea></div>
@@ -1003,10 +1004,10 @@ function bindForm(sh, init, selfId, repos) {
     $$("[data-c]", sh).forEach(b => b.onclick = () => { color = b.dataset.c; drawSw(); drawLogos(); }); };
   drawLogos(); drawSw(); $("#fn", sh).addEventListener("input", drawLogos);
   const picker = repoPicker($("#frepos", sh), repos, selfId);
-  return { values: () => ({ name: $("#fn", sh).value.trim(), color, logo, description: $("#fd", sh).value.trim(), deadline: $("#fdd", sh).value ? { date: $("#fdd", sh).value, label: $("#fdl", sh).value.trim() } : null, renewals: parseRenewals($("#frn", sh).value), repos: picker.get() }) };
+  return { values: () => ({ name: $("#fn", sh).value.trim(), color, logo, logoUrl: /^https:\/\//i.test($("#flu", sh).value.trim()) ? $("#flu", sh).value.trim() : "", description: $("#fd", sh).value.trim(), deadline: $("#fdd", sh).value ? { date: $("#fdd", sh).value, label: $("#fdl", sh).value.trim() } : null, renewals: parseRenewals($("#frn", sh).value), repos: picker.get() }) };
 }
 function openAdd(existing) {
-  const init = existing ? { id: existing.id, name: existing.name, color: existing.orig?.color || existing.color, logo: useSite(existing) ? "site" : existing.logo, favicon: existing.favicon, description: existing.description } : {};
+  const init = existing ? { id: existing.id, name: existing.name, color: existing.orig?.color || existing.color, logo: useSite(existing) ? "site" : existing.logo, logoUrl: existing.logoUrl, favicon: existing.favicon, description: existing.description } : {};
   const sh = modal(`${shead(existing ? "Revoir l'ajout du projet" : "Ajouter un projet")}
     <p class="hint">Pour votre sécurité, cette page ne peut pas modifier vos secrets GitHub. Elle prépare la configuration, vous la collez en 3 clics, et un chantier apparaît dans le village en attendant.</p>
     ${formHTML(init)}<p id="aerr" class="warn" hidden></p><div class="acts"><button class="btn main" id="agen">Préparer la configuration</button></div><div id="aout"></div>`);
@@ -1017,7 +1018,7 @@ function openAdd(existing) {
     if (!v.repos.length) { err.textContent = "Ajoutez au moins un dépôt (choisissez-en un dans la liste ou collez un lien)."; err.hidden = false; return; }
     let id = existing?.id || v.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projet";
     if (!existing) { let n = 2; const b = id; while (P.some(p => p.id === id)) id = b + "-" + n++; }
-    const proj = { id, name: v.name, emoji: "🚀", color: v.color, logo: v.logo, description: v.description, next: "", links: [], repos: v.repos, ...(v.deadline ? { deadline: v.deadline } : {}), ...(v.renewals.length ? { renewals: v.renewals } : {}) };
+    const proj = { id, name: v.name, emoji: "🚀", color: v.color, logo: v.logo, ...(v.logoUrl ? { logoUrl: v.logoUrl } : {}), description: v.description, next: "", links: [], repos: v.repos, ...(v.deadline ? { deadline: v.deadline } : {}), ...(v.renewals.length ? { renewals: v.renewals } : {}) };
     const cfg = JSON.stringify(fullConfig(proj), null, 2), known = new Set(REAL().flatMap(p => p.repos.map(r => r.full.split("/")[0].toLowerCase())));
     const unk = [...new Set(v.repos.map(r => r.split("/")[0]))].filter(o => !known.has(o.toLowerCase()));
     $("#aout", sh).innerHTML = `${stepsHTML(cfg, unk)}<p class="hint">🚧 Un chantier a été posé dans le village en attendant la mise à jour. Vous pouvez le retirer depuis sa fiche.</p>`; bindSteps(sh, cfg);
@@ -1028,7 +1029,7 @@ function openAdd(existing) {
   $("#fn", sh).focus();
 }
 function openEdit(p) {
-  const o = p.orig, auto = embKey({ id: p.id, name: o.name, logo: o.logo }) || "initial", init = { id: p.id, name: p.name, color: p.color, logo: embKey(p) || "initial", description: p.description || "", deadline: p.deadline, renewals: p.renewals };
+  const o = p.orig, auto = embKey({ id: p.id, name: o.name, logo: o.logo }) || "initial", init = { id: p.id, name: p.name, color: p.color, logo: useSite(p) ? "site" : embKey(p) || "initial", logoUrl: p.logoUrl, favicon: p.favicon, description: p.description || "", deadline: p.deadline, renewals: p.renewals };
   const repos0 = EDITS[p.id]?.repos || p.repos.map(r => r.full);
   const sh = modal(`${shead("Modifier le projet")}
     <p class="hint">Le nom, le logo et la couleur changent tout de suite sur cet appareil. La liste des dépôts, elle, se met à jour au prochain rafraîchissement. Pour tout garder partout, mettez ensuite la configuration à jour.</p>
@@ -1038,7 +1039,7 @@ function openEdit(p) {
     const v = F.values(), err = $("#aerr", sh); err.hidden = true;
     if (!v.name) { err.textContent = "Le nom ne peut pas être vide."; err.hidden = false; return; }
     if (!v.repos.length) { err.textContent = "Un projet doit garder au moins un dépôt."; err.hidden = false; return; }
-    const e = {}; if (v.name !== o.name) e.name = v.name; if (v.color !== o.color) e.color = v.color; if (v.logo !== auto) e.logo = v.logo; if (v.description !== (o.description || "")) e.description = v.description;
+    const e = {}; if (v.name !== o.name) e.name = v.name; if (v.color !== o.color) e.color = v.color; if (v.logo !== auto) e.logo = v.logo; if ((v.logoUrl || "") !== (o.logoUrl || "")) e.logoUrl = v.logoUrl; if (v.description !== (o.description || "")) e.description = v.description;
     if (JSON.stringify(v.deadline || null) !== JSON.stringify(o.deadline || null)) e.deadline = v.deadline; if (JSON.stringify(v.renewals) !== JSON.stringify(o.renewals || [])) e.renewals = v.renewals;
     const r0 = p.repos.map(r => r.full); if (JSON.stringify([...v.repos].map(lower).sort()) !== JSON.stringify([...r0].map(lower).sort())) e.repos = v.repos;
     if (Object.keys(e).length) EDITS[p.id] = e; else delete EDITS[p.id]; saveEdits(); reclassify();

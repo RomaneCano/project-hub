@@ -184,22 +184,34 @@ async function collectUsage(p) {
 
 // ---- disponibilité des sites : code HTTP, temps de réponse, expiration du certificat ----
 // ---- vrai logo du site : icône déclarée dans la page (apple-touch-icon, svg, png, ico), intégrée en data URI ----
-async function siteLogo(sites) {
+async function siteLogo(sites, direct) {
   const get = async (url, max, ms = 8000) => {
     const r = await fetchT(url, { redirect: "follow", headers: { "User-Agent": "projects-hub-monitor" } }, ms);
     if (!r.ok) { await r.body?.cancel?.(); return null; }
     const buf = Buffer.from(await r.arrayBuffer()); return buf.length && buf.length <= max ? { buf, type: (r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase(), url: r.url } : null;
   };
+  const head = async url => {   // début de la page (jusqu'à </head>, 400 Ko au plus)
+    const r = await fetchT(url, { redirect: "follow", headers: { "User-Agent": "projects-hub-monitor" } }, 10000);
+    if (!r.ok || !r.body) { await r.body?.cancel?.(); return null; }
+    const rd = r.body.getReader(), parts = []; let n = 0, txt = "";
+    while (n < 400000) { const { done, value } = await rd.read(); if (done) break; parts.push(Buffer.from(value)); n += value.length; txt = Buffer.concat(parts).toString("utf8"); if (/<\/head>/i.test(txt)) break; }
+    try { await rd.cancel(); } catch {}
+    return { buf: Buffer.from(txt), type: (r.headers.get("content-type") || "html").split(";")[0].trim().toLowerCase(), url: r.url };
+  };
   const sniff = (b, t) => b[0] === 0x89 && b[1] === 0x50 ? "image/png" : b[0] === 0xff && b[1] === 0xd8 ? "image/jpeg" : b.slice(0, 4).toString() === "GIF8" ? "image/gif" : b.slice(0, 4).toString() === "RIFF" ? "image/webp" : b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0 ? "image/x-icon" : /svg/.test(t) || b.slice(0, 400).toString().includes("<svg") ? "image/svg+xml" : null;
+  if (direct && /^https?:/.test(direct)) {   // adresse indiquée dans la configuration : image, ou page dont on lit l'icône
+    try { const img = await get(direct, 150000), t = img && sniff(img.buf, img.type); if (t) return `data:${t};base64,${img.buf.toString("base64")}`; } catch {}
+    sites = [direct, ...sites];
+  }
   for (const site of sites.filter(u => /^https?:/.test(u)).slice(0, 3)) {
     try {
-      const page = await get(site, 600000), base = page?.url || site, cands = [];
+      const page = await head(site), base = page?.url || site, cands = [];
       if (page && /html/.test(page.type || "html")) {
         for (const m of page.buf.toString("utf8").matchAll(/<link\b[^>]*>/gi)) {
           const tag = m[0], rel = /rel\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1]?.toLowerCase() || "", href = /href\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
           if (!href || !/icon/.test(rel) || /mask-icon/.test(rel)) continue;
           const sz = /sizes\s*=\s*["'](\d+)x\d+/i.exec(tag)?.[1], svg = /\.svg(\?|$)/i.test(href) || /svg/i.test(tag);
-          try { cands.push({ url: new URL(href.replace(/&amp;/g, "&"), base).href, score: (/apple-touch/.test(rel) ? 500 : 0) + (svg ? 450 : 0) + (sz ? Math.min(+sz, 512) : 16) }); } catch {}
+          try { cands.push({ url: new URL(href.replace(/&amp;/g, "&"), base).href, score: (svg ? 700 : 0) + (/apple-touch/.test(rel) ? 500 : 0) + (sz ? Math.min(+sz, 512) : 16) }); } catch {}
         }
       }
       cands.sort((x, y) => y.score - x.score); cands.push({ url: new URL("/favicon.ico", base).href });
@@ -256,13 +268,13 @@ for (const p of cfg.projects) {
   const all = [...smap.values()];
   const sessions = [...all].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
   const mainAuto = [...all].sort((a, b) => b.n - a.n || b.date.localeCompare(a.date))[0]?.url || null;
-  const sites = [...new Set(repos.map(r => r.site).filter(Boolean))];
+  const sites = [...new Set([...[].concat(p.sites || p.site || []).filter(u => /^https?:\/\//i.test(u)), ...repos.map(r => r.site).filter(Boolean)])];
   out.push({
     ...p, status: p.status || auto, autoStatus: auto, created, pushed,
     series: Array.from({ length: WEEKS }, (_, i) => repos.reduce((s, r) => s + (r.series[i] || 0), 0)),
     c7: repos.reduce((s, r) => s + r.c7, 0), c30: repos.reduce((s, r) => s + r.c30, 0),
     issues: repos.reduce((s, r) => s + (r.issues || 0), 0), prs: repos.reduce((s, r) => s + (r.prs || 0), 0),
-    sites, favicon: await siteLogo(sites), sessions, mainAuto, repos, usageData: await collectUsage(p), checks: await Promise.all(sites.filter(u => /^https?:/.test(u)).slice(0, 4).map(checkSite)),
+    sites, favicon: await siteLogo(sites, p.logoUrl), sessions, mainAuto, repos, usageData: await collectUsage(p), checks: await Promise.all(sites.filter(u => /^https?:/.test(u)).slice(0, 4).map(checkSite)),
   });
 }
 // « moi » : le propriétaire du hub (dans le workflow) ou la valeur « me » de la configuration

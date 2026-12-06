@@ -63,6 +63,7 @@ Si le propriétaire du dépôt est nouveau (autre organisation), créez un token
 
 ## Logos
 Le hub reprend **le vrai logo de chaque site** : à chaque mise à jour, il lit l'icône déclarée dans la page du site (apple-touch-icon, SVG, PNG, `favicon.ico`) et l'intègre à la page chiffrée. Sans site ou sans icône, il retombe sur les logos ci-dessous. L'option « Logo du site » du crayon permet d'y revenir sur un appareil.
+Adresses de sites : celles des dépôts (champ « site » de GitHub) et, dans la configuration, `"sites": ["https://mon-site.fr/", "https://app.mon-site.fr/login"]` (surveillées aussi : disponibilité, certificat). Pour forcer un logo : `"logoUrl": "https://mon-site.fr/logo.png"` (lien vers l'image ou vers une page du site), ou le champ « Adresse du logo » du crayon.
 12 logos au choix (santé, mariage, cinéma, maison, fusée, cœur, étoile, livre, photo, code, boutique, musique) ou l'initiale du projet. Un projet sans choix explicite reçoit un logo selon son nom. Pour ajouter un logo : une grille 12×12 dans `EMB` (`app.js`).
 
 ## Principe de sécurité (dépôt public)
