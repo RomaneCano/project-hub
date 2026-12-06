@@ -249,7 +249,7 @@ const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrai
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", juridique: "rose" };
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; const t = ((c.data.org || "") + " " + (c.data.role || "") + " " + (c.data.name || "")).toLowerCase();
   return /m2 droit|équipe juridique|juridique|avocat|cordelier/.test(t) ? "juridique" : /chercheu|ergonomie|recherche clinique|drci/.test(t) ? "recherche" : /bpifrance|bpi |financement|initiative |prêt d'honneur|iii-/.test(t) ? "financement" : /fhir|fyrstain|docaposte|géo soft|ptah|numih|connected health|nid stratégie|car-go|marenostrum|mayday|media start|miss mandarine|nubbo/.test(t) ? "industrie" : /\bars\b|assurance maladie|cpam|cnam|ad'occ|agence du numérique|sicoval|comue|\bcci\b|ministère|région|département/.test(t) ? "institution" : /chu\b|centre hospitalier|\bchic?\b|hôpital|hopital|clinique|\bght\b|fehap|\bfhf\b|\bfhp\b|dialyse|ramsay|emeis|institut (du cancer|bergonié|paoli)|\bcpts\b|ambulance|adru|fondation|groupe hospitalier|groupement hospitalier/.test(t) ? "terrain" : /université|champollion|isis|pépite|pepite|enstab|ptut|étudiant|fnege|\biut\b|\binu\b|technopole|beproject|widid|ri2s|tiers-lieu|silverocc|incubat|accélér/.test(t) ? "accompagnement" : "accompagnement"; };
-const MS = { draft: ["à valider", "gold", "clock"], approved: ["validé", "blue", "check"], drafted: ["brouillon Gmail", "mint", "mail"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
+const MS = { draft: ["à valider", "gold", "clock"], approved: ["brouillon en préparation", "blue", "clock"], drafted: ["brouillon Gmail", "mint", "mail"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
 const acct = () => agentCfg().account || ((String(agentCfg().signature || "").match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [""])[0]);
 const gmq = () => acct() ? "authuser=" + encodeURIComponent(acct()) + "&" : "";
 const gmBase = () => "https://mail.google.com/mail/" + (acct() ? "?authuser=" + encodeURIComponent(acct()) : "") + "#all/";
@@ -2373,7 +2373,9 @@ function approveMail(id) {
       .then(() => toast("Brouillon créé dans Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Pont Gmail injoignable, repris dans l'heure"); });
     return;
   }
-  put("mail", { status: "approved" }, id); toast(note ? "Mail validé, rappel d'envoi créé" : "Mail validé");
+  put("mail", { status: "approved" }, id);
+  if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
+  toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation");
 }
 function mailMd(id, ov) {
   const m = items.find(i => i.id === id); if (!m) return ""; const d = { ...m.data, ...(ov || {}) };
