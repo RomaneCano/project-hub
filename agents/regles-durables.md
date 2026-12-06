@@ -155,3 +155,18 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Le simulateur a une feuille « Base justifiée » (lecture seule, trois scénarios prudent, central et ambitieux) : chaque ligne indique d'où vient le chiffre, avec sa source et son niveau (Fait, Déclaratif, Estimation). Toute nouvelle donnée trouvée (prix, dotation, devis, tarif) est ajoutée à la justification de la ligne concernée, avec sa source. Romane crée d'autres feuilles de travail (copies modifiables, comme des feuilles Excel) sans toucher à la base. Les graphiques du simulateur sont grands (deux colonnes, hauteur 420).
 - Cause du chevauchement des tableaux de rapport : la classe CSS `.rt` du carrousel de diapositives s'appliquait aux tableaux. Elle est limitée à `.rail .rt`. Ne jamais nommer une classe de tableau `rt`, `res` ou `rail` sans vérifier les collisions.
 - Les rapports de stratégie sont colorés : un onglet et un panneau par couleur (violet, vert, bleu, or, corail), en-têtes de tableau teintés, numéros de section colorés.
+
+## Propositions commerciales : classées dans RH automatiquement
+- Une sollicitation commerciale reçue par mail (refonte de site, agence, outil, accompagnement à tarif de lancement) est rangée dans RH > Propositions reçues sans aucune action de Romane : le Hub le fait seul dès que la tâche existe. Elle n'a pas besoin de décision de sa part ; le bouton « Garder dans RH » n'existe plus pour ce cas.
+- Les agents renseignent toujours `solicit` (name, org, service, email, phone, tarif, notes) et ne mettent jamais ces tâches en priorité haute ni dans « À ne pas rater ».
+
+## Factures et fichiers
+- Quand Romane ajoute une facture PDF à un dossier de justificatifs, le Hub lit le texte dans son navigateur (rien n'est envoyé) et remplit dépense, montant TTC et date ; elle vérifie avant d'ajouter. Les images et les PDF scannés ne sont pas lus : les cases restent à compléter.
+- Un fichier ajouté doit toujours pouvoir être retiré (corbeille sur chaque ligne de document lié, sur chaque justificatif).
+- Les boutons d'action en bas d'une tâche tiennent sur une seule ligne : libellés courts.
+
+## Business plan : base corrigée le 6 décembre 2026
+- Base du simulateur : premier pilote en 2028 (aucun client signé), forfait par course à 0 (abonnement sans commission), cotisations de la rémunération = net × 1,85 (président de SASU assimilé salarié, ordre de grandeur service-public, à confirmer par l'expert-comptable), impôt sur les sociétés 15 % jusqu'à 42 500 € puis 25 % avec report des pertes, lignes ajoutées : développement (devis BeProject 10 075 € HT en 2027) et assurance, déplacements, démarchage.
+- Financements comptés : seulement 2 000 € Pépite régional (2027, en nature). Pépite national 5 000 € (date inconnue, société à créer avant le 30/06/2028), CRECE 4 500 € (personnel) et jury 750 € ne sont pas comptés tant qu'une date n'est pas confirmée par écrit.
+- Les devis de développement (BeProject, NID) ne sont jamais présentés comme des prix de vente.
+- Message sous le simulateur : toujours une alerte « aucun client signé » et le besoin de financement maximal, jamais un simple « résultat positif ».

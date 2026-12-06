@@ -295,7 +295,7 @@ body.dens-compact #pmain .row{padding:4px 0}body.dens-compact .pc{padding:10px 1
 .ib:hover{background:var(--bg2);color:var(--violet);border-color:var(--line)}.ib.no:hover{color:var(--bad)}.ib.ok:hover{color:var(--mint)}
 .pb{border:1px solid var(--line);background:var(--solid);color:var(--fg);border-radius:9px;padding:8px 14px;min-height:34px;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:7px}
 .pb:hover{border-color:var(--violet)}.pb.pri{background:var(--violet);border-color:var(--violet);color:#fff}.pb.ok{background:var(--mint);border-color:var(--mint);color:#06281c}.pb.no{color:var(--bad)}.pb.sm{padding:6px 12px;font-size:13px;min-height:30px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar.tbar{flex-wrap:nowrap;gap:6px}.bar.tbar .pb{white-space:nowrap;padding-left:11px;padding-right:11px;flex:0 1 auto}
 .sortb{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:700;font-size:12px}
 #pmain input,#pmain select,#pmain textarea,.pmodal input,.pmodal textarea,.pmodal select{font:600 14px var(--body);background:var(--bg2);color:var(--fg);border:1.5px solid var(--line);border-radius:10px;padding:8px 11px}
 #pmain input:focus,#pmain select:focus,#pmain textarea:focus,.pmodal input:focus,.pmodal textarea:focus,.pmodal select:focus{outline:2px solid color-mix(in srgb,var(--violet) 55%,transparent);border-color:var(--violet)}
@@ -1136,34 +1136,40 @@ function syntheseHtml(r, old) {
   return `<div class="syn">${band}<div class="syn-grid"><section class="syn-card"><h3>${I("target", 15)}L'essentiel</h3><div class="syn-list">${ess}</div></section>${kpiCard}${decCard}${anaCard}</div><p class="syn-leg">Lecture : Fait, source lue. Déclaratif, affirmation de l'émetteur. Estimation, jugement à valider. Les numéros renvoient à l'onglet Sources.</p></div>`;
 }
 const SIM_PRE = {
-  prudent: { pilots: [1, 1, 2], pilotPrice: [15000, 20000, 20000], vehEnd: [0, 15, 60], vehPrice: 35, trips: [0, 5000, 30000], tripFee: 0.3, salary: [0, 0, 24000] },
-  central: { pilots: [1, 2, 3], pilotPrice: [20000, 25000, 25000], vehEnd: [0, 40, 150], vehPrice: 45, trips: [0, 15000, 90000], tripFee: 0.4, salary: [0, 24000, 36000] },
-  ambitieux: { pilots: [2, 3, 5], pilotPrice: [25000, 30000, 30000], vehEnd: [20, 100, 400], vehPrice: 55, trips: [2000, 40000, 250000], tripFee: 0.5, salary: [0, 30000, 48000] },
+  prudent: { pilots: [0, 0, 1], pilotPrice: [0, 0, 15000], vehEnd: [0, 0, 20], vehPrice: 35, trips: [0, 0, 0], tripFee: 0, salary: [0, 0, 0] },
+  central: { pilots: [0, 1, 2], pilotPrice: [0, 20000, 20000], vehEnd: [0, 10, 60], vehPrice: 45, trips: [0, 0, 0], tripFee: 0, salary: [0, 0, 24000] },
+  ambitieux: { pilots: [0, 2, 3], pilotPrice: [0, 25000, 25000], vehEnd: [0, 30, 150], vehPrice: 55, trips: [0, 0, 0], tripFee: 0, salary: [0, 12000, 36000] },
 };
-const SIM_BASE = { hosting: [21, 250, 250], tools: [100, 100, 100], security: [8000, 0, 0], legal: [2400, 2400, 2400], funding: [12250, 0, 0] };
+const SIM_BASE = { hosting: [21, 250, 250], tools: [100, 100, 100], security: [8000, 0, 0], legal: [2400, 2400, 2400], dev: [10075, 15000, 20000], ops: [1500, 3000, 5000], funding: [2000, 0, 0] };
+const SIM_COEF = 1.85;
 const SIM_WHY = {
-  pilots: ["Sites pilotes en prestation", "Un contrat par site. Les contrats sous 60 000 € HT sont dispensés de procédure [M1]. Aucun contrat signé à ce jour. {E}"],
-  pilotPrice: ["Prix d'un pilote (€ HT)", "Devis reçus de 4 000 à 40 000 € ; 20 000 à 25 000 € = milieu de fourchette, sous le seuil de 60 000 € HT [M1]. {E}", " €"],
-  vehEnd: ["Véhicules abonnés fin d'année", "À valider avec trois transporteurs. Aucun client à ce jour. {E}"],
+  pilots: ["Sites pilotes en prestation", "Aucun client signé à ce jour : le premier pilote est placé en 2028, après la création de la société et la fin du POC. Les contrats sous 60 000 € HT sont dispensés de procédure [M1]. {E}"],
+  pilotPrice: ["Prix d'un pilote (€ HT)", "Pas de prix de marché trouvé. Les devis reçus (BeProject 10 075 € HT, NID 4 000 € pour le POC et 40 000 € pour le MVP) sont des coûts de développement, pas des prix de vente. 20 000 € est une hypothèse de travail sous le seuil de 60 000 € HT [M1], à valider avec un premier transporteur. {E}", " €"],
+  vehEnd: ["Véhicules abonnés fin d'année", "Aucun client ni intention d'achat écrite à ce jour. Repère de taille : environ 5 000 entreprises de transport sanitaire en France et 14 000 VSL (rapport de l'Assemblée nationale, ancien). Hypothèse très prudente, à valider avec trois transporteurs. {E}"],
   vehPrice: ["Prix par véhicule et par mois (€ HT)", "Grille testée de 30, 45 et 60 € HT. Repères publics : Drivesoft à partir de 60 € [B4], Ambly 39 € par agence, non vérifiés. {E}", " €", 1],
-  trips: ["Courses tracées par an", "Part variable, hypothèse : dépend du volume de courses passées par la plateforme. {E}"],
-  tripFee: ["Forfait par course tracée (€)", "Hypothèse sans commission sur le transporteur, à tester. ProxiSoins prélève 7 à 12 % (site, non vérifié). {E}", " €", 1],
-  hosting: ["Hébergement (€ par mois)", "VPS actuel 20,99 € TTC, payé le 25/11/2026 [C1] ; hébergement certifié HDS estimé de 200 à 300 € par mois, aucun tarif comparable trouvé [D1]. {E}"],
+  trips: ["Courses tracées par an", "Sans effet dans la base : le forfait par course est à 0 depuis la décision du 6 décembre (abonnement sans commission). Ligne gardée pour tester une option. {E}"],
+  tripFee: ["Forfait par course tracée (€)", "0 par décision du 6 décembre : abonnement, sans commission sur le transporteur. Valeur à changer seulement dans une feuille de test. ProxiSoins prélève 7 à 12 % (site, non vérifié). {D}", " €", 1],
+  hosting: ["Hébergement (€ par mois)", "VPS actuel 20,99 € TTC, payé le 25/11/2026 [C1]. Dès que des données de santé sont hébergées, un hébergeur certifié HDS est obligatoire ; aucune grille officielle publiée, 200 à 300 € par mois est une estimation prudente à confirmer par devis (OVHcloud, Scaleway). {E}"],
   tools: ["Outils et IA (€ par mois)", "À renseigner avec les abonnements réels. {E}"],
-  security: ["Audit de sécurité (€)", "Hypothèse, devis à obtenir. {E}"],
-  legal: ["Juridique, comptabilité, société (€ par an)", "Hypothèse. Statuts rédigés gratuitement par l'équipe M2 Droit ; Kbis 253 € ; expert-comptable à chiffrer (premier exercice décalé possible). {E}"],
-  salary: ["Rémunération de la fondatrice (€ par an)", "Choix à faire : rien avant la première facturation, puis 24 000 et 36 000 € dans le scénario central. {E}"],
-  funding: ["Financements non dilutifs (€)", "Dotations déjà obtenues : 12 250 € = CRECE 4 500 + jury 750 + Pépite régional 2 000 + Pépite national 5 000 à la société [D1]. {F}"]
+  security: ["Audit de sécurité (€)", "Hypothèse, devis à obtenir ; une analyse d'impact RGPD est aussi à prévoir avant des données de santé réelles. {E}"],
+  legal: ["Juridique, comptabilité, société (€ par an)", "Hypothèse. Statuts rédigés gratuitement par l'équipe M2 Droit ; Kbis 253 € non vérifié ; expert-comptable à chiffrer. {E}"],
+  dev: ["Développement et maintenance (€ par an)", "2027 : devis BeProject de 10 075 € HT, non signé. 2028 et 2029 : estimation, le produit continue d'évoluer et le POC demande de la maintenance. Le MVP chiffré à 40 000 € par NID n'est pas compté. {E}"],
+  ops: ["Assurance, déplacements, démarchage (€ par an)", "Ligne absente du premier modèle. Estimation sans devis : assurance responsabilité civile, déplacements chez les transporteurs, salons. {E}"],
+  salary: ["Rémunération nette de la fondatrice (€ par an)", "Aucune avant la première facturation. Le coût pour la société est le net multiplié par " + SIM_COEF + " : président de SASU assimilé salarié, environ 22 % de cotisations salariales et 42 à 45 % de cotisations patronales sur le brut (service-public.fr, ordre de grandeur 2026, à confirmer par l'expert-comptable). {E}"],
+  funding: ["Financements non dilutifs comptés (€)", "Seuls 2 000 € sont comptés : Pépite régional, versé en nature sur factures de 2 000 € TTC à partir de février 2027 [D1]. Non comptés faute de date certaine : Pépite national 5 000 € (société à créer avant le 30/06/2028, date de versement non confirmée, la visio parle de 2027), CRECE 4 500 € déjà reçus à titre personnel, jury 750 €. À ajouter dans une feuille si une date est confirmée. {D}"]
 };
 const simSheets = () => { if (!Array.isArray(CFG.sheets)) { CFG.sheets = []; if (CFG.plan && CFG.plan.sc === "perso") CFG.sheets.push({ id: uid(), name: "Ma simulation", p: { ...SIM_BASE, ...SIM_PRE.central, ...CFG.plan } }); saveCfg(); } return CFG.sheets; };
 const simCur = () => { const sh = simSheets(); return UI.sim && UI.sim !== "base" ? sh.find(x => x.id === UI.sim) || null : null; };
 const simP = () => { const c = simCur(); return c ? { ...SIM_BASE, ...SIM_PRE.central, ...c.p } : { ...SIM_BASE, ...SIM_PRE[UI.simSc || "central"] }; };
 function simCalc(p) {
-  let prev = 0, cash = 0; const out = [];
+  let prev = 0, cash = 0, loss = 0; const out = [];
   for (let i = 0; i < 3; i++) {
     const pil = p.pilots[i] * p.pilotPrice[i], sub = ((prev + p.vehEnd[i]) / 2) * p.vehPrice * 12, vr = p.trips[i] * p.tripFee, ca = pil + sub + vr;
-    const ch = p.hosting[i] * 12 + p.tools[i] * 12 + p.security[i] + p.legal[i] + p.salary[i], res = ca - ch; cash += res + p.funding[i]; prev = p.vehEnd[i];
-    out.push({ y: 2027 + i, pil, sub, vr, ca, ch, res, cash });
+    const soc = p.salary[i] * (SIM_COEF - 1), ch = p.hosting[i] * 12 + p.tools[i] * 12 + p.security[i] + p.legal[i] + (p.dev || [0, 0, 0])[i] + (p.ops || [0, 0, 0])[i] + p.salary[i] + soc, res = ca - ch;
+    const base = Math.max(0, res - loss); loss = res < 0 ? loss - res : Math.max(0, loss - Math.max(0, res));
+    const tax = Math.min(base, 42500) * 0.15 + Math.max(0, base - 42500) * 0.25;
+    cash += res - tax + p.funding[i]; prev = p.vehEnd[i];
+    out.push({ y: 2027 + i, pil, sub, vr, ca, ch, soc, res, tax, cash });
   }
   return out;
 }
@@ -1172,19 +1178,19 @@ function simHtml() {
   const row = (k, arr) => { const w = SIM_WHY[k], u = w[2] || "", why = `<td class="why">${fmt(w[1])}</td>`;
     const cells = arr ? [0, 1, 2].map(n => cur ? `<td><input type="number" step="${w[3] || (/Price|trips/.test(k) ? 500 : 1)}" min="0" data-sp="${k}" data-i="${n}" data-sh="${cur.id}" value="${p[k][n]}"></td>` : `<td class="num">${nf(p[k][n])}${u}</td>`).join("") : (cur ? `<td colspan="3"><input type="number" step="${k === "tripFee" ? 0.05 : 1}" min="0" data-sp="${k}" data-sh="${cur.id}" value="${p[k]}"></td>` : `<td colspan="3" class="num">${nf(p[k])}${u}</td>`);
     return `<tr><td class="fc">${w[0]}</td>${cells}${why}</tr>`; };
-  const be = o.find(x => x.res > 0), SC = ["prudent", "central", "ambitieux"];
+  const be = o.find(x => x.res > 0), low = o.reduce((m, x) => x.cash < m.cash ? x : m, o[0]), need = Math.max(0, -low.cash), bad = need > 0, SC = ["prudent", "central", "ambitieux"];
   const tabs = `<div class="vei-bar simtabs noprint" role="tablist"><button type="button" class="cfl${cur ? "" : " on"}" style="--c:var(--violet)" data-act="simtab" data-v="base">${I("check", 14)}Base justifiée</button>${sheets.map(x => `<button type="button" class="cfl${cur && cur.id === x.id ? " on" : ""}" style="--c:var(--blue)" data-act="simtab" data-v="${x.id}">${esc(x.name)}</button>`).join("")}<button type="button" class="cfl" style="--c:var(--mint)" data-act="simnew">${I("plus", 14)}Nouvelle feuille</button></div>`;
   const bar = cur ? `<div class="bar noprint" style="margin:0 0 10px"><span class="m">Feuille de travail : modifiez les cases, la base reste intacte.</span><span style="flex:1"></span><button class="pb sm" data-act="simren" data-id="${cur.id}">Renommer</button><button class="pb sm" data-act="simdup" data-id="${cur.id}">Dupliquer</button><button class="pb sm" data-act="simdel" data-id="${cur.id}">Supprimer</button></div>` : `<div class="bar noprint" style="margin:0 0 10px"><b style="margin-right:6px">Scénario</b>${SC.map(k => `<button class="pb${(UI.simSc || "central") === k ? " pri" : ""}" data-act="simsc" data-v="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("")}<span class="m">La base est la référence : chaque ligne indique d'où vient le chiffre. Pour tester d'autres chiffres, ouvrez une nouvelle feuille.</span></div>`;
   return `<div class="sim">${tabs}${bar}
   <div class="tscroll"><table class="pt rt simt"><thead><tr><th>Hypothèse</th><th>2027</th><th>2028</th><th>2029</th><th>D'où vient le chiffre</th></tr></thead><tbody>
-  ${row("pilots", 1)}${row("pilotPrice", 1)}${row("vehEnd", 1)}${row("vehPrice")}${row("trips", 1)}${row("tripFee")}${row("hosting", 1)}${row("tools", 1)}${row("security", 1)}${row("legal", 1)}${row("salary", 1)}${row("funding", 1)}
+  ${row("pilots", 1)}${row("pilotPrice", 1)}${row("vehEnd", 1)}${row("vehPrice")}${row("trips", 1)}${row("tripFee")}${row("hosting", 1)}${row("tools", 1)}${row("security", 1)}${row("legal", 1)}${row("dev", 1)}${row("ops", 1)}${row("salary", 1)}${row("funding", 1)}
   </tbody></table></div>
   <div class="tscroll"><table class="pt rt simr"><thead><tr><th>Résultat du modèle</th>${o.map(x => `<th>${x.y}</th>`).join("")}</tr></thead><tbody>
   <tr><td class="fc">Chiffre d'affaires pilotes</td>${o.map(x => `<td>${eur(x.pil)}</td>`).join("")}</tr><tr><td class="fc">Chiffre d'affaires abonnements</td>${o.map(x => `<td>${eur(x.sub)}</td>`).join("")}</tr><tr><td class="fc">Chiffre d'affaires variable</td>${o.map(x => `<td>${eur(x.vr)}</td>`).join("")}</tr>
   <tr class="tot"><td class="fc">Chiffre d'affaires total</td>${o.map(x => `<td>${eur(x.ca)}</td>`).join("")}</tr><tr><td class="fc">Charges</td>${o.map(x => `<td>${eur(x.ch)}</td>`).join("")}</tr>
-  <tr class="tot"><td class="fc">Résultat d'exploitation</td>${o.map(x => `<td style="color:var(--${x.res < 0 ? "bad" : "mint"})">${eur(x.res)}</td>`).join("")}</tr><tr class="tot"><td class="fc">Trésorerie cumulée, financements inclus</td>${o.map(x => `<td style="color:var(--${x.cash < 0 ? "bad" : "mint"})">${eur(x.cash)}</td>`).join("")}</tr></tbody></table></div>
+  <tr><td class="fc">Dont cotisations sur la rémunération</td>${o.map(x => `<td>${eur(x.soc)}</td>`).join("")}</tr><tr class="tot"><td class="fc">Résultat d'exploitation</td>${o.map(x => `<td style="color:var(--${x.res < 0 ? "bad" : "mint"})">${eur(x.res)}</td>`).join("")}</tr><tr><td class="fc">Impôt sur les sociétés (15 % jusqu'à 42 500 €, 25 % au-delà)</td>${o.map(x => `<td>${eur(x.tax)}</td>`).join("")}</tr><tr class="tot"><td class="fc">Trésorerie cumulée, financements inclus</td>${o.map(x => `<td style="color:var(--${x.cash < 0 ? "bad" : "mint"})">${eur(x.cash)}</td>`).join("")}</tr></tbody></table></div>
   <div class="simch"><div class="pc"><h3>Résultat par année</h3>${chart({ type: "bar", h: 420, labels: o.map(x => x.y), values: o.map(x => Math.round(x.res)) })}</div><div class="pc"><h3>Trésorerie cumulée</h3>${chart({ type: "line", h: 420, labels: o.map(x => x.y), values: o.map(x => Math.round(x.cash)) })}</div></div>
-  <div class="callout" style="--c:var(--${be ? "mint" : "gold"})">${I("bolt", 16)}<div>${be ? `Dans cette simulation, le résultat d'exploitation devient positif en <b>${be.y}</b>.` : "Dans cette simulation, le résultat d'exploitation reste négatif jusqu'en 2029 : la trésorerie dépend des financements non dilutifs."} ${p.pilotPrice.some(v => v > 60000) ? "Un prix de pilote au-dessus de 60 000 € HT sort de la dispense de procédure [M1]." : ""}</div></div></div>`;
+  <div class="callout" style="--c:var(--${bad ? "bad" : "gold"})">${I("bolt", 16)}<div><b>Alerte : aucun client signé à ce jour.</b> ${o.some(x => x.ca > 0) ? `Tout le chiffre d'affaires de ce tableau (${eur(o.reduce((a, x) => a + x.ca, 0))} sur trois ans) repose sur des contrats et des abonnements qui n'existent pas encore : c'est un objectif de travail, pas une prévision.` : "Aucun chiffre d'affaires n'est simulé."} ${need > 0 ? `Besoin de financement maximal : <b>${eur(need)}</b>, au plus bas de la trésorerie (${low.y}).` : "La trésorerie reste positive sur la période."} ${be ? `Le résultat devient positif en ${be.y}, seulement si les clients signent.` : "Le résultat d'exploitation reste négatif jusqu'en 2029."} ${p.pilotPrice.some(v => v > 60000) ? "Un prix de pilote au-dessus de 60 000 € HT sort de la dispense de procédure [M1]." : ""}</div></div></div>`;
 }
 function srcTable() {
   const m = of("strategy").find(x => x.data.master); const L = (m?.data.sources || []).slice().sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true }));
@@ -2138,7 +2144,10 @@ function tabify() {
     show(items2.findIndex(x => x.open));
   });
 }
+let AUTORH = 0;
+function autoRh() { if (AUTORH) return; AUTORH = 1; try { of("task").filter(t => !t.data.done && isSolicit(t) && !of("doc").some(x => x.data.type === "rh-propo" && x.data.srcTask === t.id)).forEach(t => keepPropo(t.id, true)); } finally { AUTORH = 0; } }
 function render(keepScroll, bg) {
+  autoRh();
   if (pv.hidden) return;
   try { autoRange(); } catch (e) { /* le rangement ne doit jamais bloquer l'affichage */ }
   if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
@@ -2649,7 +2658,7 @@ function openDeadline(id) {
   <div class="dlhero"><b>${d.done ? "Terminée" : cnt}</b><span>${esc(fmtD(d.date))}</span></div>
   <div class="fgrid"><section class="wide"><h4>${I("doc", 14)}À savoir</h4>${ph.length > 1 ? `<ul class="fsl">${ph.map(x => `<li>${lk(x)}</li>`).join("")}</ul>` : `<p>${lk(d.notes || "Aucune précision.")}</p>`}</section>${docsSection(d)}
   ${links.length || d.src ? `<section class="wide"><h4>${I("link", 14)}Liens</h4><div class="bar" style="margin:0">${links.map(u2 => `<a class="pb sm" href="${esc(u2)}" target="_blank" rel="noopener">${I("link", 14)}${esc(u2.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a>`).join("")}${d.src && d.src.id ? `<a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a>` : d.src && safeUrl(d.src.url) ? `<a class="pb pri sm" href="${esc(d.src.url)}" target="_blank" rel="noopener">${I("link", 14)}${esc(d.src.label || "Ouvrir le lien")}</a>` : ""}</div></section>` : ""}</div>
-  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}C'est fait ou dépassé</button><button class="pb" data-f="snz">${I("clock", 15)}Rappel dans 1 semaine</button><button class="pb" data-f="mktask">${I("plus", 15)}En faire une tâche</button><button class="pb" data-f="dlg">${I("send", 15)}Déléguer à l'agent</button>`}<button class="pb no" data-f="del">${I("trash", 15)}Supprimer</button></div></div>`;
+  <div class="bar noprint tbar" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}C'est fait ou dépassé</button><button class="pb" data-f="snz">${I("clock", 15)}Rappel dans 1 semaine</button><button class="pb" data-f="mktask">${I("plus", 15)}En faire une tâche</button><button class="pb" data-f="dlg">${I("send", 15)}Déléguer à l'agent</button>`}<button class="pb no" data-f="del">${I("trash", 15)}Supprimer</button></div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
@@ -2723,6 +2732,25 @@ function chatLinks(m) {
   const note = t && t.data.agentNote && !String(m.data.text || "").includes(t.data.agentNote) ? `<p class="m" style="margin:8px 0 0"><b>Résultat :</b> ${esc(t.data.agentNote)}</p>` : "";
   return note + (out.length ? `<div class="chls noprint">${out.join("")}</div>` : "");
 }
+// ---------- lecture automatique d'une facture (dans le navigateur, rien n'est envoyé) ----------
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const loadPdfJs = () => window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = PDFJS + "pdf.min.js"; sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; ok(window.pdfjsLib); }; sc.onerror = () => ko(new Error("pdfjs")); document.head.appendChild(sc); });
+async function pdfText(fl) { const lib = await loadPdfJs(), doc = await lib.getDocument({ data: await fl.arrayBuffer() }).promise; let out = ""; for (let i = 1; i <= Math.min(doc.numPages, 3); i++) { const tc = await (await doc.getPage(i)).getTextContent(); let y = null; tc.items.forEach(it => { const yy = it.transform[5]; out += (y !== null && Math.abs(yy - y) > 3 ? "\n" : " ") + it.str; y = yy; }); out += "\n"; } return out; }
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function parseFacture(txt, fname) {
+  const num = v => { v = v.replace(/[\s\u00a0\u202f]/g, ""); if (/,\d{1,2}$/.test(v)) v = v.replace(/\./g, "").replace(",", "."); else v = v.replace(/,/g, ""); return parseFloat(v); };
+  const NB = "(\\d{1,3}(?:[ \\u00a0\\u202f.]\\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)";
+  let amount = 0;
+  for (const kw of ["net à payer", "total ttc", "montant ttc", "total à payer", "montant total", "total"]) { const m = txt.toLowerCase().match(new RegExp(kw + "[^\\d\\n]{0,25}" + NB + "\\s*(?:€|eur)?", "i")); if (m) { const v = num(m[1]); if (v > 0) { amount = v; break; } } }
+  if (!amount) { const all = [...txt.matchAll(new RegExp(NB + "\\s*(?:€|eur)", "gi"))].map(m => num(m[1])).filter(v => v > 0); if (all.length) amount = Math.max(...all); }
+  let date = ""; const iso = (y, m, d) => y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  const dm = txt.match(/(?:date[^\d\n]{0,30}|le\s)?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](20\d{2})/i);
+  if (dm) date = iso(dm[3], dm[2], dm[1]); else { const lm = txt.toLowerCase().match(new RegExp("(\\d{1,2})(?:er)?\\s+(" + MOIS.join("|") + ")\\s+(20\\d{2})")); if (lm) date = iso(lm[3], MOIS.indexOf(lm[2]) + 1, lm[1]); }
+  const lines = txt.split("\n").map(x => x.trim()).filter(x => x.length > 2 && x.length < 60 && /[a-zA-ZÀ-ÿ]{3}/.test(x) && !/facture|invoice|page|^\d/i.test(x));
+  const vendor = lines[0] || ""; const base = String(fname || "").replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " ").trim();
+  return { amount, date, label: vendor ? "Facture " + vendor : (base || "Facture") };
+}
+async function readFacture(fl) { if (/pdf/i.test(fl.type) || /\.pdf$/i.test(fl.name)) { const t = await pdfText(fl); return t.replace(/\s/g, "").length < 20 ? null : parseFacture(t, fl.name); } return null; }
 function dossierHtml(d) {
   if (d.done && !d.dossier) return "";
   const dz = d.dossier;
@@ -2735,8 +2763,8 @@ function dossierHtml(d) {
   <div class="dzf noprint"><input data-d="label" placeholder="Dépense (ex. hébergement site)"><input data-d="amount" type="number" step="0.01" min="0" placeholder="Montant €"><input data-d="date" type="date"><input data-d="file" type="file" accept="application/pdf,image/*"><button class="pb pri" data-f="dadd">${I("plus", 15)}Ajouter</button></div>
   <div class="bar noprint" style="margin:8px 0 0">${ok ? `<button class="pb ok" data-f="dsent">${I("check", 15)}C'est envoyé, clore la tâche</button>` : ""}<label class="m" style="display:flex;gap:6px;align-items:center">Objectif <input data-d="target" type="number" min="0" value="${tg2}" style="width:90px"> €</label></div></section>`;
 }
-const docsSection = d => { const ids = (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean); return ids.length ? `<section class="wide"><h4>${I("doc", 14)}Documents liés</h4>${ids.map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button></div>`).join("")}</section>` : ""; };
-const docRows = d => (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean).map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))} · ajouté le ${esc(new Date(x.ts || Date.now()).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button></div>`).join("");
+const docsSection = d => { const ids = (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean); return ids.length ? `<section class="wide"><h4>${I("doc", 14)}Documents liés</h4>${ids.map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button>${(()=>{const o=items.find(i=>i.data===d);return o?`<button class="ib" data-unlink="${x.id}" data-own="${o.id}" title="Retirer ce fichier" aria-label="Retirer ce fichier">${I("trash", 15)}</button>`:""})()}</div>`).join("")}</section>` : ""; };
+const docRows = d => (d.docIds || []).map(id => items.find(i => i.id === id && !i.deleted)).filter(Boolean).map(x => `<div class="row"><div class="t"><b>${esc(x.data.name || x.data.title)}</b><span class="m">${esc(armFolderOf(x))} · ajouté le ${esc(new Date(x.ts || Date.now()).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }))}</span></div><button class="pb pri sm" data-act="aropen" data-id="${x.id}">${I("doc", 14)}Ouvrir</button>${(()=>{const o=items.find(i=>i.data===d);return o?`<button class="ib" data-unlink="${x.id}" data-own="${o.id}" title="Retirer ce fichier" aria-label="Retirer ce fichier">${I("trash", 15)}</button>`:""})()}</div>`).join("");
 const urlsBlock = d => { const u = (d.urls || []).filter(safeUrl); return u.length ? `<section class="wide"><h4>${I("link", 14)}Liens joints</h4>${u.map(x => `<div class="row"><div class="t"><b style="word-break:break-all">${esc(x)}</b></div><a class="pb pri sm" href="${esc(x)}" target="_blank" rel="noopener">${I("link", 14)}Ouvrir</a></div>`).join("")}</section>` : ""; };
 const docsBlock = d => `<section class="wide"><h4>${I("clip", 14)}Fichiers et documents</h4>${docRows(d) || '<p class="m">Aucun fichier. Les PDF envoyés dans la messagerie s\'y rangent automatiquement quand le nom de la personne ou du rendez-vous y figure.</p>'}<div class="bar noprint" style="margin:8px 0 0"><button class="pb sm" data-f="attach">${I("upload", 14)}Joindre un fichier</button></div></section>`;
 function linkDoc(tid, docId) {
@@ -2821,11 +2849,15 @@ function openTask(id) {
      <div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}${st === "done" ? "Redéléguer" : "Relancer l'agent"}</button><button class="pb" data-f="undel">${I("undo" in ICONS ? "undo" : "x", 15)}Reprendre la main</button><button class="pb" data-f="chat">${I("chat", 15)}Voir la conversation</button></div>`
    : `${d.done ? "" : `<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}${isReadTask(t) ? "Résumé + pertinence CareWay" : "Déléguer à l'agent"}</button><details class="infod noprint"><summary class="ibc" style="--c:var(--blue);width:30px;height:30px;cursor:help;list-style:none" aria-label="Comment ça marche">i</summary><p class="m">L'agent reçoit le titre, l'échéance et les notes. Il prépare brouillons et résumés, jamais d'envoi sans votre validation. Résultat ici et dans Agents.</p></details></div>`}`}</section>
   </div>
-  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="snooze">${I("clock", 15)}Repousser</button>${d.memo ? "" : `${d.from === "mail" || isSolicit(t) ? `<button class="pb" data-f="rhkeep">${I("users", 15)}Garder dans RH</button>` : ""}<button class="pb" data-f="memo">${I("doc", 15)}Garder en mémo, sans date</button>`}<button class="pb" data-f="drop">${I("x", 15)}Abandonner ou non pertinent</button>`}</div></div>`;
+  <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="snooze">${I("clock", 15)}Repousser</button>${d.memo ? "" : `${d.from === "mail" && !isSolicit(t) ? `<button class="pb" data-f="rhkeep">${I("users", 15)}Mettre dans RH</button>` : ""}<button class="pb" data-f="memo">${I("doc", 15)}Mémo sans date</button>`}<button class="pb" data-f="drop">${I("x", 15)}Abandonner</button>`}</div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
-  w.addEventListener("change", e => { if (e.target.dataset.d === "target") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.target = +e.target.value || 0; put("task", { dossier: dz }, id); close(); openTask(id); } });
+  w.addEventListener("change", async e => { if (e.target.dataset.d === "file") { const fl = e.target.files[0]; if (!fl) return; const g = k2 => w.querySelector(`[data-d="${k2}"]`); toast("Lecture de la facture…"); let r = null; try { r = await readFacture(fl); } catch (er) { r = null; }
+      if (!r) { const b = String(fl.name).replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " "); if (!g("label").value) g("label").value = b; toast(/pdf/i.test(fl.type) ? "Facture scannée : je n'ai pas pu lire le texte, complétez montant et date." : "Image : je ne lis que les PDF avec du texte, complétez montant et date."); return; }
+      let n = 0; if (!g("label").value && r.label) { g("label").value = r.label; n++; } if (!g("amount").value && r.amount) { g("amount").value = r.amount; n++; } if (!g("date").value && r.date) { g("date").value = r.date; n++; }
+      toast(n ? "Cases remplies à partir de la facture : vérifiez avant d'ajouter." : "Rien de nouveau à remplir."); }
+    else if (e.target.dataset.d === "target") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.target = +e.target.value || 0; put("task", { dossier: dz }, id); close(); openTask(id); } });
   w.onclick = e => {
     if (e.target === w) return close();
     const a = e.target.closest("[data-act]")?.dataset.act, b = e.target.closest("[data-f]"), f = b?.dataset.f;
@@ -3205,6 +3237,7 @@ pv.addEventListener("click", e => {
 });
 pv.addEventListener("input", e => { const t = e.target; if (t.dataset && t.dataset.armq !== undefined) { ARM.q = t.value; const pos = t.selectionStart; render(true); const n = pv.querySelector("[data-armq]"); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; } if (t.classList && t.classList.contains("msgin")) { t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; } });
 pv.addEventListener("keydown", e => { const t = e.target; if (t.classList && t.classList.contains("msgin") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (t.value.trim() || ATT.length) t.form.requestSubmit(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-unlink]"); if (!b) return; e.preventDefault(); e.stopPropagation(); const o = items.find(i => i.id === b.dataset.own); if (!o) return; const ids = (o.data.docIds || []).filter(x => x !== b.dataset.unlink); put(o.kind, { docIds: ids }, o.id); const row = b.closest(".row"); if (row) row.remove(); toast("Fichier retiré (il reste dans la bibliothèque de documents)"); }, true);
 pv.addEventListener("change", e => {
   if (e.target.dataset && e.target.dataset.pstage) { put("contact", { stage: e.target.value }, e.target.dataset.pstage); render(true); return; }
   const t = e.target, d = t.dataset || {};
