@@ -145,3 +145,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Deuxième cerveau : mots simples
 - Les onglets s'appellent « Par domaine » (première page), « À ranger », « Chantiers », « Documents utiles » et « Terminé » ; plus de jargon Inbox, Projets, Aires, Ressources, Archives dans l'affichage. « Par domaine » est une liste groupée (un bloc par domaine, tâches en retard puis prioritaires puis par date, titres complets), pas un mur de cartes. Dans les consignes aux agents, Inbox, Projet, Aire et Archive désignent toujours les champs `proj` et `area` des tâches.
+
+## Rapports de stratégie : onglets et pleine largeur
+- Chaque rapport (marché, prix, business model, business plan, recommandations) s'affiche en onglets : « En bref » (chiffres clés et À retenir sur deux colonnes), « Recommandations » si elles existent, puis un onglet par section. Un seul panneau est visible à la fois ; l'impression les montre tous. Toute la largeur de la page est utilisée. Les agents continuent d'écrire `kpis`, `summary`, `recos` et `sections` ; le titre de chaque section sert de nom d'onglet : le garder court.
+- L'onglet « Deuxième cerveau » est retiré du menu (6 décembre 2026, à la demande de Romane) : il doublait Aujourd'hui et le planning. Les champs `proj` et `area` des tâches restent.

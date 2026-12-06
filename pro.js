@@ -466,6 +466,7 @@ button.syn-kpi{cursor:pointer;transition:box-shadow .15s,transform .15s}button.s
 .vgp{margin:0 0 20px;background:var(--solid);border:1px solid var(--line);border-radius:14px;overflow:hidden}.vgp h3{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;background:color-mix(in srgb,var(--c) 14%,var(--solid));border-bottom:1px solid var(--line);font-size:15px}.vgp.main h3{font-size:17px;background:color-mix(in srgb,var(--c) 22%,var(--solid))}.vgp h3 i{width:6px;height:22px;border-radius:3px;background:var(--c)}.vgp h3 b{background:var(--c);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px}.vgp h3 small{font-weight:600;color:var(--muted);font-size:12.5px;margin-left:auto}
 .vhd,.vrw{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(0,2.4fr) minmax(120px,1fr) 24px;gap:16px;align-items:center;padding:10px 16px}.vhd{font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}.vrw{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-left:5px solid var(--c);cursor:pointer}.vrw:last-child{border-bottom:0}.vrw:hover{background:color-mix(in srgb,var(--c) 8%,var(--solid))}.vrw .vn{font-size:14.5px}.vgp.main .vrw .vn{font-size:15.5px}.vrw .vt{font-size:13.5px;line-height:1.4;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vrw .vp{font-size:13px;color:var(--muted)}.vrw .vg{color:var(--muted)}
 .cv-t{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:10px 16px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-left:5px solid var(--c);cursor:pointer;font-size:14.5px;line-height:1.4}.cv-t b{flex:1 1 320px;min-width:0;font-weight:600}.cv-t:hover{background:color-mix(in srgb,var(--c) 8%,var(--solid))}
+.rtp.off{display:none}@media print{.rtp.off{display:block!important}}.rtp{display:grid;gap:14px}.rsum.wide2 ol{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px 36px}.rsum.wide2 li .sh,.rsum.wide2 .sdp{max-width:none}.rsec.flat{padding:20px 24px}.rtp .recos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
 @media(max-width:760px){.vhd{display:none}.vrw{grid-template-columns:1fr 24px;gap:4px}.vrw .vt,.vrw .vp{grid-column:1}}
 .eatt{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;display:grid;gap:6px}.eatt>b{display:flex;gap:6px;align-items:center;font-size:13px}.eal{display:flex;gap:6px;flex-wrap:wrap}.eal .tg button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;margin-left:4px;color:inherit}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;justify-content:center}
@@ -760,7 +761,7 @@ body #pv.navoff .ptabs>button{font-size:0!important;padding:12px 0!important;jus
 .fd-s.key{background:#fbf3dc;border:1px solid #ecd9a0;border-radius:12px;padding:10px 16px 6px}.fd-s.key h3{border-bottom-color:#e6cf8a;color:#7a5a00}.fd-s.key h3::before{background:#d1a42c}.fd-s li::marker{color:#4f5020}.fd-s.key li{font-weight:600}
 .fd-sum{font-size:14.5px!important;font-weight:600;background:#e8efd8;padding:12px 16px}.fd-sum span{display:block;font:800 10.5px var(--sans,system-ui)!important;letter-spacing:.1em;text-transform:uppercase;color:#4f5020;margin-bottom:4px}.fd-doc b{color:#2a2c08;background:linear-gradient(transparent 62%,#f1e29a 62%)}
 .pvbox .fd-doc{border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 250px);min-height:200px;overflow:auto}
-body #pv .psub button{font-size:17px!important;padding:9px 12px!important;border-radius:10px!important}body #pv .psub{gap:3px!important;margin-left:18px!important}
+body #pv .psub button{font-size:17px!important;padding:9px 12px!important;border-radius:10px!important}body #pv .psub{gap:3px!important;margin-left:18px!important}body #pv .psub button{white-space:normal!important;text-align:left!important;line-height:1.25!important}
 body #pv .ptabs>button{font-size:18px!important;padding:11px 14px!important}body #pv .ptabs .n,body #pv .psub .n{font-size:13px!important;padding:1px 8px!important}
 .wge{font-size:14px!important;padding:5px 8px!important;font-weight:600}.wge small,.wge span{font-size:13px!important}.wgh>div{font-size:15px!important;padding:8px 6px!important}.wgt span{font-size:14px!important;opacity:.85!important}
 .pgb .pb{min-width:42px!important;min-height:42px!important;font-size:16px!important;padding:8px 12px!important}.pager{font-size:15px}
@@ -1050,15 +1051,18 @@ const secBody = (x, syn) => `${x.p ? `<p>${fmt(x.p)}</p>` : ""}${x.bullets ? `<u
     ${x.sim ? simHtml() : ""}
     ${x.note ? (syn ? `<div class="syn-note syn-t-${SYN_TONE[x.note.tone] || "wait"}">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>` : `<div class="callout" style="--c:var(--${x.note.tone || "gold"})">${I(x.note.tone === "bad" ? "alert" : "bolt", 16)}<div>${fmt(x.note.text)}</div></div>`) : ""}`;
 function reportHtml(r) {
-  const d = r.data, sec = (x, i) => `<details class="rsec" open><summary><h3><i>${i + 1}</i>${esc(x.h)}</h3></summary>${secBody(x)}</details>`;
-  const rec = recHtml;
+  const d = r.data, secs = d.sections || [], tabs = [["bref", "En bref", "target", d.summary ? d.summary.length : 0]];
+  if (d.recos) tabs.push(["reco", "Recommandations", "check", d.recos.length]);
+  secs.forEach((x, i) => tabs.push(["s" + i, String(x.h || "Section").replace(/^\d+\s*[.)]\s*/, ""), "doc", 0]));
+  const cur = ((UI.rt || {})[r.id] && tabs.some(t => t[0] === UI.rt[r.id]) ? UI.rt[r.id] : "bref"), pn = (k, h) => `<div class="rtp${cur === k ? "" : " off"}" data-rp="${k}">${h}</div>`;
+  const kp = d.kpis ? `<div class="kps">${d.kpis.map(k => { const cs = (k.l.match(/\[[A-Z]\d{1,2}\]/g) || []).join(" "); return `<div class="kp" style="--c:var(--${k.tone || "violet"})"><b>${esc(k.v)}</b><span>${fmt(k.l.replace(/\s*\[[A-Z]\d{1,2}\]/g, ""))}</span>${cs ? `<em>${fmt(cs)}</em>` : ""}</div>`; }).join("")}</div>` : "";
+  const sm = d.summary ? `<div class="rsum wide2"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(sumItem).join("")}</ol></div>` : "";
   return `<article class="rep">
     <div class="rmeta noprint">${tg(d.status || "À jour", d.status === "À vérifier" ? "gold" : "mint", d.status === "À vérifier" ? "alert" : "check")}${tg("Mis à jour le " + (d.asof || ""), "muted", "clock")}${d.next ? tg("Prochaine révision : " + d.next, "blue", "refresh") : ""}</div>
-    ${d.kpis ? `<div class="kps">${d.kpis.map(k => { const cs = (k.l.match(/\[[A-Z]\d{1,2}\]/g) || []).join(" "); return `<div class="kp" style="--c:var(--${k.tone || "violet"})"><b>${esc(k.v)}</b><span>${fmt(k.l.replace(/\s*\[[A-Z]\d{1,2}\]/g, ""))}</span>${cs ? `<em>${fmt(cs)}</em>` : ""}</div>`; }).join("")}</div>` : ""}
-    ${d.summary ? `<div class="rsum"><h3>${I("target", 16)}À retenir</h3><ol>${d.summary.map(sumItem).join("")}</ol></div>` : ""}
-    ${d.recos ? `<div class="rsum racts"><h3>${I("check", 16)}Ce qu'on te recommande</h3><div class="recos">${d.recos.map(rec).join("")}</div></div>` : ""}
-    ${(d.sections || []).length ? `<div class="bar noprint"><span class="m">Détail du rapport</span><button class="pb sm" data-act="rep-all" data-v="1">Tout déplier</button><button class="pb sm" data-act="rep-all" data-v="0">Tout replier</button></div>` : ""}
-    ${(d.sections || []).map(sec).join("")}
+    <div class="vei-bar noprint" role="tablist">${tabs.map(([k, l, ic, n]) => `<button type="button" role="tab" class="cfl${cur === k ? " on" : ""}" style="--c:var(--violet)" data-act="rtab" data-id="${r.id}" data-v="${k}">${I(ic, 14)}${esc(l)}${n ? `<b>${n}</b>` : ""}</button>`).join("")}</div>
+    ${pn("bref", kp + sm)}
+    ${d.recos ? pn("reco", `<div class="rsum racts wide2"><h3>${I("check", 16)}Ce qu'on te recommande</h3><div class="recos">${d.recos.map(recHtml).join("")}</div></div>`) : ""}
+    ${secs.map((x, i) => pn("s" + i, `<section class="rsec flat"><h3><i>${i + 1}</i>${esc(x.h)}</h3>${secBody(x)}</section>`)).join("")}
     <p class="m legend2">Lecture : ${tg("Fait", "mint")} source lue, ${tg("Déclaratif", "blue")} affirmation de l'émetteur, ${tg("Estimation", "gold")} jugement à valider. Les numéros entre crochets renvoient à l'onglet Sources.</p></article>`;
 }
 // ---------- synthèse décisionnelle : écran compact, tout d'un coup d'oeil ----------
@@ -2039,7 +2043,6 @@ const TABS = [
   { id: "agent", label: "Messagerie", icon: "chat", subs: [["agent", "Discussions"]] },
   { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"], ["journal", "Journal"]] },
   { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Mails à valider"], ["pipe", "Pipeline"], ["com", "Communication"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
-  { id: "cerv", label: "Deuxième cerveau", icon: "brief", subs: [["cv", "Mon cerveau"]] },
   { id: "conc", label: "Concours et appels", icon: "flag", subs: [["conc", "À viser"]] },
   { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:reco", "Recommandations"], ["strat:sources", "Sources"], ["strat:docs", "Documents"]] },
   { id: "arm", label: "Documents", icon: "doc", subs: [["arm", "Armoire"]] },
@@ -3051,6 +3054,7 @@ pv.addEventListener("click", e => {
   else if (a === "ardl") { armDownload(id); return; }
   else if (a === "arnewf") { askName("Nouveau dossier", "Nom du dossier", nm => { const nn = nm.replace(/[\/]+/g, " ").trim(); if (!nn) return; const path = ARM.f ? ARM.f + "/" + nn : nn; put("doc", { type: "dossier", path, project: curProj() }); ARM.f = path; toast("Dossier créé : " + path.replace(/\//g, " › ")); render(true); }); return; }
   else if (a === "arnewt") { openNewText(); return; }
+  else if (a === "rtab") { UI.rt = { ...(UI.rt || {}), [id]: b.dataset.v }; }
   else if (a === "cvsec") { UI.cv = b.dataset.v; }
   else if (a === "cvmore") { UI.cvm = { ...(UI.cvm || {}), [b.dataset.v]: true }; }
   else if (a === "cvnewproj") { openProj(null); return; }
