@@ -872,6 +872,7 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .arm-t .chv{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;flex:none}.arm-t .chv:hover{background:color-mix(in srgb,var(--fg) 10%,transparent)}
 .mview .mvh .fx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.mview .mvh .pb.ib{width:38px;height:38px;padding:0;display:inline-grid;place-items:center}.mview .mvnote{margin:0;padding:6px 18px;background:color-mix(in srgb,var(--gold) 10%,transparent)}.mview .mwhy{padding:8px 12px}.mview .mwhy p{margin:2px 0 0;font-weight:400}
 .mview .mthr>h3,.mview .mthr>h3 small{font-family:var(--body)}.mview .mthr>h3{font-size:12px;font-weight:700}
+[data-sp][hidden]{display:none!important}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -2896,6 +2897,8 @@ function openTask(id) {
   const agentWork = wk.length ? `<section class="wide agwork"><h4>${I("send", 14)}Travail de l'agent</h4>${wk.map(w2 => `<div class="row"><div class="t"><b>${esc(w2.i.data.subject || w2.i.data.title || w2.i.data.name || "Document")}</b><span class="m">${w2.i.data.to ? "Pour " + esc(w2.i.data.name || w2.i.data.to) + " · " : ""}${w2.i.data.status === "draft" || w2.i.data.status === "pending" ? "à valider avant envoi" : "prêt"}</span></div><button class="pb pri sm" data-f="open" data-k="${w2.k}" data-i="${w2.i.id}">${I(w2.ic, 14)}${w2.lab}</button></div>`).join("")}</section>` : "";
   const act = d.action && d.action.type === "link" && safeUrl(d.action.url) ? d.action : null;
   const actHtml = act ? `<section class="wide agwork actlink"><h4>${I("link", 14)}À faire en ligne, pas par mail</h4><div class="row"><div class="t"><b>${esc(act.label || "Ouvrir le lien")}</b>${act.note ? `<span class="m">${esc(act.note)}</span>` : ""}</div><a class="pb pri" href="${esc(act.url)}" target="_blank" rel="noopener">${I("link", 15)}Ouvrir le lien</a></div></section>` : "";
+  const sentMsgs = items.filter(i => !i.deleted && i.kind === "msg" && i.data.taskId === id && i.data.role === "user" && i.data.fromFiles).sort((x, y) => y.ts - x.ts);
+  let TF = [];
   const step = (k, label, on) => `<li class="${on ? "on" : ""}"><span></span>${label}</li>`;
   const ag = agentCfg(), live = ag.instant !== "off" && !!(CFG.sb && SESSION) && INSTANT?.hasKey === true;
   const w = document.createElement("div"); w.className = "pmodal";
@@ -2920,18 +2923,32 @@ function openTask(id) {
    ${links.length ? "" : `<section class="wide"><p class="m">Aucun rendez-vous, mail ou interlocuteur lié.</p></section>`}
   </div>
   <div class="fgrid fp${TT === "agent" ? " on" : ""}" data-p="agent">
+   <div class="ftabs sub wide noprint" role="tablist" style="padding:0 0 6px;grid-column:1/-1"><button type="button" role="tab" class="ftab on" data-f="atab" data-k="suivi">${I("send", 15)}Suivi</button><button type="button" role="tab" class="ftab" data-f="atab" data-k="fichiers">${I("clip", 15)}Fichiers${sentMsgs.length ? `<i>${sentMsgs.length}</i>` : ""}</button></div>
+   <div class="wide" data-sp="suivi" style="grid-column:1/-1">
    <section class="wide"><h4>${I("send", 14)}Délégation à l'agent</h4>
    ${st ? `${st === "done" ? "" : `<ol class="tl">${step("q", "Confiée à l'agent", true)}${step("d", "En cours de traitement", st === "doing")}${step("f", "Terminée", false)}</ol>`}
      ${d.agentNote ? `<h5 style="margin:6px 0">${st === "done" ? "L'agent a terminé : voici sa proposition" : "Résultat de l'agent"}</h5>${resHtml(d.agentNote, d.docIds)}` : reply ? `<p><b>Réponse de l'agent :</b> ${lk(reply.data.text)}</p>` : `<p class="m">Pas encore de retour. ${live ? "L'agent instantané traite les demandes en quelques secondes ; les recherches web et mails attendent son passage horaire (minute " + esc(String(ag.passMin)) + ")." : "Prochain passage de l'agent : minute " + esc(String(ag.passMin)) + " de chaque heure."}</p>`}
      <p class="m">Suivi : ici, et dans l'onglet Agent, rubrique Délégations.</p>
      ${draftsHtml(t)}<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}${st === "done" ? "Redéléguer" : "Relancer l'agent"}</button><button class="pb" data-f="undel">${I("undo" in ICONS ? "undo" : "x", 15)}Reprendre la main</button>${ib("chat", "", "", "Voir la conversation").replace("<button", '<button data-f="chat"')}</div>`
    : `${d.done ? "" : `<div class="bar noprint"><button class="pb pri" data-f="del">${I("send", 15)}${isReadTask(t) ? "Résumé + pertinence CareWay" : "Déléguer à l'agent"}</button><details class="infod noprint"><summary class="ibc" style="--c:var(--blue);width:30px;height:30px;cursor:help;list-style:none" aria-label="Comment ça marche">i</summary><p class="m">L'agent reçoit le titre, l'échéance et les notes. Il prépare brouillons et résumés, jamais d'envoi sans votre validation. Résultat ici et dans Agents.</p></details></div>`}`}</section>
+   </div>
+   <div class="wide" data-sp="fichiers" hidden style="grid-column:1/-1">
+   <section class="wide"><h4>${I("clip", 14)}Joindre des fichiers ou des précisions</h4>
+    <p class="m" style="margin:0 0 8px">Photos de notes, PDF, captures, plus un commentaire. L'agent qui s'occupe de la tâche les reçoit et les range dans l'Armoire.</p>
+    <div class="bar noprint" style="margin:0 0 8px"><button type="button" class="pb" data-f="tfpick">${I("clip", 15)}Ajouter des fichiers</button><input type="file" data-tf="file" multiple accept="image/*,application/pdf,.txt,.md,.docx" hidden></div>
+    <div data-tf="list" class="tags" style="margin:0 0 8px"></div>
+    <textarea data-tf="text" rows="4" placeholder="Commentaire pour l'agent, par exemple : mes notes sont en pièces jointes, prépare le mail" style="width:100%;box-sizing:border-box"></textarea>
+    <div class="bar noprint" style="margin-top:8px"><button type="button" class="pb pri" data-f="tfsend">${I("send", 15)}Envoyer à l'agent</button></div>
+   </section>
+   ${sentMsgs.length ? `<section class="wide"><h4>${I("doc", 14)}Déjà envoyé à l'agent</h4>${sentMsgs.map(m => `<div class="row"><div class="t"><b>${esc(m.data.shown || "Fichiers joints")}</b><span class="m">${fmtD(new Date(m.ts).toISOString())}${(m.data.files || []).length ? " · " + m.data.files.map(x => esc(x.name)).join(", ") : ""}</span></div></div>`).join("")}</section>` : ""}
+   </div>
   </div>
   <div class="bar noprint" style="padding:0 18px 16px">${d.done ? `<button class="pb" data-f="reopen">Rouvrir la tâche</button>` : `<button class="pb ok" data-f="done">${I("check", 15)}Marquer comme faite</button><button class="pb" data-f="snooze">${I("clock", 15)}Repousser</button>${d.memo ? "" : `${d.from === "mail" && !isSolicit(t) ? `<button class="pb" data-f="rhkeep">${I("users", 15)}Mettre dans RH</button>` : ""}<button class="pb" data-f="memo">${I("doc", 15)}Mémo sans date</button>`}<button class="pb" data-f="drop">${I("x", 15)}Abandonner</button>`}</div></div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
-  w.addEventListener("change", async e => { if (e.target.dataset.d === "file") { const fl = e.target.files[0]; if (!fl) return; const g = k2 => w.querySelector(`[data-d="${k2}"]`); toast("Lecture de la facture…"); let r = null; try { r = await readFacture(fl); } catch (er) { r = null; }
+  const drawTF = () => { const l = w.querySelector('[data-tf="list"]'); if (l) l.innerHTML = TF.map((x, i) => `<span class="tag" style="display:inline-flex;align-items:center;gap:6px">${I("clip", 13)}${esc(x.name)}<button type="button" class="ib" data-f="tfrm" data-i="${i}" aria-label="Retirer" title="Retirer" style="width:22px;height:22px">${I("x", 12)}</button></span>`).join(""); };
+  w.addEventListener("change", async e => { if (e.target.dataset.tf === "file") { for (const fl of e.target.files) { if (fl.size > 4 * 1024 * 1024) { toast(fl.name + " dépasse 4 Mo"); continue; } if (TF.reduce((n, x) => n + x.size, 0) + fl.size > 8 * 1024 * 1024) { toast("Total limité à 8 Mo"); break; } TF.push({ name: fl.name, mime: fl.type || "application/octet-stream", size: fl.size, b64: await readB64(fl) }); } e.target.value = ""; drawTF(); return; } if (e.target.dataset.d === "file") { const fl = e.target.files[0]; if (!fl) return; const g = k2 => w.querySelector(`[data-d="${k2}"]`); toast("Lecture de la facture…"); let r = null; try { r = await readFacture(fl); } catch (er) { r = null; }
       if (!r) { const b = String(fl.name).replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " "); if (!g("label").value) g("label").value = b; toast(/pdf/i.test(fl.type) ? "Facture scannée : je n'ai pas pu lire le texte, complétez montant et date." : "Image : je ne lis que les PDF avec du texte, complétez montant et date."); return; }
       let n = 0; if (!g("label").value && r.label) { g("label").value = r.label; n++; } if (!g("amount").value && r.amount) { g("amount").value = r.amount; n++; } if (!g("date").value && r.date) { g("date").value = r.date; n++; }
       toast(n ? "Cases remplies à partir de la facture : vérifiez avant d'ajouter." : "Rien de nouveau à remplir."); }
@@ -2957,7 +2974,18 @@ function openTask(id) {
     }
     else if (f === "del") { close(); delegateTask(id); }
     else if (f === "undel") { items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id)); put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
-    else if (f === "ttab") { const k = b.dataset.k; w.querySelectorAll(".ftab").forEach(x => x.classList.toggle("on", x.dataset.k === k)); w.querySelectorAll(".fp").forEach(x => x.classList.toggle("on", x.dataset.p === k)); }
+    else if (f === "atab") { const k = b.dataset.k; w.querySelectorAll(".ftabs.sub .ftab").forEach(x => x.classList.toggle("on", x.dataset.k === k)); w.querySelectorAll("[data-sp]").forEach(x => { x.hidden = x.dataset.sp !== k; }); }
+    else if (f === "tfpick") { w.querySelector('[data-tf="file"]').click(); }
+    else if (f === "tfrm") { TF.splice(+b.dataset.i, 1); drawTF(); }
+    else if (f === "tfsend") {
+      const txt = (w.querySelector('[data-tf="text"]').value || "").trim(); if (!TF.length && !txt) { toast("Ajoutez un fichier ou un commentaire"); return; }
+      const ag2 = AGENTS.some(x => x.id === d.agent) ? d.agent : (routeFor((d.title || "") + " " + (d.notes || "")) || "lia");
+      const files = TF.map(a2 => { const dd = put("doc", { type: "agent-file", title: a2.name, name: a2.name, mime: a2.mime, size: a2.size, b64: a2.b64, agent: ag2, project: d.project || curProj(), taskId: id }); linkDoc(id, dd.id); return { id: dd.id, name: a2.name }; });
+      if (!d.delegated || d.agentStatus === "done") put("task", { delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString() }, id);
+      const it = put("msg", { role: "user", fromFiles: true, shown: txt, text: "Complément de Romane pour la tâche déléguée (id " + id + ") : " + d.title + ". " + (txt ? "Son commentaire : " + txt + ". " : "") + (files.length ? "Fichiers joints, documents du Hub de type agent-file, liés à la tâche (docIds) : " + files.map(x => x.name + " (id " + x.id + ")").join(", ") + ". Lis-les (notes manuscrites, photos : déchiffre-les fidèlement, signale ce qui est incertain). " : "") + "Intègre-les au travail de la tâche, classe tout fichier utile dans le bon dossier de l'Armoire, puis mets à jour la tâche avec update_item {agentStatus:'done', agentNote:'résumé'}. Prépare tout mail en brouillon, jamais d'envoi sans validation.", status: "pending", taskId: id, files, project: d.project, agent: ag2 });
+      close(); toast("Envoyé à l'agent"); render(true); askNow(it); openTask(id);
+    }
+    else if (f === "ttab") { const k = b.dataset.k; w.querySelectorAll(".ftabs:not(.sub) .ftab").forEach(x => x.classList.toggle("on", x.dataset.k === k)); w.querySelectorAll(".fp").forEach(x => x.classList.toggle("on", x.dataset.p === k)); }
     else if (f === "chat") { close(); const ag = dm?.data.agent || d.agent || "lia"; UI.ag = AGENTS.some(a => a.id === ag) ? ag : "lia"; PG.chat = 0; CH_BOTTOM = true; goSec("agent"); render(false); window.scrollTo(0, 0); }
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
     else if (f === "opendoc") { const dc = b.dataset.doc; close(); armOpen(dc); }

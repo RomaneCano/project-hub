@@ -264,3 +264,10 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 - Logo : pastille bleu nuit, monogramme RP crème, deux fins anneaux orange et un point orange (orbite d'un hub). Pas de dégradé flou, pas d'aplat orange vif : jugé « cheap ».
 - Armoire : chaque dossier à sous-dossiers se replie et se déplie par sa flèche, sans changer de dossier ouvert.
 - Stratégie : « Documents » et « Sources » sont une seule page, « Documents et sources ».
+
+## Tâche : fichiers et consignes pour l'agent
+- Dans la fiche d'une tâche, onglet Agent, sous-onglet Fichiers : Romane joint photos ou PDF, ajoute un commentaire et envoie à l'agent de la tâche. Les fichiers sont classés (type agent-file, liés à la tâche) et l'agent doit les ranger dans le bon dossier de l'Armoire.
+- Un cahier manuscrit se déchiffre fidèlement : tout passage incertain est signalé, jamais inventé.
+
+## Logo
+- Le logo doit être coloré (dégradé orange, rose, violet, lettres blanches, point jaune), jamais sombre.
