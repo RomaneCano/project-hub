@@ -249,3 +249,18 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 - Texte : jamais tronqué sans moyen de le lire en entier ; les textes longs passent à la ligne (`overflow-wrap:anywhere`), les cellules de grille ont `min-width:0`.
 - Placement : un brouillon qui n'est pas un premier contact froid n'est jamais rangé en Prospection.
 - Test : après chaque changement visuel, capture à 1690 px et lecture de la capture avant de fusionner.
+
+## Rangement des documents (6 décembre 2026)
+- Tout document créé par un agent ou par Romane reçoit un `folder` dès sa création, choisi dans l'arborescence de l'Armoire : Administratif et juridique (Statuts et confidentialité, Conventions, Comptes rendus), Finance (Factures, Justificatifs Pépite, Procédures), Commercial (Fiches de visio, Comptes rendus, Modèles de mails, Prospection), Partenaires et institutions (CPAM, ARS, Technopole, Université), Stratégie (Décisions), Communication (Supports, LinkedIn), RH, Concours et financements, Veille et réglementaire, Fichiers reçus.
+- Fiche de préparation d'une visio ou d'un rendez-vous : Commercial/Fiches de visio. Compte rendu : Comptes rendus du domaine. Décision : Stratégie/Décisions. Dossier juridique : Administratif et juridique. Aucun dossier racine inventé (« Juridique », « Mémoire »).
+- Un document sans dossier tombe dans Stratégie : c'est un signal d'oubli, à corriger. À chaque passage, vérifier qu'aucun document n'est resté sans `folder` ni dans un dossier hors arborescence.
+- Tout document consultable est trouvable dans l'Armoire par dossier. Types rangés automatiquement : canva (Communication/Supports), presse et dossier de presse (Communication/Presse), business plan, financement, prix relevés (Stratégie), veille réglementaire et sources sûres (Veille et réglementaire), société et revues (Administratif et juridique), historique de prospection (Commercial/Prospection). Seuls les documents internes (journal, photos d'agents, réglages, consignes, mémoire, statut de synchronisation, plan de communication) restent hors Armoire. Un nouveau type de document doit être ajouté à `armFolderOf` dans la même modification.
+
+## Mails : actions en haut (6 décembre 2026)
+- Dans la vue d'un mail, les actions (Valider pour Gmail, modifier, refuser, imprimer, fermer) sont dans l'en-tête, en haut à droite, jamais en bas. Le motif « Pourquoi ce mail » est juste au-dessus du texte du mail. Le message « à corriger avant validation » est sous l'en-tête.
+- Règle générale : les actions principales d'une fenêtre sont en haut, visibles sans défiler.
+
+## Logo et dossiers (6 décembre 2026)
+- Logo : pastille bleu nuit, monogramme RP crème, deux fins anneaux orange et un point orange (orbite d'un hub). Pas de dégradé flou, pas d'aplat orange vif : jugé « cheap ».
+- Armoire : chaque dossier à sous-dossiers se replie et se déplie par sa flèche, sans changer de dossier ouvert.
+- Stratégie : « Documents » et « Sources » sont une seule page, « Documents et sources ».
