@@ -233,3 +233,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Mails : place disponible (6 décembre 2026)
 - La vue et l'éditeur du mail occupent presque toute la largeur (98 % de l'écran, 96 % de la hauteur). Quand il n'y a pas de mail d'origine, le volet de gauche se réduit et le mail prend les trois quarts de la largeur.
+
+## Mails : échanges repliables (6 décembre 2026)
+- Dans la vue et l'éditeur, le volet des échanges se ferme et se rouvre d'un clic sur la flèche en haut du volet (fermé, l'éditeur prend toute la largeur). Dans l'onglet Historique, chaque ligne s'ouvre pour lire le texte complet, sans quitter le brouillon.
