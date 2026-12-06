@@ -224,3 +224,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 ## Carte des acteurs et calendrier (6 décembre 2026)
 - La carte des acteurs n'est plus un cercle de noms : c'est une liste « Liens notés » puis « Par structure » (personnes en boutons, pages de 8), au style des autres listes. Elle suit les mêmes filtres que la liste (catégorie et recherche).
 - Dans Aujourd'hui, le calendrier de la semaine reste figé en haut pendant le défilement de la page (colonne collante, défilement interne si trop haute).
+
+## Pas de bouton « Retour » en haut des pages (6 décembre 2026)
+- Le bouton « Retour » en haut à droite des pages Pro est supprimé : la navigation se fait par le menu. Seul « Retour au mail » reste dans l'éditeur de mail, car il ramène à la vue du mail.
