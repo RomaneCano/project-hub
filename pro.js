@@ -2354,12 +2354,20 @@ function copyTxt(t, done) {
   try { navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, fb) : fb(); } catch { fb(); }
 }
 
+const BUL = /^\s*(?:[•·▪●◦]|[-–*])\s+/;
+function paraHtml(p, f, st) {
+  const L = String(p).split("\n"), out = []; let txt = [], li = [];
+  const ft = () => { if (txt.length) out.push("<p" + (st ? ' style="' + st + '"' : "") + ">" + txt.map(f).join("<br>") + "</p>"); txt = []; };
+  const fl = () => { if (li.length) out.push("<ul>" + li.map(x => "<li>" + f(x) + "</li>").join("") + "</ul>"); li = []; };
+  L.forEach(l => { if (BUL.test(l)) { ft(); li.push(l.replace(BUL, "")); } else { fl(); txt.push(l); } });
+  ft(); fl(); return out.join("");
+}
 const SIGLOGO = "https://carewaytransport.fr/photos/careway-logo-horizontal.png";
 function mailHtml(body) {
   const e = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1">$1</a>');
   const sig = String(agentCfg().signature || "").split("\n").map(x => x.trim()).filter(Boolean), first = sig[0] ? sig[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "", m = first ? String(body || "").match(new RegExp("\\n\\s*" + first, "i")) : null, main = m ? body.slice(0, m.index) : String(body || "");
-  const paras = main.trim().split(/\n{2,}/).map(x => `<p style="margin:0 0 14px">${lk(x).replace(/\n/g, "<br>")}</p>`).join("");
+  const paras = main.trim().split(/\n{2,}/).map(x => paraHtml(x, lk, "margin:0 0 14px")).join("");
   const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
   return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
 }
@@ -3140,7 +3148,7 @@ function htmlToText(h) {
   d.querySelectorAll("br").forEach(b => b.replaceWith("\n")); d.querySelectorAll("li").forEach(l => l.prepend("- ")); d.querySelectorAll("li,div").forEach(b => b.append("\n")); d.querySelectorAll("p,h2,h3,blockquote").forEach(b => b.append("\n\n"));
   return d.textContent.replace(/\u00a0/g, " ").replace(/\n{3,}/g, "\n\n").trim();
 }
-const textToHtml = t => String(t || "").split(/\n{2,}/).map(p => "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>").join("");
+const textToHtml = t => String(t || "").split(/\n{2,}/).map(p => paraHtml(p, esc)).join("");
 function comEdit(id) {
   const it = items.find(i => i.id === id); if (!it) return; const x = it.data;
   const w = document.createElement("div"); w.className = "pmodal";

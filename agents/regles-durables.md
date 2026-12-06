@@ -373,3 +373,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Le corps envoyé à create_draft (body et htmlBody) s'arrête donc après « Cordialement, » : retirer le bloc signature écrit en texte (Romane Cano / Fondatrice de CareWay / 07 82 91 56 93 / carewaypro@gmail.com), sinon il apparaît en double. Le Hub garde la signature texte pour l'aperçu.
 - Après création, vérifier avec get_draft (FULL_CONTENT) que `gmail_signature` est présent une seule fois.
 - Point à corriger par Romane dans Gmail : le lien de l'adresse dans la signature pointe vers careway.pro@gmail.com (avec un point) alors que le texte affiche carewaypro@gmail.com.
+
+## Listes à puces : vraies listes Gmail, jamais des « • » en texte
+- Dans un mail, toute liste est une vraie liste HTML (`<ul><li>…</li></ul>`), le titre du bloc étant un paragraphe en gras juste avant. Ne jamais écrire « • » ou « - » en début de ligne dans `html` (elles ne se mettent pas en forme et obligent Romane à reformater dans Gmail). Dans `body` (texte brut), utiliser « - » en début de ligne.
+- Le Hub convertit déjà les lignes « • » ou « - » en vraies listes à l'aperçu, à l'éditeur et à l'envoi vers Gmail. Les agents doivent écrire le html directement avec `<ul>`.
