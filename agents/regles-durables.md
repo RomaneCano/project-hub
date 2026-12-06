@@ -412,3 +412,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Agenda et année lisibles par la couleur
 - Agenda : chaque ligne porte la couleur de son type (barre à gauche, fond teinté, heure en pastille), chaque jour a un badge date et ses pastilles de couleur. L'année colore chaque jour selon l'élément le plus important (férié, visio, rendez-vous, échéance, décision…) avec jusqu'à trois points de couleur ; les jours de cours sont en bleu clair.
+
+## Mises à jour du Hub : alerte de nouvelle version
+- Une fenêtre ou une application installée garde l'ancien code tant qu'elle n'est pas rechargée. Le Hub vérifie toutes les trois minutes (et au retour sur l'onglet) si la page publiée a changé et affiche « Une nouvelle version du Hub est disponible » avec un bouton « Mettre à jour ». Après chaque correction, dire à Romane de recharger tant que cette alerte n'est pas apparue.

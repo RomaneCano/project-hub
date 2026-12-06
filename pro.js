@@ -927,6 +927,7 @@ html,body{background:#fff!important}
 .ymd.fer{background:color-mix(in srgb,#e03131 22%,transparent)!important}
 .ymd .yds{display:flex;gap:2px;height:5px}.ymd .yds u{width:5px;height:5px;border-radius:50%;display:block}
 .ymd.sel{background:var(--violet)!important}.ymd.sel span{color:var(--solid)}
+.pupd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 18px;border-radius:99px;background:var(--fg);color:var(--solid);box-shadow:0 8px 28px rgba(0,0,0,.28);font:600 14px var(--body)}.pupd .pb{border-color:transparent}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -3528,5 +3529,9 @@ pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target
 
 // synchro périodique + ouverture directe
 if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); }
+/* Nouvelle version : si la page publiée a changé, on propose de recharger (une fenêtre ouverte garde sinon l'ancien code) */
+{ let base = null, shown = false;
+  const check = async () => { if (shown || !/^https?:/.test(location.protocol)) return; try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), e = r.headers.get("etag") || r.headers.get("last-modified"); if (!e) return; if (base === null) { base = e; return; } if (e !== base) { shown = true; const b = document.createElement("div"); b.className = "pupd noprint"; b.setAttribute("role", "status"); b.innerHTML = '<span>Une nouvelle version du Hub est disponible.</span><button type="button" class="pb pri sm">Mettre à jour</button>'; b.querySelector("button").onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
+  check(); setInterval(() => { if (!document.hidden) check(); }, 180000); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); }); }
 showView("pro");
 })();
