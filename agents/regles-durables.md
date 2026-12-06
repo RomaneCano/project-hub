@@ -337,3 +337,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - « De mon côté » : une seule phrase, aucune nouvelle demande à l'équipe (ni relecture de contrats, ni contacts bancaires).
 - Fait à retenir : les fonds Bpifrance de 2 000 € peuvent être débloqués à tout moment par attestation sur l'honneur, sans dépôt préalable en banque, pour les intégrer au capital ou autre. La procédure du Prix Pépite dans l'Armoire est à relire avec cette précision.
 - Orthographe : « à créer », « j'interviewe » (corrigés dans son texte).
+
+## Contrôles automatiques des mails : pas de faux blocages
+- La validation refuse un mail seulement pour de vraies erreurs, et le message dit LAQUELLE (« À corriger : tu et vous mélangés »), jamais une phrase générique.
+- « Tous vous rencontrer », « vous tous » ne comptent pas comme un vouvoiement : au tutoiement, « vous » peut désigner l'équipe.
+- Un récap, un compte rendu ou une synthèse (objet contenant « récap », « compte rendu », « synthèse », « suite de ») peut citer des montants, des dates et dépasser 90 mots : les contrôles « trop de détail » et « trop long » ne s'y appliquent pas. Ils restent pour les réponses courtes.
