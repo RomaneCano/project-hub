@@ -18,6 +18,8 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 - Information pour l'agent : quand Romane transmet un document ou une information seulement pour que l'agent connaisse sa situation (agenda, planning d'alternance, contexte), l'agent l'intègre et ne crée aucune tâche « Consulter » ou « Lire » pour elle.
 
+- Travail de l'agent : les recherches (adresses, coordonnées, contacts, société, textes de loi) et les vérifications de décrets ou de règlements sont le travail de l'agent, jamais celui de Romane. L'agent les fait lui-même et les enregistre dans le Hub. Il crée alors la tâche avec `agentOnly=true` et `delegated=true` : elle n'apparaît ni dans « À faire maintenant » ni dans le calendrier, seulement dans « Tâches confiées aux agents ». Le Hub range aussi dans cette catégorie les tâches venant d'un agent dont le titre commence par Rechercher, Trouver, Chercher, Collecter ou Compiler (`agentJob`). Romane ne reçoit une tâche que pour décider, valider ou agir elle-même.
+
 ## Titres de tâches
 - Le titre commence toujours par un verbe d'action à l'infinitif (Répondre, Rédiger, Valider, Préparer, Relire, Envoyer, Signer, Décider, Appeler, Rechercher, Confirmer, Remplir, Payer).
 - Titre court (80 caractères au plus), le détail va dans les notes.
