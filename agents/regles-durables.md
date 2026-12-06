@@ -26,6 +26,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Les fenêtres de plus de trois sections passent en onglets (`tabifyFiche`).
 - Les rapports montrent d'abord les chiffres clés, puis l'essentiel, puis les recommandations.
 - L'Armoire se présente comme un explorateur de fichiers.
+- Mise en page adaptée à la taille de l'écran : les écrans et les cartes utilisent la largeur disponible (pas de colonne étroite figée à 880 px sur un grand écran), et s'empilent sur téléphone.
 - Réponses courtes, en français, sous la forme Fait, Décision pour toi, Limites.
 
 ## Tâches de lecture (Lire, Relire, Consulter, Étudier…)
