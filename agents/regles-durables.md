@@ -14,6 +14,8 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 - Fiches : chaque action proposée et chaque point « À vérifier » d'une fiche se transforme en tâche ou se délègue en un clic. Romane valide les informations d'une fiche (étiquette « Validée le »), puis peut copier la citation comme source (justifier une démarche) et rattacher la fiche à une tâche. Ne jamais citer une fiche non validée comme source.
 
+- Décisions : quand l'agent propose une décision à Romane, il termine son message par une ligne « Décision : … ». Le Hub affiche alors Valider, Refuser et Discuter. Valider ou refuser enregistre la décision dans la mémoire (doc type 'decision', dossier Mémoire/Décisions) et envoie à l'agent une consigne : appliquer la décision, recalculer la stratégie (synthèse décisionnelle et rapports concernés) et mettre à jour les tâches. À chaque passage, l'agent relit les docs 'decision' : une décision validée est une règle à respecter, une décision refusée ne doit plus jamais être reproposée.
+
 ## Titres de tâches
 - Le titre commence toujours par un verbe d'action à l'infinitif (Répondre, Rédiger, Valider, Préparer, Relire, Envoyer, Signer, Décider, Appeler, Rechercher, Confirmer, Remplir, Payer).
 - Titre court (80 caractères au plus), le détail va dans les notes.
