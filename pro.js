@@ -238,7 +238,7 @@ const inProj = x => (x.data.project || projects()[0].id) === curProj();
 const HIST = [];
 let LASTSIG = "";
 let ATT = [];
-const SENT_ST = ["approved", "drafted", "sent"], mfil = (m, f) => f === "all" || (f === "sent" ? SENT_ST.includes(m.data.status) : m.data.status === f);
+const SENT_ST = ["approved", "drafted", "scheduled", "sent"], mfil = (m, f) => f === "all" || (f === "sent" ? SENT_ST.includes(m.data.status) : m.data.status === f);
 let SEC = PREF().home || "today", MAIL_SEL = new Set(), MAIL_FILTER = "draft", MAIL_TYPE = "pro";
 const mailRep = m => m.data.cat === "reponse" || m.data.cat === "echange" || !!m.data.replyTo || (m.data.cat !== "prospection" && /^\s*(re|ré|tr|fwd?)\s*:|relance|suite à|suite a |rappel|merci /i.test(m.data.subject || ""));
 const CAL = { y: new Date().getFullYear(), m: new Date().getMonth(), view: PREF().calView, sel: today() };
@@ -249,7 +249,7 @@ const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrai
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", juridique: "rose" };
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; const t = ((c.data.org || "") + " " + (c.data.role || "") + " " + (c.data.name || "")).toLowerCase();
   return /m2 droit|équipe juridique|juridique|avocat|cordelier/.test(t) ? "juridique" : /chercheu|ergonomie|recherche clinique|drci/.test(t) ? "recherche" : /bpifrance|bpi |financement|initiative |prêt d'honneur|iii-/.test(t) ? "financement" : /fhir|fyrstain|docaposte|géo soft|ptah|numih|connected health|nid stratégie|car-go|marenostrum|mayday|media start|miss mandarine|nubbo/.test(t) ? "industrie" : /\bars\b|assurance maladie|cpam|cnam|ad'occ|agence du numérique|sicoval|comue|\bcci\b|ministère|région|département/.test(t) ? "institution" : /chu\b|centre hospitalier|\bchic?\b|hôpital|hopital|clinique|\bght\b|fehap|\bfhf\b|\bfhp\b|dialyse|ramsay|emeis|institut (du cancer|bergonié|paoli)|\bcpts\b|ambulance|adru|fondation|groupe hospitalier|groupement hospitalier/.test(t) ? "terrain" : /université|champollion|isis|pépite|pepite|enstab|ptut|étudiant|fnege|\biut\b|\binu\b|technopole|beproject|widid|ri2s|tiers-lieu|silverocc|incubat|accélér/.test(t) ? "accompagnement" : "accompagnement"; };
-const MS = { draft: ["à valider", "gold", "clock"], approved: ["brouillon en préparation", "blue", "clock"], drafted: ["brouillon Gmail", "mint", "mail"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
+const MS = { draft: ["à valider", "gold", "clock"], approved: ["brouillon en préparation", "blue", "clock"], drafted: ["brouillon Gmail", "mint", "mail"], scheduled: ["programmé dans Gmail", "mint", "clock"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
 const acct = () => agentCfg().account || ((String(agentCfg().signature || "").match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [""])[0]);
 const gmq = () => acct() ? "authuser=" + encodeURIComponent(acct()) + "&" : "";
 const gmBase = () => "https://mail.google.com/mail/" + (acct() ? "?authuser=" + encodeURIComponent(acct()) : "") + "#all/";
