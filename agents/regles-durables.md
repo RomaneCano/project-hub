@@ -135,3 +135,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Notes de réunion par lien
 - Dans « Notes de réunion », Romane peut coller le lien d'une transcription (Notion, Drive, Google Docs, TurboScribe) au lieu d'écrire. Le message part à la scribe avec « Transcription de réunion à lire » et le lien : lire le lien via les connecteurs, puis un seul appel à save_meeting_notes. Si le lien est illisible, le dire à Romane, ne rien inventer.
+
+## Premier contact : jamais de créneau, jamais de note de connexion
+- Dans un premier message à une personne que Romane n'a jamais contactée (mail, LinkedIn), ne proposer AUCUN créneau, aucune date ni heure de rendez-vous. Présenter CareWay en deux phrases et poser une seule question simple. Les créneaux se proposent seulement une fois l'échange engagé. Cette règle remplace la « proposition concrète de créneau » du style habituel pour tout premier contact.
+- Demande de connexion LinkedIn : aucune note de connexion. Le Hub ne prépare que le profil à valider (lien, aperçu de la fonction) ; Romane valide le profil, puis la demande est envoyée sans texte. Aucun contact avant cette validation.
