@@ -866,6 +866,8 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .pwrap{max-width:none!important}#pmain>.printhead{max-width:none!important}#pmain{padding-left:clamp(14px,2vw,32px)!important;padding-right:clamp(14px,2vw,32px)!important}
 .ptb{margin-left:calc(-1 * clamp(14px,2vw,32px))!important;margin-right:calc(-1 * clamp(14px,2vw,32px))!important;padding-left:clamp(14px,2vw,32px)!important;padding-right:clamp(14px,2vw,32px)!important}
 .hero{width:100%}
+/* Mail : plus de place */
+.mview .mvb.mvcols.nothr,.mcols.nothr{grid-template-columns:minmax(0,3fr) minmax(0,9fr)}.mview .mpaper{padding:18px 26px;font-size:15.5px;line-height:1.5}.mview .mpaper p{margin:0 0 .6em}.mview .mright{gap:10px}.pmodal.mailed .mailf{width:min(1700px,98vw);max-height:96dvh}.nothr .mthr .orow{grid-template-columns:1fr;gap:2px}.nothr .mthr .orow em{justify-self:start}.mview .mvb.mvcols{padding-bottom:6px}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -2366,9 +2368,9 @@ function openMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, st = MS[d.status || "draft"] || MS.draft, holes = hasHoles(id), noAddr = noTo(id);
   const lk = t => esc(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   const w = document.createElement("div"); w.className = "pmodal";
-  w.innerHTML = `<div class="fiche mview" style="--c:var(--${st[1]});max-width:1320px;width:96vw" role="dialog" aria-label="Mail à ${esc(d.name || d.org || "")}">
+  w.innerHTML = `<div class="fiche mview" style="--c:var(--${st[1]});max-width:1700px;width:98vw;max-height:96dvh" role="dialog" aria-label="Mail à ${esc(d.name || d.org || "")}">
   <header class="mvh"><span class="av2 big">${I("mail", 22)}</span><div class="fh"><h3>${esc(d.name || "Destinataire")}</h3><div class="m">${esc(d.org || "")}</div><div class="tags">${tg(st[0], st[1], st[2])}${noAddr ? tg("adresse à trouver", "bad", "alert") : ""}${holes ? tg("champs à compléter", "warn", "edit") : ""}${mailIssues(d).map(x => tg(x, "warn", "alert")).join("")}</div></div><div class="fx noprint">${ib("print", "m-print", id, "Imprimer")}${ib("x", "m-close", id, "Fermer")}</div></header>
-  <div class="mvb mvcols">${threadHtml(d)}<div class="mright"><dl class="mh"><dt>De</dt><dd>Romane Cano, fondatrice de CareWay</dd><dt>À</dt><dd>${noAddr ? '<span class="mbad">Aucune adresse officielle trouvée : le mail ne peut pas partir.</span>' : esc(d.to)}</dd>${d.cc ? `<dt>Cc</dt><dd>${esc(d.cc)}</dd>` : ""}<dt>Objet</dt><dd><b>${esc(d.subject || "")}</b></dd>${d.sendAt ? `<dt>Envoi</dt><dd>${esc(fmtD(String(d.sendAt).slice(0, 10)))} à ${esc(String(d.sendAt).slice(11, 16))}</dd>` : ""}</dl>
+  <div class="mvb mvcols${(d.thread || []).length ? "" : " nothr"}">${threadHtml(d)}<div class="mright"><dl class="mh"><dt>De</dt><dd>Romane Cano, fondatrice de CareWay</dd><dt>À</dt><dd>${noAddr ? '<span class="mbad">Aucune adresse officielle trouvée : le mail ne peut pas partir.</span>' : esc(d.to)}</dd>${d.cc ? `<dt>Cc</dt><dd>${esc(d.cc)}</dd>` : ""}<dt>Objet</dt><dd><b>${esc(d.subject || "")}</b></dd>${d.sendAt ? `<dt>Envoi</dt><dd>${esc(fmtD(String(d.sendAt).slice(0, 10)))} à ${esc(String(d.sendAt).slice(11, 16))}</dd>` : ""}</dl>
   <article class="mpaper" data-def="1">${d.html ? cleanHtml(d.html) : textToHtml(d.body || "")}</article>
   ${(d.attachments || []).length ? `<div class="mpj"><b>${I("clip", 14)}Pièces jointes</b>${d.attachments.map(x => tg(x.filename || x.name || "Document", "violet", "doc")).join("")}<span class="m">Elles partent avec le mail une fois validé.</span></div>` : ""}
   ${d.why ? `<div class="mwhy">${I("target", 16)}<div><b>Pourquoi ce mail</b><p>${lk(d.why)}</p></div></div>` : ""}</div></div>
@@ -3108,7 +3110,7 @@ function mailModal(id) {
   const w = document.createElement("div"); w.className = "pmodal mailed";
   const tb = (cmd, ic, tip, arg) => `<button type="button" class="mtb" data-cmd="${cmd}"${arg ? ` data-arg="${arg}"` : ""} title="${tip}" aria-label="${tip}" tabindex="-1">${ic}</button>`;
   w.innerHTML = `<form class="mailf" style="--c:var(--gold)"><h3 class="mfh"><span class="hi">${I("mail", 19)}</span><span>Modifier le mail<small>pour ${esc(m.data.name || m.data.to)}</small></span></h3>
-  <div class="mcols">${threadHtml(m.data)}<div class="mright">
+  <div class="mcols${(m.data.thread || []).length ? "" : " nothr"}">${threadHtml(m.data)}<div class="mright">
   <div class="mrow"><label>À<input name="to" value="${esc(m.data.to || "")}"></label><label>Objet<input name="subject" value="${esc(m.data.subject || "")}"></label></div>
   <div class="mrow"><label>Cc (copie)<input name="cc" placeholder="adresse1@…, adresse2@…" value="${esc(m.data.cc || "")}"></label><label>Cci (copie cachée)<input name="bcc" placeholder="adresse@…" value="${esc(m.data.bcc || "")}"></label></div>
   <div class="mrow"><label>Envoi programmé : date<input name="sendDate" type="date" value="${esc(String(m.data.sendAt || "").slice(0, 10))}"></label><label>Heure<input name="sendTime" type="time" value="${esc(String(m.data.sendAt || "").slice(11, 16))}"></label></div>
