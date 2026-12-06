@@ -132,3 +132,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Présentation : listes rangées, pas de cartes
 - Les pages de suivi (veille, interlocuteurs, concours) sont des listes ou tableaux groupés par importance, avec en tête le groupe qui compte le plus (ex. veille : concurrents directs, puis partenaires possibles, puis autres acteurs), un titre de groupe coloré, des colonnes lisibles. Pas de mur de cartes identiques.
+
+## Notes de réunion par lien
+- Dans « Notes de réunion », Romane peut coller le lien d'une transcription (Notion, Drive, Google Docs, TurboScribe) au lieu d'écrire. Le message part à la scribe avec « Transcription de réunion à lire » et le lien : lire le lien via les connecteurs, puis un seul appel à save_meeting_notes. Si le lien est illisible, le dire à Romane, ne rien inventer.
