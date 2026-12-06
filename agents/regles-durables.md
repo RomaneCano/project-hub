@@ -182,3 +182,10 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Mails : vue et édition
 - « Retour au mail » dans l'édition ramène à la vue du mail, il ne ferme pas tout. La vue présente un mail comme un courriel (de, à, objet, message sur papier blanc, pièces jointes, pourquoi ce mail).
+
+## Mails : échange d'origine (ajouté le 6 décembre 2026)
+- Le Hub ne peut pas lire Gmail. Tout brouillon de réponse (`replyTo` = threadId Gmail) doit aussi porter `data.thread`, la discussion complète dans l'ordre chronologique : `[{from, date (ISO), text, subject?, pj?[]}]`.
+- Procédure : `get_thread` sur le threadId, puis pour chaque message garder l'expéditeur lisible, la date, le texte sans citations répétées (« > », « Le … a écrit »), sans avertissements juridiques ni images `cid:`, et les noms des pièces jointes.
+- Les messages de Romane (expéditeur CareWay / Romane Cano) restent dans le fil : l'éditeur les affiche en teinte dorée.
+- Écriture directe en base : `updated_at = now()`.
+- L'éditeur affiche toujours le fil à gauche et le brouillon à droite. La ligne « Pourquoi cette cible » n'apparaît plus dans l'éditeur (le motif reste dans la vue du mail).
