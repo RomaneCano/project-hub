@@ -364,3 +364,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Statut d'un mail : toujours vérifié dans la boîte Gmail
 - Avant d'écrire ou de confirmer le statut d'un mail (brouillon Gmail, programmé, envoyé), regarder la boîte carewaypro@gmail.com : list_drafts pour les brouillons, search_threads « in:sent » pour les envoyés, « in:scheduled » pour les programmés. Ne jamais déduire le statut du Hub seul.
 - Statuts : drafted (brouillon présent), scheduled (« programmé dans Gmail », envoi planifié), sent (envoyé). Vérifier aussi l'adresse du destinataire réellement présente dans Gmail : si Romane l'a corrigée, la reporter dans le Hub.
+
+## Contacts de service : nom différenciant
+- Un contact dont le nom est une fonction ou un service (Direction, Secrétariat, Service, Pôle, Accueil…) s'affiche avec son établissement : « Direction · CH de Périgueux », en casse normale (jamais tout en majuscules), initiales tirées de l'établissement. À la création d'une fiche de ce type, nommer d'emblée « Fonction · Établissement » (CH, CHU, CHI abrégés) plutôt que « Direction » seul.
