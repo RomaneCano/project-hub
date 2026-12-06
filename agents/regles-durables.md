@@ -342,3 +342,14 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - La validation refuse un mail seulement pour de vraies erreurs, et le message dit LAQUELLE (« À corriger : tu et vous mélangés »), jamais une phrase générique.
 - « Tous vous rencontrer », « vous tous » ne comptent pas comme un vouvoiement : au tutoiement, « vous » peut désigner l'équipe.
 - Un récap, un compte rendu ou une synthèse (objet contenant « récap », « compte rendu », « synthèse », « suite de ») peut citer des montants, des dates et dépasser 90 mots : les contrôles « trop de détail » et « trop long » ne s'y appliquent pas. Ils restent pour les réponses courtes.
+
+## Brouillons Gmail sans signatures ni images de l'interlocuteur
+- Créer le brouillon avec create_draft SANS `replyToMessageId` : ce paramètre ajoute l'historique cité (« ••• ») et transforme les images de signature de l'interlocuteur (image003.png etc.) en pièces jointes.
+- Ne jamais joindre d'image ou de pièce issue du message d'origine. Seules les pièces explicitement validées dans le Hub ({hub:{docId}}) sont jointes.
+- Objet : « Re : … » écrit à la main ; le contexte de l'échange reste dans le Hub (fil, why), pas dans Gmail.
+- Après création, vérifier avec get_draft qu'aucune pièce jointe n'est présente ; sinon supprimer ce brouillon et le recréer.
+- Un mail « validé » (approved) doit devenir brouillon Gmail dans la même session ; ne jamais le laisser en « validé » sans brouillon, puis passer le statut à « drafted ».
+
+## Retouches de Romane sur le mail à Mme Nedjari
+- Elle a ajouté « infiniment » à « Je vous remercie » : un remerciement appuyé mais soutenu est bienvenu envers une interlocutrice institutionnelle qui a pris du temps (« vraiment » reste banni).
+- Pas de paragraphe vide parasite avant « Cordialement » dans le html.
