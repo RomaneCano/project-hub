@@ -239,3 +239,13 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Largeur des pages (6 décembre 2026)
 - Une page Pro utilise toute la largeur disponible : pas de colonne bridée à 900 ou 1000 px avec un grand vide à droite. Sur grand écran, les blocs se placent côte à côte (exemple : Levée de fonds, ordre de financement à gauche, prérequis à droite).
+
+## Leçons de mise en page (6 décembre 2026)
+Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l'écran signalé, 2) chercher le même défaut dans tout le Hub (grep du motif, parcours des pages), 3) corriger partout, 4) ajouter ou mettre à jour une leçon ci-dessous, 5) tester sur une capture à 1690 px de large, 6) le dire dans la réponse (Fait / Limites).
+- Largeur : aucun conteneur de page ne porte de `max-width` fixe (980, 1000, 1100). Utiliser toute la largeur, et des colonnes automatiques (`repeat(auto-fit,minmax(min(100%,560px),1fr))`) pour les cartes et blocs. Seules les fenêtres (modales) et les graphiques gardent une largeur maximale.
+- Composants : réutiliser carte `.pc`, onglets `ftab`, lignes `.row`, tags `tg`, boutons `ib` en icône. Ne jamais inventer un nouveau style de widget.
+- Boutons : icônes d'abord, texte court seulement pour l'action principale. Pas de bouton « Retour » en haut des pages.
+- Onglets : toujours figés au défilement. Un fil ou une liste longue est en onglets ou en lignes dépliables, jamais en défilement infini.
+- Texte : jamais tronqué sans moyen de le lire en entier ; les textes longs passent à la ligne (`overflow-wrap:anywhere`), les cellules de grille ont `min-width:0`.
+- Placement : un brouillon qui n'est pas un premier contact froid n'est jamais rangé en Prospection.
+- Test : après chaque changement visuel, capture à 1690 px et lecture de la capture avant de fusionner.
