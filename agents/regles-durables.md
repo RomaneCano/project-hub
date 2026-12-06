@@ -74,7 +74,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Tâches de lecture : lire le document lui-même
 - Un PDF ou une page cités se téléchargent (curl, puis pdftotext pour un PDF) et se lisent en entier. Se contenter de la presse ou d'un résumé d'organisateur est interdit tant que le fichier est accessible ; le dire clairement seulement s'il est réellement inaccessible, après un essai de téléchargement.
-- Le résumé suit le document partie par partie, avec les pages, les chiffres et les exemples utiles, puis la pertinence, l'usage concret et les décisions.
+- Le résumé suit le document partie par partie, avec les pages, les chiffres et les exemples utiles, puis la pertinence, l'usage et les décisions.
 - Pertinence : CareWay a pour objectif d'être co-développé avec des établissements de santé. Un document sur la collaboration, le co-développement, l'expérimentation ou le partage de valeur avec les hôpitaux est donc pertinent (« oui »), même s'il ne parle pas de transport.
 
 ## Propositions de prestataires (RH)
@@ -137,7 +137,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Dans « Notes de réunion », Romane peut coller le lien d'une transcription (Notion, Drive, Google Docs, TurboScribe) au lieu d'écrire. Le message part à la scribe avec « Transcription de réunion à lire » et le lien : lire le lien via les connecteurs, puis un seul appel à save_meeting_notes. Si le lien est illisible, le dire à Romane, ne rien inventer.
 
 ## Premier contact : jamais de créneau, jamais de note de connexion
-- Dans un premier message à une personne que Romane n'a jamais contactée (mail, LinkedIn), ne proposer AUCUN créneau, aucune date ni heure de rendez-vous. Présenter CareWay en deux phrases et poser une seule question simple. Les créneaux se proposent seulement une fois l'échange engagé. Cette règle remplace la « proposition concrète de créneau » du style habituel pour tout premier contact.
+- Dans un premier message à une personne que Romane n'a jamais contactée (mail, LinkedIn), ne proposer AUCUN créneau, aucune date ni heure de rendez-vous. Présenter CareWay en deux phrases et poser une seule question simple. Les créneaux se proposent seulement une fois l'échange engagé. Cette règle remplace la « proposition précise de créneau » du style habituel pour tout premier contact.
 - Demande de connexion LinkedIn : aucune note de connexion. Le Hub ne prépare que le profil à valider (lien, aperçu de la fonction) ; Romane valide le profil, puis la demande est envoyée sans texte. Aucun contact avant cette validation.
 
 ## Dossier de décision : format des données
@@ -294,3 +294,10 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Bouton Gmail
 - Un bouton « Gmail » en haut du Hub ouvre la boîte du compte CareWay (adresse prise dans la signature des mails, réglage Brouillons Gmail), jamais celle du compte connecté par défaut dans le navigateur.
+
+## Mot interdit : « concret »
+- Le mot « concret » (concret, concrète, concrets, concrètement) est banni de tout ce qui est écrit pour Romane : mails, publications, fiches, résumés, consignes. Il sonne comme un texte d'IA. Dire plutôt « précis », « net », « en pratique », ou nommer directement la chose (la date, le chiffre, l'action). La règle « toujours une proposition précise : jour, date, heure, canal » reste valable, avec ce mot-là.
+
+## Besoins identifiés
+- Quand un interlocuteur exprime un besoin qui ne relève pas du transport (outil de rédaction de courriers de sortie, interopérabilité avec un logiciel), il est rangé dans une fiche du dossier Stratégie/Besoins identifiés : le besoin, qui l'exprime, les logiciels concernés. Ce sont des projets futurs possibles, annexes à CareWay, jamais une promesse faite à l'interlocuteur.
+- Un interlocuteur qui ne travaille qu'avec un seul transporteur n'a pas d'intérêt à court terme pour CareWay : pas de mail de retour tant que Romane ne le décide pas.
