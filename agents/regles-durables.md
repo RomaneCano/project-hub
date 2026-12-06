@@ -401,3 +401,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Un document stocké n'est jamais un bloc de texte brut. Les agents écrivent en `sections` (résumé, sections numérotées, tableaux, listes courtes, sources) ou, au minimum, un `body` avec des titres EN MAJUSCULES et des lignes « - » : le Hub les met alors en forme comme une fiche (onglets, titres numérotés, sources). Les documents anciens en texte brut s'affichent déjà ainsi.
 - Les fiches techniques de l'application (journal, réglages de l'agent, statut de synchronisation, mémoire, consignes, leçons, revues d'inventaire ou de sécurité, fiche société, projets, dossiers) n'apparaissent jamais dans l'Armoire ni dans Documents.
 - Impression et PDF d'une fiche : A4 portrait, charte CareWay (Plus Jakarta Sans, texte #0B2545, bleu #0B6FD9, logo CareWay en tête), ordre fixe : logo et mention, titre, sous-titre, « En bref », sections numérotées dans l'ordre, À vérifier, Sources, pied de page avec le numéro de page. Pas de bandeaux colorés ni de pastilles pastel à l'impression.
+
+## Décision de stratégie : jamais de mail automatique
+- Une décision que Romane prend dans une tâche (choisir collaboration ou prestation, un tarif, un modèle, une forme juridique…) est une décision de stratégie : l'agent l'enregistre dans le rapport de stratégie concerné et dans Stratégie/Décisions, met à jour les documents et tâches qui en dépendent, et ne propose AUCUN mail.
+- Un brouillon de réponse n'est rédigé que si la tâche porte sur un mail reçu qui attend une réponse (répondre, relancer, confirmer un créneau, accepter ou refuser). Dans le doute, ne pas écrire de mail et le dire.
+- Le Hub affiche alors « Choix enregistré dans la stratégie » et non « l'agent rédige le brouillon ».
