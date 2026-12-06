@@ -1969,7 +1969,7 @@ const extOf = n => (String(n).match(/\.([A-Za-z0-9]+)$/) || [, ""])[1].toLowerCa
 const MIME_BY_EXT = { pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", txt: "text/plain", md: "text/plain", csv: "text/csv", json: "application/json", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", doc: "application/msword", xls: "application/vnd.ms-excel" };
 function fdMk(id, txt) {
   const x = items.find(i => i.id === id); if (!x) return null; const d = x.data;
-  const t = put("task", { title: txt.length > 80 ? txt.slice(0, 77) + "…" : txt, notes: "Issu de la fiche « " + (d.title || "") + " »." + (txt.length > 80 ? "\n\n" + txt : ""), docIds: [id], from: "fiche", prio: "normal", done: false, project: curProj() });
+  const t = put("task", { title: txt.length > 80 ? txt.slice(0, 77) + "…" : txt, notes: txt, docIds: [id], from: "fiche", prio: "normal", done: false, project: curProj() });
   const f = items.find(i => i.id === id); put("doc", { tasks: { ...(f.data.tasks || {}), [txt]: t.id }, citedIn: [...new Set([...(f.data.citedIn || []), t.id])] }, id);
   return t;
 }
@@ -2979,6 +2979,11 @@ function autoLink(text, docIds) {
   for (const t of targets.slice(0, 5)) for (const id of docIds) { const n = linkDoc(t.id, id); if (n) out.push(n); }
   return out;
 }
+// « Ce qu'il y a à faire » est toujours une action : une simple mention de provenance est remplacée par le titre de la tâche.
+function todoText(d) {
+  const n = String(d.notes || "").replace(/^\s*Issu de la fiche[^\n]*?»\.?\s*/i, "").trim();
+  return n || String(d.title || "").replace(/…$/, "");
+}
 function notesHtml(t) {
   const txt = String(t || "").trim(); if (!txt) return '<p class="m">Aucune précision.</p>';
   const parts = txt.split(/\n{2,}|(?<=[.!?])\s+(?=(?:Question \d|Q\d|À éviter|À noter|Objectif|Attention|Important)\b)/).map(x => x.trim()).filter(Boolean);
@@ -3025,7 +3030,7 @@ function openTask(id) {
    ${actHtml}${agentWork}
    ${d.choices && d.choices.length && !d.done && !act ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => { const ct = choiceTyp(c); return `<button class="pb dcb" style="--c:${ct[1]}" data-f="choose" data-k="${k}"><span class="dct">${I(ct[2], 13)}${ct[0]}</span><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`; }).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    ${isSolicit(t) ? `<section class="wide" style="--c:var(--mint)"><h4>${I("users", 14)}Rangée dans RH</h4><p class="m" style="margin:0 0 8px">Cette proposition est déjà dans RH, Propositions reçues. Cette tâche sert seulement à décider de répondre ou non.</p><button type="button" class="pb sm" data-f="rhgo">${I("users", 14)}Voir dans RH</button></section>` : ""}
-  <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(d.notes)}</section>
+  <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(todoText(d))}</section>
    ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmBase()}${encodeURIComponent(d.src.id)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
   </div>
   <div class="fgrid fp${TT === "docs" ? " on" : ""}" data-p="docs">
