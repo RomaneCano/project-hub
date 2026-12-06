@@ -306,10 +306,10 @@ function buildPlates() {
       ${p.prs > 0 ? `<button class="plmini plreq" data-req="${esc(p.id)}" title="${p.prs} proposition(s) en attente : cliquer pour répondre" aria-label="Répondre aux ${p.prs} demandes de ${esc(p.name)}">${ic("pr")}<b>${p.prs}</b></button>` : ""}
       <button class="plate${SEL && SEL.p === p && !SEL.r ? " sel" : ""}" data-id="${esc(p.id)}" style="--c:${p.col};max-width:${PW * k * .94}px" aria-label="Projet ${esc(p.name)}, niveau ${p.lvl}">
         ${p.news ? '<span class="nw" title="Nouveautés depuis votre dernière visite">NEW</span>' : ""}
-        <span class="row"><span class="st s-${p.status}" title="${STATUS[p.status]} · dernière activité ${rel(p.pushed)}"></span>${emb(p, 20)}<span class="nm">${esc(p.name)}</span>${!DETAIL ? "" : `<span class="lv" title="Niveau ${p.lvl} : 1 + racine carrée du nombre de commits des 12 dernières semaines">NIV ${p.lvl}</span>`}</span>
+        <span class="hrow"><span class="st s-${p.status}" title="${STATUS[p.status]} · dernière activité ${rel(p.pushed)}"></span>${emb(p, 20)}<span class="nm">${esc(p.name)}</span>${!DETAIL ? "" : `<span class="hlv" title="Niveau ${p.lvl} : 1 + racine carrée du nombre de commits des 12 dernières semaines">NIV ${p.lvl}</span>`}</span>
         ${p.pending ? '<span class="pend">EN CONSTRUCTION</span>' : true ? "" : `<i class="xp" title="Progression vers le niveau ${p.lvl + 1}"><b style="width:${Math.round(p.xp * 100)}%"></b></i>`}
         ${DETAIL && us ? `<span class="ut" style="--uc:${UST[us.st][1]}" title="Usage du site mesuré dans la base de l'application">● ${UST[us.st][0]}${us.a7 != null ? ` · ${us.a7} actifs` : ""}</span>` : ""}
-        ${dl != null && dl <= (DETAIL ? 60 : 14) ? `<span class="dl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
+        ${dl != null && dl <= (DETAIL ? 60 : 14) ? `<span class="hdl ${dl <= 7 ? "hot" : ""}" title="${esc(p.deadline.label || "Échéance")}">${esc(p.deadline.label || "Échéance")} · ${dueTxt(dl)}</span>` : ""}
         ${false && nx ? `<span class="xt" title="Personnes extérieures à l'équipe qui ont écrit du code">👥 ${nx} contributeur${nx > 1 ? "s" : ""} externe${nx > 1 ? "s" : ""}</span>` : ""}</button>
       ${m ? `<a class="plmini plchat" ${ext(m.url)} title="Conversation principale de ${esc(p.name)}" aria-label="Ouvrir la conversation principale de ${esc(p.name)}">${ic("chat")}</a>` : ""}</div>`;
   }).join("");
@@ -656,14 +656,14 @@ function badgesOf(p) {
   if (p.series.filter(v => v > 0).length >= 8) b.push("🏅 Régulier"); if (a > 30) b.push("😴 Endormi depuis un moment"); if (p.exts.length) b.push(`👥 ${p.exts.length} contributeur${p.exts.length > 1 ? "s" : ""} externe${p.exts.length > 1 ? "s" : ""} au code`);
   return b.map(x => `<span class="badge">${x}</span>`).join("");
 }
-const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+const tile = (v, l) => `<div class="htile"><b>${v}</b><span>${l}</span></div>`;
 const av = a => { const nm = a.name || a.login || "?", ini = nm.split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase() || "?"; return `<span class="av" style="--bg:${a.avatar ? `url('${esc(a.avatar)}')` : "none"}"><i>${esc(ini)}</i></span>`; };
 function contribHTML(authors, p, title) {
   const rows = authors.map(a => ({ ...a, k: a.kind || kindOf(a, p), c: sum(a.days, PERIOD) })).filter(a => a.c > 0).sort((x, y) => y.c - x.c);
   const tot = rows.reduce((s, a) => s + a.c, 0), ex = rows.filter(a => a.k === "ext"), ec = ex.reduce((s, a) => s + a.c, 0);
   const msg = !tot ? `Aucun commit sur ${PLABEL[PERIOD]}.` : ex.length ? `🧑‍🤝‍🧑 <b>Code écrit en partie par ${ex.length} personne${ex.length > 1 ? "s" : ""} externe${ex.length > 1 ? "s" : ""}</b> : ${Math.round(ec / tot * 100)} % des commits sur ${PLABEL[PERIOD]}.` : `✅ Aucune personne externe dans le code sur ${PLABEL[PERIOD]}.`;
   return `<section id="contrib"><h3>${title || "Qui écrit le code ?"}</h3><p class="hint ${ex.length ? "extmsg" : ""}">${msg}</p>
-    <ul class="list">${rows.slice(0, 8).map(a => { const key = esc(lower(a.login || a.name)); return `<li class="two"><div class="who">${av(a)}<span class="t"><b>${esc(a.name || a.login)}</b><small>${a.c} commit${a.c > 1 ? "s" : ""} · ${rel(a.last)}</small></span><span class="kind k-${a.k}">${KIND[a.k]}</span></div>${a.k === "ext" ? `<button class="mini" data-team="${key}" title="Compter cette personne dans votre équipe">C'est l'équipe</button>` : LOCALTEAM.includes(lower(a.login || a.name)) ? `<button class="mini" data-unteam="${key}">Retirer de l'équipe</button>` : ""}</li>`; }).join("")}</ul>
+    <ul class="list">${rows.slice(0, 8).map(a => { const key = esc(lower(a.login || a.name)); return `<li class="two"><div class="who">${av(a)}<span class="t"><b>${esc(a.name || a.login)}</b><small>${a.c} commit${a.c > 1 ? "s" : ""} · ${rel(a.last)}</small></span><span class="kind k-${a.k}">${KIND[a.k]}</span></div>${a.k === "ext" ? `<button class="hmini" data-team="${key}" title="Compter cette personne dans votre équipe">C'est l'équipe</button>` : LOCALTEAM.includes(lower(a.login || a.name)) ? `<button class="hmini" data-unteam="${key}">Retirer de l'équipe</button>` : ""}</li>`; }).join("")}</ul>
     <p class="hint">« Externe » : ni vous, ni votre équipe, ni un robot. Classement d'après les commits des 12 dernières semaines.</p></section>`;
 }
 const reqRow = (x, kind) => `<li><a ${ext(x.url)}><span class="t"><b>${kind === "pr" ? "🔀" : "📌"} ${esc(x.title)}</b><small>${esc(x.repo)}#${x.n} · par ${esc(x.by || "?")} · ${kind === "pr" ? "attend depuis " + esc(rel(x.created).replace("il y a ", "")) : "maj " + esc(rel(x.updated))}${x.draft ? " · brouillon" : ""}${x.reviewers?.some(r => ME.has(lower(r))) ? " · <b class=\"warnt\">votre avis est demandé</b>" : ""}</small></span>${ic("ext")}</a></li>`;
@@ -681,7 +681,7 @@ function mainBlock(p) {
 }
 function convList(p) {
   const m = mainOf(p);
-  return `<h3>Conversations avec Claude (${p.sessions.length})</h3>${p.sessions.length ? `<ul class="list">${p.sessions.map(s => `<li class="two"><a ${ext(s.url)}><span class="t"><b>${esc(s.title)}</b><small>${esc(s.repo)} · ${rel(s.date)}${s.n ? ` · ${s.n} commit${s.n > 1 ? "s" : ""}` : ""}</small></span>${ic("ext")}</a><button class="mini" data-setmain="${esc(s.url)}">${m?.url === s.url ? "★ Principale" : "☆ Principale"}</button></li>`).join("")}</ul>` : '<p class="hint">Aucune trouvée dans les commits des 12 dernières semaines.</p>'}`;
+  return `<h3>Conversations avec Claude (${p.sessions.length})</h3>${p.sessions.length ? `<ul class="list">${p.sessions.map(s => `<li class="two"><a ${ext(s.url)}><span class="t"><b>${esc(s.title)}</b><small>${esc(s.repo)} · ${rel(s.date)}${s.n ? ` · ${s.n} commit${s.n > 1 ? "s" : ""}` : ""}</small></span>${ic("ext")}</a><button class="hmini" data-setmain="${esc(s.url)}">${m?.url === s.url ? "★ Principale" : "☆ Principale"}</button></li>`).join("")}</ul>` : '<p class="hint">Aucune trouvée dans les commits des 12 dernières semaines.</p>'}`;
 }
 const sec = (id, icon, title, badge, body) => `<details class="acc" data-sec="${id}"${lsGet("rph.open." + id, id === "req" && badge ? "1" : "0") === "1" ? " open" : ""}><summary><span class="at">${title}</span>${badge ? `<span class="ab">${badge}</span>` : ""}</summary><div class="abody">${body}</div></details>`;
 function openSec(id) { const a = $(`details.acc[data-sec="${id}"]`); if (a) { a.open = true; setTimeout(() => a.scrollIntoView({ block: "start", behavior: "smooth" }), 40); } }
@@ -704,7 +704,7 @@ function projHTML(p) {
   return `<div class="dh"><div class="dt">${emb(p, 46)}<div style="min-width:0"><h2>${esc(p.name)}</h2><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]} · Niveau ${p.lvl}</span></div></div><div class="dbtn"><button class="x" id="dedit" aria-label="Modifier le projet" title="Modifier le nom, le logo, les dépôts">${ic("edit")}</button><button class="x" id="dx" aria-label="Fermer">${ic("close")}</button></div></div>
   <p class="hint">${esc(p.description)}</p>
   <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : `<button class="btn main" data-opensec="conv">${ic("chat")}Choisir la conversation</button>`}${p.sites[0] ? `<a class="btn" ${ext(p.sites[0])}>${ic("ext")}Ouvrir le site</a>` : ""}${main ? `<a class="btn" ${ext(main.url)}>${ic("repo")}Code</a>` : ""}${(p.links || []).map(l => `<a class="btn" ${ext(l.url)}>${esc(l.label)}</a>`).join("")}</div>
-  <div class="tiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "Propositions · tâches")}${tile(`${h.score}/100`, "Santé du projet")}</div>
+  <div class="htiles tiles3">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "Propositions · tâches")}${tile(`${h.score}/100`, "Santé du projet")}</div>
   ${ovHTML(p, us)}
   ${al.length ? `<div class="astrip">${al.slice(0, 2).map(a => a.url ? `<a class="al ${a.sev}" ${ext(a.url)}>${esc(a.title)}</a>` : `<div class="al ${a.sev}">${esc(a.title)}</div>`).join("")}${al.length > 2 ? `<small class="hint">+ ${al.length - 2} autre(s) dans « À surveiller »</small>` : ""}</div>` : ""}
   <div class="accs">
@@ -726,7 +726,7 @@ function repoHTML(p, r) {
   return `<div class="dh"><div class="dt">${emb(p, 46)}<div style="min-width:0"><h2>${esc(r.name)}</h2><span class="pill" style="--pc:${STCOL[ageDays(r.pushed) < 7 ? "active" : ageDays(r.pushed) < 30 ? "recent" : "dormant"]}">${esc(MODE[c?.mode] || "")} · ${esc(p.name)}</span></div></div><div class="dbtn"><button class="x" id="dx" aria-label="Fermer">${ic("close")}</button></div></div>
   <p class="hint">${esc(r.description || "Dépôt de code du projet " + p.name)}</p>
   <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : ""}<a class="btn ${m ? "" : "main"}" ${ext(r.url)}>${ic("repo")}Ouvrir le dépôt</a>${r.site ? `<a class="btn" ${ext(r.site)}>${ic("ext")}Site</a>` : ""}${r.ci?.url ? `<a class="btn" ${ext(r.ci.url)}>Tests</a>` : ""}</div>
-  <div class="tiles tiles3">${tile(rel(r.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(r.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${r.prs ?? 0} · ${r.issues ?? 0}`, "Propositions · tâches")}</div>
+  <div class="htiles tiles3">${tile(rel(r.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(r.days))}`, `Commits · ${PLABEL[PERIOD]}`)}${tile(`${r.prs ?? 0} · ${r.issues ?? 0}`, "Propositions · tâches")}</div>
   <div class="badges"><span class="badge ${r.ci?.status === "failure" ? "ko" : ""}">${r.ci ? (r.ci.status === "success" ? "✅ Tests OK" : r.ci.status === "failure" ? "❗ Tests en échec" : "⏳ Tests en cours") : "Pas de tests automatiques"}</span>${r.private ? '<span class="badge">🔒 Privé</span>' : '<span class="badge">🌍 Public</span>'}${r.language ? `<span class="badge">${esc(r.language)}</span>` : ""}</div>
   <div class="accs">
     ${sec("rreq", "📬", "Demandes en attente", (r.prs ?? 0) + (r.issues ?? 0) ? `${r.prs ?? 0} · ${r.issues ?? 0}` : "", reqBlock(p, (r.pulls || []).map(x => ({ ...x, repo: r.name })), (r.issuesList || []).map(x => ({ ...x, repo: r.name })), r.prs ?? 0, r.issues ?? 0))}
@@ -842,7 +842,7 @@ const TOUR_STEPS = {
   stats: [
     { sel: "#per", t: "Choisir la période", x: "7 jours, 30 jours ou 12 semaines : tous les chiffres de la page s'adaptent." },
     { sel: ".kpis", t: "Les chiffres clés", x: "Commits, projets actifs, demandes en attente et dépôts suivis, en un coup d'œil." },
-    { sel: ".srow", t: "Activité et alertes", x: "À gauche, les commits par jour. À droite, ce qui mérite votre attention." },
+    { sel: ".hsrow", t: "Activité et alertes", x: "À gauche, les commits par jour. À droite, ce qui mérite votre attention." },
     { sel: "#stMore", t: "Plus de détails", x: "Calendrier, classement des dépôts, équipe, usage des sites et langages : tout est dans cette fenêtre." },
   ],
   pro: [
@@ -884,30 +884,33 @@ function startTour(view) {
 function openInbox(pid = "all", tab = "pr", opt = {}) {
   const one = REAL().find(p => p.id === pid);
   if (one && tab === "pr" && !one.prs && one.issues) tab = "is";
-  const st = { pid, tab, old: true, min: opt.min || 0, lim: 25 }, sh = modal(`<div id="inb"></div>`), box = $("#inb", sh);
-  const age = x => st.tab === "pr" ? rel(x.created).replace("il y a ", "") : rel(x.updated);
-  const rowHTML = (x, p) => `<li><a ${ext(x.url)} style="--c:${p.col}">${emb(p, 22)}<span class="t"><b>${esc(x.title)}</b><small><span><span class="iq-repo">${esc(x.repo)} #${x.n}</span> · ${st.tab === "pr" ? `<span class="iq-age${ageDays(x.created) > 30 ? " old" : ""}">${esc(age(x))}</span>` : "maj " + esc(age(x))}${x.by && !ME.has(lower(x.by)) ? ` · par ${esc(x.by)}` : ""}${x.draft ? " · brouillon" : ""}${x.reviewers?.some(r => ME.has(lower(r))) ? ' · <b class="warnt">votre avis est demandé</b>' : ""}${x.comments ? ` · ${x.comments} commentaire${x.comments > 1 ? "s" : ""}` : ""}</span></small></span>${ic("ext")}</a></li>`;
-  const cmp = (a, b) => st.tab === "pr" ? (st.old ? a.created.localeCompare(b.created) : b.created.localeCompare(a.created)) : b.updated.localeCompare(a.updated);
-  const keep = x => st.tab !== "pr" || !st.min || ageDays(x.created) > st.min;
-  const listOf = p => (st.tab === "pr" ? p.pulls : p.issuesL).filter(keep).map(x => ({ ...x, _p: p }));
+  const st = { pid, tab, only: opt.min ? 30 : 0, lim: {} }, sh = modal(`<div id="inb" class="inbx"></div>`), box = $("#inb", sh);
+  const PRB = [["old", "Plus de 30 jours", d => d > 30], ["mid", "De 1 à 4 semaines", d => d > 7 && d <= 30], ["new", "Moins d'une semaine", d => d <= 7]];
+  const ISB = [["new", "Actives cette semaine", d => d <= 7], ["mid", "Actives ce mois-ci", d => d > 7 && d <= 30], ["old", "Sans activité depuis plus de 30 jours", d => d > 30]];
+  const dayOf = x => ageDays(st.tab === "pr" ? x.created : x.updated), age = x => st.tab === "pr" ? rel(x.created).replace("il y a ", "") : "maj " + rel(x.updated);
+  const rowHTML = (x, p, showP) => `<li><a ${ext(x.url)} style="--c:${p.col}">${emb(p, 22)}<span class="t"><b>${esc(x.title)}</b><small><span>${showP ? `${esc(p.name)} · ` : ""}<span class="iq-repo">${esc(x.repo)} #${x.n}</span> · <span class="iq-age${st.tab === "pr" && ageDays(x.created) > 30 ? " old" : ""}">${esc(age(x))}</span>${x.by && !ME.has(lower(x.by)) ? ` · par ${esc(x.by)}` : ""}${x.draft ? " · brouillon" : ""}${x.reviewers?.some(r => ME.has(lower(r))) ? ' · <b class="warnt">votre avis est demandé</b>' : ""}${x.comments ? ` · ${x.comments} commentaire${x.comments > 1 ? "s" : ""}` : ""}</span></small></span>${ic("ext")}</a></li>`;
   const draw = () => {
-    const RP = REAL(), totPR = RP.reduce((s, p) => s + p.prs, 0), totIS = RP.reduce((s, p) => s + p.issues, 0), cnt = p => st.tab === "pr" ? p.prs : p.issues;
-    const cur = RP.find(p => p.id === st.pid), items = (cur ? listOf(cur) : RP.flatMap(listOf)).sort(cmp), shown = items.slice(0, st.lim);
-    const hidden = cur ? Math.max(0, cnt(cur) - (st.min ? items.length : (st.tab === "pr" ? cur.pulls : cur.issuesL).length)) : 0;
-    const body = `<ul class="list wrapt">${shown.map(x => rowHTML(x, x._p)).join("") || '<li><span class="hint">Rien en attente ici.</span></li>'}</ul>
-      ${items.length > shown.length ? `<div class="acts"><button class="btn" id="imore">Afficher la suite (${items.length - shown.length})</button></div>` : ""}
-      ${cur && hidden && !st.min ? `<p class="hint">${hidden} autre(s) non listée(s) ici (seules ${st.tab === "pr" ? "les 15 plus anciennes propositions" : "les 15 tâches les plus récentes"} de chaque dépôt sont chargées). Tout voir sur GitHub : ${cur.repos.filter(r => (st.tab === "pr" ? r.prs : r.issues) > 0).map(r => `<a ${ext(r.url + (st.tab === "pr" ? "/pulls" : "/issues"))}>${esc(r.name)}</a>`).join(", ")}.</p>` : ""}`;
-    box.innerHTML = `${shead(cur ? `${esc(cur.name)}` : "Demandes en attente")}
-      <div class="seg" role="group"><button data-t="pr" aria-pressed="${st.tab === "pr"}">Propositions (${cur ? cur.prs : totPR})</button><button data-t="is" aria-pressed="${st.tab === "is"}">Tâches (${cur ? cur.issues : totIS})</button></div>
-      <div class="chips2"><button data-pid="all" aria-pressed="${st.pid === "all"}">Tous</button>${RP.map(p => `<button data-pid="${esc(p.id)}" aria-pressed="${st.pid === p.id}">${emb(p, 16)}${esc(p.name)} <b>${cnt(p)}</b></button>`).join("")}</div>
-      <div class="acts" style="margin:0">${st.tab === "pr" ? `<button class="mini" id="isort">${st.old ? "Les plus anciennes d'abord" : "Les plus récentes d'abord"} ⇅</button>` : ""}${st.min && st.tab === "pr" ? `<button class="mini" id="imin">Plus de ${st.min} jours ✕</button>` : ""}</div>
-      ${body}`;
+    const RP = REAL(), cnt = p => st.tab === "pr" ? p.prs : p.issues, tot = RP.reduce((s, p) => s + cnt(p), 0), cur = RP.find(p => p.id === st.pid);
+    const all = (cur ? [cur] : RP).flatMap(p => (st.tab === "pr" ? p.pulls : p.issuesL).map(x => ({ ...x, _p: p }))), B = st.tab === "pr" ? PRB : ISB;
+    const groups = B.map(([k, label, f]) => ({ k, label, items: all.filter(x => f(dayOf(x))).sort((x, y) => st.tab === "pr" ? x.created.localeCompare(y.created) : y.updated.localeCompare(x.updated)) })).filter(g => g.items.length);
+    const shownG = st.only && st.tab === "pr" ? groups.filter(g => g.k === "old") : groups;
+    const hidden = cur ? Math.max(0, cnt(cur) - all.length) : 0;
+    const secHTML = g => { const n = st.lim[g.k] || 10; return `<section class="ig"><h3>${esc(g.label)} <span>${g.items.length}</span></h3><ul class="list wrapt">${g.items.slice(0, n).map(x => rowHTML(x, x._p, !cur)).join("")}</ul>${g.items.length > n ? `<button class="hmini" data-more="${g.k}">Afficher la suite (${g.items.length - n})</button>` : ""}</section>`; };
+    const nav = `<nav class="inav" aria-label="Projets"><button data-pid="all" aria-current="${st.pid === "all"}"><span class="nm">Tous les projets</span><b>${tot}</b></button>${RP.map(p => `<button data-pid="${esc(p.id)}" aria-current="${st.pid === p.id}">${emb(p, 18)}<span class="nm">${esc(p.name)}</span><b>${cnt(p)}</b></button>`).join("")}</nav>
+      <select class="isel" aria-label="Projet"><option value="all"${st.pid === "all" ? " selected" : ""}>Tous les projets (${tot})</option>${RP.map(p => `<option value="${esc(p.id)}"${st.pid === p.id ? " selected" : ""}>${esc(p.name)} (${cnt(p)})</option>`).join("")}</select>`;
+    box.innerHTML = `${shead(cur ? esc(cur.name) : "Demandes en attente")}
+      <div class="ibody">${nav}<div class="imain">
+        <div class="itabs" role="tablist"><button role="tab" data-t="pr" aria-selected="${st.tab === "pr"}">Propositions <b>${cur ? cur.prs : RP.reduce((s, p) => s + p.prs, 0)}</b></button><button role="tab" data-t="is" aria-selected="${st.tab === "is"}">Tâches <b>${cur ? cur.issues : RP.reduce((s, p) => s + p.issues, 0)}</b></button></div>
+        ${st.only && st.tab === "pr" ? `<p class="ihint">Seules les propositions de plus de 30 jours sont affichées. <button class="hlnk" id="iall">Voir toutes les propositions</button></p>` : ""}
+        ${shownG.map(secHTML).join("") || '<p class="hint">Rien en attente ici.</p>'}
+        ${cur && hidden && !st.only ? `<p class="hint">${hidden} autre(s) non listée(s) ici (seules ${st.tab === "pr" ? "les 15 plus anciennes propositions" : "les 15 tâches les plus récentes"} de chaque dépôt sont chargées). Tout voir sur GitHub : ${cur.repos.filter(r => (st.tab === "pr" ? r.prs : r.issues) > 0).map(r => `<a ${ext(r.url + (st.tab === "pr" ? "/pulls" : "/issues"))}>${esc(r.name)}</a>`).join(", ")}.</p>` : ""}
+      </div></div>`;
     $("[data-close]", box).onclick = closeModal;
-    $$("[data-t]", box).forEach(b => b.onclick = () => { st.tab = b.dataset.t; st.lim = 25; draw(); });
-    $$("[data-pid]", box).forEach(b => b.onclick = () => { st.pid = b.dataset.pid; st.lim = 25; draw(); sh.scrollTop = 0; });
-    const so = $("#isort", box); if (so) so.onclick = () => { st.old = !st.old; draw(); };
-    const sm = $("#imin", box); if (sm) sm.onclick = () => { st.min = 0; draw(); };
-    const mo = $("#imore", box); if (mo) mo.onclick = () => { st.lim += 25; draw(); };
+    $$("[data-t]", box).forEach(b => b.onclick = () => { st.tab = b.dataset.t; st.lim = {}; draw(); });
+    $$(".inav [data-pid]", box).forEach(b => b.onclick = () => { st.pid = b.dataset.pid; st.lim = {}; draw(); });
+    const sl = $(".isel", box); sl.onchange = () => { st.pid = sl.value; st.lim = {}; draw(); };
+    $$("[data-more]", box).forEach(b => b.onclick = () => { st.lim[b.dataset.more] = (st.lim[b.dataset.more] || 10) + 15; draw(); });
+    const ia = $("#iall", box); if (ia) ia.onclick = () => { st.only = 0; draw(); };
   };
   draw();
 }
@@ -918,7 +921,7 @@ function openContrib() {
   const ex = extHumans().sort((a, b) => b.c - a.c);
   const sh = modal(`${shead("Contributeurs externes au code")}
     <p class="hint">Personnes qui ne sont ni vous, ni dans votre équipe, ni des robots, et qui ont écrit du code ces 12 dernières semaines. Les commits indiqués couvrent ${PLABEL[PERIOD]}.</p>
-    ${ex.length ? `<ul class="list">${ex.map(a => `<li class="two"><div class="who">${av(a)}<span class="t"><b>${esc(a.name || a.login)}</b><small>${a.c} commit${a.c > 1 ? "s" : ""} sur ${PLABEL[PERIOD]} · ${esc([...new Set(a.projects)].join(", "))} · ${rel(a.last)}</small></span></div><button class="mini" data-team="${esc(lower(a.login || a.name))}">C'est l'équipe</button></li>`).join("")}</ul>` : '<p class="warn" style="--w:var(--mint)">✅ Aucun collaborateur externe détecté : tout est écrit par vous, votre équipe ou des robots.</p>'}
+    ${ex.length ? `<ul class="list">${ex.map(a => `<li class="two"><div class="who">${av(a)}<span class="t"><b>${esc(a.name || a.login)}</b><small>${a.c} commit${a.c > 1 ? "s" : ""} sur ${PLABEL[PERIOD]} · ${esc([...new Set(a.projects)].join(", "))} · ${rel(a.last)}</small></span></div><button class="hmini" data-team="${esc(lower(a.login || a.name))}">C'est l'équipe</button></li>`).join("")}</ul>` : '<p class="warn" style="--w:var(--mint)">✅ Aucun collaborateur externe détecté : tout est écrit par vous, votre équipe ou des robots.</p>'}
     <div class="acts"><button class="btn" id="cperm">Rendre l'équipe permanente</button></div>`);
   $$("[data-team]", sh).forEach(b => b.onclick = () => { if (!LOCALTEAM.includes(b.dataset.team)) LOCALTEAM.push(b.dataset.team); lsSet("rph.team", JSON.stringify(LOCALTEAM)); reclassify(); openContrib(); });
   $("#cperm", sh).onclick = () => openConfig("Les personnes marquées « équipe » sont enregistrées sur cet appareil. Pour les garder partout :");
@@ -929,7 +932,7 @@ function openConvs() {
   const sh = modal(`${shead("Conversations")}
     <h3>Principale de chaque projet</h3>
     <ul class="list">${REAL().map(p => { const m = mainOf(p), inner = `${emb(p, 26)}<span class="t"><b>${esc(p.name)}</b><small>${m ? esc((m.title || "Conversation Claude") + " · " + m.src) : "Aucune conversation principale : cliquez pour en choisir une"}</small></span>${m ? ic("ext") : ""}`;
-      return `<li class="two">${m ? `<a ${ext(m.url)} style="--c:${p.col}">${inner}</a>` : `<button data-def="${esc(p.id)}" style="--c:${p.col}">${inner}</button>`}<button class="mini" data-def="${esc(p.id)}">Changer</button></li>`; }).join("")}</ul>
+      return `<li class="two">${m ? `<a ${ext(m.url)} style="--c:${p.col}">${inner}</a>` : `<button data-def="${esc(p.id)}" style="--c:${p.col}">${inner}</button>`}<button class="hmini" data-def="${esc(p.id)}">Changer</button></li>`; }).join("")}</ul>
     <h3>Dernières conversations, tous agents</h3>
     <ul class="list">${SESS().slice(0, 6).map(s => `<li><a ${ext(s.url)} style="--c:${s.p.col}">${emb(s.p, 22)}<span class="t"><b>${esc(s.title)}</b><small>${esc(s.p.name)} · ${rel(s.date)}</small></span>${ic("ext")}</a></li>`).join("") || '<li><span class="hint">Aucune conversation détectée.</span></li>'}</ul>`);
   $$("[data-def]", sh).forEach(b => b.onclick = () => { closeModal(); $("#tabVillage").click(); select(P.find(p => p.id === b.dataset.def), null); setTimeout(() => { const m = $("#mainc"); if (m) { const ac = m.closest("details.acc"); if (ac) ac.open = true; m.scrollIntoView({ block: "start" }); const dt = $("details", m); if (dt) dt.open = true; } }, 80); });
@@ -990,7 +993,7 @@ const SWATCH = ["#19c3b1", "#ff7ab6", "#ffb23f", "#8b6bff", "#4aa8ff", "#7ae25c"
 const LOGOS = ["site", "initial", ...Object.keys(EMB)];
 const formHTML = init => `<div class="field"><label for="fn">Nom du projet</label><input id="fn" class="fi" type="text" value="${esc(init.name || "")}" placeholder="Ex. Mon appli de recettes" maxlength="60"></div>
   <div class="field"><label>Logo</label><div class="logos" id="flogos"></div></div>
-  <div class="field"><label>Couleur de la maison</label><div class="sw" id="fsw"></div></div>
+  <div class="field"><label>Couleur de la maison</label><div class="hsw" id="fsw"></div></div>
   <div class="field"><label for="flu">Adresse du logo (facultatif)</label><input id="flu" class="fi" type="url" inputmode="url" value="${esc(init.logoUrl || "")}" placeholder="https://mon-site.fr/logo.png"><p class="hint">Un lien vers l'image, ou vers le site. Sans adresse, le hub utilise l'icône du site déclaré sur GitHub. Le logo apparaît à la prochaine mise à jour.</p></div>
   <div class="field"><label for="fd">Description (facultatif)</label><input id="fd" class="fi" type="text" value="${esc(init.description || "")}"></div>
   <div class="field"><label for="fdd">Échéance importante (facultatif)</label><div class="row3"><input id="fdd" class="fi" type="date" value="${esc(init.deadline?.date || "")}"><input id="fdl" class="fi" type="text" placeholder="Ex. Mariage, lancement" value="${esc(init.deadline?.label || "")}"></div></div>
@@ -1096,7 +1099,7 @@ function usageBlock(p) {
     const mons = (u.upt || []).map(m => { const [ml, mc] = UPST[m.status] || ["?", "#8d8ab8"]; return `<li><a ${ext("https://uptimerobot.com/dashboard")}><span class="st" style="background:${mc}"></span><span class="t"><b>${esc(m.name)}</b><small>${ml}${m.ratio7 != null ? ` · ${m.ratio7} % sur 7 j` : ""}${m.ratio30 != null ? ` · ${m.ratio30} % sur 30 j` : ""}${m.avgMs ? ` · réponse ~${m.avgMs} ms` : ""}${m.interval ? ` · contrôle toutes les ${m.interval >= 120 ? Math.round(m.interval / 60) + " min" : m.interval + " s"}` : ""}${m.lastDown ? ` · dernière panne ${rel(m.lastDown)}` : ""}</small></span>${ic("ext")}</a></li>`; }).join("");
     const errs = Object.entries(u.errs).filter(([, e]) => e !== "no-key").map(([k, e]) => `<p class="warn">${esc(srcErr(k, e))}</p>`).join("");
     inner = `<div class="pill" style="--pc:${col};justify-self:start"><span class="st" style="background:${col}"></span>${lab}</div>${errs}
-      <div class="tiles">${tl.join("")}</div>${bl.join("")}${mons ? `<ul class="list">${mons}</ul>` : ""}
+      <div class="htiles">${tl.join("")}</div>${bl.join("")}${mons ? `<ul class="list">${mons}</ul>` : ""}
       ${u.tables.length ? `<ul class="list">${u.tables.slice(0, 6).map(t => `<li><div class="who"><span class="t"><b>${esc(t.name)}</b><small>${fmtN(t.rows)} lignes · +${t.n7} sur 7 j · +${t.n30} sur 30 j · ${t.last ? "dernière " + rel(t.last) : "sans date"}</small></span></div></li>`).join("")}</ul>` : ""}
       ${u.sen ? `<div class="acts"><a class="btn" ${ext(u.sen.url)}>${ic("ext")}Ouvrir Sentry</a></div>` : ""}
       <p class="hint">Mesuré ${rel(p.ud.at)} à partir de : ${Object.keys(u.src).map(k => SRCN[k] || k).join(", ")}.</p>${btn("Revoir la connexion")}`;
@@ -1106,7 +1109,7 @@ function usageBlock(p) {
 function usageTable() {
   return `<div class="tbl"><table><thead><tr><th>Projet</th><th>Statut</th><th>Utilisateurs</th><th>Actifs 7 j · 30 j</th><th>Données (${PLABEL[PERIOD]})</th><th>Jours actifs / 30</th><th>Dernière activité</th><th>Activité</th></tr></thead><tbody>${REAL().map(p => {
     const u = usageOf(p), st = usageState(p);
-    if (!u) return `<tr><td>${emb(p, 18)} ${esc(p.name)}</td><td colspan="7"><span class="hint">${st === "none" ? "Non connecté" : st === "wait" ? "En attente de la première lecture" : esc(usageErrText(p).join(" ") || "Erreur de lecture")}</span> <button class="mini" data-usage="${esc(p.id)}">${st === "none" ? "Connecter" : "Revoir"}</button></td></tr>`;
+    if (!u) return `<tr><td>${emb(p, 18)} ${esc(p.name)}</td><td colspan="7"><span class="hint">${st === "none" ? "Non connecté" : st === "wait" ? "En attente de la première lecture" : esc(usageErrText(p).join(" ") || "Erreur de lecture")}</span> <button class="hmini" data-usage="${esc(p.id)}">${st === "none" ? "Connecter" : "Revoir"}</button></td></tr>`;
     const [lab, col] = UST[u.st];
     return `<tr><td>${emb(p, 18)} ${esc(p.name)}</td><td><span class="pill" style="--pc:${col}">${lab}</span></td><td class="n">${u.users ? fmtN(u.users.total) : "—"}</td><td class="n">${u.users ? `${u.a7} · ${u.a30}` : "—"}</td><td class="n">${u.has ? `${fmtN(u.evP)} ${trendHTML(u.evP, u.evPrev)}` : "—"}</td><td class="n">${u.has ? u.days30 + "/30" : "—"}</td><td class="n">${u.last ? rel(u.last) : "—"}</td><td>${u.has ? miniBars(u.ev.slice(-30), col) : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
@@ -1202,7 +1205,7 @@ const parseRenewals = txt => txt.split("\n").map(l => l.split("|").map(x => x.tr
 const todoGet = id => { try { return JSON.parse(lsGet("rph.todo." + id, "[]")); } catch { return []; } };
 function todoBlock(p) {
   const l = todoGet(p.id), left = l.filter(x => !x.d).length;
-  return `<section id="todo"><h3>Mes tâches${l.length ? ` (${left} à faire)` : ""}</h3><ul class="list">${l.map((x, i) => `<li class="two"><label class="who todo ${x.d ? "done" : ""}"><input type="checkbox" data-tdone="${i}" ${x.d ? "checked" : ""}><span class="t"><b>${esc(x.t)}</b></span></label><button class="mini" data-tdel="${i}" aria-label="Supprimer">×</button></li>`).join("")}</ul>
+  return `<section id="todo"><h3>Mes tâches${l.length ? ` (${left} à faire)` : ""}</h3><ul class="list">${l.map((x, i) => `<li class="two"><label class="who todo ${x.d ? "done" : ""}"><input type="checkbox" data-tdone="${i}" ${x.d ? "checked" : ""}><span class="t"><b>${esc(x.t)}</b></span></label><button class="hmini" data-tdel="${i}" aria-label="Supprimer">×</button></li>`).join("")}</ul>
     <div class="acts"><input id="tnew" class="fi" type="text" placeholder="Ajouter une tâche, puis Entrée" style="flex:1;min-width:0"></div></section>`;
 }
 function bindTodo(d, p) {
@@ -1312,13 +1315,13 @@ function sinceLast() {
 }
 function showToast(n) {
   const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status");
-  el.innerHTML = `<b>Depuis votre dernière visite</b> <small>(${esc(rel(new Date(n.since).toISOString()))})</small><ul>${n.lines.map(x => `<li><span class="dotc" style="background:${x.p.col}"></span>${esc(x.p.name)} : ${x.c ? `+${x.c} commit${x.c > 1 ? "s" : ""}` : ""}${x.c && x.dp ? " · " : ""}${x.dp ? `${x.dp > 0 ? "+" : ""}${x.dp} demande${Math.abs(x.dp) > 1 ? "s" : ""}` : ""}</li>`).join("")}</ul><button class="mini" aria-label="Fermer">OK</button>`;
+  el.innerHTML = `<b>Depuis votre dernière visite</b> <small>(${esc(rel(new Date(n.since).toISOString()))})</small><ul>${n.lines.map(x => `<li><span class="dotc" style="background:${x.p.col}"></span>${esc(x.p.name)} : ${x.c ? `+${x.c} commit${x.c > 1 ? "s" : ""}` : ""}${x.c && x.dp ? " · " : ""}${x.dp ? `${x.dp > 0 ? "+" : ""}${x.dp} demande${Math.abs(x.dp) > 1 ? "s" : ""}` : ""}</li>`).join("")}</ul><button class="hmini" aria-label="Fermer">OK</button>`;
   document.body.appendChild(el); $("button", el).onclick = () => el.remove(); setTimeout(() => el.remove(), 9000);
 }
 
 /* ===================== STATS ===================== */
 function spark(series, col) { const w = 84, h = 30, mx = Math.max(1, ...series), pts = series.map((v, i) => `${(i / (series.length - 1) * w).toFixed(1)},${(h - 3 - v / mx * (h - 6)).toFixed(1)}`).join(" ");
-  return `<svg class="sp" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="0,${h} ${pts} ${w},${h}" fill="${col}" opacity=".2"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+  return `<svg class="hsp" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="0,${h} ${pts} ${w},${h}" fill="${col}" opacity=".2"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
 function kpi(icon, col, val, label, extra, series) { return `<div class="kpi" style="--a:${col}"><div class="ibub">${ic(icon)}</div><b>${val}${extra || ""}</b><small>${label}</small>${series ? spark(series, col) : ""}</div>`; }
 function stacked() {
   const RP = REAL(), daily = PERIOD <= 30, n = daily ? PERIOD : 12, w = 560, h = 150, pad = 24, bw = (w - pad) / n;
@@ -1349,16 +1352,16 @@ function renderStats() {
   const prs = REAL().reduce((s, p) => s + p.prs, 0), iss = REAL().reduce((s, p) => s + p.issues, 0), conv = SESS().length, gd = gDays(), cur = cP(gd), ex = extHumans(), UU = REAL().map(usageOf).filter(Boolean), uAct = UU.some(u => u.a7 != null) ? UU.reduce((s, u) => s + (u.a7 || 0), 0) : null;
   const nA = alerts().length, more = `
     <div class="g2"><section class="panel"><h2>Calendrier d'activité</h2>${heatmap()}</section>
-      <section class="panel"><h2>Dépôts les plus actifs sur ${PLABEL[PERIOD]}</h2><div class="bars">${top.map(r => `<div class="bar"><span class="n" title="${esc(r.name)}">${esc(r.name)}</span><span class="tr"><b style="width:${cP(r.days) / mx * 100}%;background:${r.p.col}"></b></span><span class="v">${cP(r.days)}</span></div>`).join("")}</div></section></div>
+      <section class="panel"><h2>Dépôts les plus actifs sur ${PLABEL[PERIOD]}</h2><div class="bars">${top.map(r => `<div class="hbar"><span class="n" title="${esc(r.name)}">${esc(r.name)}</span><span class="tr"><b style="width:${cP(r.days) / mx * 100}%;background:${r.p.col}"></b></span><span class="v">${cP(r.days)}</span></div>`).join("")}</div></section></div>
     <section class="panel"><h2>Qui écrit le code ?</h2><div class="bars2">${REAL().map(whoBar).join("")}</div>
-      <div class="legend">${Object.keys(KIND).map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join("")}</div>
-      ${ex.length ? `<p class="hint" style="margin-top:8px">Externes : ${ex.sort((a, b) => b.c - a.c).slice(0, 5).map(a => `<b>${esc(a.name || a.login)}</b> (${a.c})`).join(", ")}. <button class="mini" id="stc">Voir et classer</button></p>` : '<p class="hint" style="margin-top:8px">✅ Aucun contributeur externe au code détecté.</p>'}</section>
+      <div class="hlegend">${Object.keys(KIND).map(k => `<span><i style="background:${KCOL[k]}"></i>${KIND[k]}</span>`).join("")}</div>
+      ${ex.length ? `<p class="hint" style="margin-top:8px">Externes : ${ex.sort((a, b) => b.c - a.c).slice(0, 5).map(a => `<b>${esc(a.name || a.login)}</b> (${a.c})`).join(", ")}. <button class="hmini" id="stc">Voir et classer</button></p>` : '<p class="hint" style="margin-top:8px">✅ Aucun contributeur externe au code détecté.</p>'}</section>
     <section class="panel"><h2>Usage des sites</h2>${usageTable()}</section>
-    <section class="panel"><h2>Langages (par dépôt)</h2><div class="langs">${lgs.map(([l, n], i) => `<span title="${esc(l)} : ${n}" style="width:${n / all.length * 100}%;background:${LCOL[i % LCOL.length]}"></span>`).join("")}</div><div class="legend">${lgs.map(([l, n], i) => `<span><i style="background:${LCOL[i % LCOL.length]}"></i>${esc(l)} · ${n}</span>`).join("")}</div></section>
+    <section class="panel"><h2>Langages (par dépôt)</h2><div class="langs">${lgs.map(([l, n], i) => `<span title="${esc(l)} : ${n}" style="width:${n / all.length * 100}%;background:${LCOL[i % LCOL.length]}"></span>`).join("")}</div><div class="hlegend">${lgs.map(([l, n], i) => `<span><i style="background:${LCOL[i % LCOL.length]}"></i>${esc(l)} · ${n}</span>`).join("")}</div></section>
     ${DETAIL ? `<div class="cards">${REAL().map(projCard).join("")}</div>` : ""}`;
   $("#sv").innerHTML = `<div class="wrap sgrid">
     <div class="kpis k4">${kpi("commit", "var(--gold)", cur, `commits sur ${PLABEL[PERIOD]}`, trendHTML(cur, cPrev(gd)), gd.slice(-Math.max(PERIOD, 14)))}${kpi("pulse", "var(--mint)", `${nActive}/${REAL().length}`, "projets actifs")}${kpi("pr", "var(--coral)", prs, "propositions en attente")}${uAct != null ? kpi("users", "var(--mint)", uAct, "utilisateurs actifs (7 j)") : kpi("repo", "var(--violet)", all.length, "dépôts suivis")}</div>
-    <div class="srow"><section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="legend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
+    <div class="hsrow"><section class="panel"><h2>Commits par ${PERIOD <= 30 ? "jour" : "semaine"}</h2>${stacked()}<div class="hlegend">${REAL().map(p => `<span><i style="background:${p.col}"></i>${esc(p.name)}</span>`).join("")}</div></section>
       ${alertsPanel()}</div>
     <div class="mini-cards">${REAL().map(miniCard).join("")}</div>
     <div class="smore"><button class="btn" id="stMore">Plus de statistiques</button></div></div>`;
@@ -1379,19 +1382,19 @@ function alertsPanel() {
 }
 function miniCard(p) {
   const m = mainOf(p), cur = cP(p.days);
-  return `<article class="mc" style="--c:${p.col}"><div class="mh">${emb(p, 34)}<div style="min-width:0"><h3>${esc(p.name)}</h3><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]}</span></div></div>
+  return `<article class="mc" style="--c:${p.col}"><div class="hmh">${emb(p, 34)}<div style="min-width:0"><h3>${esc(p.name)}</h3><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]}</span></div></div>
     <div class="mn"><span><b>${cur}</b> commits</span><span><b>${p.prs}</b> demandes</span><span><b>${rel(p.pushed)}</b></span></div>
     <div class="acts"><button class="btn" data-go="${esc(p.id)}">Voir</button>${m ? `<a class="btn ico" ${ext(m.url)} title="Conversation principale" aria-label="Conversation principale">${ic("chat")}</a>` : ""}</div></article>`;
 }
 function projCard(p) {
   const m = mainOf(p), cur = cP(p.days);
-  return `<article class="pc" style="--c:${p.col}"><header><div style="display:flex;gap:12px;align-items:center;min-width:0">${emb(p, 42)}<div style="min-width:0"><h2>${esc(p.name)}</h2><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]} · NIV ${p.lvl}</span></div></div><button class="btn" data-go="${esc(p.id)}">Voir au village</button></header>
+  return `<article class="hpc" style="--c:${p.col}"><header><div style="display:flex;gap:12px;align-items:center;min-width:0">${emb(p, 42)}<div style="min-width:0"><h2>${esc(p.name)}</h2><span class="pill" style="--pc:${STCOL[p.status]}"><span class="st s-${p.status}"></span>${STATUS[p.status]} · NIV ${p.lvl}</span></div></div><button class="btn" data-go="${esc(p.id)}">Voir au village</button></header>
     <p class="hint" style="margin:0">${esc(p.description)}</p>
-    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits sur ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "PR · tâches")}${tile(p.exts.length ? `👥 ${p.exts.length}` : "Aucun", "Collaborateurs externes")}</div>
+    <div class="htiles" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${tile(rel(p.pushed), "Dernière activité")}${tile(`${cur} ${trendHTML(cur, cPrev(p.days))}`, `Commits sur ${PLABEL[PERIOD]}`)}${tile(`${p.prs} · ${p.issues}`, "PR · tâches")}${tile(p.exts.length ? `👥 ${p.exts.length}` : "Aucun", "Collaborateurs externes")}</div>
     <div class="spark">${bars(p.series, p.col)}</div>
     <div class="acts">${m ? `<a class="btn main" ${ext(m.url)}>${ic("chat")}Conversation principale</a>` : ""}${p.prs ? `<button class="btn" data-inb="${esc(p.id)}">${ic("pr")}${p.prs} à traiter</button>` : ""}${p.sites.map(u => `<a class="btn" ${ext(u)}>${ic("ext")}Site</a>`).join("")}${p.repos[0] ? `<a class="btn" ${ext(p.repos[0].url)}>${ic("repo")}${esc(p.repos[0].name)}</a>` : ""}</div>
     <details><summary class="hint" style="cursor:pointer">Dépôts (${p.repos.length})</summary><div class="tbl"><table><thead><tr><th>Dépôt</th><th>Activité</th><th>Tests</th><th>PR · tâches</th><th>Dernier commit</th></tr></thead><tbody>
-      ${p.repos.map(r => `<tr><td><a ${ext(r.url)}>${esc(r.name)}</a>${r.private ? " 🔒" : ""}${r.error ? `<div class="ko">Erreur de lecture</div>` : ""}</td><td class="n">${rel(r.pushed)}</td><td>${r.ci ? `<a class="${r.ci.status === "success" ? "ok" : r.ci.status === "failure" ? "ko" : ""}" ${ext(r.ci.url)}>${r.ci.status === "success" ? "●" : r.ci.status === "failure" ? "✕" : "◐"}</a>` : "○"}</td><td class="n">${r.prs ?? 0} · ${r.issues ?? 0}</td><td class="m">${esc(r.recent?.[0]?.msg || "—")}</td></tr>`).join("")}</tbody></table></div></details></article>`;
+      ${p.repos.map(r => `<tr><td><a ${ext(r.url)}>${esc(r.name)}</a>${r.private ? " 🔒" : ""}${r.error ? `<div class="ko">Erreur de lecture</div>` : ""}</td><td class="n">${rel(r.pushed)}</td><td>${r.ci ? `<a class="${r.ci.status === "success" ? "ok" : r.ci.status === "failure" ? "ko" : ""}" ${ext(r.ci.url)}>${r.ci.status === "success" ? "●" : r.ci.status === "failure" ? "✕" : "◐"}</a>` : "○"}</td><td class="n">${r.prs ?? 0} · ${r.issues ?? 0}</td><td class="hm">${esc(r.recent?.[0]?.msg || "—")}</td></tr>`).join("")}</tbody></table></div></details></article>`;
 }
 
 /* ===================== VUES & ÉVÉNEMENTS ===================== */
@@ -1413,7 +1416,7 @@ function ensureNav() {
 function detailBtn() { document.body.classList.toggle("simple", !DETAIL); const b = $("#btnDetail"); if (!b) return; $("span", b).textContent = DETAIL ? "Mode détaillé" : "Mode simple"; b.setAttribute("aria-pressed", DETAIL); }
 function setDetail(v) { DETAIL = !!v; lsSet("rph.detail", DETAIL ? "1" : "0"); detailBtn(); layout(); refreshAll(); frame(); }
 function openSettings() {
-  const seg = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
+  const seg = (id, opts, cur) => `<div class="hseg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join("")}</div>`;
   const sh = modal(`${shead("Réglages")}
     <div class="field"><label>Affichage du village</label>${seg("stDetail", [["0", "Simple"], ["1", "Détaillé"]], DETAIL ? 1 : 0)}<p class="hint">Simple : l'essentiel. Détaillé : ajoute les repères liés aux données (niveau, usage du site, arc-en-ciel, camion, ballon, utilisateurs, collaborateurs externes).</p></div>
     <div class="field"><label>Heure du village</label>${seg("stPhase", [["auto", "Auto"], ["dawn", "Aube"], ["day", "Jour"], ["dusk", "Soir"], ["night", "Nuit"]], PHASE)}</div>
