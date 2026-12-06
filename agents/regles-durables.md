@@ -381,3 +381,13 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Fiche de tâche : l'état réel des mails
 - Dans « Travail de l'agent », chaque mail affiche son vrai statut (à valider avant envoi, brouillon en préparation, brouillon Gmail, programmé dans Gmail, envoyé) et le bouton dit « Voir le brouillon » seulement tant qu'il est à valider ; sinon « Voir le mail ».
 - Quand Romane dit avoir envoyé ou programmé un mail, vérifier Gmail (envoyés, programmés), passer le mail au bon statut dans le Hub et mettre à jour la tâche liée.
+
+## Aucun document en bloc de texte brut
+- Interdit : un document de type « autre » ou « Texte » qui n'est qu'un long paragraphe de texte brut (cas du document « Visio du 7 décembre : trois scénarios… », supprimé). Tout document lu par Romane est une fiche structurée : résumé en une phrase, sections avec tableaux ou listes courtes, encadré « À savoir », sources.
+- Une visio ou un rendez-vous a UNE seule fiche de préparation (type fiche, dossier Commercial/Fiches de visio). Ne pas créer de second document « de contenu » à côté : mettre tout dans la fiche.
+- Fiche de préparation d'un échange : partir de l'objectif réel de Romane (ici valider le business plan et le business model : qui paie, qui fait quoi, à quelle hauteur, sous quelle forme, à quelle récurrence, quelle entrée sur le marché, quels coûts), le juridique ou le reste passe en second.
+- Avant d'ajouter un document, relire la fiche existante et la mettre à jour plutôt que d'en créer un autre.
+- Nettoyage à faire : les documents « Historique du projet (chronologie) », « Dossier technique : synthèse (v2) » et « Prix et coûts connus » sont encore en texte brut et doivent être convertis en fiches structurées.
+
+## Fiche : pas de menu « Rattacher à… »
+- Les rattachements (tâches, interlocuteurs, échéances) sont faits par l'agent, jamais par Romane : le menu « Rattacher à… » est retiré de la fiche. Les boutons icônes (télécharger, imprimer) sont des cercles de même taille, alignés avec les autres boutons.
