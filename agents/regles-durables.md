@@ -318,3 +318,6 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 - Tutoiement seulement pour les personnes de la liste du style de Romane ; vouvoiement avec le prénom une fois la relation lancée.
 - Clôture : « Belle journée, Cordialement, » puis la signature. Jamais de signature en double.
 - Un mail validé n'est jamais affiché « envoyé » ; rien ne part sans sa validation, et les mails validés vont dans les brouillons du compte CareWay.
+
+## Mails : jamais d'ordre déguisé
+- Aucune formule qui sonne comme une consigne de cheffe : jamais « merci de me signaler », « je vous demande de », « l'équipe prépare », « l'équipe m'indique ». Présenter chaque tâche d'autrui comme une proposition qu'elle a faite et qu'on remercie (« L'équipe a proposé de préparer les statuts, et j'en suis très reconnaissante », « si elles veulent bien m'en transmettre »). Pour inviter à corriger : « N'hésite pas à me dire si un point mérite d'être précisé ». Le mail reste cordial, reconnaissant, jamais directif.
