@@ -167,6 +167,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Business plan : base corrigée le 6 décembre 2026
 - Base du simulateur : premier pilote en 2028 (aucun client signé), forfait par course à 0 (abonnement sans commission), cotisations de la rémunération = net × 1,85 (président de SASU assimilé salarié, ordre de grandeur service-public, à confirmer par l'expert-comptable), impôt sur les sociétés 15 % jusqu'à 42 500 € puis 25 % avec report des pertes, lignes ajoutées : développement (devis BeProject 10 075 € HT en 2027) et assurance, déplacements, démarchage.
-- Financements comptés : seulement 2 000 € Pépite régional (2027, en nature). Pépite national 5 000 € (date inconnue, société à créer avant le 30/06/2028), CRECE 4 500 € (personnel) et jury 750 € ne sont pas comptés tant qu'une date n'est pas confirmée par écrit.
+- Financements comptés : 2 000 € Pépite régional (2027, en nature) et 5 000 € Pépite national (2028, date de versement non confirmée, société à créer avant le 30/06/2028, décision de Romane du 6 décembre). CRECE 4 500 € (personnel) et jury 750 € ne sont pas comptés sans date écrite.
 - Les devis de développement (BeProject, NID) ne sont jamais présentés comme des prix de vente.
 - Message sous le simulateur : toujours une alerte « aucun client signé » et le besoin de financement maximal, jamais un simple « résultat positif ».

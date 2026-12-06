@@ -1140,7 +1140,7 @@ const SIM_PRE = {
   central: { pilots: [0, 1, 2], pilotPrice: [0, 20000, 20000], vehEnd: [0, 10, 60], vehPrice: 45, trips: [0, 0, 0], tripFee: 0, salary: [0, 0, 24000] },
   ambitieux: { pilots: [0, 2, 3], pilotPrice: [0, 25000, 25000], vehEnd: [0, 30, 150], vehPrice: 55, trips: [0, 0, 0], tripFee: 0, salary: [0, 12000, 36000] },
 };
-const SIM_BASE = { hosting: [21, 250, 250], tools: [100, 100, 100], security: [8000, 0, 0], legal: [2400, 2400, 2400], dev: [10075, 15000, 20000], ops: [1500, 3000, 5000], funding: [2000, 0, 0] };
+const SIM_BASE = { hosting: [21, 250, 250], tools: [100, 100, 100], security: [8000, 0, 0], legal: [2400, 2400, 2400], dev: [10075, 15000, 20000], ops: [1500, 3000, 5000], funding: [2000, 5000, 0] };
 const SIM_COEF = 1.85;
 const SIM_WHY = {
   pilots: ["Sites pilotes en prestation", "Aucun client signé à ce jour : le premier pilote est placé en 2028, après la création de la société et la fin du POC. Les contrats sous 60 000 € HT sont dispensés de procédure [M1]. {E}"],
@@ -1156,7 +1156,7 @@ const SIM_WHY = {
   dev: ["Développement et maintenance (€ par an)", "2027 : devis BeProject de 10 075 € HT, non signé. 2028 et 2029 : estimation, le produit continue d'évoluer et le POC demande de la maintenance. Le MVP chiffré à 40 000 € par NID n'est pas compté. {E}"],
   ops: ["Assurance, déplacements, démarchage (€ par an)", "Ligne absente du premier modèle. Estimation sans devis : assurance responsabilité civile, déplacements chez les transporteurs, salons. {E}"],
   salary: ["Rémunération nette de la fondatrice (€ par an)", "Aucune avant la première facturation. Le coût pour la société est le net multiplié par " + SIM_COEF + " : président de SASU assimilé salarié, environ 22 % de cotisations salariales et 42 à 45 % de cotisations patronales sur le brut (service-public.fr, ordre de grandeur 2026, à confirmer par l'expert-comptable). {E}"],
-  funding: ["Financements non dilutifs comptés (€)", "Seuls 2 000 € sont comptés : Pépite régional, versé en nature sur factures de 2 000 € TTC à partir de février 2027 [D1]. Non comptés faute de date certaine : Pépite national 5 000 € (société à créer avant le 30/06/2028, date de versement non confirmée, la visio parle de 2027), CRECE 4 500 € déjà reçus à titre personnel, jury 750 €. À ajouter dans une feuille si une date est confirmée. {D}"]
+  funding: ["Financements non dilutifs comptés (€)", "2 000 € en 2027 : Pépite régional, versé en nature sur factures de 2 000 € TTC à partir de février 2027 [D1]. 5 000 € en 2028 : Pépite national, versé à la société, qui doit exister avant le 30/06/2028 ; la date de versement n'est pas confirmée (la visio parle de 2027), 2028 est la date prudente, à demander à Pépite. Non comptés : CRECE 4 500 € déjà reçus à titre personnel, jury 750 € sans date. {D}"]
 };
 const simSheets = () => { if (!Array.isArray(CFG.sheets)) { CFG.sheets = []; if (CFG.plan && CFG.plan.sc === "perso") CFG.sheets.push({ id: uid(), name: "Ma simulation", p: { ...SIM_BASE, ...SIM_PRE.central, ...CFG.plan } }); saveCfg(); } return CFG.sheets; };
 const simCur = () => { const sh = simSheets(); return UI.sim && UI.sim !== "base" ? sh.find(x => x.id === UI.sim) || null : null; };
