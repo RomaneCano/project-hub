@@ -211,3 +211,7 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Logo (6 décembre 2026)
 - Logo RP orange (#f27a0f) avec halo orange doux, comme un hub. Ni ombre portée ni animation.
+
+## Mails : volet de gauche en onglets (6 décembre 2026)
+- Le volet de gauche (vue et édition) affiche un seul message à la fois, en grand, avec une pastille d'onglet par message (le plus récent d'abord affiché) et un onglet « Historique » : autres mails au même destinataire et échanges notés sur sa fiche contact. Jamais de fil qui défile à l'infini.
+- Les tags du mail (catégorie, organisation, statut, réponse ou nouveau message, pièces jointes) sont affichés en haut du volet.
