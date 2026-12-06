@@ -866,6 +866,8 @@ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pil
 .pwrap{max-width:none!important}#pmain>.printhead{max-width:none!important}#pmain{padding-left:clamp(14px,2vw,32px)!important;padding-right:clamp(14px,2vw,32px)!important}
 .ptb{margin-left:calc(-1 * clamp(14px,2vw,32px))!important;margin-right:calc(-1 * clamp(14px,2vw,32px))!important;padding-left:clamp(14px,2vw,32px)!important;padding-right:clamp(14px,2vw,32px)!important}
 .hero{width:100%}
+/* Onglets figés au défilement, partout */
+#pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
 .tdw{height:auto!important;min-height:0!important}.tdl,.tdr{overflow:visible!important;height:auto!important}.tdr .wg{height:auto!important}
 @media(min-width:1100px){.tdw{grid-template-columns:minmax(0,5fr) minmax(0,6fr)!important;align-items:start}.tdr{position:sticky!important;top:0;align-self:start;max-height:calc(100vh - 110px);overflow:auto!important}.tdr .wg{height:auto!important}.tdr .wgs{overflow:auto}}
