@@ -305,3 +305,16 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 ## Mails : jamais se dégrader, registre soutenu
 - Dans un mail, Romane ne se rabaisse jamais : pas de « je suis désolée de ce gros retard », « pardon encore ». Une excuse tient en une phrase sobre, sans exagérer le délai (« Je m'excuse pour le délai de ce récapitulatif : sa rédaction a demandé plus de temps que prévu »), et ne se répète pas.
 - Registre soutenu et professionnel, même au tutoiement : pas de « vraiment », « très heureuse », « dis-moi si j'ai oublié ». Préférer « une aide précieuse », « je souhaiterais », « je te remercie de me signaler ». Romane est une professionnelle.
+
+## Rédaction des mails : synthèse des consignes de Romane (6 déc. 2026)
+À relire avant tout mail, récap, relance ou publication écrit en son nom.
+- Jamais le mot « concret » (ni concrète, concrets, concrètement). Dire « précis », « en pratique », ou nommer la chose.
+- Jamais « vraiment », « très heureuse », « dis-moi si j'ai oublié » : registre soutenu et professionnel, même au tutoiement. Romane est une professionnelle.
+- Jamais se dégrader : une seule excuse, sobre, sans exagérer le délai, jamais répétée (« pardon encore » interdit). Ne pas écrire « autant de retard ».
+- Mails cordiaux, pas directifs : remercier pour le travail et le temps, ne jamais donner l'impression d'une cheffe qui commande.
+- Récap en points quand elle le demande, mais jamais saccadé : des phrases complètes, peu de puces, une phrase d'introduction par bloc, pas de fragments télégraphiques.
+- Un retour d'échange parle de ce que l'on pourrait faire ensemble, pas seulement de ce qui a été dit. Rien de trop anticipé : pas de projet engagé qui n'existe pas encore. Un interlocuteur sans intérêt pour CareWay ne reçoit pas de mail de retour tant que Romane ne le décide pas.
+- Pas de tiret cadratin, pas de parenthèses, pas de tournure d'IA, pas d'accumulation de « et ».
+- Tutoiement seulement pour les personnes de la liste du style de Romane ; vouvoiement avec le prénom une fois la relation lancée.
+- Clôture : « Belle journée, Cordialement, » puis la signature. Jamais de signature en double.
+- Un mail validé n'est jamais affiché « envoyé » ; rien ne part sans sa validation, et les mails validés vont dans les brouillons du compte CareWay.
