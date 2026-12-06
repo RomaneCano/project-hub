@@ -236,3 +236,6 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 
 ## Mails : échanges repliables (6 décembre 2026)
 - Dans la vue et l'éditeur, le volet des échanges se ferme et se rouvre d'un clic sur la flèche en haut du volet (fermé, l'éditeur prend toute la largeur). Dans l'onglet Historique, chaque ligne s'ouvre pour lire le texte complet, sans quitter le brouillon.
+
+## Largeur des pages (6 décembre 2026)
+- Une page Pro utilise toute la largeur disponible : pas de colonne bridée à 900 ou 1000 px avec un grand vide à droite. Sur grand écran, les blocs se placent côte à côte (exemple : Levée de fonds, ordre de financement à gauche, prérequis à droite).
