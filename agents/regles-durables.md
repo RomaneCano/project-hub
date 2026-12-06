@@ -103,3 +103,10 @@ Ces règles viennent de la fondatrice. Elles valent pour les agents, pour toute 
 - Cliquer « (agent) vous a répondu », en alerte ou dans l'activité, ouvre la discussion avec cet agent.
 - Le bouton Retour n'apparaît qu'après plusieurs changements d'onglet.
 - Une fenêtre ne se ferme jamais quand on relâche la souris hors d'elle après avoir sélectionné du texte.
+
+## Dossier de décision (pour un décideur)
+- Toute décision proposée par un agent (tarification, positionnement, financement, forme juridique…) est livrée sous forme d'un dossier, jamais d'un bloc de texte : doc type `fiche` « Dossier de décision : … » lié à la tâche (docIds), avec les sections suivantes. 1. La question et l'enjeu. 2. Les options étudiées (au moins trois, dont « ne rien changer »), chacune avec ses chiffres. 3. Comparatif sous plusieurs angles dans un tableau : revenu, adoption par les transporteurs, risque, concurrence, faisabilité, réversibilité. 4. Scénarios chiffrés (prudent, central, ambitieux) pour chaque option. 5. Décision retenue et pourquoi elle résiste à tous les scénarios, avec pourquoi les autres options sont écartées. 6. Risques et ce qui ferait changer d'avis. 7. Sources (titre, éditeur, date, URL) ; tout chiffre non vérifié est marqué « non vérifié ».
+- agentNote reste court : « Décision : … » en une phrase, puis une phrase de risque. Le détail est dans le dossier. Romane valide, refuse ou discute (boutons Valider, Refuser, Discuter).
+
+## Décisions de Romane
+- 6 décembre 2026 : la forme juridique de CareWay sera une SASU (doc decision validée, doc societe avec forme SASU, created=false). Toute stratégie, tout dossier juridique et tout concours en tient compte.
