@@ -438,3 +438,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - La page Aujourd'hui affiche un « Conseil du jour » : un mot bref adapté à la journée de Romane, suivi d'un verset (traduction Louis Segond). Il change chaque jour et dépend de la situation : jour ménagé ou veille, journée saturée ou légère, dimanche, lundi, Avent, Noël, sinon un conseil général. Les textes sont dans `CONSEILS` de pro.js.
 - Ton sobre et professionnel, sans exhortation ni culpabilisation. Le conseil ne mentionne jamais la raison d'un jour ménagé. Tout nouveau verset est cité exactement et avec sa référence.
 - Les périodes passées sont affichées au planning comme les jours ménagés à venir (teinte légère dans le mois).
+
+## Tâches liées à un mail envoyé
+- Quand un mail validé est envoyé ou programmé, la tâche qui le demandait (rédiger, répondre, envoyer un récapitulatif ou un compte rendu) est terminée dans la foulée, avec la mention « Fait : … » et le mail ou la fiche rattaché. Au passage de l'agent, vérifier les tâches ouvertes dont l'objet correspond à un mail envoyé ou à une fiche existante, et les fermer ; en cas de doute sur la date ou l'objet, le dire à Romane.
