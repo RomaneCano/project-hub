@@ -29,14 +29,28 @@ async function sbLogin(email, pass) {
   const s = await r.json(); SESSION = { access_token: s.access_token, refresh_token: s.refresh_token, exp: Date.now() + s.expires_in * 1000, user: s.user?.id };
   lsSet("rph.pro.session", JSON.stringify(SESSION));
 }
+let refreshing = null;
 async function sbFresh() {
-  if (!CFG.sb || !SESSION) return false;
-  if (SESSION.exp - Date.now() < 60000) {
-    let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CFG.sb.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: SESSION.refresh_token }) }); } catch (e) { syncMsg = "Réseau indisponible"; return false; }
-    if (!r.ok) { if (r.status >= 400 && r.status < 500) { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = "Session expirée : reconnexion nécessaire"; } else syncMsg = "Serveur indisponible (" + r.status + ")"; return false; }
-    const s = await r.json(); SESSION = { access_token: s.access_token, refresh_token: s.refresh_token, exp: Date.now() + s.expires_in * 1000, user: s.user?.id }; lsSet("rph.pro.session", JSON.stringify(SESSION));
-  }
-  return true;
+  if (!CFG.sb) return false;
+  /* Plusieurs fenêtres (onglet, appli installée, mascotte flottante) partagent la même session : on relit toujours la plus récente, et un seul rafraîchissement à la fois, sinon le serveur invalide la session. */
+  const stored = J("rph.pro.session", null); if (stored && (!SESSION || stored.exp > SESSION.exp)) SESSION = stored;
+  if (!SESSION) return false;
+  if (SESSION.exp - Date.now() >= 120000) return true;
+  if (refreshing) return refreshing;
+  const doRefresh = async () => {
+    const again = J("rph.pro.session", null); if (again && again.exp - Date.now() >= 120000) { SESSION = again; return true; }
+    const tok = (again || SESSION).refresh_token;
+    for (let k = 0; k < 3; k++) {
+      let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CFG.sb.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: tok }) }); } catch (e) { syncMsg = "Réseau indisponible : nouvel essai automatique"; await new Promise(z => setTimeout(z, 1500 * (k + 1))); continue; }
+      if (r.ok) { const s = await r.json(); SESSION = { access_token: s.access_token, refresh_token: s.refresh_token, exp: Date.now() + s.expires_in * 1000, user: s.user?.id }; lsSet("rph.pro.session", JSON.stringify(SESSION)); return true; }
+      const cur = J("rph.pro.session", null); if (cur && cur.refresh_token !== tok) { SESSION = cur; return true; } /* une autre fenêtre l'a déjà renouvelée */
+      if (r.status >= 500 || r.status === 429) { syncMsg = "Serveur indisponible (" + r.status + ") : nouvel essai automatique"; await new Promise(z => setTimeout(z, 1500 * (k + 1))); continue; }
+      syncMsg = "Session expirée : reconnexion nécessaire"; return false; /* la session reste stockée : jamais effacée par un simple échec */
+    }
+    return false;
+  };
+  refreshing = (navigator.locks ? navigator.locks.request("rph-refresh", doRefresh) : doRefresh()).finally(() => { refreshing = null; });
+  return refreshing;
 }
 const row = i => ({ id: i.id, kind: i.kind, data: i.data, deleted: !!i.deleted, updated_at: new Date(i.ts).toISOString(), user_id: SESSION.user });
 async function sbPush(list) {
@@ -2545,7 +2559,7 @@ function approveMail(id) {
       .then(() => toast("Brouillon créé dans Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Pont Gmail injoignable, repris dans l'heure"); });
     return;
   }
-  if (!(CFG.sb && SESSION)) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
+  if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
   put("mail", { status: "approved" }, id);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
   toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
@@ -3673,7 +3687,7 @@ window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = UI.cm === "map" ? networkHtml(ctFiltered()) : ctList(); } });
 
 // synchro périodique + ouverture directe
-if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); }
+if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); const back = () => { if (!document.hidden && CFG.sb) sbPull().then(() => render(true, true)).catch(() => {}); }; document.addEventListener("visibilitychange", back); window.addEventListener("online", back); }
 /* Nouvelle version : si la page publiée a changé, on propose de recharger (une fenêtre ouverte garde sinon l'ancien code) */
 { let base = null, shown = false;
   const check = async () => { if (shown || !/^https?:/.test(location.protocol)) return; try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), e = r.headers.get("etag") || r.headers.get("last-modified"); if (!e) return; if (base === null) { base = e; return; } if (e !== base) { shown = true; const b = document.createElement("div"); b.className = "pupd noprint"; b.setAttribute("role", "status"); b.innerHTML = '<span>Une nouvelle version du Hub est disponible.</span><button type="button" class="pb pri sm">Mettre à jour</button>'; b.querySelector("button").onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };

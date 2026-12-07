@@ -482,3 +482,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Un clic sur « Valider » n'a d'effet que si la synchronisation avec la base est active. Sinon le Hub refuse la validation et le dit, au lieu d'afficher « brouillon en préparation » alors que rien n'est enregistré.
 - Une synchronisation interrompue (session expirée, réseau, erreur serveur) affiche en haut de l'écran un bandeau rouge avec un bouton « Me reconnecter ». Une panne réseau ne déconnecte plus le compte : seule une session refusée par le serveur le fait.
 - Chaîne complète : Valider dans le Hub, statut « approved » en base, brouillon Gmail créé au passage horaire de l'agent (statut « drafted »), visible dans les brouillons de carewaypro@gmail.com.
+
+## Synchronisation : jamais en local par accident (7 décembre 2026)
+- La session de la base est partagée entre toutes les fenêtres du Hub (onglet, appli installée, mascotte flottante) : un seul renouvellement à la fois, toujours à partir de la session la plus récente. Deux renouvellements simultanés faisaient invalider la session, donc le passage silencieux en mode local.
+- Un échec de renouvellement n'efface jamais la session : réessais automatiques, puis reprise dès le retour du réseau ou de la fenêtre. Les modifications faites entre-temps sont renvoyées d'elles-mêmes.
