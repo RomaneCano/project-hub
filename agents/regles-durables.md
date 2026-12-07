@@ -486,3 +486,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Synchronisation : jamais en local par accident (7 décembre 2026)
 - La session de la base est partagée entre toutes les fenêtres du Hub (onglet, appli installée, mascotte flottante) : un seul renouvellement à la fois, toujours à partir de la session la plus récente. Deux renouvellements simultanés faisaient invalider la session, donc le passage silencieux en mode local.
 - Un échec de renouvellement n'efface jamais la session : réessais automatiques, puis reprise dès le retour du réseau ou de la fenêtre. Les modifications faites entre-temps sont renvoyées d'elles-mêmes.
+
+## Envoi vers la base : un seul exemplaire de chaque élément par lot (7 décembre 2026)
+- Un élément modifié plusieurs fois en moins d'une seconde partait en double dans le même lot et la base refusait tout le lot (erreur 500, code 21000). Le Hub ne gardait alors les modifications qu'en local et affichait « synchronisation interrompue » alors que la session était valide. Le Hub n'envoie désormais que la dernière version de chaque élément, par lots de 40 au plus.

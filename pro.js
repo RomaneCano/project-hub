@@ -54,7 +54,10 @@ async function sbFresh() {
 }
 const row = i => ({ id: i.id, kind: i.kind, data: i.data, deleted: !!i.deleted, updated_at: new Date(i.ts).toISOString(), user_id: SESSION.user });
 async function sbPush(list) {
+  /* Un même élément modifié plusieurs fois en 600 ms figurait deux fois dans le lot : la base refuse alors tout le lot (erreur 21000). On n'envoie que la dernière version de chaque élément, par lots raisonnables. */
+  const last = new Map(); (list || []).forEach(i => last.set(i.id, i)); list = [...last.values()];
   if (!list.length || !(await sbFresh())) return;
+  if (list.length > 40) { let ok = true; for (let k = 0; k < list.length; k += 40) ok = (await sbPush(list.slice(k, k + 40))) !== false && ok; return ok; }
   let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?on_conflict=id", { method: "POST", headers: { ...sbH(), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(list.map(row)) }); } catch (e) { syncMsg = "Erreur de synchro (réseau)"; return false; }
   syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")";
   return r.ok;
