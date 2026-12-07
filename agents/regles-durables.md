@@ -448,3 +448,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Fiche de préparation d'un échange sur le modèle économique : justifier chaque payeur
 - Pour chaque profil qui paierait (transporteur, établissement, patient, Assurance Maladie), la fiche dit pourquoi il paierait et ce qu'il gagne sur trois plans : financier, logistique, humain. Chiffrer quand une source existe (estimation de gain de certification, tarifs, arrêté du 29 septembre 2025), avec la mention « estimation, à vérifier ». Sinon écrire « à mesurer sur le pilote » et dire quoi mesurer. Ne jamais inventer un chiffre.
 
+
+## Care, la mascotte (durable)
+- Mascotte flottante en bas à droite : nouvelles (3 lignes maximum), dernière réponse d'un agent, champ pour poser une question ou demander une modification (même circuit que la Messagerie).
+- Clic droit : « Paramètres » et « Masquer Care » ; Réglages, Apparence, pour la rappeler. Sobre : pas de pastilles ni de fil de discussion.
+- Journal allégé : on ne trace plus les messages aux agents, les créations ni les délégations de tâches ; seulement ce qui est fait, choisi, abandonné, validé ou refusé.
