@@ -465,3 +465,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Pas de phrase de demande hachée ni qui répète « convenance » et « conviendrait ». Formule à utiliser : « Auriez-vous un créneau dans les prochaines semaines pour un échange en visio ou par téléphone ? ».
 - Une phrase pour dire ce qu'on souhaite (« Je souhaiterais recueillir votre regard sur l'organisation de ces transports. »), une phrase pour la proposition d'échange. Pas de « et » en cascade.
 - Avant de livrer un lot de brouillons, relire à voix haute : aucune phrase ne doit se lire par à-coups.
+
+## Mascotte : son nom (durable)
+- La mascotte du Hub s'appelle Pinpon (petite ambulance). Utiliser ce nom dans les messages et les réglages, pas « Care ».
