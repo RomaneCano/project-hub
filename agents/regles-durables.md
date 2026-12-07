@@ -497,3 +497,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Liens dans les mails : toujours un hyperlien (7 décembre 2026)
 - Tout lien d'un mail (site de CareWay compris) est un hyperlien cliquable, systématiquement, sous la forme `https://carewaytransport.fr/` (avec la barre finale), le texte affiché étant l'adresse elle-même. Les adresses e-mail de la signature sont aussi des liens.
 - Un brouillon Gmail est donc toujours créé avec `htmlBody` (paragraphes, liens en `<a href>`) en plus de `body` en texte brut, jamais en texte brut seul. Le Hub enregistre `html` à la validation si le mail n'en a pas.
+
+## Clôture des mails institutionnels (7 décembre 2026)
+- Mails institutionnels et de prospection : la clôture est « Cordialement, » seul, jamais « Bien cordialement, » ni « Belle journée, ». La règle est aussi inscrite dans « Leçons de style apprises », lu à chaque passage de l'agent.
+- Tous les brouillons existants ont été corrigés, y compris ceux déjà dans Gmail.
