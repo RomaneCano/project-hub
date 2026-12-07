@@ -930,7 +930,7 @@ html,body{background:#fff!important}
 .pupd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 18px;border-radius:99px;background:var(--fg);color:var(--solid);box-shadow:0 8px 28px rgba(0,0,0,.28);font:600 14px var(--body)}.pupd .pb{border-color:transparent}
 .wgh .cyc{display:block;margin:2px auto 0;width:max-content;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;color:#6a45f0;background:color-mix(in srgb,#6a45f0 12%,transparent)}.cyc-n{display:flex;align-items:center;gap:6px;color:#6a45f0!important;margin:0 0 6px!important}
 .cd.cy-r{background-image:linear-gradient(color-mix(in srgb,#6a45f0 9%,transparent),color-mix(in srgb,#6a45f0 9%,transparent))}.cd.cy-a{background-image:linear-gradient(color-mix(in srgb,#6a45f0 4%,transparent),color-mix(in srgb,#6a45f0 4%,transparent))}
-.conseil{border-left:4px solid #6a45f0!important;margin-bottom:12px}.conseil h3{color:#6a45f0}.conseil .cs-t{margin:4px 0 6px;font-weight:600}.conseil .cs-v{margin:0;font-style:italic;color:var(--mut,#5c677d)}.conseil .cs-v b{font-style:normal;font-weight:700;margin-left:4px;white-space:nowrap}
+.pc.conseil{border:1px solid color-mix(in srgb,#6a45f0 28%,transparent)!important;border-left:6px solid #6a45f0!important;background:linear-gradient(135deg,color-mix(in srgb,#6a45f0 13%,var(--solid,#fff)),color-mix(in srgb,#6a45f0 5%,var(--solid,#fff)))!important;padding:20px 26px!important;margin:4px 0 16px!important;box-shadow:0 6px 22px color-mix(in srgb,#6a45f0 14%,transparent)}.conseil h3{display:flex;align-items:center;gap:8px;margin:0 0 10px!important;padding:0!important;border:0!important;color:#6a45f0!important;font-size:12px;letter-spacing:.09em;text-transform:uppercase}.conseil .cs-t{margin:0 0 12px;font-size:20px;line-height:1.4;font-weight:700;color:var(--ink,#0b2545)}.conseil .cs-v{margin:0;padding-left:14px;border-left:2px solid color-mix(in srgb,#6a45f0 40%,transparent);font-size:16px;line-height:1.5;font-style:italic;color:var(--ink,#0b2545)}.conseil .cs-v b{display:block;margin-top:4px;font-style:normal;font-size:13px;font-weight:700;color:#6a45f0}@media(max-width:640px){.pc.conseil{padding:16px 18px!important}.conseil .cs-t{font-size:17px}.conseil .cs-v{font-size:15px}}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -1530,8 +1530,8 @@ const V = {
     const SOFT = /^(com|pipe|pros)$/; steps.sort((a, b) => SOFT.test(a.go || "") - SOFT.test(b.go || ""));
     const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} style="--c:var(--${x.c});cursor:pointer"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="ibc noprint" style="--c:var(--violet)" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} data-tip="${esc(x.l)}" title="${esc(x.l)}" aria-label="${esc(x.l)}">${I("chevr", 18)}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
-    ${heroToday(steps)}
     ${conseilCard()}
+    ${heroToday(steps)}
     <div class="tdw"><div class="tdl">
     <div class="pc tdt"><h3>${I("checkc", 16)}Mes tâches</h3>
       <form class="bar noprint" data-form="qtask" style="margin:0"><input name="title" placeholder="Nouvelle tâche…" required style="flex:1;min-width:160px"><input name="due" type="date" aria-label="Échéance"><button class="pb pri">${I("plus", 15)}Ajouter</button></form>
@@ -2718,7 +2718,7 @@ function conseilDuJour(now) {
 }
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
-  return `<section class="pc conseil noprint"><h3>${I("chat", 15)}Conseil du jour</h3><p class="cs-t">${esc(t)}</p><p class="cs-v">« ${esc(v)} » <b>${esc(r)}</b></p></section>`;
+  return `<section class="pc conseil noprint"><h3>${I("chat", 15)}Conseil du jour</h3><p class="cs-t">${esc(t)}</p><p class="cs-v">« ${esc(v)} »<b>${esc(r)}</b></p></section>`;
 }
 function loadCard(date) {
   const L = dayLoad(date), cn = L.cyc ? `<p class="m cyc-n">${I("clock", 13)}${L.cyc === "r" ? (L.rdv > 0 ? "Journée ménagée : un rendez-vous tombe ce jour, à déplacer si possible." : "Journée ménagée : pas de rendez-vous.") : "Veille de journée ménagée : garder une charge légère."}</p>` : "";
