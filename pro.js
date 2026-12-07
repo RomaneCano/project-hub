@@ -72,12 +72,12 @@ function journalOf(kind, d, it, isUpdate) {
   if (kind === "doc" && (it.data.type === "journal" || it.data.type === "agent-file")) return;
   let t = null, ic = "edit", c = "muted";
   const nm = it.data.title || it.data.name || it.data.label || it.data.subject || "";
-  if (kind === "msg" && it.data.role === "user" && !isUpdate) { t = "Message à " + agOf(it.data.agent || "lia").name + " : " + String(it.data.shown || it.data.text || "").slice(0, 140); ic = "chat"; c = "violet"; }
+  if (false) {}
   else if (kind === "task" && d.done === true) { t = "Tâche faite : " + nm; ic = "check"; c = "mint"; }
   else if (kind === "task" && d.dropped) { t = "Tâche abandonnée : " + nm; ic = "x"; c = "muted"; }
   else if (kind === "task" && d.chosen) { t = "Choix pour « " + nm + " » : " + d.chosen; ic = "flag"; c = "gold"; }
-  else if (kind === "task" && d.delegated === true && d.agentStatus === "queued") { t = "Tâche confiée à l'agent : " + nm; ic = "send"; c = "blue"; }
-  else if (kind === "task" && !isUpdate) { t = "Tâche créée : " + nm; ic = "plus"; c = "blue"; }
+  // (allégé : plus de trace pour messages, créations et délégations)
+  // (allégé : plus de trace pour messages, créations et délégations)
   else if (kind === "mail" && d.status === "approved") { t = "Mail validé pour Gmail : " + (it.data.name || "") + " · " + (it.data.subject || ""); ic = "check"; c = "mint"; }
   else if (kind === "mail" && d.status === "rejected") { t = "Mail refusé : " + (it.data.name || "") + " · " + (it.data.subject || ""); ic = "x"; c = "bad"; }
   else if (kind === "deadline" && d.done === true) { t = "Échéance retirée : " + nm; ic = "check"; c = "muted"; }
@@ -932,6 +932,8 @@ html,body{background:#fff!important}
 .cd.cy-r{background-image:linear-gradient(color-mix(in srgb,#6a45f0 9%,transparent),color-mix(in srgb,#6a45f0 9%,transparent))}.cd.cy-a{background-image:linear-gradient(color-mix(in srgb,#6a45f0 4%,transparent),color-mix(in srgb,#6a45f0 4%,transparent))}
 .pc.conseil{border:1px solid color-mix(in srgb,#6a45f0 16%,transparent)!important;border-left:3px solid #6a45f0!important;background:color-mix(in srgb,#6a45f0 5%,var(--solid,#fff))!important;padding:10px 16px!important;margin:2px 0 12px!important;box-shadow:none!important}.conseil h3{display:flex;align-items:center;gap:6px;margin:0 0 4px!important;padding:0!important;border:0!important;color:#6a45f0!important;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.conseil .cs-t{margin:0 0 4px;font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ink,#0b2545)}.conseil .cs-v{margin:0;font-size:13.5px;line-height:1.45;font-style:italic;color:var(--mut,#5c677d)}.conseil .cs-v b{display:inline;margin-left:6px;font-style:normal;font-size:12px;font-weight:700;color:#6a45f0;white-space:nowrap}
 @media screen{.fiche:has(.fd-live){max-width:min(1120px,96vw)!important}.pvbox .fd-doc.fd-live{max-height:none!important;overflow:visible!important;border:0!important}.fiche .fd-live .fd-tabs,.fd-live .fd-tabs{flex-wrap:nowrap!important;overflow-x:auto!important;gap:6px!important;position:sticky!important;top:0;padding:8px 0!important;background:var(--solid)}.fd-live .fd-tabs button{font-size:14px!important;padding:7px 14px!important;white-space:nowrap!important;flex:none}.fd-live .fd-t{font-size:16px!important;line-height:1.55}.fd-live .fd-t th,.fd-live .fd-t td{padding:10px 12px!important}.fd-live .fd-t th{font-size:14px!important}}
+#care{position:fixed;right:90px;bottom:10px;z-index:44;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}#care>*{pointer-events:auto}.care-m{border:0;background:none;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 4px 8px rgba(11,37,69,.22));transition:transform .2s}.care-m:hover{transform:translateY(-3px) scale(1.04)}.care-m:focus-visible{outline:3px solid #6a45f0;outline-offset:3px;border-radius:16px}.care-b{animation:careBob 3.4s ease-in-out infinite}.care-e{animation:careBlink 5.5s infinite;transform-box:fill-box;transform-origin:center}.care-w{transform-box:fill-box;transform-origin:center}.care-m:hover .care-w{animation:careWave .7s ease-in-out 2}@keyframes careBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes careBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes careWave{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px)}60%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.care-b,.care-e,.care-m:hover .care-w{animation:none}.care-m{transition:none}}
+.care-p{width:340px;max-width:calc(100vw - 24px);max-height:min(70vh,560px);overflow:auto;background:var(--solid,#fff);border:1px solid var(--line,#d9d4c4);border-radius:16px;box-shadow:0 12px 36px rgba(11,37,69,.22);padding:12px 14px 14px;font-size:14px}.care-p[hidden]{display:none}.care-p header{display:flex;align-items:center;gap:6px;margin-bottom:8px}.care-p header b{font-size:15px;color:#0b6fd9}.care-p header .m{flex:1;font-size:12px}.care-n h4{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6a45f0}.care-n p{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px;line-height:1.4}.care-n p svg{flex:none;margin-top:2px;color:#0b6fd9}.care-c{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px}.care-b2{padding:7px 10px;border-radius:12px;font-size:13px;line-height:1.4;max-width:92%;white-space:pre-wrap}.care-b2.user{align-self:flex-end;background:color-mix(in srgb,#0b6fd9 12%,var(--solid,#fff))}.care-b2.agent{align-self:flex-start;background:color-mix(in srgb,#16c79a 13%,var(--solid,#fff))}.care-q{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}.care-q button{font:600 12px var(--body);padding:5px 10px;border-radius:99px;border:1px solid var(--line,#d9d4c4);background:var(--solid,#fff);color:var(--ink,#0b2545);cursor:pointer}.care-p form{display:flex;flex-direction:column;gap:6px}.care-in{width:100%;resize:none;border:1px solid var(--line,#d9d4c4);border-radius:10px;padding:8px 10px;font:14px var(--body);background:var(--solid,#fff);color:var(--ink,#0b2545)}.care-ctx{position:fixed;z-index:80;min-width:178px;background:var(--solid,#fff);border:1px solid var(--line,#d9d4c4);border-radius:12px;box-shadow:0 10px 28px rgba(11,37,69,.25);padding:5px}.care-ctx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 12px;border-radius:8px;font:600 14px var(--body);color:var(--ink,#0b2545);cursor:pointer;text-align:left}.care-ctx button:hover{background:color-mix(in srgb,#6a45f0 10%,transparent)}@media(max-width:640px){#care{right:76px}}@media print{#care,.care-ctx{display:none!important}}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -1469,7 +1471,7 @@ const V = {
     ${list.length ? `<div class="pcards" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${paged("rh" + sub, list, card, 9)}</div>` : `<div class="empty">Rien pour l'instant. Utilisez « Ajouter », ou demandez à Camille de préparer une première version.</div>`}`;
   },
   journal() {
-    const js = of("doc").filter(d => d.data.type === "journal").sort((a, b) => String(b.data.at).localeCompare(String(a.data.at)));
+    const js = of("doc").filter(d => d.data.type === "journal").filter(d => !/^(Message à |Tâche créée|Tâche confiée)/.test(String(d.data.text || ""))).sort((a, b) => String(b.data.at).localeCompare(String(a.data.at)));
     const rv = of("doc").find(d => d.data.type === "revue-inventaire");
     const day = x => String(x.data.at).slice(0, 10), days = [...new Set(js.map(day))];
     const tm = x => new Date(x.data.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -1805,6 +1807,7 @@ const V = {
       ${on ? row("Actions", "", `<button class="pb" data-act="syncnow">${I("refresh", 15)}Synchroniser maintenant</button><button class="pb no" data-act="logout">${I("logout", 15)}Se déconnecter</button>`) : ""}`)}
     ${card("s-aspect", "eye", "coral", "Apparence", "Thème, densité et taille du texte.", `
       ${row("Thème", "Suit l'appareil par défaut.", seg("theme", [["auto", "Auto"], ["light", "Clair"], ["dark", "Sombre"]], THEME))}
+      ${row("Care, la mascotte", "Assistante flottante en bas de l'écran : nouvelles, questions, modifications. Clic droit sur elle pour la masquer.", `<button type="button" class="pb" data-act="carehide">${careOff() ? "Afficher Care" : "Masquer Care"}</button>`)}
       ${row("Densité", "Compact affiche plus d'éléments à l'écran.", seg("density", [["comfort", "Confortable"], ["compact", "Compact"]], p.density))}
       ${row("Taille du texte", "", seg("zoom", [["0.92", "Petite"], ["1", "Normale"], ["1.1", "Grande"], ["1.2", "Très grande"]], p.zoom))}
       ${row("Page d'ouverture", "L'écran affiché en arrivant dans Pro.", `<select data-set="home">${[["today", "Aujourd'hui"], ["plan", "Planning"], ["dead", "Échéances"], ["pros", "Prospection"], ["contacts", "Interlocuteurs"], ["treso", "Trésorerie"], ["agent", "Agent"]].map(([v, l]) => `<option value="${v}"${p.home === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}`)}
@@ -2277,7 +2280,73 @@ function render(keepScroll, bg) {
   tabify();
   CH_BOTTOM = false;
   const ch = $("#chat"); if (ch) { ch.style.scrollBehavior = "auto"; ch.scrollTop = nearEnd ? ch.scrollHeight : chTop; requestAnimationFrame(() => { if (nearEnd) ch.scrollTop = ch.scrollHeight; }); }
+  try { careRefresh(); } catch (e) { /* mascotte facultative */ }
 }
+
+// ---------- Care : mascotte flottante (nouvelles, questions, modifications) ----------
+const careOff = () => lsGet("rph.care.off") === "1";
+const CARE_SVG = `<svg class="care-svg" viewBox="0 0 64 76" width="64" height="76" role="img" aria-label="Care, assistante CareWay"><defs><linearGradient id="cgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa3ff"/><stop offset="1" stop-color="#0b6fd9"/></linearGradient></defs><ellipse cx="32" cy="72" rx="17" ry="3.2" fill="#000" opacity=".16"/><g class="care-b"><line x1="32" y1="9" x2="32" y2="15" stroke="#0b6fd9" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="7" r="3.6" fill="#16c79a"/><path d="M14 44c-6-1-9-9-4-14 1-9 8-15 15-15 3-3 11-3 14 0 7 0 14 6 15 15 5 5 2 13-4 14 0 11-9 21-18 21s-18-10-18-21z" fill="url(#cgb)"/><g class="care-w"><circle cx="9" cy="48" r="4.4" fill="#2b86ee"/></g><circle cx="55" cy="48" r="4.4" fill="#2b86ee"/><rect x="17" y="25" width="30" height="20" rx="8" fill="#0b2545"/><g class="care-e"><rect x="23" y="31" width="5" height="7" rx="2.5" fill="#7ff3ff"/><rect x="36" y="31" width="5" height="7" rx="2.5" fill="#7ff3ff"/></g><path d="M27 41q5 3.4 10 0" stroke="#7ff3ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="32" cy="57" r="7" fill="#fff"/><path d="M32 52.6v8.8M27.6 57h8.8" stroke="#16c79a" stroke-width="3" stroke-linecap="round"/><ellipse cx="24" cy="69" rx="6" ry="3.4" fill="#0b5fb8"/><ellipse cx="40" cy="69" rx="6" ry="3.4" fill="#0b5fb8"/></g></svg>`;
+function careNews() {
+  const td = today(), now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"), L = [];
+  const mails = of("mail").filter(inProj).filter(m => m.data.status === "draft").length;
+  if (mails) L.push(["mail", mails + (mails > 1 ? " mails à valider avant envoi" : " mail à valider avant envoi")]);
+  const late = of("task").filter(inProj).filter(t => !t.data.done && !t.data.dropped && t.data.due && t.data.due <= td && !bgTask(t)).length;
+  if (late) L.push(["checkc", late + (late > 1 ? " tâches à faire maintenant" : " tâche à faire maintenant")]);
+  const nx = allEvents().filter(e => !e.data.course && String(e.data.start || "") >= td + "T" + hm).sort((a, b) => String(a.data.start).localeCompare(String(b.data.start)))[0];
+  if (nx) { const st = String(nx.data.start), d = new Date(st.slice(0, 10) + "T12:00"); L.push(["calendar", "Prochain rendez-vous : " + nx.data.title + ", " + d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + (st.length > 10 ? " à " + st.slice(11, 16) : "")]); }
+  const pend = of("msg").filter(m => m.data.role === "user" && m.data.status === "pending").length;
+  if (pend) L.push(["send", pend + (pend > 1 ? " demandes en cours chez les agents" : " demande en cours chez les agents")]);
+  if (!L.length) L.push(["check", "Rien d'urgent pour le moment."]);
+  return L;
+}
+function careSend(text) {
+  text = String(text || "").trim(); if (!text) return;
+  const r = routeFor(text), it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: r || "lia" });
+  render(true); askNow(it);
+}
+function careGo(sec) { if (sec !== SEC) { HIST.push(SEC); if (HIST.length > 30) HIST.shift(); } SEC = sec; LAST[tabOf(SEC).id] = SEC; render(); }
+let CARE_OPEN = false;
+function careRefresh() {
+  let el = document.getElementById("care");
+  if (careOff()) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("div"); el.id = "care"; el.className = "noprint";
+    el.innerHTML = `<div class="care-p" hidden></div><button type="button" class="care-m" aria-label="Ouvrir Care, assistante CareWay" title="Care · clic droit pour les options">${CARE_SVG}</button>`;
+    document.body.appendChild(el);
+    const btn = el.querySelector(".care-m");
+    btn.addEventListener("click", () => { CARE_OPEN = !CARE_OPEN; careRefresh(); if (CARE_OPEN) setTimeout(() => el.querySelector(".care-in")?.focus(), 30); });
+    btn.addEventListener("contextmenu", e => { e.preventDefault(); careMenu(e.clientX, e.clientY); });
+    el.addEventListener("click", e => {
+      const a = e.target.closest("[data-care]"); if (!a) return; const k = a.dataset.care;
+      if (k === "close") { CARE_OPEN = false; careRefresh(); }
+      else if (k === "menu") { const r = a.getBoundingClientRect(); careMenu(r.left, r.bottom + 4); }
+      else if (k === "chip") { const t = el.querySelector(".care-in"); if (t) { t.value = a.dataset.v; t.focus(); } }
+    });
+    el.addEventListener("submit", e => { e.preventDefault(); const t = el.querySelector(".care-in"); const v = t.value; t.value = ""; careSend(v); });
+    el.addEventListener("keydown", e => { if (e.key === "Escape" && CARE_OPEN) { CARE_OPEN = false; careRefresh(); } else if (e.key === "Enter" && !e.shiftKey && e.target.classList.contains("care-in")) { e.preventDefault(); el.querySelector("form").requestSubmit(); } });
+  }
+  const pn = el.querySelector(".care-p"); pn.hidden = !CARE_OPEN; el.classList.toggle("open", CARE_OPEN);
+  if (!CARE_OPEN) return;
+  const keep = pn.querySelector(".care-in")?.value || "", foc = document.activeElement === pn.querySelector(".care-in");
+  const msgs = of("msg").filter(inProj).filter(m => m.data.role === "agent").sort((a, b) => a.ts - b.ts).slice(-1);
+  pn.innerHTML = `<header><b>Care</b><span class="m">votre assistante CareWay</span><button type="button" class="ib" data-care="menu" aria-label="Options">${I("sliders", 15)}</button><button type="button" class="ib" data-care="close" aria-label="Fermer">${I("x", 15)}</button></header>
+  <div class="care-n">${careNews().slice(0, 3).map(([ic, t]) => `<p>${I(ic, 14)}<span>${esc(t)}</span></p>`).join("")}</div>
+  ${msgs.length ? `<div class="care-c">${msgs.map(m => `<div class="care-b2 ${m.data.role}">${esc(String(m.data.shown || m.data.text || "").replace(/\*\*/g, "").slice(0, 260))}</div>`).join("")}${TYPING ? '<div class="care-b2 agent">Care réfléchit…</div>' : ""}</div>` : ""}
+  
+  <form><textarea class="care-in" rows="2" placeholder="Une question, une modification, des nouvelles…" aria-label="Message à Care"></textarea><button class="pb pri sm">${I("send", 14)}Envoyer</button></form>`;
+  const ta = pn.querySelector(".care-in"); ta.value = keep; if (foc) ta.focus();
+}
+function careMenu(x, y) {
+  document.querySelectorAll(".care-ctx").forEach(m => m.remove());
+  const m = document.createElement("div"); m.className = "care-ctx"; m.setAttribute("role", "menu");
+  m.innerHTML = `<button type="button" role="menuitem" data-k="set">${I("sliders", 15)}Paramètres</button><button type="button" role="menuitem" data-k="hide">${I("eye", 15)}Masquer Care</button>`;
+  m.style.left = Math.max(8, Math.min(x, innerWidth - 190)) + "px"; m.style.top = Math.max(8, Math.min(y, innerHeight - 100)) + "px";
+  document.body.appendChild(m);
+  const off = () => { m.remove(); document.removeEventListener("click", away, true); document.removeEventListener("keydown", esc2, true); }, away = e => { if (!m.contains(e.target)) off(); }, esc2 = e => { if (e.key === "Escape") off(); };
+  m.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; off(); if (b.dataset.k === "set") { CARE_OPEN = false; careGo("set:aspect"); } else { careSetHidden(true); } });
+  setTimeout(() => { document.addEventListener("click", away, true); document.addEventListener("keydown", esc2, true); }, 0);
+}
+function careSetHidden(h) { lsSet("rph.care.off", h ? "1" : "0"); CARE_OPEN = false; careRefresh(); if (h) toast("Care est masquée. Réglages, Apparence, pour la rappeler."); else toast("Care est de retour"); if (SEC.startsWith("set")) render(true); }
 
 // ---------- fenêtre d'ajout et de modification ----------
 const FORMS = {
@@ -3507,6 +3576,7 @@ pv.addEventListener("click", e => {
   else if (a === "decok" || a === "decno") { decide(b.dataset.id, a === "decok"); return; }
   else if (a === "decdisc") { const m = items.find(i => i.id === b.dataset.id); const ta = document.querySelector(".msgin"); if (ta) { ta.value = "Sur la décision « " + decOf(m) + " » : "; ta.focus(); } return; }
   else if (a === "quick") { const it = put("msg", { role: "user", text: b.dataset.v, status: "pending", project: curProj(), agent: UI.ag || "lia" }); render(true); askNow(it); return; }
+  else if (a === "carehide") { careSetHidden(!careOff()); return; }
   else if (a === "pingagent") { toast("Test en cours…"); pingAgent().then(() => toast(INSTANT?.hasKey ? "Réponse instantanée active" : "Clé API absente")); return; }
   else if (a === "syncnow") { sbPull().then(() => render(true)); return; }
   else if (a === "logout") { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = ""; }
