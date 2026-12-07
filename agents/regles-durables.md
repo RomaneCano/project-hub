@@ -477,3 +477,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Jours allégés : affichage discret (durable)
 - Aucun mot lié à la santé n'est affiché dans le Hub : on dit « journée allégée ». Dans la semaine, un simple petit point avec infobulle ; dans le mois, une teinte à peine visible. Réglages, Apparence, permet de tout masquer sans changer l'adaptation de la charge.
 - Ne jamais écrire de détail de santé dans les messages, les journaux ou les règles.
+
+## Validation des mails : jamais en silence (7 décembre 2026)
+- Un clic sur « Valider » n'a d'effet que si la synchronisation avec la base est active. Sinon le Hub refuse la validation et le dit, au lieu d'afficher « brouillon en préparation » alors que rien n'est enregistré.
+- Une synchronisation interrompue (session expirée, réseau, erreur serveur) affiche en haut de l'écran un bandeau rouge avec un bouton « Me reconnecter ». Une panne réseau ne déconnecte plus le compte : seule une session refusée par le serveur le fait.
+- Chaîne complète : Valider dans le Hub, statut « approved » en base, brouillon Gmail créé au passage horaire de l'agent (statut « drafted »), visible dans les brouillons de carewaypro@gmail.com.
