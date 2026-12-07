@@ -493,3 +493,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Brouillons Gmail : seul l'agent confirme (7 décembre 2026)
 - Le « pont » Google ne peut pas confirmer qu'un brouillon existe (réponse aveugle). Le Hub ne marque donc plus jamais un mail « brouillon Gmail » : il reste « validé » jusqu'à ce que l'agent crée le brouillon, enregistre `draftId` et passe le statut à « drafted ».
 - Quand Romane demande de déposer des brouillons tout de suite, ils sont créés directement dans Gmail, puis `draftId` est inscrit dans le Hub.
+
+## Liens dans les mails : toujours un hyperlien (7 décembre 2026)
+- Tout lien d'un mail (site de CareWay compris) est un hyperlien cliquable, systématiquement, sous la forme `https://carewaytransport.fr/` (avec la barre finale), le texte affiché étant l'adresse elle-même. Les adresses e-mail de la signature sont aussi des liens.
+- Un brouillon Gmail est donc toujours créé avec `htmlBody` (paragraphes, liens en `<a href>`) en plus de `body` en texte brut, jamais en texte brut seul. Le Hub enregistre `html` à la validation si le mail n'en a pas.
