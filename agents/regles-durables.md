@@ -532,3 +532,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Repères de jours allégés : visibles mais discrets (7 décembre 2026)
 - Dans le planning mensuel, un point violet plein marque les jours à charge réduite et un anneau les trois jours qui les précèdent. Aucun mot. Dans la vue semaine, un point sous le jour. Le réglage « Repères de jours allégés » les masque.
+
+## Adresse d'un destinataire : copiée, jamais recopiée à la main
+- Pour une réponse, l'adresse `to` est celle du champ expéditeur du message reçu, lue avec `get_thread` (METADATA_ONLY) et copiée caractère par caractère, point et tiret compris. Jamais retapée de mémoire, jamais reconstruite depuis le nom.
+- Avant de passer un mail en « drafted », comparer `to` à l'adresse du fil et à la fiche contact. Une différence bloque la création du brouillon.
+- À chaque passage, relire les fils des mails « drafted » ou « sent » : un message « Mail Delivery Subsystem » signale une adresse refusée ; corriger l'adresse, recréer le brouillon dans le fil et le dire à Romane.
