@@ -473,3 +473,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Dans la fiche d'un mail, l'onglet « Mails qui la mentionnent » rassemble, pour le destinataire, les extraits des autres mails du Hub qui le citent (calcul automatique) et ceux enregistrés dans le champ `context` du mail.
 - Quand un agent prépare un brouillon, il cherche dans Gmail les mails qui mentionnent le destinataire et renseigne `context` : date, expéditeur, objet, extrait court (jamais le fil entier).
 - Les notes internes restent lisibles : pas d'identifiant de fil ni de note de pertinence chiffrée.
+
+## Jours allégés : affichage discret (durable)
+- Aucun mot lié à la santé n'est affiché dans le Hub : on dit « journée allégée ». Dans la semaine, un simple petit point avec infobulle ; dans le mois, une teinte à peine visible. Réglages, Apparence, permet de tout masquer sans changer l'adaptation de la charge.
+- Ne jamais écrire de détail de santé dans les messages, les journaux ou les règles.
