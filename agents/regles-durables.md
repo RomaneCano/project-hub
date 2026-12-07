@@ -518,3 +518,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Remerciements : sobres et factuels (7 décembre 2026)
 - Un mail de remerciement tient en deux phrases : la première remercie en nommant ce qui a été fait (la mise en relation, le conseil, le temps accordé), la seconde annonce la suite donnée. Jamais de compliment, de formule affective ni de ton personnel ou sentimental (« votre soutien compte beaucoup », « mots chaleureux » sont proscrits).
 - Clôture : « Belle journée, » puis « Cordialement, ».
+
+## Reconnexion au Hub (7 décembre 2026)
+- Quand la session est perdue, le bouton « Me reconnecter » ouvre Réglages avec le formulaire déjà déplié, l'adresse e-mail pré-remplie (jamais le mot de passe, que le navigateur peut mémoriser) et le gestionnaire de mots de passe activé. Le bandeau disparaît dès que la synchronisation reprend.
+
+## Brouillons Gmail : délai (7 décembre 2026)
+- Les brouillons de mails validés sont créés par l'agent au passage horaire (minute 43). Une création immédiate au clic demande un accès Gmail automatique que le Hub n'a pas : le « pont » Google actuel est en lecture aveugle et ne gère ni le logo ni la signature. Tant qu'il n'est pas remplacé, Romane peut demander « dépose » et le brouillon est créé aussitôt dans le fil du mail.
