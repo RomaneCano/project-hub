@@ -501,3 +501,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Clôture des mails institutionnels (7 décembre 2026)
 - Mails institutionnels et de prospection : la clôture est « Cordialement, » seul, jamais « Bien cordialement, » ni « Belle journée, ». La règle est aussi inscrite dans « Leçons de style apprises », lu à chaque passage de l'agent.
 - Tous les brouillons existants ont été corrigés, y compris ceux déjà dans Gmail.
+
+## Signature avec le logo (7 décembre 2026)
+- Tout brouillon Gmail porte la signature complète avec le logo CareWay (https://carewaytransport.fr/photos/careway-logo-horizontal.png, largeur 170 px) au-dessus du nom, en HTML : le champ `html` du mail, produit par le Hub, est repris tel quel dans `htmlBody`. Un brouillon sans logo est incomplet.
