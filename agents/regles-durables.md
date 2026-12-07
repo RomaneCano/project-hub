@@ -468,3 +468,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Mascotte : son nom (durable)
 - La mascotte du Hub s'appelle Pinpon (petite ambulance). Utiliser ce nom dans les messages et les réglages, pas « Care ».
+
+## Mails : contexte des personnes mentionnées (durable)
+- Dans la fiche d'un mail, l'onglet « Mails qui la mentionnent » rassemble, pour le destinataire, les extraits des autres mails du Hub qui le citent (calcul automatique) et ceux enregistrés dans le champ `context` du mail.
+- Quand un agent prépare un brouillon, il cherche dans Gmail les mails qui mentionnent le destinataire et renseigne `context` : date, expéditeur, objet, extrait court (jamais le fil entier).
+- Les notes internes restent lisibles : pas d'identifiant de fil ni de note de pertinence chiffrée.
