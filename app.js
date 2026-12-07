@@ -567,6 +567,7 @@ function openEggs() {
 /* --- clavier : code secret, mot « claude », marche --- */
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let kseq = [], typed = "";
 document.addEventListener("keydown", e => {
+  if (typeof e.key !== "string" || !e.key) return; /* touche automatique du navigateur (remplissage, autocomplétion) : pas de e.key */
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !!document.activeElement?.isContentEditable || !!e.target?.isContentEditable; if (typing || e.ctrlKey || e.metaKey) return;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   kseq.push(key); kseq = kseq.slice(-10); if (kseq.join() === KONAMI.join() && !$("#vv").hidden) party();
@@ -576,7 +577,7 @@ document.addEventListener("keydown", e => {
     if (e.key === "Enter" || key === "e" || e.key === " ") interact(); else if (e.key === "Escape") { stopWalk(); e.stopImmediatePropagation(); } else KEYS.add(key);
   }
 }, true);
-document.addEventListener("keyup", e => { KEYS.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
+document.addEventListener("keyup", e => { if (typeof e.key !== "string" || !e.key) return; KEYS.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key); });
 addEventListener("blur", () => KEYS.clear());
 
 let DOORC = [];
@@ -1444,6 +1445,7 @@ $$("#per [data-p]").forEach(b => b.onclick = () => { PERIOD = +b.dataset.p; lsSe
 $("#btnConvs").onclick = openConvs; $("#btnHub").onclick = openHubMenu; $("#btnWalk").onclick = () => WALK ? stopWalk() : startWalk(); $("#btnSettings").onclick = openSettings; $("#btnDetail").onclick = () => setDetail(!DETAIL); detailBtn(); $("#btnInbox").onclick = () => openInbox();
 $("#btnAdd").onclick = () => openAdd(); $("#btnSearch").onclick = openSearch; $("#btnHelp").onclick = openHelp; $("#btnGuide").onclick = openHelp;
 document.addEventListener("keydown", e => {
+  if (typeof e.key !== "string" || !e.key) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || !!document.activeElement?.isContentEditable || !!e.target?.isContentEditable;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
   else if (e.key === "/" && !typing) { e.preventDefault(); openSearch(); }
