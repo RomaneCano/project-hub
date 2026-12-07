@@ -514,3 +514,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Signature Gmail (7 décembre 2026)
 - La signature avec le logo est celle de Gmail (réglée dans le compte carewaypro@gmail.com). Les brouillons sont créés avec `includeSignature: true` et sans bloc de signature écrit à la main dans `body`.
 - Les adresses e-mail ne se devinent jamais : le modèle prénom.nom@ s'est révélé faux pour l'Assurance Maladie. Une adresse non vérifiée reste « à trouver ».
+
+## Remerciements : sobres et factuels (7 décembre 2026)
+- Un mail de remerciement tient en deux phrases : la première remercie en nommant ce qui a été fait (la mise en relation, le conseil, le temps accordé), la seconde annonce la suite donnée. Jamais de compliment, de formule affective ni de ton personnel ou sentimental (« votre soutien compte beaucoup », « mots chaleureux » sont proscrits).
+- Clôture : « Belle journée, » puis « Cordialement, ».
