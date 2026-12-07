@@ -32,8 +32,8 @@ async function sbLogin(email, pass) {
 async function sbFresh() {
   if (!CFG.sb || !SESSION) return false;
   if (SESSION.exp - Date.now() < 60000) {
-    const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CFG.sb.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: SESSION.refresh_token }) });
-    if (!r.ok) { SESSION = null; lsSet("rph.pro.session", ""); return false; }
+    let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: CFG.sb.anon, "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: SESSION.refresh_token }) }); } catch (e) { syncMsg = "Réseau indisponible"; return false; }
+    if (!r.ok) { if (r.status >= 400 && r.status < 500) { SESSION = null; lsSet("rph.pro.session", ""); syncMsg = "Session expirée : reconnexion nécessaire"; } else syncMsg = "Serveur indisponible (" + r.status + ")"; return false; }
     const s = await r.json(); SESSION = { access_token: s.access_token, refresh_token: s.refresh_token, exp: Date.now() + s.expires_in * 1000, user: s.user?.id }; lsSet("rph.pro.session", JSON.stringify(SESSION));
   }
   return true;
@@ -41,8 +41,9 @@ async function sbFresh() {
 const row = i => ({ id: i.id, kind: i.kind, data: i.data, deleted: !!i.deleted, updated_at: new Date(i.ts).toISOString(), user_id: SESSION.user });
 async function sbPush(list) {
   if (!list.length || !(await sbFresh())) return;
-  const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?on_conflict=id", { method: "POST", headers: { ...sbH(), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(list.map(row)) });
+  let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?on_conflict=id", { method: "POST", headers: { ...sbH(), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(list.map(row)) }); } catch (e) { syncMsg = "Erreur de synchro (réseau)"; return false; }
   syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")";
+  return r.ok;
 }
 async function sbPull() {
   if (!(await sbFresh())) return;
@@ -2544,9 +2545,10 @@ function approveMail(id) {
       .then(() => toast("Brouillon créé dans Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Pont Gmail injoignable, repris dans l'heure"); });
     return;
   }
+  if (!(CFG.sb && SESSION)) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
   put("mail", { status: "approved" }, id);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
-  toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation");
+  toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
 }
 function mailMd(id, ov) {
   const m = items.find(i => i.id === id); if (!m) return ""; const d = { ...m.data, ...(ov || {}) };
@@ -3675,6 +3677,8 @@ if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(()
 /* Nouvelle version : si la page publiée a changé, on propose de recharger (une fenêtre ouverte garde sinon l'ancien code) */
 { let base = null, shown = false;
   const check = async () => { if (shown || !/^https?:/.test(location.protocol)) return; try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), e = r.headers.get("etag") || r.headers.get("last-modified"); if (!e) return; if (base === null) { base = e; return; } if (e !== base) { shown = true; const b = document.createElement("div"); b.className = "pupd noprint"; b.setAttribute("role", "status"); b.innerHTML = '<span>Une nouvelle version du Hub est disponible.</span><button type="button" class="pb pri sm">Mettre à jour</button>'; b.querySelector("button").onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
+  const syncWarn = () => { const bad = !!CFG.sb?.url && (!SESSION || /^(Erreur|Lecture impossible|Session expirée|Réseau|Serveur)/.test(syncMsg)); let b = document.getElementById("syncwarn"); if (!bad) { if (b) b.remove(); return; } if (b) return; b = document.createElement("div"); b.id = "syncwarn"; b.className = "pupd noprint"; b.style.cssText = "bottom:auto;top:14px;background:var(--bad,#b3261e);color:#fff;max-width:92vw;border-radius:16px"; b.setAttribute("role", "alert"); b.innerHTML = '<span>Synchronisation interrompue : vos validations restent sur cet écran et n\u2019arrivent ni dans la base ni dans Gmail.</span><button type="button" class="pb pri sm">Me reconnecter</button>'; b.querySelector("button").onclick = () => { goSec("set:compte"); render(); }; document.body.appendChild(b); };
+  syncWarn(); setInterval(syncWarn, 4000);
   check(); setInterval(() => { if (!document.hidden) check(); }, 180000); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); }); }
 showView("pro");
 })();
