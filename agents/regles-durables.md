@@ -504,3 +504,13 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Signature avec le logo (7 décembre 2026)
 - Tout brouillon Gmail porte la signature complète avec le logo CareWay (https://carewaytransport.fr/photos/careway-logo-horizontal.png, largeur 170 px) au-dessus du nom, en HTML : le champ `html` du mail, produit par le Hub, est repris tel quel dans `htmlBody`. Un brouillon sans logo est incomplet.
+
+## Mails aux patients et aux aidants : ton chaleureux (7 décembre 2026)
+- Appel « Madame Nom, » ou « Monsieur Nom, » sans « Bonjour ». Remerciement sincère qui reprend ce que la personne a fait ou répondu. Formules douces : « Si jamais », « Je laisse bien sûr à votre appréciation », « si vous le souhaitez ». Une seule idée par paragraphe.
+- Un lien se présente sous un libellé cliquable (exemple : « Questionnaire Transporteur »), contrairement aux mails institutionnels où l'adresse complète est affichée.
+- Clôture : « Belle journée, » puis « Bien cordialement, ». Cette clôture est propre aux patients et aux aidants ; les mails institutionnels se terminent par « Cordialement, » seul.
+- Aucune donnée de santé ni détail privé dans le texte ou dans les notes du Hub.
+
+## Signature Gmail (7 décembre 2026)
+- La signature avec le logo est celle de Gmail (réglée dans le compte carewaypro@gmail.com). Les brouillons sont créés avec `includeSignature: true` et sans bloc de signature écrit à la main dans `body`.
+- Les adresses e-mail ne se devinent jamais : le modèle prénom.nom@ s'est révélé faux pour l'Assurance Maladie. Une adresse non vérifiée reste « à trouver ».
