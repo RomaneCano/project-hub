@@ -441,3 +441,10 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Tâches liées à un mail envoyé
 - Quand un mail validé est envoyé ou programmé, la tâche qui le demandait (rédiger, répondre, envoyer un récapitulatif ou un compte rendu) est terminée dans la foulée, avec la mention « Fait : … » et le mail ou la fiche rattaché. Au passage de l'agent, vérifier les tâches ouvertes dont l'objet correspond à un mail envoyé ou à une fiche existante, et les fermer ; en cas de doute sur la date ou l'objet, le dire à Romane.
+
+## Fiches : lisibilité à l'écran
+- Une fiche s'ouvre large, avec une seule rangée d'onglets défilante (jamais plusieurs lignes qui masquent le contenu), un seul défilement et des tableaux en 16 px. Le conseil du jour reste discret : un bandeau fin au-dessus de la page Aujourd'hui, texte de 14 px.
+
+## Fiche de préparation d'un échange sur le modèle économique : justifier chaque payeur
+- Pour chaque profil qui paierait (transporteur, établissement, patient, Assurance Maladie), la fiche dit pourquoi il paierait et ce qu'il gagne sur trois plans : financier, logistique, humain. Chiffrer quand une source existe (estimation de gain de certification, tarifs, arrêté du 29 septembre 2025), avec la mention « estimation, à vérifier ». Sinon écrire « à mesurer sur le pilote » et dire quoi mesurer. Ne jamais inventer un chiffre.
+
