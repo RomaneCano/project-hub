@@ -948,7 +948,7 @@ html,body{background:#fff!important}
 .ymd .yds{display:flex;gap:2px;height:5px}.ymd .yds u{width:5px;height:5px;border-radius:50%;display:block}
 .ymd.sel{background:var(--violet)!important}.ymd.sel span{color:var(--solid)}
 .pupd{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 18px;border-radius:99px;background:var(--fg);color:var(--solid);box-shadow:0 8px 28px rgba(0,0,0,.28);font:600 14px var(--body)}.pupd .pb{border-color:transparent}
-.wgh .cyc{display:block;margin:3px auto 0;width:6px;height:6px;padding:0;border-radius:50%;background:color-mix(in srgb,#6a45f0 55%,transparent)}.cyc-n{display:flex;align-items:center;gap:6px;color:#6a45f0!important;margin:0 0 6px!important}
+.wgh .cyc{display:block;margin:3px auto 0;width:7px;height:7px;padding:0;border-radius:50%;background:#6a45f0}.cyc-n{display:flex;align-items:center;gap:6px;color:#6a45f0!important;margin:0 0 6px!important}
 .cd.cy-r{background-image:linear-gradient(color-mix(in srgb,#6a45f0 6%,transparent),color-mix(in srgb,#6a45f0 6%,transparent))}.cd.cy-a{background-image:linear-gradient(color-mix(in srgb,#6a45f0 3%,transparent),color-mix(in srgb,#6a45f0 3%,transparent))}
 .pc.conseil{border:1px solid color-mix(in srgb,#6a45f0 16%,transparent)!important;border-left:3px solid #6a45f0!important;background:color-mix(in srgb,#6a45f0 5%,var(--solid,#fff))!important;padding:10px 16px!important;margin:2px 0 12px!important;box-shadow:none!important}.conseil h3{display:flex;align-items:center;gap:6px;margin:0 0 4px!important;padding:0!important;border:0!important;color:#6a45f0!important;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}.conseil .cs-t{margin:0 0 4px;font-size:14.5px;line-height:1.4;font-weight:600;color:var(--ink,#0b2545)}.conseil .cs-v{margin:0;font-size:13.5px;line-height:1.45;font-style:italic;color:var(--mut,#5c677d)}.conseil .cs-v b{display:inline;margin-left:6px;font-style:normal;font-size:12px;font-weight:700;color:#6a45f0;white-space:nowrap}
 @media screen and (min-width:900px){.fd-doc.fd-live{display:grid;grid-template-columns:260px minmax(0,1fr);column-gap:22px;align-items:start}.fd-doc.fd-live>header{grid-column:1/-1}.fd-doc.fd-live>.fd-pn,.fd-doc.fd-live>footer{grid-column:2}.fd-doc.fd-live>.fd-tabs{grid-column:1;grid-row:2/span 40;flex-direction:column!important;flex-wrap:nowrap!important;gap:5px!important;position:sticky!important;top:0;align-self:start;padding:4px 0!important}.fd-doc.fd-live>.fd-tabs button{width:100%;text-align:left;white-space:normal!important;border-radius:10px!important;font-size:14px!important;padding:9px 12px!important;line-height:1.3;justify-content:flex-start}}
@@ -959,6 +959,7 @@ html,body{background:#fff!important}
 .publ{display:flex;flex-direction:column;gap:6px;margin:6px 0 18px}.publ .pubd{background:var(--solid,#fff)!important;border:1px solid #d9d4c4!important;border-left:4px solid var(--c,#6a45f0)!important;border-radius:12px!important;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.05)}.pubd>summary{background:transparent}.pubd>summary{list-style:none;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 16px;cursor:pointer}.pubd>summary::-webkit-details-marker{display:none}.pubd[open]>summary{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c,#6a45f0) 6%,var(--solid))}.pd-d{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:12px;text-transform:uppercase;color:var(--muted)}.pd-d b{font-size:22px;color:var(--fg)}.pd-t{display:flex;flex-direction:column;align-items:flex-start!important;text-align:left!important;min-width:0;max-width:100%;gap:2px}.pd-t b,.pd-t small{max-width:100%;display:block}.pd-t b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-t small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd-m{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}.pubd>.pc{border:0;border-radius:0;box-shadow:none;margin:0}@media(max-width:700px){.pubd>summary{grid-template-columns:44px minmax(0,1fr)}.pd-m{display:none}}
 .mthr .tags{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.mthr.empty>p.m,.mthr>p.m{text-align:left!important;margin:0!important;font-size:13px;padding:8px 0}.mthr .ftabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line)}.mthr .ftab{padding:8px 12px;font-size:13.5px}
 .loadc h3 .n{background:none!important;color:var(--c,var(--fg))!important;border:0!important;padding:0!important;font:600 15px var(--body);letter-spacing:0;margin-left:auto}
+.cd.cy-r .n::after,.cd.cy-a .n::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;vertical-align:middle;box-sizing:border-box}.cd.cy-r .n::after{background:#6a45f0}.cd.cy-a .n::after{border:1.5px solid #6a45f0;background:transparent}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
@@ -2549,6 +2550,19 @@ function mailHtml(body) {
   const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
   return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
 }
+async function bridgeDraft(id, pf) {
+  const m = items.find(i => i.id === id); if (!m) return; const d = m.data, base = pf.bridgeUrl;
+  const html = d.html || mailHtml(d.body);
+  try {
+    await fetch(base, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", cc: d.cc || "", bcc: d.bcc || "", subject: d.subject || "", body: d.body || "", html, replyTo: d.replyTo || "" }) });
+    for (let k = 0; k < 6; k++) {
+      await new Promise(z => setTimeout(z, 1500 + k * 500));
+      const r = await fetch(base + (base.includes("?") ? "&" : "?") + new URLSearchParams({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "" })).then(x => x.json()).catch(() => null);
+      if (r && r.ok && r.existe) { put("mail", { status: "drafted", via: "pont", draftId: r.id, draftedAt: new Date().toISOString() }, id); render(true); toast("Brouillon créé dans Gmail"); return; }
+    }
+    toast("Validé : le brouillon Gmail sera créé au prochain passage de l'agent");
+  } catch (e) { toast("Pont Gmail injoignable : brouillon créé au prochain passage de l'agent"); }
+}
 function approveMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, pf = PREF();
   /* Jamais de fenêtre Gmail du navigateur : elle s'ouvrirait avec le compte personnel connecté. Le brouillon est créé dans le compte CareWay par le pont ou par l'agent. */
@@ -2560,6 +2574,9 @@ function approveMail(id) {
   /* Le pont Google répond en mode aveugle (no-cors) : impossible de savoir si le brouillon existe. Un mail n'est donc jamais marqué « brouillon Gmail » par le Hub : il reste « validé » jusqu'à ce que l'agent crée le brouillon et le confirme avec son identifiant. */
   if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
   put("mail", { status: "approved", ...(d.html ? {} : { html: mailHtml(d.body) }) }, id);
+  /* Brouillon immédiat par le pont Google, avec vérification réelle : le Hub n'affiche « brouillon Gmail » que si Google confirme que le brouillon existe. Sinon le mail reste « validé » et l'agent le crée au passage suivant. */
+  const pfb = PREF();
+  if (pfb.bridgeUrl && pfb.bridgeKey && !(d.attachments || []).length) bridgeDraft(id, pfb);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
   toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
 }

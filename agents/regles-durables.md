@@ -524,3 +524,11 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Brouillons Gmail : délai (7 décembre 2026)
 - Les brouillons de mails validés sont créés par l'agent au passage horaire (minute 43). Une création immédiate au clic demande un accès Gmail automatique que le Hub n'a pas : le « pont » Google actuel est en lecture aveugle et ne gère ni le logo ni la signature. Tant qu'il n'est pas remplacé, Romane peut demander « dépose » et le brouillon est créé aussitôt dans le fil du mail.
+
+## Brouillon immédiat par le pont Google, avec vérification (7 décembre 2026)
+- À la validation, le Hub envoie le mail au pont Google (texte, `html` avec logo et liens, cc, cci, fil `replyTo`), puis interroge le pont jusqu'à six fois : le statut ne passe à « drafted » (avec `draftId`) que si Google confirme que le brouillon existe. Sinon le mail reste « approved » et l'agent le crée au passage suivant.
+- L'agent, avant de créer un brouillon pour un mail « approved », vérifie qu'il n'existe pas déjà dans les brouillons Gmail (même destinataire, même objet) pour éviter tout doublon avec le pont.
+- La version 2 du script « Pont HUB » gère le HTML, le logo, les liens, cc, cci et le rattachement au fil.
+
+## Repères de jours allégés : visibles mais discrets (7 décembre 2026)
+- Dans le planning mensuel, un point violet plein marque les jours à charge réduite et un anneau les trois jours qui les précèdent. Aucun mot. Dans la vue semaine, un point sous le jour. Le réglage « Repères de jours allégés » les masque.
