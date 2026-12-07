@@ -2557,12 +2557,7 @@ function approveMail(id) {
     put("task", { title: "Programmer l'envoi dans Gmail : " + (d.subject || d.name || "mail"), due: dd, prio: "high", from: "me", mailId: id, project: d.project || curProj(), notes: "Envoi voulu le " + dd + (hh ? " à " + hh : "") + " pour " + (d.name || d.to || "") + ". Ouvrir le brouillon dans Gmail (compte carewaypro@gmail.com) puis Envoyer > Programmer l'envoi." });
   }
   const note = d.sendAt ? "x" : "";
-  if (pf.bridgeUrl && pf.bridgeKey && !(d.attachments || []).length) {
-    put("mail", { status: "drafted", via: "pont", draftedAt: new Date().toISOString() }, id);
-    fetch(pf.bridgeUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", cc: d.cc || "", bcc: d.bcc || "", subject: d.subject || "", body: d.body || "", ...(pf.sigLogo !== false ? { html: mailHtml(d.body) } : {}) }) })
-      .then(() => toast("Brouillon créé dans Gmail"), () => { put("mail", { status: "approved", via: "" }, id); render(true); toast("Pont Gmail injoignable, repris dans l'heure"); });
-    return;
-  }
+  /* Le pont Google répond en mode aveugle (no-cors) : impossible de savoir si le brouillon existe. Un mail n'est donc jamais marqué « brouillon Gmail » par le Hub : il reste « validé » jusqu'à ce que l'agent crée le brouillon et le confirme avec son identifiant. */
   if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
   put("mail", { status: "approved" }, id);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });

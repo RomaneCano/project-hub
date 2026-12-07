@@ -489,3 +489,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Envoi vers la base : un seul exemplaire de chaque élément par lot (7 décembre 2026)
 - Un élément modifié plusieurs fois en moins d'une seconde partait en double dans le même lot et la base refusait tout le lot (erreur 500, code 21000). Le Hub ne gardait alors les modifications qu'en local et affichait « synchronisation interrompue » alors que la session était valide. Le Hub n'envoie désormais que la dernière version de chaque élément, par lots de 40 au plus.
+
+## Brouillons Gmail : seul l'agent confirme (7 décembre 2026)
+- Le « pont » Google ne peut pas confirmer qu'un brouillon existe (réponse aveugle). Le Hub ne marque donc plus jamais un mail « brouillon Gmail » : il reste « validé » jusqu'à ce que l'agent crée le brouillon, enregistre `draftId` et passe le statut à « drafted ».
+- Quand Romane demande de déposer des brouillons tout de suite, ils sont créés directement dans Gmail, puis `draftId` est inscrit dans le Hub.
