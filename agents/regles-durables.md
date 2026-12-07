@@ -460,3 +460,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Les coûts restants à présenter : sécurisation de la solution et migration vers un hébergement HDS (hébergement estimé à 200 à 300 € par mois ; audit de sécurité estimé à 5 000 à 15 000 € HT, plus audit de configuration de l'hébergement et correctifs, estimation de prestataires, à confirmer par devis).
 - Positionnement avec les CHU : prestation de services d'abord, langage de co-construction (décision du 6 décembre 2026). Ne jamais écrire « collaboration d'abord ».
 - Gains d'optimisation des courses et de transport partagé : fonctions présentes, gains chiffrés seulement une fois mesurés sur le pilote.
+
+## Mails : phrases fluides, une seule demande (durable)
+- Pas de phrase de demande hachée ni qui répète « convenance » et « conviendrait ». Formule à utiliser : « Auriez-vous un créneau dans les prochaines semaines pour un échange en visio ou par téléphone ? ».
+- Une phrase pour dire ce qu'on souhaite (« Je souhaiterais recueillir votre regard sur l'organisation de ces transports. »), une phrase pour la proposition d'échange. Pas de « et » en cascade.
+- Avant de livrer un lot de brouillons, relire à voix haute : aucune phrase ne doit se lire par à-coups.
