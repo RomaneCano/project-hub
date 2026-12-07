@@ -453,3 +453,10 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Mascotte flottante en bas à droite : nouvelles (3 lignes maximum), dernière réponse d'un agent, champ pour poser une question ou demander une modification (même circuit que la Messagerie).
 - Clic droit : « Paramètres » et « Masquer Care » ; Réglages, Apparence, pour la rappeler. Sobre : pas de pastilles ni de fil de discussion.
 - Journal allégé : on ne trace plus les messages aux agents, les créations ni les délégations de tâches ; seulement ce qui est fait, choisi, abandonné, validé ou refusé.
+
+## Produit et coûts : le démonstrateur existe déjà (durable)
+- Le démonstrateur (POC) de CareWay est déjà développé par la fondatrice, sans coût externe. Optimisation des courses pour le transporteur et transport partagé y sont déjà présents.
+- Ne plus présenter de développement externe ni de devis de développement (4 000 à 40 000 €) comme un coût à venir ni comme un repère de prix. Ces devis restent seulement dans l'historique, comme écartés.
+- Les coûts restants à présenter : sécurisation de la solution et migration vers un hébergement HDS (hébergement estimé à 200 à 300 € par mois ; audit de sécurité estimé à 5 000 à 15 000 € HT, plus audit de configuration de l'hébergement et correctifs, estimation de prestataires, à confirmer par devis).
+- Positionnement avec les CHU : prestation de services d'abord, langage de co-construction (décision du 6 décembre 2026). Ne jamais écrire « collaboration d'abord ».
+- Gains d'optimisation des courses et de transport partagé : fonctions présentes, gains chiffrés seulement une fois mesurés sur le pilote.
