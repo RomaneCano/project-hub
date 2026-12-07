@@ -2549,6 +2549,12 @@ function mailHtml(body) {
   const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
   return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
 }
+/* Mise en forme simple et systématique : paragraphes, tout lien devient un hyperlien cliquable, adresse e-mail en lien, sans logo. */
+function plainMailHtml(body) {
+  const e = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1">$1</a>').replace(/([^\s@<>]+@[^\s@<>]+\.[a-z]{2,})/gi, m => /href=/.test(m) ? m : '<a href="mailto:' + m + '">' + m + '</a>');
+  return String(body || "").trim().split(/\n{2,}/).map(x => '<div style="margin:0 0 14px">' + lk(x).replace(/\n/g, "<br>") + "</div>").join("");
+}
 function approveMail(id) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, pf = PREF();
   /* Jamais de fenêtre Gmail du navigateur : elle s'ouvrirait avec le compte personnel connecté. Le brouillon est créé dans le compte CareWay par le pont ou par l'agent. */
@@ -2559,7 +2565,7 @@ function approveMail(id) {
   const note = d.sendAt ? "x" : "";
   /* Le pont Google répond en mode aveugle (no-cors) : impossible de savoir si le brouillon existe. Un mail n'est donc jamais marqué « brouillon Gmail » par le Hub : il reste « validé » jusqu'à ce que l'agent crée le brouillon et le confirme avec son identifiant. */
   if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
-  put("mail", { status: "approved" }, id);
+  put("mail", { status: "approved", ...(d.html ? {} : { html: plainMailHtml(d.body) }) }, id);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
   toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
 }
