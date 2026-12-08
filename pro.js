@@ -3296,7 +3296,7 @@ function openDeadline(id) {
 }
 function taskDrafts(t) {
   const txt = nrm([t.data.title, t.data.notes, t.data.agentNote].join(" ")), seen = new Set();
-  const ok = m => ["draft", "approved", "drafted"].includes(m.data.status || "draft"), ex = items.filter(m => m.kind === "mail" && !m.deleted && ok(m) && (m.data.taskId === t.id || (t.data.src?.id && m.data.replyTo === t.data.src.id)));
+  const ok = m => ["draft", "approved", "drafted"].includes(m.data.status || "draft"), ex = items.filter(m => m.kind === "mail" && !m.deleted && ok(m) && mailOwns(m, t));
   if (ex.length) return ex;
   return items.filter(m => m.kind === "mail" && !m.deleted && inProj(m) && ok(m) && (() => { const nm = String(m.data.name || "").trim(); if (/^(direction|service|centre|cellule|p[ôo]le|d[ée]partement|secr[ée]tariat)\b/i.test(nm) || nm.split(/\s+/).length < 2) return false; const k = nrm(nm.split(/\s+/).slice(-1)[0]); return k.length > 3 && txt.includes(k); })()).filter(m => { const k = m.id; if (seen.has(k)) return false; seen.add(k); return true; });
 }
@@ -3305,7 +3305,9 @@ function draftsHtml(t) {
   return `<h5 style="margin:10px 0 6px">${I("mail", 14)}Brouillons créés (${ds.length})</h5>${ds.map(m => `<div class="row"><span class="dot" style="--c:var(--gold)"></span><div class="t"><b>${esc(m.data.name || "Destinataire")}</b><span class="m">${esc(m.data.org || "")}${m.data.org ? " · " : ""}${esc(m.data.subject || "")} · ${esc((MS[m.data.status || "draft"] || MS.draft)[0])}</span></div><button class="pb sm pri" data-f="draft" data-i="${m.id}">${I("mail", 14)}Ouvrir le brouillon</button></div>`).join("")}`;
 }
 /* Mails de CETTE tâche uniquement : rattachés par id, par référence, ou réponse au mail source. Jamais par ressemblance de nom. */
-const taskMails = t => items.filter(i => !i.deleted && i.kind === "mail" && (i.data.taskId === t.id || (t.data.refs || []).includes(i.id) || (t.data.src?.id && i.data.replyTo === t.data.src.id)));
+/* Un mail n'appartient qu'à UNE tâche. Son taskId l'emporte toujours : le rattachement par fil source (replyTo) ne sert qu'aux mails sans tâche propre. */
+const mailOwns = (m, t) => { const tid = m.data.taskId; if (tid && items.some(x => x.id === tid && !x.deleted)) return tid === t.id; return (t.data.refs || []).includes(m.id) || !!(t.data.src?.id && m.data.replyTo === t.data.src.id); };
+const taskMails = t => items.filter(i => !i.deleted && i.kind === "mail" && mailOwns(i, t));
 function taskLinks(t) {
   const txt = nrm([t.data.title, t.data.notes].join(" ")), out = [], seen = new Set();
   const add = i => { const k = i.kind + ":" + nrm(i.data.name || i.data.title || i.data.label || i.data.subject); if (!seen.has(k)) { seen.add(k); out.push(i); } };

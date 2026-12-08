@@ -721,3 +721,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Format des réponses (8 décembre 2026, déjà demandé)
 - Fait / Décision pour toi / Limites : une catégorie sans contenu est omise, jamais écrite « Aucune » (économie de tokens).
+
+## Un mail = une seule tâche (8 décembre 2026, exigence ferme de Romane)
+- Un brouillon n'appartient qu'à UNE tâche. Son `taskId` l'emporte toujours : le rattachement par fil source (`replyTo`) ne s'applique qu'aux mails sans tâche propre. Ainsi la tâche « Écrire à Mmes Assoun et Noël » n'affiche pas le remerciement à Anne-Sophie, même s'ils répondent au même fil.
+- Un brouillon créé pour une tâche porte toujours son `taskId` (obligatoire). Avant de créer une tâche, vérifier qu'aucune tâche ouverte n'a le même objet ; ne jamais créer deux tâches pour le même mail.
+- Valider ou fermer une tâche ne concerne que ses propres mails.
