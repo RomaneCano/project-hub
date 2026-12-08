@@ -258,7 +258,11 @@ const fmtIn = min => min < 60 ? min + " min" : Math.floor(min / 60) + " h " + St
 const agentCfg = () => ({ ...AG_D, ...(items.find(i => i.id === AG_ID && !i.deleted)?.data || {}) });
 const saveAgent = patch => put("doc", { type: "reglages-agent", title: "Réglages de l'agent (ne pas supprimer)", project: "", ...agentCfg(), ...patch }, AG_ID);
 function openChat(ag) { UI.ag = AGENTS.some(a => a.id === ag) ? ag : "lia"; PG.chat = 0; CH_BOTTOM = true; if (pv.hidden) { try { document.querySelector("#tabPro")?.click(); } catch { /* onglet indisponible */ } } goSec("agent"); render(false); window.scrollTo(0, 0); }
-function toast(msg, onclick) { document.querySelectorAll(".ptoast").forEach(x => x.remove()); const t = Object.assign(document.createElement("div"), { className: "ptoast", textContent: msg }); if (onclick) { t.style.cursor = "pointer"; t.style.pointerEvents = "auto"; t.setAttribute("role", "button"); t.onclick = () => { t.remove(); onclick(); }; } document.body.appendChild(t); setTimeout(() => { if (t.isConnected) t.remove(); }, onclick ? 6000 : 1800); }
+function toast(msg, onclick) { document.querySelectorAll(".ptoast").forEach(x => x.remove()); const t = Object.assign(document.createElement("div"), { className: "ptoast", textContent: msg }); if (onclick) { t.style.cursor = "pointer"; t.style.pointerEvents = "auto"; t.setAttribute("role", "button"); t.onclick = () => { t.remove(); onclick(); }; } document.body.appendChild(t);
+  /* Le temps de lecture suit la longueur du message (5 s minimum), se met en pause au survol ou au toucher, et un clic ferme. */
+  let ms = Math.max(onclick ? 9000 : 5000, 2500 + String(msg).length * 70), tm; const arm = () => { clearTimeout(tm); tm = setTimeout(() => { if (t.isConnected) t.remove(); }, ms); };
+  t.style.pointerEvents = "auto"; if (!onclick) t.onclick = () => t.remove();
+  t.addEventListener("mouseenter", () => clearTimeout(tm)); t.addEventListener("mouseleave", arm); t.addEventListener("touchstart", () => clearTimeout(tm), { passive: true }); arm(); }
 function toast_old(msg) { const t = Object.assign(document.createElement("div"), { className: "ptoast", textContent: msg }); document.body.appendChild(t); setTimeout(() => t.remove(), 1800); }
 
 

@@ -707,3 +707,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## L'apprentissage du style joue aussi à la validation (8 décembre 2026)
 - Quand Romane valide un brouillon qu'elle a modifié (`orig.body` différent de `body`), le message de validation envoyé à l'agent lui demande de comparer les deux versions, d'ajouter les règles apprises et de renseigner `styleLearned`, avant de créer le brouillon Gmail.
+
+## Notifications du Hub lisibles (8 décembre 2026)
+- Une notification reste au moins 5 secondes, plus 70 ms par caractère ; 9 secondes minimum quand elle propose une action. Elle se met en pause au survol ou au toucher, et un clic la ferme. Ne jamais revenir à un affichage de 2 secondes.
