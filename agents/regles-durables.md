@@ -656,3 +656,12 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Notes de l'agent intégrées aux échanges (8 décembre 2026)
 - Dans la fiche d'un mail, l'onglet « Historique » ne contient que de vrais mails. Chaque note de l'agent de la fiche contact est rattachée au mail du même jour, en « Résumé : … » sous son objet (ton : une phrase qui dit ce qui s'est passé). Une note sans mail ce jour-là va dans le bloc « Résumé des échanges » en haut de la fiche.
 - Quand l'agent ajoute une note à l'historique d'un contact, il la date du jour du mail concerné, pour qu'elle s'y rattache.
+
+## Jamais de sentiment dans les mails professionnels (8 décembre 2026)
+- Interdit dans tout mail professionnel et de prise de rendez-vous : exprimer un sentiment de Romane (heureuse, très heureuse, ravie, enchantée, contente, plaisir, avec plaisir, honorée, touchée, « cela compte beaucoup »). On écrit les faits : « Je souhaiterais recueillir votre regard… », « Je me présente par ce message », « Je reste disponible… ».
+- Cette règle l'emporte sur toute formule d'exemple d'un autre document (le modèle de courriers contient encore « Je serais heureuse de savoir si… » : ne pas le reprendre). Relire chaque brouillon avant de l'enregistrer.
+- Le 8 décembre 2026, 21 brouillons en cours ont été corrigés. Les mots « heureuse » et « plaisir » ne doivent plus apparaître dans aucun brouillon.
+
+## « Nous revenons vers vous » (8 décembre 2026)
+- Quand un interlocuteur répond « nous revenons vers vous » (ou renvoie la suite à plus tard), il n'y a rien à faire maintenant : ni tâche de réponse, ni brouillon. On laisse environ 2 semaines. Sans nouvelles passé ce délai, une seule tâche « Relancer X si pas de nouvelles » (échéance = date du mail + 14 jours), puis un brouillon de relance. Un simple accusé de réception n'appelle pas de remerciement.
+- Premier cas : Cécile Dedieu (CHU de Toulouse), message du 8 décembre. Tâche de relance au 22 décembre 2026, brouillon écarté.
