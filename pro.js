@@ -63,6 +63,10 @@ async function sbPush(list) {
   return r.ok;
 }
 // Lecture complète toutes les 12 lectures (et au premier appel) ; entre deux, seulement ce qui a changé depuis la dernière lecture (toutes les 10 secondes).
+const PRES_ID = "6f1f1c0e-0000-4000-8000-0000000000b1"; /* présence : la fonction de réception des mails sait si Romane travaille dans le Hub */
+let LASTACT = Date.now();
+["pointerdown", "keydown", "scroll", "touchstart"].forEach(ev => addEventListener(ev, () => { LASTACT = Date.now(); }, { passive: true, capture: true }));
+async function beat() { if (!(CFG.sb && SESSION) || document.hidden || Date.now() - LASTACT > 120000) return; try { await sbPush([{ id: PRES_ID, kind: "doc", ts: Date.now(), data: { type: "sync-presence", title: "Présence de Romane (ne pas supprimer)", lastSeen: new Date().toISOString(), project: "" } }]); } catch (e) { /* sans importance */ } }
 let LASTSRV = 0, PULLN = 0;
 async function sbPull(full) {
   if (!(await sbFresh())) return;
@@ -71,6 +75,7 @@ async function sbPull(full) {
   if (!r.ok) { syncMsg = "Lecture impossible (" + r.status + ")"; return; }
   const byId = new Map(items.map(i => [i.id, i])); const toPush = [], seenFirst = LASTSRV > 0, fresh = [];
   for (const x of await r.json()) {
+    if (x.id === PRES_ID) continue;
     const ts = Date.parse(x.updated_at), cur = byId.get(x.id);
     if (ts > LASTSRV) LASTSRV = ts;
     if (!cur && seenFirst && x.kind === "task" && x.data && x.data.instant && !x.deleted && !x.data.done) fresh.push(x.data.title);
@@ -224,7 +229,7 @@ const initials = n => String(n || "?").split(/\s+/).filter(w => w && !/^(de|du|d
 const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
 const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
-const AG_D = { account: "", linkedin: "", icsUrl: "", visioLink: "", instant: "on", intake: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
+const AG_D = { account: "", linkedin: "", icsUrl: "", visioLink: "", instant: "on", intake: "auto", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
 const SEGS = ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS", "Médecins de ville", "Collectivités et CCAS"];
 const nextPass = () => { const m = Math.min(59, Math.max(0, +agentCfg().passMin || 43)), n = new Date(), t = new Date(n); t.setSeconds(0, 0); t.setMinutes(m); if (t <= n) t.setHours(t.getHours() + 1); return { at: t, min: Math.round((t - n) / 60000) }; };
 const fmtIn = min => min < 60 ? min + " min" : Math.floor(min / 60) + " h " + String(min % 60).padStart(2, "0");
@@ -1872,7 +1877,7 @@ const V = {
     ${card("s-agent", "bolt", "gold", "Agent", "Rapidité de réponse, ton et validation.", `
       ${row("Notifications", "Un message à l'écran et une notification du navigateur quand un agent vous répond (le Hub doit rester ouvert dans un onglet).", `<span class="stat ${("Notification" in window) && Notification.permission === "granted" ? "on" : "off"}">${!("Notification" in window) ? "indisponible" : Notification.permission === "granted" ? "activées" : Notification.permission === "denied" ? "bloquées" : "désactivées"}</span><button class="pb" data-act="notifon">${I("bolt", 15)}Activer</button>`)}
       ${row("Réponse instantanée", "L'agent répond à la seconde dans le Hub (clé API Anthropic requise, voir la page Agent).", sw('data-ag="instant"', ag.instant !== "off") + `<button class="pb" data-act="pingagent">${I("refresh", 15)}Tester</button><span class="stat ${INSTANT?.hasKey ? "on" : "off"}">${INSTANT?.hasKey ? "Clé détectée" : "Clé absente"}</span>`)}
-      ${row("Analyse des mails à leur arrivée", "Dès qu'un mail arrive, il est analysé tout de suite (tâche, créneaux, rendez-vous). Cela utilise la clé API. Désactivé, le Hub signale seulement le mail et l'analyse complète se fait au passage horaire des agents, sur votre abonnement Claude.", sw('data-ag="intake"', ag.intake !== "off"))}
+      ${row("Analyse des mails à leur arrivée", "Automatique : analyse complète et immédiate tant que vous travaillez dans le Hub (clé API), analyse légère sinon (une tâche simple, complétée au passage horaire sur votre abonnement Claude). Les deux autres choix forcent un seul mode.", `<select data-ag="intake">${[["auto", "Automatique (recommandé)"], ["full", "Toujours complète (clé API)"], ["light", "Toujours légère (abonnement)"]].map(([v, l]) => `<option value="${v}"${(ag.intake === "on" ? "full" : ag.intake === "off" ? "light" : ag.intake || "auto") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`)}
       ${row("Modèle de l'agent instantané", "Sonnet : meilleure rédaction. Haiku : plus rapide et moins cher.", seg("model", [["claude-sonnet-5-5", "Sonnet"], ["claude-haiku-5-5", "Haiku"]], ag.model, "agp"))}
       ${row("Ton des messages", "", seg("tone", [["vous", "Vouvoiement"], ["tu", "Tutoiement"]], ag.tone, "agp"))}
       ${row("Validation avant envoi", "Toujours obligatoire : un mail ne part qu'après votre validation dans le Hub. L'agent l'envoie ensuite seul.", sw("disabled", true, " checked disabled"))}
@@ -3810,7 +3815,7 @@ window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = UI.cm === "map" ? networkHtml(ctFiltered()) : ctList(); } });
 
 // synchro périodique + ouverture directe
-if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 10000); const back = () => { if (!document.hidden && CFG.sb) sbPull().then(() => render(true, true)).catch(() => {}); }; document.addEventListener("visibilitychange", back); window.addEventListener("online", back); }
+if (CFG.sb && SESSION) { pingAgent(); beat(); setInterval(beat, 60000); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 10000); const back = () => { if (!document.hidden && CFG.sb) sbPull().then(() => render(true, true)).catch(() => {}); }; document.addEventListener("visibilitychange", back); window.addEventListener("online", back); }
 /* Nouvelle version : si la page publiée a changé, on propose de recharger (une fenêtre ouverte garde sinon l'ancien code) */
 { let base = null, shown = false;
   const check = async () => { if (shown || !/^https?:/.test(location.protocol)) return; try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), e = r.headers.get("etag") || r.headers.get("last-modified"); if (!e) return; if (base === null) { base = e; return; } if (e !== base) { shown = true; const b = document.createElement("div"); b.className = "pupd noprint"; b.setAttribute("role", "status"); b.innerHTML = '<span>Une nouvelle version du Hub est disponible.</span><button type="button" class="pb pri sm">Mettre à jour</button>'; b.querySelector("button").onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };
