@@ -118,7 +118,7 @@ INTERLOCUTEURS CONNUS\n${contacts.slice(0, 120).map((c) => `${short(c.data.name,
           if (!error) created.push("Rendez-vous : " + short(e.title, 80));
         }
       }
-      await sb.from("pro_items").insert({ id: rid, kind: "intake", data: { msgId, threadId, from, subject, at: nowIso, relevant: !!res.relevant, summary: short(res.summary, 160), created }, updated_at: nowIso, user_id: UID });
+      await sb.from("pro_items").insert({ id: rid, kind: "intake", data: { msgId, threadId, from, to: short(m.to, 200), cc: short(m.cc, 200), subject, at: nowIso, relevant: !!res.relevant, summary: short(res.summary, 160), body: String(m.body ?? "").slice(0, 7000), created }, updated_at: nowIso, user_id: UID });
       if (created.length) await sb.from("pro_items").insert({ id: crypto.randomUUID(), kind: "doc", data: { type: "journal", c: "gold", ic: "mail", of: "mail", at: nowIso, text: "Mail détecté de " + short(from.replace(/<.*>/, ""), 60) + " : " + created.join(" ; ") }, updated_at: nowIso, user_id: UID });
       out.push({ msgId, relevant: res.relevant, created });
     }

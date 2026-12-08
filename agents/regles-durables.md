@@ -635,3 +635,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Progression visuelle et liste des discussions (8 décembre 2026)
 - Tout traitement long lancé depuis le Hub (lecture de photos, mise en ordre de notes) montre Pimpon, la petite ambulance CareWay, qui avance sur une route avec une barre et une phrase d'étape. Jamais un simple bouton grisé.
 - Dans la messagerie, la classe `.agn` de la liste des discussions ne doit pas hériter du badge de date de l'agenda (même nom de classe) : sinon noms illisibles sur fond sombre.
+
+## Relire les mails d'un interlocuteur dans la fiche du mail (8 décembre 2026)
+- Dans la vue et l'édition d'un mail, le volet « Historique » ouvre chaque mail envoyé à la personne et chaque mail reçu d'elle en texte intégral (expéditeur, destinataires, copie, texte exact), jamais seulement une ligne.
+- L'onglet « Mails qui la mentionnent » liste tous les mails du Hub où elle est citée, avec un extrait et « Lire le mail entier ». Le mail de mise en relation (celui où quelqu'un la présente à Romane) passe en premier avec l'étiquette « Mise en relation », pour ne jamais se répéter.
+- Valable pour tous les interlocuteurs. La fonction de réception conserve désormais le texte intégral des mails reçus (7 000 caractères) ; tant qu'elle n'est pas redéployée, seuls le résumé et les fils déjà chargés sont lisibles.
