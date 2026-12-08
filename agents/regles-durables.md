@@ -731,3 +731,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Quand un mail de mise en relation présente plusieurs personnes, lire leurs structures. Si elles viennent de groupes différents (ex. Clinique Pasteur et groupe Clinique Avenir), les contacter indépendamment : un brouillon par personne, avec son seul destinataire, une mention de SA structure, sans citer l'autre. L'introducteur reste en copie.
 - Un seul mail commun uniquement pour des personnes de la même structure.
 - Vérifier ce point à chaque mise en relation, avant de rédiger. Les brouillons d'une même tâche portent le même `taskId` ; la tâche ne se termine que lorsque tous sont validés.
+
+## Planning : aujourd'hui bien visible (8 décembre 2026)
+- Dans le planning, la journée du jour est toujours très visible : case du mois teintée avec contour violet et pastille « n · auj. », en-tête et colonne de la semaine en violet avec « auj. », bouton « Aujourd'hui » en violet. Ne jamais l'atténuer.

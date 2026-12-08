@@ -1143,6 +1143,15 @@ html,body{background:#fff!important}
  .pwrap{padding-bottom:140px}
 }
 
+/* Planning : aujourd'hui bien visible */
+body #pv .cd.today{background:color-mix(in srgb,var(--violet) 14%,var(--solid,#fff))!important;box-shadow:inset 0 0 0 2px var(--violet)!important;border-radius:12px}
+body #pv .cd.today .n{background:var(--violet)!important;color:#fff!important;font-size:14px!important;font-weight:800!important;padding:2px 9px!important;border-radius:99px}
+body #pv .cd.today .n::after{content:" · auj.";font-size:11px;font-weight:700;letter-spacing:.02em}
+body #pv .wgh>div.now{background:var(--violet)!important;color:#fff!important;border-radius:10px 10px 0 0;box-shadow:0 2px 10px color-mix(in srgb,var(--violet) 40%,transparent)}
+body #pv .wgh>div.now b::after{content:" · auj.";font-weight:700;font-size:.8em}
+body #pv .wgh>div.now small{color:#fff!important;border-color:#fff!important}
+body #pv .wgc.now{background-color:color-mix(in srgb,var(--violet) 9%,transparent)!important;box-shadow:inset 2px 0 0 var(--violet),inset -2px 0 0 var(--violet)}
+body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(--violet)!important;font-weight:800!important}
 `;
 document.head.appendChild(css4);
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
