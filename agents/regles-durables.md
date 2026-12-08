@@ -742,3 +742,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Contacts individuels : une tâche par personne (8 décembre 2026)
 - Une mise en relation avec plusieurs personnes de structures différentes crée UNE TÂCHE ET UN BROUILLON PAR PERSONNE : titre « Écrire à [Prénom Nom] ([structure]) après la mise en relation », `taskId` du brouillon = sa propre tâche. Jamais une tâche commune.
 - Exemple : tâches distinctes pour Catherine Assoun (Clinique Pasteur) et Virginie Noël (Clinavenir).
+
+## La liste d'attente Gmail est toujours trouvable (8 décembre 2026)
+- Elle se trouve en haut de Prospection > Mails à valider, affichée même vide (« Rien en attente »), et la page Aujourd'hui affiche un rappel avec un bouton « Voir la liste d'attente » dès qu'un mail validé n'est pas encore dans Gmail.
