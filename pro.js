@@ -1579,6 +1579,7 @@ const V = {
     const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} style="--c:var(--${x.c});cursor:pointer"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="ibc noprint" style="--c:var(--violet)" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} data-tip="${esc(x.l)}" title="${esc(x.l)}" aria-label="${esc(x.l)}">${I("chevr", 18)}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
     ${conseilCard()}
+    ${notesDueCard()}
     ${heroToday(steps)}
     <div class="tdw"><div class="tdl">
     <div class="pc tdt"><h3>${I("checkc", 16)}Mes tâches</h3>
@@ -2104,6 +2105,7 @@ function armOpen(id, sc) {
 }
 
 const MAXF = 4 * 1024 * 1024;
+const shrinkImg = f => new Promise(res => { if (!/^image\//.test(f.type)) return res(null); const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const d = c.toDataURL("image/jpeg", 0.85); res({ mime: "image/jpeg", b64: d.split(",")[1], size: Math.round(d.length * 0.75) }); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
 const readB64 = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => res(""); r.readAsDataURL(f); });
 async function importFiles(files, tree) {
   const skipped = []; let n = 0, first = "";
@@ -2888,6 +2890,14 @@ function conseilDuJour(now) {
   const pool = CONSEILS[tag], n = Math.floor(Date.UTC(y, dt.getMonth(), dt.getDate()) / 864e5);
   return pool[n % pool.length];
 }
+function notesDueCard() {
+  const nowT = Date.now(), from = new Date(nowT - 10 * 864e5).toISOString().slice(0, 10), skip = new Set(agentCfg().noNotes || []);
+  const done = new Set(items.filter(i => !i.deleted && i.kind === "doc" && i.data.meeting && i.data.eventId).map(i => i.data.eventId));
+  const MT = /visio|appel|réunion|reunion|rdv|rendez|call|entretien|échange|echange|point |comité|comite|atelier/i;
+  const list = allEvents().filter(e => { const d = e.data, st = String(d.start || ""); if (st.length < 16 || st.slice(0, 10) < from || d.course || skip.has(e.id) || done.has(e.id)) return false; const en = new Date(st).getTime() + (Number(d.dur) || 60) * 60000; return en <= nowT && (d.who || safeUrl(d.link) || MT.test(d.title || "")); }).sort((a, b) => String(b.data.start).localeCompare(String(a.data.start))).slice(0, 3);
+  if (!list.length) return "";
+  return `<div class="pc noprint notedue"><h3>${I("edit", 16)}Notes à déposer</h3>${list.map(e => `<div class="row"><div class="t"><b>${esc(e.data.title)}</b><span class="m">${fmtD(e.data.start)} · ${esc(String(e.data.start).slice(11, 16).replace(":", "h"))}</span></div><button class="pb pri sm" data-act="mnote" data-id="${esc(e.id)}">${I("edit", 14)}Déposer mes notes</button><button class="pb sm" data-act="mskip" data-id="${esc(e.id)}">Pas de notes</button></div>`).join("")}</div>`;
+}
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
   return `<section class="pc conseil noprint"><h3>${I("chat", 15)}Conseil du jour</h3><p class="cs-t">${esc(t)}</p><p class="cs-v">« ${esc(v)} » <b>${esc(r)}</b></p></section>`;
@@ -3009,23 +3019,40 @@ function openMeetingNotes(eid) {
   <div class="fgrid"><section class="wide"><label class="m">Quelle réunion ?</label><select class="inp" data-f="ev" style="width:100%"><option value="">Autre réunion (non planifiée)</option>${evs.map(e => `<option value="${e.id}"${e.id === sel0 ? " selected" : ""}>${esc(lab(e))}</option>`).join("")}</select>
   <input class="inp" data-f="title" placeholder="Titre de la réunion (si autre réunion)" style="width:100%;margin-top:8px;display:${sel0 ? "none" : "block"}">
   <label class="m" style="margin-top:10px;display:block">Vos notes</label><textarea class="inp" data-f="notes" placeholder="Qui était là, ce qui a été dit, ce qui est décidé, ce que chacun doit faire, qui recommande qui…" style="width:100%;min-height:200px"></textarea>
+  <label class="m" style="margin-top:10px;display:block">Ou une photo de vos notes (écriture à la main acceptée)</label><div class="bar noprint" style="margin:0 0 6px"><button type="button" class="pb" data-f="pick">${I("clip", 15)}Photographier ou ajouter mes notes</button><input type="file" data-f="pf" accept="image/*" multiple hidden></div><div data-f="plist" class="tags" style="margin:0 0 4px"></div><p class="m" style="margin:0">Vos abréviations (solu°, pr, pcq, ds, avc…) sont développées automatiquement. Les mots douteux sont marqués [?].</p>
   <label class="m" style="margin-top:10px;display:block">Ou le lien de la transcription : je la lis moi-même</label><input class="inp" data-f="link" type="url" placeholder="https://… (Notion, Google Drive, TurboScribe, Google Docs)" style="width:100%"><p class="m" style="margin:4px 0 0">Avec un lien, la lecture se fait au prochain passage de l'agent (moins d'une heure) et vous n'avez rien d'autre à écrire.</p></section></div>
   <div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="go">${I("check", 15)}Mettre en ordre</button><button class="pb" data-f="x">Annuler</button></div></div>`;
   document.body.appendChild(w);
   const g = k => w.querySelector(`[data-f="${k}"]`);
   g("ev").onchange = () => { g("title").style.display = g("ev").value ? "none" : "block"; };
-  w.addEventListener("click", e => {
+  const PH = [], drawPH = () => { g("plist").innerHTML = PH.map((x, i) => `<span class="tag" style="display:inline-flex;align-items:center;gap:6px">${I("clip", 13)}${esc(x.name)}<button type="button" class="ib" data-f="prm" data-i="${i}" aria-label="Retirer" title="Retirer" style="width:22px;height:22px">${I("x", 12)}</button></span>`).join(""); };
+  g("pf").onchange = async e => { for (const fl of e.target.files) { if (PH.length >= 6) { toast("6 photos au maximum"); break; } const r = await shrinkImg(fl); if (!r) { toast(fl.name + " : photo illisible"); continue; } PH.push({ name: fl.name || "photo.jpg", ...r }); } e.target.value = ""; drawPH(); };
+  w.addEventListener("click", async e => {
     const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") return w.remove();
+    if (f === "pick") { g("pf").click(); return; }
+    if (f === "prm") { PH.splice(+e.target.closest("[data-i]").dataset.i, 1); drawPH(); return; }
     if (f !== "go") return;
-    const notes = g("notes").value.trim(), lnk = g("link").value.trim(); if (notes.length < 15 && !lnk) { toast("Écrivez quelques lignes ou collez le lien de la transcription"); return; }
+    const notes = g("notes").value.trim(), lnk = g("link").value.trim(); if (notes.length < 15 && !lnk && !PH.length) { toast("Écrivez quelques lignes, ajoutez une photo ou collez le lien de la transcription"); return; }
     if (lnk && !safeUrl(lnk)) { toast("Le lien doit commencer par https://"); return; }
     const ev = evs.find(x => x.id === g("ev").value), label = ev ? ev.data.title : (g("title").value.trim() || "Réunion"), date = ev ? String(ev.data.start).slice(0, 10) : td;
     if (lnk) {
       put("msg", { role: "user", agent: "scribe", status: "pending", urgent: true, project: curProj(), meeting: true, eventId: ev ? ev.id : undefined, shown: "Transcription à lire : " + label, text: "Transcription de réunion à lire et traiter : ouvre ce lien toi-même (connecteur Notion, Google Drive ou lecture de la page), lis toute la transcription, puis fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Lien : " + lnk + (notes ? "\nNotes de Romane en plus :\n" + notes.slice(0, 6000) : "") + "\nSi le lien est illisible (accès refusé), dis-le dans un message à Romane au lieu d'inventer." });
       w.remove(); toast("Lien reçu"); return;
     }
-    const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ".\nNotes brutes :\n" + notes.slice(0, 9000);
-    const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notes.slice(0, 9000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label });
+    let notesAll = notes, photoDocs = [];
+    if (PH.length) {
+      const gb = g("go"); gb.disabled = true; gb.textContent = "Lecture de vos photos…";
+      try {
+        if (!(CFG.sb && SESSION)) throw new Error("Hors connexion.");
+        photoDocs = PH.map((a, i) => put("doc", { type: "agent-file", title: "Notes " + label + " (photo " + (i + 1) + ")", name: a.name, mime: a.mime, size: a.size, b64: a.b64, agent: "scribe", project: curProj(), meetingPhoto: true }));
+        clearTimeout(pushT); const waiting = pushQ; pushQ = []; await sbPush(waiting); if (!(await sbFresh())) throw new Error("Session expirée.");
+        const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/functions/v1/meeting-transcribe", { method: "POST", headers: sbH(), body: JSON.stringify({ file_ids: photoDocs.map(x => x.id) }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok || !j.text) throw new Error(j.error === "unreadable" ? "Photo illisible." : "Lecture impossible (" + (j.error || r.status) + ").");
+        notesAll = (notes ? notes + "\n\n" : "") + "Notes photographiées, transcrites avec les abréviations développées ([?] = mot douteux) :\n" + j.text;
+      } catch (er) { gb.disabled = false; gb.innerHTML = `${I("check", 15)}Mettre en ordre`; toast(String(er.message || er)); return; }
+    }
+    const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Abréviations de Romane déjà développées ; un mot [?] est douteux, ne le devine pas.\nNotes brutes :\n" + notesAll.slice(0, 12000);
+    const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notesAll.slice(0, 8000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label + (PH.length ? " (photos)" : "") });
     // traitement sur place : pas de redirection vers la messagerie
     const box = w.querySelector(".fiche"), t0 = Date.now() - 2000, back = box.innerHTML;
     box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Commercial > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide"><div class="progx"><i></i></div></section></div>`;
@@ -3033,6 +3060,8 @@ function openMeetingNotes(eid) {
     const show = () => {
       const doc = items.filter(i => !i.deleted && i.kind === "doc" && i.data.meeting && i.ts >= t0).sort((a, b) => b.ts - a.ts)[0];
       if (!doc) return fail("Le compte rendu n'a pas pu être créé.");
+      if (ev) saveAgent({ noNotes: [...(agentCfg().noNotes || []), ev.id].slice(-300) });
+      if (photoDocs.length) put("doc", { docIds: [...new Set([...(doc.data.docIds || []), ...photoDocs.map(x => x.id)])] }, doc.id);
       const d = doc.data, ppl = (d.people || []).map(id => items.find(i => i.id === id)).filter(Boolean), tk = (d.taskIds || []).length;
       box.innerHTML = `<header><span class="av2 big">${I("check", 22)}</span><div class="fh"><h3>Compte rendu prêt</h3><div class="m">${esc(d.title)}</div></div></header><div class="fgrid"><section class="wide"><h4>${I("doc", 14)}Ce qui est retenu</h4><p>${esc(d.summary || "")}</p></section>
       <section class="wide"><h4>${I("folder" in ICONS ? "folder" : "doc", 14)}Où le trouver</h4><div class="row"><div class="t"><b>Compte rendu</b><span class="m">Documents > Commercial > Comptes rendus</span></div><button class="pb pri sm" data-f="odoc">Ouvrir</button></div>
@@ -3691,6 +3720,8 @@ pv.addEventListener("click", e => {
   else if (a === "snooze") { snoozeTask(id); return; }
   else if (a === "oev" || a === "ocr") { openEvent(id); return; }
   else if (a === "wkn") { UI.wk = b.dataset.v === "0" ? 0 : UI.wk + Number(b.dataset.v); }
+  else if (a === "mnote") { openMeetingNotes(id); return; }
+  else if (a === "mskip") { saveAgent({ noNotes: [...(agentCfg().noNotes || []), id].slice(-300) }); render(true); return; }
   else if (a === "edit") { openEditor(null, id); return; }
   else if (a === "fiche") { openFiche(id); return; }
   else if (a === "fab") { if (b.dataset.k === "notes") { openMeetingNotes(); return; } if (b.dataset.k === "recap") { openRecap(); return; } if (b.dataset.k === "concours") { openConc(null); return; } if (b.dataset.k === "capture") { openCapture(); return; } if (b.dataset.k === "armfile") { document.getElementById("armup")?.click(); return; } openEditor(b.dataset.k, null, b.dataset.d); return; }
