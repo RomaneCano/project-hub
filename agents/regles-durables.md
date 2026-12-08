@@ -749,3 +749,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## File d'attente du passage de l'agent (8 décembre 2026)
 - La liste d'attente affiche tout ce qui sera traité au prochain passage de l'agent : mails validés dont le brouillon Gmail n'existe pas encore, et tâches confiées à l'agent pas encore traitées. Elle est en haut de Prospection > Mails à valider, avec un rappel sur la page Aujourd'hui.
 - L'agent met à jour `agentStatus` (« done ») sur chaque tâche traitée et le statut « drafted » sur chaque mail dont le brouillon existe : c'est ce qui les retire de la liste.
+
+## La file d'attente a sa propre page (8 décembre 2026)
+- Pilotage > File d'attente : mails validés et tâches confiées qui passeront au prochain passage de l'agent. Elle n'est PAS dans « Mails à valider » (réservé aux mails à valider). Pastille de compteur dans le menu et rappel sur Aujourd'hui.
+- Tout ce qui s'ouvre se referme au second clic : l'en-tête de la file, chaque ligne (aperçu du mail inline), et plus généralement tout panneau ouvert par un clic. Ne jamais livrer un panneau qu'on ne peut pas refermer.
