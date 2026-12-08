@@ -652,3 +652,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Le Hub garde en mémoire (pendant la session) les 25 dernières actions faites par Romane. Bouton ↶ « Annuler » dans la barre du haut (grisé quand il n'y a rien à annuler, avec l'action nommée au survol), raccourci Ctrl+Z (Cmd+Z) hors champ de saisie, et un rappel « Tâche faite. Toucher pour annuler. » après avoir coché une tâche.
 - Une action = tout ce qui est écrit dans la même fraction de seconde (ex. tâche faite et ligne du Journal). Annuler restaure l'état d'avant, ou supprime ce qui vient d'être créé.
 - Ne sont pas annulables : les messages envoyés à l'agent, les écritures de fond (agent, synchronisation) et les mails déjà partis.
+
+## Notes de l'agent intégrées aux échanges (8 décembre 2026)
+- Dans la fiche d'un mail, l'onglet « Historique » ne contient que de vrais mails. Chaque note de l'agent de la fiche contact est rattachée au mail du même jour, en « Résumé : … » sous son objet (ton : une phrase qui dit ce qui s'est passé). Une note sans mail ce jour-là va dans le bloc « Résumé des échanges » en haut de la fiche.
+- Quand l'agent ajoute une note à l'historique d'un contact, il la date du jour du mail concerné, pour qu'elle s'y rattache.
