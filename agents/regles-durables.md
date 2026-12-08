@@ -581,3 +581,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche reste ouverte et passe en « Votre choix est enregistré » avec le choix rappelé. Elle ne se ferme qu'une fois le brouillon relu, ou si elle la marque faite.
 - La fiche s'ouvre aussitôt sur cet état. Tant que le brouillon n'existe pas, elle dit que l'agent le rédige ; dès qu'il existe, un bouton « Voir le brouillon de réponse » y mène directement.
 - Pour cela, l'agent enregistre le brouillon avec taskId = id de la tâche et replyTo = fil Gmail de la tâche.
+
+## Un clic sur une proposition est traité tout de suite
+- Le message « Décision prise » n'est plus marqué urgent : il part à l'agent instantané, qui crée aussitôt le brouillon de réponse (adresse tirée de la fiche, fil Gmail, taskId), puis le rendez-vous au planning quand le choix accepte un créneau daté, puis met la tâche à jour. L'agent horaire ne fait que rattraper ce qui n'a pas été traité.
+- Accepter un créneau ajoute toujours le rendez-vous au planning (jamais un simple brouillon de mail).
