@@ -738,3 +738,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Noms de structures : double vérification par le domaine (8 décembre 2026, exigence de Romane)
 - Avant d'écrire le nom d'une structure (mail, fiche, tâche), le comparer au domaine de l'adresse mail de la personne : v.noel@clinavenir.fr donne « Clinavenir » (et non « Clinique Avenir »), cassoun@clinique-pasteur.com donne « Clinique Pasteur ».
 - En cas de doute ou d'écart, le domaine, la signature et le site officiel font foi sur la déduction. Ne jamais reprendre un nom depuis un résumé sans le recouper avec le domaine.
+
+## Contacts individuels : une tâche par personne (8 décembre 2026)
+- Une mise en relation avec plusieurs personnes de structures différentes crée UNE TÂCHE ET UN BROUILLON PAR PERSONNE : titre « Écrire à [Prénom Nom] ([structure]) après la mise en relation », `taskId` du brouillon = sa propre tâche. Jamais une tâche commune.
+- Exemple : tâches distinctes pour Catherine Assoun (Clinique Pasteur) et Virginie Noël (Clinavenir).
