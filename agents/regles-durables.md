@@ -544,3 +544,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## « À faire en premier » : jamais deux fois la même tâche
 - Les étapes de l'accueil (retards, mails reçus, tâche du jour) sont dédoublonnées par action et identifiant : une tâche qui remplit deux conditions (suite à un mail reçu ET prévue aujourd'hui) n'apparaît qu'une fois, avec son premier motif.
+
+## Doublons : jamais, à aucun niveau (8 décembre 2026)
+- Affichage : une tâche, un mail ou un rendez-vous n'apparaît qu'une fois par liste. Toute liste construite en réunissant plusieurs filtres (retards, mails reçus, tâche du jour) se dédoublonne par identifiant avant l'affichage. Le garde-fou `noDupRows` (après chaque rendu) masque un second exemplaire dans l'accueil et dans « À ne pas rater ».
+- Données : avant de créer une tâche ou un brouillon, l'agent cherche une tâche ouverte avec le même `src.id` et un titre voisin (même personne, même action) et la met à jour au lieu d'en créer une seconde. Un contrôle des doublons de titres parmi les tâches ouvertes fait partie de chaque passage ; en trouver un, le fusionner (`deleted=true` sur le doublon, `updated_at=now()`).
+- Toute nouvelle liste de l'accueil réutilise ce dédoublonnage.
