@@ -541,3 +541,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Source d'une tâche : le mail qui apporte l'information
 - `src.id` reste l'identifiant du fil Gmail (il sert à relier les brouillons de réponse, `replyTo`). Quand l'information qui crée la tâche vient d'un message plus récent du fil, l'agent ajoute `src.msgId` = identifiant de ce message (champ `id` du message dans `get_thread`), et le libellé `src.label` porte sa date.
 - Le Hub ouvre toujours `src.msgId` s'il existe, sinon `src.id` (fonction `gmSrc` dans `pro.js`). Le bouton « Ouvrir le mail » d'une tâche ne ramène donc jamais au mail d'origine du fil quand un message plus récent a déclenché la tâche.
+
+## « À faire en premier » : jamais deux fois la même tâche
+- Les étapes de l'accueil (retards, mails reçus, tâche du jour) sont dédoublonnées par action et identifiant : une tâche qui remplit deux conditions (suite à un mail reçu ET prévue aujourd'hui) n'apparaît qu'une fois, avec son premier motif.
