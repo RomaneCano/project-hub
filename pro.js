@@ -91,11 +91,29 @@ function settleTasks() { // une tâche « brouillon attendu » se ferme seule qu
   });
 }
 let pushQ = [], pushT = 0;
+// Annuler la dernière action (bouton ↶ ou Ctrl+Z). Mémoire de session ; seules les actions faites par Romane sont gardées (pas les écritures de fond).
+const UNDO = []; let USER_AT = 0;
+["pointerdown", "click", "keydown", "change", "submit"].forEach(ev => document.addEventListener(ev, () => { USER_AT = Date.now(); }, true));
+const undoLabel = (kind, d, created) => kind === "task" ? (d.done === true ? "Tâche marquée faite" : d.done === false ? "Tâche rouverte" : d.dropped ? "Tâche abandonnée" : created ? "Tâche ajoutée" : "Tâche modifiée") : kind === "mail" ? (d.status === "approved" ? "Mail validé" : d.status === "rejected" ? "Mail refusé" : created ? "Mail créé" : "Mail modifié") : created ? "Ajout" : "Modification";
+function undoRec(it, prev, label) {
+  if (Date.now() - USER_AT > 2500 || it.kind === "msg" || (it.kind === "doc" && /^(journal|agent-file|mail-archive)$/.test(it.data.type || ""))) return;
+  const now = Date.now(); let g = UNDO[UNDO.length - 1];
+  if (!g || now - g.at > 700) { g = { at: now, label, ops: [] }; UNDO.push(g); if (UNDO.length > 25) UNDO.shift(); if (/faite$/.test(label)) { try { toast("Tâche faite. Toucher pour annuler.", undoLast); } catch (e) { /* ne bloque rien */ } } }
+  g.at = now; g.ops.push({ id: it.id, prev }); undoSync();
+}
+function undoSync() { document.querySelectorAll(".ptb-u").forEach(b => { const g = UNDO[UNDO.length - 1]; b.disabled = !g; b.title = g ? "Annuler : " + g.label : "Rien à annuler"; }); }
+function undoLast() {
+  const g = UNDO.pop(); if (!g) { toast("Rien à annuler"); return; }
+  g.ops.slice().reverse().forEach(o => { const it = items.find(i => i.id === o.id); if (!it) return; if (!o.prev) it.deleted = true; else { it.data = o.prev.data; it.deleted = o.prev.deleted; } it.ts = Date.now(); if (CFG.sb && SESSION) pushQ.push(it); });
+  saveLocal(); if (CFG.sb && SESSION) { clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(() => render(true)); }, 400); }
+  undoSync(); render(true); toast("Annulé : " + g.label);
+}
 function put(kind, data, id) {
-  let it = id && items.find(i => i.id === id);
+  let it = id && items.find(i => i.id === id); const prev0 = it ? { data: it.data, deleted: !!it.deleted } : null, dat0 = data;
   if (it) { if (kind === "mail" && !it.data.orig && it.data.status === "draft" && ("body" in data || "subject" in data) && ((data.body ?? it.data.body) !== it.data.body || (data.subject ?? it.data.subject) !== it.data.subject)) data = { ...data, orig: { subject: it.data.subject || "", body: it.data.body || "" } };
     it.data = { ...it.data, ...data }; it.ts = Date.now(); it.deleted = false; }
   else { it = { id: id || uid(), kind, data, ts: Date.now() }; items.push(it); }
+  try { undoRec(it, prev0, undoLabel(kind, dat0, !prev0)); } catch (e) { /* l'annulation ne bloque jamais une action */ }
   saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(() => render(true)); }, 600); }
   try { journalOf(kind, data, it, !!id); } catch (e) { /* le journal ne doit jamais bloquer une action */ }
   return it;
@@ -162,7 +180,7 @@ function ctxMenu(e) {
   document.body.appendChild(m); const off = () => { m.remove(); document.removeEventListener("click", off, true); document.removeEventListener("keydown", offk, true); }, offk = k => { if (k.key === "Escape") off(); }; setTimeout(() => { document.addEventListener("click", off, true); document.addEventListener("keydown", offk, true); }, 0);
 }
 document.addEventListener("contextmenu", ctxMenu);
-const del = id => { const it = items.find(i => i.id === id); if (it) { it.deleted = true; it.ts = Date.now(); saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q); }, 600); } } };
+const del = id => { const it = items.find(i => i.id === id); if (it) { try { undoRec(it, { data: it.data, deleted: !!it.deleted }, "Suppression"); } catch (e) { /* ignoré */ } it.deleted = true; it.ts = Date.now(); saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q); }, 600); } } };
 
 // ---------- interface ----------
 const ICONS = {
@@ -207,6 +225,7 @@ const ICONS = {
   sort: '<path d="M3 6h13M3 12h9M3 18h5"/><polyline points="17 15 20 18 23 15"/><line x1="20" y1="8" x2="20" y2="18"/>',
   doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
   lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
   refresh: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
   logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
@@ -1076,6 +1095,8 @@ html,body{background:#fff!important}
 @media(max-width:760px){.pupd.pupd-v{bottom:calc(74px + env(safe-area-inset-bottom,0px))}}
 
 .mthr .obody{padding:2px 10px 12px}.mthr .ometa{font-size:12px;color:var(--muted);margin-bottom:6px}.mthr .obody .tbody,.mthr .mfull .tbody{line-height:1.5;font-size:13.5px}.mthr .mfull{margin-top:6px}.mthr .mfull summary{cursor:pointer;font-weight:700;color:var(--violet);font-size:13px}
+
+.ptb-u[disabled]{opacity:.3;pointer-events:none}
 
 /* Téléphone : barre du bas, feuille Menu, palette neutre (≤ 760 px). Le web ne change pas. */
 #pbar,#pmenu{display:none}
@@ -2351,7 +2372,7 @@ const TITLES = { journal: "Journal", rh: "Ressources humaines", today: "Aujourd'
 function badgeOf(sec) { const td = today(), l = leafOf(sec); if (l === "today") return [of("task").filter(inProj).filter(t => !t.data.done && t.data.due && t.data.due < td && !bgTask(t)).length, "bad"]; if (l === "pros") return [of("mail").filter(inProj).filter(m => m.data.status === "draft" && (m.data.to || "").includes("@")).length, "gold"]; if (l === "agent") return [0, "violet"]; return [0, ""]; }
 function topbar() {
   const u = agentUnread().length;
-  return `<div class="ptb noprint"><button type="button" class="ptb-t" data-act="navtoggle" aria-label="Masquer ou afficher le menu" title="Masquer ou afficher le menu">${I("sidebar", 18)}</button><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m ptb-g" data-act="gmail" aria-label="Ouvrir Gmail" title="Ouvrir Gmail avec le compte CareWay">${I("mail", 22)}</button><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
+  return `<div class="ptb noprint"><button type="button" class="ptb-t" data-act="navtoggle" aria-label="Masquer ou afficher le menu" title="Masquer ou afficher le menu">${I("sidebar", 18)}</button><button type="button" class="ptb-s" data-act="search" aria-label="Rechercher">${I("search", 16)}<span>Rechercher un nom, un mail, une tâche, un concours…</span><kbd>/</kbd></button><span style="flex:1"></span><button type="button" class="ptb-m ptb-u" data-act="undo" aria-label="Annuler la dernière action" title="${UNDO.length ? "Annuler : " + UNDO[UNDO.length - 1].label : "Rien à annuler"}"${UNDO.length ? "" : " disabled"}>${I("undo", 22)}</button><button type="button" class="ptb-m ptb-g" data-act="gmail" aria-label="Ouvrir Gmail" title="Ouvrir Gmail avec le compte CareWay">${I("mail", 22)}</button><button type="button" class="ptb-m" data-go="agent" aria-label="Messagerie" title="Messagerie">${I("chat", 22)}${u ? `<b>${u}</b>` : ""}</button></div>`;
 }
 const sideTools = () => {
   const ln = /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "");
@@ -3753,6 +3774,7 @@ pv.addEventListener("submit", e => {
   render(true);
 });
 function setPref(k, v) { if (k === "theme") { THEME = v; lsSet("rph.theme", THEME); applyTheme(); } else { CFG.prefs = { ...(CFG.prefs || {}), [k]: v }; saveCfg(); if (k === "calView") CAL.view = v; applyPrefs(); } toast("Enregistré"); render(true); }
+document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z" || pv.hidden) return; const t = e.target; if (t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return; if (document.querySelector(".pmodal")) return; e.preventDefault(); undoLast(); });
 pv.addEventListener("click", e => {
   if (e.target.closest("[data-noact]") || e.target.closest("a.lk")) return;
   const s = e.target.closest("[data-sec]"); if (s) { if (s.dataset.sec !== SEC) { HIST.push(SEC); if (HIST.length > 30) HIST.shift(); } SEC = s.dataset.sec; LAST[tabOf(SEC).id] = SEC; render(); const m = $("#pmain"); if (m) m.scrollTop = 0; return; }
@@ -3824,6 +3846,7 @@ pv.addEventListener("click", e => {
   else if (a === "gmail") { if (!acct()) { toast("Ajoutez la signature dans Réglages"); return; } window.open("https://mail.google.com/mail/?authuser=" + encodeURIComponent(acct()) + "#inbox", "_blank", "noopener"); return; }
   else if (a === "noop") return;
   else if (a === "pmenu") { const m = $("#pmenu"); if (m) m.hidden = !m.hidden; return; }
+  else if (a === "undo") { undoLast(); return; }
   else if (a === "navtoggle") { setPref("navOff", !PREF().navOff); render(true); return; }
   else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
