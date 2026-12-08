@@ -718,3 +718,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Valider un mail ferme sa tâche (8 décembre 2026, demandé plusieurs fois)
 - Dès que Romane valide un mail, la tâche d'écriture associée (titre commençant par écrire, répondre, envoyer, relancer, remercier, rédiger, ou tâche « brouillon attendu ») se termine si TOUS ses mails sont validés, déposés dans Gmail ou envoyés. Le rattachement se fait par `taskId`, `refs` ou `replyTo` = mail source de la tâche, jamais par ressemblance de nom.
 - L'agent renseigne donc toujours `taskId` et `replyTo` à la création d'un brouillon.
+
+## Format des réponses (8 décembre 2026, déjà demandé)
+- Fait / Décision pour toi / Limites : une catégorie sans contenu est omise, jamais écrite « Aucune » (économie de tokens).
