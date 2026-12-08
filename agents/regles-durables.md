@@ -537,3 +537,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Pour une réponse, l'adresse `to` est celle du champ expéditeur du message reçu, lue avec `get_thread` (METADATA_ONLY) et copiée caractère par caractère, point et tiret compris. Jamais retapée de mémoire, jamais reconstruite depuis le nom.
 - Avant de passer un mail en « drafted », comparer `to` à l'adresse du fil et à la fiche contact. Une différence bloque la création du brouillon.
 - À chaque passage, relire les fils des mails « drafted » ou « sent » : un message « Mail Delivery Subsystem » signale une adresse refusée ; corriger l'adresse, recréer le brouillon dans le fil et le dire à Romane.
+
+## Source d'une tâche : le mail qui apporte l'information
+- `src.id` reste l'identifiant du fil Gmail (il sert à relier les brouillons de réponse, `replyTo`). Quand l'information qui crée la tâche vient d'un message plus récent du fil, l'agent ajoute `src.msgId` = identifiant de ce message (champ `id` du message dans `get_thread`), et le libellé `src.label` porte sa date.
+- Le Hub ouvre toujours `src.msgId` s'il existe, sinon `src.id` (fonction `gmSrc` dans `pro.js`). Le bouton « Ouvrir le mail » d'une tâche ne ramène donc jamais au mail d'origine du fil quand un message plus récent a déclenché la tâche.
