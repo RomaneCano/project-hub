@@ -247,7 +247,9 @@ const initials = n => String(n || "?").split(/\s+/).filter(w => w && !/^(de|du|d
 
 // ---------- préférences ----------
 const PD = { density: "comfort", zoom: "1", home: "today", weekStart: "1", calView: "month", weekends: true, showDone: true, defTime: "09:00", alertBal: "", alertMonths: "3", bridgeUrl: "", bridgeKey: "", sigLogo: true };
-const PREF = () => ({ ...PD, ...(CFG.prefs || {}) });
+const PONT_ID = "6f1f1c0e-0000-4000-8000-0000000000b1";
+/* Le pont Gmail est partagé par la base : saisi une fois, il marche sur tous les appareils, sans quoi la validation ne crée aucun brouillon ailleurs. */
+const PREF = () => { const p = { ...PD, ...(CFG.prefs || {}) }; if (!p.bridgeUrl || !p.bridgeKey) { const s = (typeof items !== "undefined" ? items : []).find(i => i.id === PONT_ID && !i.deleted)?.data; if (s) { p.bridgeUrl = p.bridgeUrl || s.url || ""; p.bridgeKey = p.bridgeKey || s.key || ""; } } return p; };
 const AG_ID = "6f1f1c0e-0000-4000-8000-0000000000a9";
 const AG_D = { account: "", linkedin: "", icsUrl: "", visioLink: "", instant: "on", model: "claude-sonnet-5-5", passMin: "43", tone: "vous", maxMails: "30", signature: "", optout: "Si vous ne souhaitez plus recevoir de message de notre part, répondez simplement « stop » et nous ne vous écrirons plus.", avoid: "", segments: ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS"] };
 const SEGS = ["EHPAD", "Cliniques", "Dialyse", "Hôpitaux / GHT", "Transporteurs sanitaires", "CPTS", "Médecins de ville", "Collectivités et CCAS"];
@@ -2734,7 +2736,7 @@ function approveMail(id) {
   const pfb = PREF();
   if (pfb.bridgeUrl && pfb.bridgeKey && !(d.attachments || []).length) bridgeDraft(id, pfb);
   if (!items.some(x => !x.deleted && x.kind === "msg" && x.data.mailId === id && x.data.status === "pending")) put("msg", { role: "user", status: "pending", urgent: true, agent: "lia", mailId: id, project: d.project || curProj(), text: "Mail validé (id " + id + ") : crée MAINTENANT son brouillon dans Gmail (carewaypro@gmail.com), sans citer le message d'origine ni joindre d'image, puis passe le mail en « drafted ». Rien ne part jamais directement." });
-  toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
+  if (!(pfb.bridgeUrl && pfb.bridgeKey)) toast("Mail validé, mais le pont Gmail n'est pas renseigné : Réglages > Pont Gmail pour un brouillon immédiat"); else toast(note ? "Mail validé, brouillon Gmail en préparation, rappel d'envoi créé" : "Mail validé, brouillon Gmail en préparation (visible dans Gmail au prochain passage, dans l'heure)");
 }
 function mailMd(id, ov) {
   const m = items.find(i => i.id === id); if (!m) return ""; const d = { ...m.data, ...(ov || {}) };
@@ -3782,7 +3784,7 @@ pv.addEventListener("submit", e => {
   else if (k === "sb") { CFG.sb = { url: fd.url.trim(), anon: fd.anon.trim() }; saveCfg(); syncMsg = "Connexion…"; render(true); lsSet("rph.pro.email", fd.email.trim()); sbLogin(fd.email, fd.pass).then(sbPull).then(() => render(true)).catch(err => { syncMsg = err.message; render(true); }); return; }
   render(true);
 });
-function setPref(k, v) { if (k === "theme") { THEME = v; lsSet("rph.theme", THEME); applyTheme(); } else { CFG.prefs = { ...(CFG.prefs || {}), [k]: v }; saveCfg(); if (k === "calView") CAL.view = v; applyPrefs(); } toast("Enregistré"); render(true); }
+function setPref(k, v) { if (k === "theme") { THEME = v; lsSet("rph.theme", THEME); applyTheme(); } else { CFG.prefs = { ...(CFG.prefs || {}), [k]: v }; saveCfg(); if (k === "bridgeUrl" || k === "bridgeKey") put("doc", { type: "pont", [k === "bridgeUrl" ? "url" : "key"]: String(v || "").trim() }, PONT_ID); if (k === "calView") CAL.view = v; applyPrefs(); } toast("Enregistré"); render(true); }
 document.addEventListener("keydown", e => { if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "z" || pv.hidden) return; const t = e.target; if (t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return; if (document.querySelector(".pmodal")) return; e.preventDefault(); undoLast(); });
 pv.addEventListener("click", e => {
   if (e.target.closest("[data-noact]") || e.target.closest("a.lk")) return;
@@ -3895,7 +3897,7 @@ pv.addEventListener("click", e => {
   else if (a === "mtype") { MAIL_TYPE = b.dataset.v; MAIL_SEL = new Set(); }
   else if (a === "msel") { const ids = of("mail").filter(inProj).filter(m => m.data.status !== "rejected" && mfil(m, MAIL_FILTER)).map(m => m.id); MAIL_SEL = MAIL_SEL.size === ids.length ? new Set() : new Set(ids); }
   else if (a === "msel1") { b.checked ? MAIL_SEL.add(id) : MAIL_SEL.delete(id); }
-  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(noTo)) { toast("Adresse manquante"); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(mailBlocked)) { toast("Un mail sélectionné est à corriger"); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => put("mail", { status: b.dataset.v }, i)); MAIL_SEL = new Set(); toast("Mis à jour"); }
+  else if (a === "mbulk") { if (!MAIL_SEL.size) return; if (b.dataset.v === "approved" && [...MAIL_SEL].some(noTo)) { toast("Adresse manquante"); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(mailBlocked)) { toast("Un mail sélectionné est à corriger"); return; } if (b.dataset.v === "approved" && [...MAIL_SEL].some(hasHoles)) { toast("Complétez d'abord les champs entre crochets, puis validez."); return; } MAIL_SEL.forEach(i => { if (b.dataset.v === "approved") approveMail(i); else put("mail", { status: b.dataset.v }, i); }); MAIL_SEL = new Set(); toast("Mis à jour"); }
   else if (a === "usedeck") { newDeck(id); return; }
   else if (a === "gomodels") { goSec("sup:models"); }
   else if (a === "askdeck") { const t = TEMPLATES.find(x => x.id === id); const it = put("msg", { role: "user", text: "Prépare un support de présentation" + (t ? " à partir du modèle « " + t.name + " »" : "") + ". Public : [à préciser]. Objectif : [à préciser].", status: "pending", project: curProj() }); goSec("agent"); render(true); toast("Précisez le public et l'objectif dans le message, puis envoyez"); const inp = document.querySelector("form[data-form=msg] input[name=text]"); if (inp) { inp.value = it.data.text; inp.focus(); } return; }
