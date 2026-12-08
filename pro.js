@@ -194,6 +194,7 @@ const ICONS = {
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
   home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
   eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  minus: '<line x1="5" y1="12" x2="19" y2="12"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   dollar: '<path d="M18.5 6.5A7 7 0 0 0 13 4c-3.9 0-7 3.6-7 8s3.1 8 7 8a7 7 0 0 0 5.5-2.5"/><line x1="3.5" y1="10" x2="13.5" y2="10"/><line x1="3.5" y1="14" x2="13.5" y2="14"/>',
   db: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
@@ -972,7 +973,7 @@ html,body{background:#fff!important}
 /* Onglets figés au défilement, partout */
 #pmain .ftabs,#pmain .simtabs,#pmain .vei-bar:has([data-act=mtype]),#pmain .ctabs{position:sticky;top:-24px;z-index:6;background:var(--bg);padding-top:8px;padding-bottom:8px}.fiche .ftabs,.fiche .fd-tabs,.fiche .ctabs{position:sticky;top:0;z-index:6;background:var(--solid)}#pmain .fd-tabs{position:sticky;top:-24px;z-index:6;background:var(--bg)}
 /* Aujourd'hui : plus de défilement interne */
-.tdw{height:auto!important;min-height:0!important}.tdl,.tdr{overflow:visible!important;height:auto!important}.tdr .wg{height:auto!important}.tdw .tdl{position:static!important;max-height:none!important}
+.tdw{height:auto!important;min-height:0!important}.tdl,.tdr{overflow:visible!important;height:auto!important}.tdr .wg{height:auto!important}.tdw .tdl{position:static!important;max-height:none!important}.netwrap{position:relative;border:1px solid var(--line);border-radius:16px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--blue) 5%,var(--solid)),var(--solid));overflow:hidden}.netsvg{display:block;width:100%;height:min(72vh,720px);cursor:grab;touch-action:none;user-select:none}.netsvg.grab{cursor:grabbing}.netbar{position:absolute;top:10px;right:10px;display:flex;gap:6px;z-index:2}.neth circle{fill:color-mix(in srgb,var(--c) 8%,transparent);stroke:color-mix(in srgb,var(--c) 45%,transparent);stroke-width:1.2;stroke-dasharray:5 5}.neth text{font:700 12px var(--body);fill:color-mix(in srgb,var(--c,var(--fg)) 40%,var(--fg));paint-order:stroke;stroke:var(--solid);stroke-width:3px;letter-spacing:.02em}.nete line{stroke-width:1.4;stroke:color-mix(in srgb,var(--fg) 25%,transparent)}.nete.lien line{stroke:var(--violet);stroke-width:2.2}.nete.reunion line{stroke-dasharray:4 4;stroke:color-mix(in srgb,var(--fg) 35%,transparent)}.nete.structure line{stroke:color-mix(in srgb,var(--blue) 45%,transparent);stroke-width:1.2}.nete text{display:none;font:600 11px var(--body);fill:var(--fg);paint-order:stroke;stroke:var(--solid);stroke-width:3px}.netsvg[data-hl] .nete:not(.dim) text{display:block}.netsvg[data-hl] .nete:not(.dim) line{stroke-width:2.6;stroke:var(--violet)}.netn{cursor:pointer;outline:none}.netn circle{fill:var(--c);stroke:var(--solid);stroke-width:2;transition:r .12s}.netn text{font:600 11px var(--body);fill:var(--fg);paint-order:stroke;stroke:var(--solid);stroke-width:3px;pointer-events:none}.netn:hover circle,.netn:focus-visible circle{stroke:var(--fg);stroke-width:2.5}.netn.dim,.nete.dim{opacity:.14}.netn.solo circle{opacity:.55}.netleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 2px 4px;font-size:12px;color:var(--mut,#6b6785)}.netleg span{display:inline-flex;align-items:center;gap:6px}.netleg i{width:10px;height:10px;border-radius:50%;background:var(--c)}.netleg b{display:inline-block;width:22px;height:0;border-top:2px solid var(--violet)}.netleg b.l2{border-top:2px dashed color-mix(in srgb,var(--fg) 40%,transparent)}.netleg b.l3{border-top:1.5px solid color-mix(in srgb,var(--blue) 50%,transparent)}.netl{margin-top:14px}.netl summary{cursor:pointer;font-weight:700;padding:8px 2px}
 @media(min-width:1100px){.tdw{grid-template-columns:minmax(0,5fr) minmax(0,6fr)!important;align-items:start}.tdr{position:sticky!important;top:0;align-self:start;max-height:calc(100vh - 110px);overflow:auto!important}.tdr .wg{height:auto!important}.tdr .wgs{overflow:auto}}
 /* Planning : jours plus grands, volet jour plus large */
 .cal-wrap{grid-template-columns:minmax(0,1fr) 380px!important}.cd{min-height:104px!important}
@@ -2945,7 +2946,51 @@ function networkHtml(cs) {
   const who = c => `<button type="button" class="pb sm" data-act="ofiche" data-id="${c.id}">${esc(fullName(c.data))}</button>`;
   const grow = ([org, list]) => `<div class="row"><span class="dot" style="--c:var(--${CT_COL[ctGroup(list[0])] || "muted"})"></span><div class="t"><b>${esc(org)}</b><span class="m">${list.length} personne${list.length > 1 ? "s" : ""}</span><div class="tags" style="margin-top:6px">${list.map(who).join("")}</div></div></div>`;
   const rows = edges.filter(e => e.kind === "lien" || e.kind === "reunion").map(e => { const A = byId.get(e.a), B = byId.get(e.b); return `<div class="row"><span class="dot" style="--c:var(--${e.kind === "lien" ? "violet" : "muted"})"></span><div class="t"><b>${esc(fullName(A.data))} <span class="m">${esc(e.label)}</span> ${esc(fullName(B.data))}</b></div></div>`; }).join("");
-  return `<div class="tags noprint" style="margin:0 0 8px">${tg(nodes.length + " personnes reliées", "violet", "users")}${tg(groups.length + " structures", "blue", "target")}${alone ? tg(alone + " sans lien", "muted") : ""}</div>${rows ? `<h4 style="margin:10px 0 4px">Liens notés</h4>${rows}` : ""}<h4 style="margin:14px 0 4px">Par structure</h4>${paged("netorg", groups, grow, 8)}`;
+  const lists = `<details class="netl noprint"><summary>Voir en liste</summary>${rows ? `<h4 style="margin:10px 0 4px">Liens notés</h4>${rows}` : ""}<h4 style="margin:14px 0 4px">Par structure</h4>${paged("netorg", groups, grow, 8)}</details>`;
+  return `<div class="tags noprint" style="margin:0 0 8px">${tg(nodes.length + " personnes reliées", "violet", "users")}${tg(groups.length + " structures", "blue", "target")}${alone ? `<button type="button" class="tg muted" data-act="netalone" title="Afficher ou masquer les interlocuteurs sans lien">${UI.netAll ? "Masquer" : "Afficher"} les ${alone} sans lien</button>` : ""}</div>${netSvg(UI.netAll ? cs : nodes, edges, byId, deg)}${lists}`;
+}
+
+// ---------- Carte des acteurs : vraie carte (graphe) ----------
+const NET_W = 1500, NET_H = 820; let NETCACHE = { key: "", pos: null };
+const deg0 = (c, edges) => edges.some(e => e.a === c.id || e.b === c.id);
+function netLayout(nodes, edges) {
+  const key = nodes.map(n => n.id).join(",") + "#" + edges.length;
+  if (NETCACHE.key === key && NETCACHE.pos) return NETCACHE.pos;
+  const n = nodes.length, idx = new Map(nodes.map((c, i) => [c.id, i])), P = nodes.map((c, i) => { const a = i * 2.399963, r = 28 * Math.sqrt(i + 1); return { x: r * Math.cos(a), y: r * Math.sin(a), dx: 0, dy: 0 }; });
+  const E = edges.filter(e => idx.has(e.a) && idx.has(e.b)).map(e => ({ i: idx.get(e.a), j: idx.get(e.b), w: e.kind === "structure" ? 1.1 : e.kind === "lien" ? 1 : .5 }));
+  const k = Math.sqrt((NET_W * NET_H) / Math.max(n, 1)) * .55, ITER = n > 120 ? 160 : 300;
+  for (let it = 0; it < ITER; it++) {
+    const t = (1 - it / ITER) * k * .9 + 1;
+    P.forEach(p => { p.dx = 0; p.dy = 0; });
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { let ex = P[i].x - P[j].x, ey = P[i].y - P[j].y, d2 = ex * ex + ey * ey; if (d2 < .01) { ex = .1 * (i - j); ey = .1; d2 = .02; } const d = Math.sqrt(d2), f = (k * k) / d2; P[i].dx += ex / d * f * d; P[i].dy += ey / d * f * d; P[j].dx -= ex / d * f * d; P[j].dy -= ey / d * f * d; }
+    E.forEach(e => { const a = P[e.i], b = P[e.j], ex = a.x - b.x, ey = a.y - b.y, d = Math.sqrt(ex * ex + ey * ey) || .1, f = d * d / k * e.w * .5; a.dx -= ex / d * f; a.dy -= ey / d * f; b.dx += ex / d * f; b.dy += ey / d * f; });
+    P.forEach(p => { p.dx -= p.x * .05; p.dy -= p.y * .05; const d = Math.sqrt(p.dx * p.dx + p.dy * p.dy) || .1, m = Math.min(d, t); p.x += p.dx / d * m; p.y += p.dy / d * m; });
+  }
+  // dernière passe : les étiquettes (environ 100 x 26) ne se chevauchent plus
+  if (n <= 120) { const lab = nodes.map(c => (deg0(c, edges) ? 1 : 0)); for (let it = 0; it < 80; it++) { let any = false; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (!lab[i] && !lab[j]) continue; const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, ox = 104 - Math.abs(dx), oy = 34 - Math.abs(dy); if (ox > 0 && oy > 0) { any = true; if (oy < ox * .6) { const m = oy / 2 + .5 * (dy >= 0 ? 1 : -1) * 0; P[i].y += dy >= 0 ? oy / 2 : -oy / 2; P[j].y -= dy >= 0 ? oy / 2 : -oy / 2; } else { P[i].x += dx >= 0 ? ox / 2 : -ox / 2; P[j].x -= dx >= 0 ? ox / 2 : -ox / 2; } } } if (!any) break; } }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; P.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  const sx = (NET_W - 320) / Math.max(x1 - x0, 1), sy = (NET_H - 300) / Math.max(y1 - y0, 1), sc = Math.min(sx, sy);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, pos = new Map(nodes.map((c, i) => [c.id, { x: NET_W / 2 + (P[i].x - cx) * sc, y: NET_H / 2 + (P[i].y - cy) * sc }]));
+  NETCACHE = { key, pos }; return pos;
+}
+function netSvg(nodes, edges, byId, deg) {
+  const pos = netLayout(nodes, edges), ids = new Set(nodes.map(c => c.id)), nb = new Map(nodes.map(c => [c.id, new Set()]));
+  const E = edges.filter(e => ids.has(e.a) && ids.has(e.b)); E.forEach(e => { nb.get(e.a).add(e.b); nb.get(e.b).add(e.a); });
+  const col = c => `var(--${CT_COL[ctGroup(c)] || "muted"})`, short = (t, n) => { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; };
+  const nzo = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(), orgs = {};
+  nodes.forEach(c => { if (c.data.org && deg.has(c.id)) (orgs[nzo(c.data.org)] ||= { name: c.data.org, list: [] }).list.push(c); });
+  const halos = Object.values(orgs).filter(g => g.list.length >= 2).map(g => { const ps = g.list.map(c => pos.get(c.id)), cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cy = ps.reduce((a, p) => a + p.y, 0) / ps.length, r = Math.max(...ps.map(p => Math.hypot(p.x - cx, p.y - cy))) + 30; return `<g class="neth"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="--c:${col(g.list[0])}"/><text x="${cx.toFixed(1)}" y="${(cy - r - 6).toFixed(1)}" text-anchor="middle">${esc(short(g.name, 34))}</text></g>`; }).join("");
+  const edgeS = E.map(e => { const a = pos.get(e.a), b = pos.get(e.b); return `<g class="nete ${e.kind}" data-a="${e.a}" data-b="${e.b}"><line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"/><text x="${((a.x + b.x) / 2).toFixed(1)}" y="${((a.y + b.y) / 2 - 3).toFixed(1)}" text-anchor="middle">${esc(e.label)}</text></g>`; }).join("");
+  const nodeS = nodes.map(c => { const p = pos.get(c.id), d = deg.get(c.id) || 0, r = 6 + Math.min(8, d * 1.1), nm = fullName(c.data); return `<g class="netn${d ? "" : " solo"}" data-act="ofiche" data-id="${c.id}" data-nb="${[...nb.get(c.id)].join(" ")}" tabindex="0" role="button" aria-label="${esc(nm)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><title>${esc(nm + (c.data.org ? " · " + c.data.org : "") + (c.data.role ? " · " + c.data.role : ""))}</title><circle r="${r.toFixed(1)}" style="--c:${col(c)}"/>${d ? `<text y="${(r + 12).toFixed(1)}" text-anchor="middle">${esc(short(nm, 22))}</text>` : ""}</g>`; }).join("");
+  const cats = [...new Set(nodes.map(c => ctGroup(c)))].filter(Boolean), v = UI.netView || { x: 0, y: 0, w: NET_W, h: NET_H };
+  const legend = `<div class="netleg noprint">${cats.map(k => `<span><i style="--c:var(--${CT_COL[k] || "muted"})"></i>${esc(CT_GROUPS[k] || k)}</span>`).join("")}<span class="nk"><b class="l1"></b>lien noté</span><span class="nk"><b class="l2"></b>même réunion</span><span class="nk"><b class="l3"></b>même structure</span></div>`;
+  return `<div class="netwrap"><div class="netbar noprint"><button type="button" class="ib" data-act="netz" data-v="in" title="Zoom avant" aria-label="Zoom avant">${I("plus", 16)}</button><button type="button" class="ib" data-act="netz" data-v="out" title="Zoom arrière" aria-label="Zoom arrière">${I("minus", 16)}</button><button type="button" class="ib" data-act="netz" data-v="reset" title="Recentrer" aria-label="Recentrer">${I("target", 16)}</button></div><svg class="netsvg" viewBox="${v.x} ${v.y} ${v.w} ${v.h}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Carte des acteurs">${halos}${edgeS}${nodeS}</svg></div>${legend}`;
+}
+function netZoom(m) {
+  const sv = document.querySelector(".netsvg"); if (!sv) return;
+  const v = UI.netView || { x: 0, y: 0, w: NET_W, h: NET_H };
+  if (m === "reset") UI.netView = null; else { const f = m === "in" ? .8 : 1.25, w = Math.min(NET_W * 3, Math.max(NET_W / 8, v.w * f)), h = w * NET_H / NET_W; UI.netView = { x: v.x + (v.w - w) / 2, y: v.y + (v.h - h) / 2, w, h }; }
+  const n = UI.netView || { x: 0, y: 0, w: NET_W, h: NET_H }; sv.setAttribute("viewBox", `${n.x} ${n.y} ${n.w} ${n.h}`);
 }
 function openMeetingNotes(eid) {
   const td = today(), from = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
@@ -3574,6 +3619,8 @@ pv.addEventListener("click", e => {
   else if (a === "arnewt") { openNewText(); return; }
   else if (a === "rtab") { UI.rt = { ...(UI.rt || {}), [id]: b.dataset.v }; }
   else if (a === "cvsec") { UI.cv = b.dataset.v; }
+  else if (a === "netalone") { UI.netAll = !UI.netAll; UI.netView = null; }
+  else if (a === "netz") { netZoom(b.dataset.v); return; }
   else if (a === "cvmore") { UI.cvm = { ...(UI.cvm || {}), [b.dataset.v]: true }; }
   else if (a === "cvnewproj") { openProj(null); return; }
   else if (a === "cvprojedit") { openProj(id); return; }
@@ -3745,6 +3792,16 @@ document.addEventListener("keydown", e => {
 });
 window.addEventListener("beforeprint", () => { if (!$("#pv").hidden) { PGALL = true; render(true); document.querySelectorAll("#pmain details").forEach(x => { x.open = true; }); } });
 window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render(true); } });
+// Carte des acteurs : survol (met en avant les liens d'une personne), molette (zoom) et glisser (déplacer)
+{ const svgOf = e => e.target.closest && e.target.closest(".netsvg"), clr = sv => { delete sv.dataset.hl; sv.querySelectorAll(".dim").forEach(x => x.classList.remove("dim")); };
+  pv.addEventListener("mouseover", e => { const g = e.target.closest && e.target.closest(".netn"), sv = svgOf(e); if (!sv) return; clr(sv); if (!g) return; const id = g.dataset.id, nb = new Set((g.dataset.nb || "").split(" ").filter(Boolean)); sv.dataset.hl = id; sv.querySelectorAll(".netn").forEach(n => { if (n !== g && !nb.has(n.dataset.id)) n.classList.add("dim"); }); sv.querySelectorAll(".nete").forEach(x => { if (x.dataset.a !== id && x.dataset.b !== id) x.classList.add("dim"); }); });
+  pv.addEventListener("mouseout", e => { const sv = svgOf(e); if (sv && !(e.relatedTarget && sv.contains(e.relatedTarget))) clr(sv); });
+  pv.addEventListener("wheel", e => { const sv = svgOf(e); if (!sv) return; e.preventDefault(); const r = sv.getBoundingClientRect(), v = UI.netView || { x: 0, y: 0, w: NET_W, h: NET_H }, f = e.deltaY < 0 ? .85 : 1.18, w = Math.min(NET_W * 3, Math.max(NET_W / 8, v.w * f)), h = w * NET_H / NET_W, k = Math.min(r.width / v.w, r.height / v.h), ox = (r.width - v.w * k) / 2, oy = (r.height - v.h * k) / 2, px = v.x + (e.clientX - r.left - ox) / k, py = v.y + (e.clientY - r.top - oy) / k; UI.netView = { x: px - (px - v.x) * w / v.w, y: py - (py - v.y) * h / v.h, w, h }; const n = UI.netView; sv.setAttribute("viewBox", `${n.x} ${n.y} ${n.w} ${n.h}`); }, { passive: false });
+  let drag = null, moved = false;
+  pv.addEventListener("pointerdown", e => { const sv = svgOf(e); if (!sv || e.button) return; const v = UI.netView || { x: 0, y: 0, w: NET_W, h: NET_H }, r = sv.getBoundingClientRect(); drag = { sv, sx: e.clientX, sy: e.clientY, v, k: Math.min(r.width / v.w, r.height / v.h) }; moved = false; });
+  window.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; drag.sv.classList.add("grab"); UI.netView = { ...drag.v, x: drag.v.x - dx / drag.k, y: drag.v.y - dy / drag.k }; const n = UI.netView; drag.sv.setAttribute("viewBox", `${n.x} ${n.y} ${n.w} ${n.h}`); });
+  window.addEventListener("pointerup", () => { if (drag) { drag.sv.classList.remove("grab"); drag = null; setTimeout(() => { moved = false; }, 0); } });
+  pv.addEventListener("click", e => { if (moved && svgOf(e)) { e.stopPropagation(); e.preventDefault(); } }, true); }
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = UI.cm === "map" ? networkHtml(ctFiltered()) : ctList(); } });
 
 // synchro périodique + ouverture directe
