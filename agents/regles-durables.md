@@ -745,3 +745,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## La liste d'attente Gmail est toujours trouvable (8 décembre 2026)
 - Elle se trouve en haut de Prospection > Mails à valider, affichée même vide (« Rien en attente »), et la page Aujourd'hui affiche un rappel avec un bouton « Voir la liste d'attente » dès qu'un mail validé n'est pas encore dans Gmail.
+
+## File d'attente du passage de l'agent (8 décembre 2026)
+- La liste d'attente affiche tout ce qui sera traité au prochain passage de l'agent : mails validés dont le brouillon Gmail n'existe pas encore, et tâches confiées à l'agent pas encore traitées. Elle est en haut de Prospection > Mails à valider, avec un rappel sur la page Aujourd'hui.
+- L'agent met à jour `agentStatus` (« done ») sur chaque tâche traitée et le statut « drafted » sur chaque mail dont le brouillon existe : c'est ce qui les retire de la liste.
