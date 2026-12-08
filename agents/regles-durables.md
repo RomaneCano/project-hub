@@ -733,7 +733,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Vérifier ce point à chaque mise en relation, avant de rédiger. Les brouillons d'une même tâche portent le même `taskId` ; la tâche ne se termine que lorsque tous sont validés.
 
 ## Planning : aujourd'hui bien visible (8 décembre 2026)
-- Dans le planning, la journée du jour est toujours très visible : case du mois teintée avec contour violet et pastille « n · auj. », en-tête et colonne de la semaine en violet avec « auj. », bouton « Aujourd'hui » en violet. Ne jamais l'atténuer.
+- Dans le planning, la journée du jour est visible mais douce : teinte légère, filet violet en haut de l'en-tête, « auj. » ; jamais de fond plein sombre qui masque le texte.
 
 ## Noms de structures : double vérification par le domaine (8 décembre 2026, exigence de Romane)
 - Avant d'écrire le nom d'une structure (mail, fiche, tâche), le comparer au domaine de l'adresse mail de la personne : v.noel@clinavenir.fr donne « Clinavenir » (et non « Clinique Avenir »), cassoun@clinique-pasteur.com donne « Clinique Pasteur ».
