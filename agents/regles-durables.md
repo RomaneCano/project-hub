@@ -615,3 +615,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Tâche d'appel ou de réunion : un seul geste, déposer les notes (8 décembre 2026)
 - Une tâche dont le titre commence par appeler, appel, téléphoner, visio, réunion, entretien, rdv ou rendez-vous n'affiche que : le rappel du sujet, un bouton « Déposer mes notes de réunion » et « Marquer comme faite ». Rien d'autre (ni travail de l'agent, ni source, ni onglets). Une fois le compte rendu enregistré, la tâche se ferme seule.
 - « Travail de l'agent » ne liste que les mails dont `taskId` est celui de la tâche (ou `refs`) et seulement ceux encore à traiter (brouillon, validé). Jamais un mail déjà envoyé, jamais un mail simplement de la même conversation (`replyTo`) : il peut être adressé à une autre personne.
+
+## Modèles en stock : groupés par besoin, logo jamais déformé (8 décembre 2026)
+- La page Supports > Modèles regroupe les trames sous trois titres clairs (Présenter CareWay, Rencontrer un partenaire, Chercher un financement). Chaque carte : miniature, nom, public, durée, une description courte, deux boutons (Utiliser, Via l'agent). Pas de mur d'étiquettes.
+- Le logo CareWay d'une diapositive garde son ratio (`.sl .lg` en largeur automatique) : ne jamais le laisser s'étirer dans une miniature.
