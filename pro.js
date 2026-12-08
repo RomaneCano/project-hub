@@ -248,7 +248,8 @@ async function askNow(it) {
   if (!(CFG.sb && SESSION) || agentCfg().instant === "off") return;
   TYPING = true; INSTANT_ERR = ""; render(true);
   try {
-    await sbPush([...(it.data.files || []).map(f => items.find(i => i.id === f.id)).filter(Boolean), it]);
+    clearTimeout(pushT); const waiting = pushQ; pushQ = []; /* toutes les modifications en attente partent avant la fonction, qui lit la base */
+    await sbPush([...waiting, ...(it.data.files || []).map(f => items.find(i => i.id === f.id)).filter(Boolean), it]);
     if (!(await sbFresh())) throw new Error("session expirée");
     const r = await fetch(fnUrl(), { method: "POST", headers: sbH(), body: JSON.stringify({ message_id: it.id, agent_name: (agOf(it.data.agent || "lia") || {}).name || "" }) });
     const j = await r.json().catch(() => ({}));
