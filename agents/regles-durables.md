@@ -567,3 +567,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Sources de la fonction : `supabase/functions/mail-intake/index.ts` (la clé de réception n'y figure pas : elle est injectée au déploiement et dans le script Gmail, jamais dans le dépôt).
 - L'agent horaire reste le seul à rédiger les brouillons. Pour chaque tâche `instant:true` sans brouillon, il prépare la réponse reliée par `taskId` et `replyTo`, sans recréer la tâche : avant toute création il cherche une tâche ouverte avec le même `src.id`.
 - Dans le Hub, toute lecture périodique reste incrémentale : jamais de relecture complète de la table toutes les 10 secondes.
+
+## Carte des acteurs : une vraie carte (8 décembre 2026, remplace la règle « liste »)
+- Interlocuteurs > Carte des acteurs est un graphe : une pastille par personne (couleur = catégorie, taille = nombre de liens), des traits pour les liens (violet plein = lien noté, tirets = même réunion, bleu fin = même structure), un halo par structure avec son nom. Survol : la personne et ses liens ressortent, le reste s'estompe ; clic : ouvre la fiche ; molette et glisser : zoom et déplacement ; boutons zoom et recentrer.
+- Mêmes filtres que la liste (catégorie, recherche). Les interlocuteurs sans lien sont masqués, avec un bouton pour les afficher. La liste (liens notés, par structure) reste disponible sous la carte, repliée (« Voir en liste »).
+- Pas de bibliothèque externe : mise en page calculée dans `pro.js` (`netLayout`, `netSvg`), mémorisée tant que les liens ne changent pas.

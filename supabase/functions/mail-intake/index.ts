@@ -13,7 +13,7 @@ const words = (t: string) => new Set(t.toLowerCase().normalize("NFD").replace(/[
 
 const TOOL = {
   name: "enregistrer",
-  description: "Enregistre le résultat de l'analyse du mail reçu.",
+  description: "Enregistre le résultat de l'analyse du mail reçu. Appel obligatoire, une seule fois.",
   input_schema: {
     type: "object",
     properties: {
@@ -85,12 +85,12 @@ INTERLOCUTEURS CONNUS\n${contacts.slice(0, 120).map((c) => `${short(c.data.name,
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 1800, system: sys, tools: [TOOL], tool_choice: { type: "tool", name: "enregistrer" }, messages: [{ role: "user", content: user }] }),
+        body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 4000, system: sys, tools: [TOOL], messages: [{ role: "user", content: user }] }),
       });
       const j = await r.json();
-      if (!r.ok) { out.push({ msgId, error: "anthropic_" + r.status }); continue; }
+      if (!r.ok) { out.push({ msgId, error: "anthropic_" + r.status, detail: short(j?.error?.message, 300) }); continue; }
       const res = (j.content ?? []).find((c: { type: string }) => c.type === "tool_use")?.input as { relevant: boolean; summary: string; tasks: Record<string, unknown>[]; events: Record<string, unknown>[] } | undefined;
-      if (!res) { out.push({ msgId, error: "pas de résultat" }); continue; }
+      if (!res) { out.push({ msgId, error: "pas de résultat", stop: j.stop_reason }); continue; }
       if (body.dry) { out.push({ msgId, dry: true, res }); continue; }
 
       const label = date + " · " + subject.slice(0, 80);
