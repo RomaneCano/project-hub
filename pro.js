@@ -2298,6 +2298,15 @@ function tabify() {
 }
 let AUTORH = 0;
 function autoRh() { if (AUTORH) return; AUTORH = 1; try { of("task").filter(t => !t.data.done && isSolicit(t) && !of("doc").some(x => x.data.type === "rh-propo" && x.data.srcTask === t.id)).forEach(t => keepPropo(t.id, true)); } finally { AUTORH = 0; } }
+// Garde-fou : dans les listes d'accueil, une même tâche ou un même mail n'apparaît jamais deux fois (premier affichage conservé).
+function noDupRows() {
+  try {
+    document.querySelectorAll("#pmain .hero, #pmain .hzo").forEach(box => {
+      const vu = new Set();
+      box.querySelectorAll("[data-act][data-id]").forEach(el => { const k = el.dataset.act + ":" + el.dataset.id; if (vu.has(k)) el.style.display = "none"; else vu.add(k); });
+    });
+  } catch (e) { /* le garde-fou ne bloque jamais l'écran */ }
+}
 function render(keepScroll, bg) {
   autoRh();
   if (pv.hidden) return;
@@ -2312,6 +2321,7 @@ function render(keepScroll, bg) {
   if (keepScroll) $("#pmain").scrollTop = sc;
   pv.querySelectorAll("#pmain details").forEach(d => { if (openD.includes((d.querySelector("summary")?.textContent || "").trim())) d.open = true; });
   tabify();
+  noDupRows();
   CH_BOTTOM = false;
   const ch = $("#chat"); if (ch) { ch.style.scrollBehavior = "auto"; ch.scrollTop = nearEnd ? ch.scrollHeight : chTop; requestAnimationFrame(() => { if (nearEnd) ch.scrollTop = ch.scrollHeight; }); }
   try { careRefresh(); } catch (e) { /* mascotte facultative */ }
