@@ -601,3 +601,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Quand Romane a choisi (tâche `awaitDraft`, non terminée), la fiche n'affiche qu'un bloc « Prochaine étape » : choix enregistré, rendez-vous ajouté au planning du Hub (avec date et heure), brouillon prêt, et un seul bouton principal « Relire et valider le brouillon ». Plus d'onglets, de doublons « Travail de l'agent », de texte « Ce qu'il y a à faire », de bouton « Ouvrir le mail » ni de pastille « Terminée ». Seul « Marquer comme faite » reste en bas.
 - La tâche se ferme toute seule (`settleTasks`) quand tous les mails liés (`taskId`) sont validés, déposés dans Gmail, programmés ou envoyés.
 - Le planning du Hub n'écrit pas dans Google Agenda : il l'importe seulement par lien ICS. Le dire clairement à Romane.
+
+## Romane choisit : clé API ou abonnement (8 décembre 2026)
+- Réglages > Analyse des mails à leur arrivée : « Automatique » (recommandé), « Toujours complète » ou « Toujours légère ». Le Hub signale sa présence toutes les minutes tant que Romane travaille (doc id 6f1f1c0e-0000-4000-8000-0000000000b1, type sync-presence). En automatique, la fonction de réception des mails fait l'analyse complète et immédiate (clé API) si Romane est active depuis moins de 3 minutes, sinon une analyse légère : une tâche simple « Répondre à X : objet » (lite:true, sans modèle), que l'agent horaire complète sur l'abonnement en la mettant à jour (jamais de doublon, même src.id).
+- La réponse instantanée de la messagerie a son propre interrupteur. Quand Romane travaille, les réponses restent immédiates.
+- Les envois automatiques (no-reply, newsletters) ne déclenchent jamais le modèle.
