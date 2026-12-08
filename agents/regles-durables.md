@@ -699,3 +699,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
   6. Prénom possible avec vouvoiement quand la relation est installée (« Bonjour Fatem-Zahra, » + « vous »). « Madame Nedjari, » sans « Bonjour » est possible.
   7. Récapitulatifs : puces sans point final, pas de détails financiers ni de noms individuels superflus, pas de « avec plaisir » ni « très reconnaissante ». Ajouter le contexte utile (profils d'interlocuteurs, calendrier), formuler ce qu'elle peut faire (« je peux débloquer les fonds… ») plutôt que des engagements chiffrés.
   8. « Me convient parfaitement » plutôt que « très bien » pour accepter un créneau.
+
+## Déjà présentée = pas de re-présentation (8 décembre 2026, corrigé plusieurs fois par Romane)
+- Avant d'écrire à quelqu'un, lire le fil source. Si l'introducteur a déjà présenté Romane et CareWay (même en copie), ne pas se re-présenter : pas de « Je suis Romane Cano, fondatrice de CareWay, une plateforme… ».
+- Écrire seulement « [Introducteur] m'a mise en relation avec vous au sujet de CareWay (https://carewaytransport.fr) », remercier d'avoir accepté l'échange, puis la demande ou les coordonnées. CareWay reste nommé dans le corps avec le site entre parenthèses, sans description.
+- Présenter CareWay en détail uniquement pour un contact froid, ou si personne ne l'a présenté.
