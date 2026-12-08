@@ -647,3 +647,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - À chaque passage, pour tout mail créé ou mis à jour pour un interlocuteur (brouillon, réponse, remerciement), l'agent archive d'abord le fil Gmail d'origine, le fil de mise en relation s'il y en a un, et les fils où la personne est citée. Pas d'archive pour un premier contact froid sans échange.
 - Un document `mail-archive` n'apparaît jamais dans Documents. Le Hub fusionne archives et brouillons sans doublon (même sens, même jour, même objet). Les notes de l'agent de la fiche contact s'affichent sous l'étiquette « Note de l'agent ».
 - Une même personne peut avoir deux adresses : le Hub la reconnaît aussi par son nom (« DONADIO Laure » = « Laure Donadio »).
+
+## Annuler la dernière action (8 décembre 2026)
+- Le Hub garde en mémoire (pendant la session) les 25 dernières actions faites par Romane. Bouton ↶ « Annuler » dans la barre du haut (grisé quand il n'y a rien à annuler, avec l'action nommée au survol), raccourci Ctrl+Z (Cmd+Z) hors champ de saisie, et un rappel « Tâche faite. Toucher pour annuler. » après avoir coché une tâche.
+- Une action = tout ce qui est écrit dans la même fraction de seconde (ex. tâche faite et ligne du Journal). Annuler restaure l'état d'avant, ou supprime ce qui vient d'être créé.
+- Ne sont pas annulables : les messages envoyés à l'agent, les écritures de fond (agent, synchronisation) et les mails déjà partis.
