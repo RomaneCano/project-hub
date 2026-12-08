@@ -576,3 +576,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Travail de l'agent : seulement ce qui appartient à la tâche
 - Dans la fiche d'une tâche, le bloc « Travail de l'agent » ne liste que les mails réellement liés : taskId de la tâche, réponse dans le même fil Gmail (replyTo = src.id) ou référence explicite (refs). Un mail qui concerne seulement la même organisation ou le même interlocuteur n'y figure jamais ; il reste visible dans l'onglet Liens.
 - Quand un agent prépare un brouillon pour une tâche, il renseigne taskId (et replyTo si c'est une réponse) pour que le lien soit exact.
+
+## Choix d'un créneau ou d'une réponse : jamais de tâche fermée en silence
+- Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche reste ouverte et passe en « Votre choix est enregistré » avec le choix rappelé. Elle ne se ferme qu'une fois le brouillon relu, ou si elle la marque faite.
+- La fiche s'ouvre aussitôt sur cet état. Tant que le brouillon n'existe pas, elle dit que l'agent le rédige ; dès qu'il existe, un bouton « Voir le brouillon de réponse » y mène directement.
+- Pour cela, l'agent enregistre le brouillon avec taskId = id de la tâche et replyTo = fil Gmail de la tâche.
