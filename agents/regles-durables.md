@@ -593,3 +593,6 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Messagerie : jamais de consigne technique à l'écran (8 décembre 2026)
 - Dans la messagerie et dans l'aperçu de la liste des agents, un message « Décision prise » n'affiche que le choix de Romane (« Choisir… Mon choix : … »). Les consignes envoyées à l'agent (rédiger, étapes, identifiants) restent cachées.
+
+## Petits boutons et pastilles : jamais serrés (8 décembre 2026)
+- Les boutons de tri (« Trier : date croissante, décroissante, type ») ont de l'air entre eux et occupent toute la largeur sur petit écran. Les lignes d'échéance ont plus de marge, une pastille de compte à rebours plus large, et le titre passe sous la pastille quand la place manque. Tout nouveau groupe de petits boutons suit la même règle : au moins 6 px entre deux boutons, 34 px de hauteur.
