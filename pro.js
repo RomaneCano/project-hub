@@ -960,7 +960,7 @@ html,body{background:#fff!important}
 }
 /* Agenda et année : couleurs lisibles */
 .agd-h{align-items:center!important;gap:12px!important;border-bottom:0!important;padding:6px 0 8px!important}
-.agn{display:grid;place-items:center;width:46px;height:50px;border-radius:12px;background:var(--fg);color:var(--solid)!important;font:800 20px/1 var(--body)!important;flex:none}.agn i{font:700 10px var(--body);text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:2px}
+.agn:not(.agw .agn){display:grid;place-items:center;width:46px;height:50px;border-radius:12px;background:var(--fg);color:var(--solid)!important;font:800 20px/1 var(--body)!important;flex:none}.agn i{font:700 10px var(--body);text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:2px}
 .agdots{display:inline-flex;gap:4px;margin-left:auto}.agdots u{width:9px;height:9px;border-radius:50%;display:block}
 .agr{background:color-mix(in srgb,var(--c) 11%,var(--solid))!important;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);border-left:6px solid var(--c)!important;border-radius:12px!important;padding:10px 12px!important;margin-bottom:7px;gap:12px!important}
 .agr:hover{background:color-mix(in srgb,var(--c) 18%,var(--solid))!important}
@@ -1068,6 +1068,9 @@ html,body{background:#fff!important}
  .notedue .row{flex-wrap:wrap}.notedue .row .t{flex:1 1 100%}
  .pwrap{padding-bottom:84px}
 }
+
+.cpg{--p:0%;padding:6px 2px 2px}.cpg-road{position:relative;height:78px;border-bottom:3px dashed var(--line);margin:6px 0 0}.cpg-car{position:absolute;bottom:-3px;left:calc(var(--p) * .82);transition:left 1s ease;animation:cpgb .45s ease-in-out infinite alternate}.cpg-bar{height:8px;border-radius:99px;background:var(--bg2);margin-top:12px;overflow:hidden}.cpg-bar i{display:block;height:100%;width:var(--p);background:var(--violet);border-radius:99px;transition:width 1s ease}.cpg-s{margin:8px 0 0;font-weight:700;color:var(--violet)}@keyframes cpgb{to{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.cpg-car{animation:none}}
+.cpg-ov{position:absolute;inset:0;z-index:5;background:var(--solid);border-radius:inherit;padding:28px 24px;display:flex;flex-direction:column;justify-content:center;gap:6px}.cpg-ov h3{margin:0;font-size:20px}.cpg-ov .m{margin:0 0 10px}
 
 /* Téléphone : barre du bas, feuille Menu, palette neutre (≤ 760 px). Le web ne change pas. */
 #pbar,#pmenu{display:none}
@@ -2443,6 +2446,10 @@ async function careFloat() { if (!window.documentPictureInPicture) { toast("Ce n
 document.addEventListener("toggle", e => { const d = e.target; if (d && d.classList && d.classList.contains("pubd")) { PUBOPEN = PUBOPEN || new Set(); d.open ? PUBOPEN.add(d.dataset.pid) : PUBOPEN.delete(d.dataset.pid); } }, true);
 const careOff = () => lsGet("rph.care.off") === "1";
 const CARE_SVG = `<svg class="care-svg" viewBox="0 0 84 70" width="84" height="70" role="img" aria-label="Pimpon, la petite ambulance CareWay"><defs><linearGradient id="cgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5db0ff"/><stop offset="1" stop-color="#1769d6"/></linearGradient></defs><ellipse cx="42" cy="66" rx="30" ry="3.4" fill="#000" opacity=".15"/><g class="care-b"><g class="care-l"><rect x="33" y="3" width="18" height="9" rx="4.5" fill="#16c79a"/><rect x="36" y="5" width="6" height="3" rx="1.5" fill="#fff" opacity=".7"/></g><path d="M8 52V30c0-9 7-15 16-15h30c8 0 13 4 16 11l6 8c2 2 3 4 3 7v11c0 3-2 5-5 5H13c-3 0-5-2-5-5z" fill="url(#cgb)"/><path d="M58 21h8c3 0 5 2 7 5l4 6H58z" fill="#e8f5ff"/><path d="M14 24c0-3 2-5 5-5h33v13H14z" fill="#0b2545"/><g class="care-e"><ellipse cx="29" cy="26" rx="3.4" ry="4.4" fill="#7ff3ff"/><ellipse cx="42" cy="26" rx="3.4" ry="4.4" fill="#7ff3ff"/></g><path d="M31 31q5 3.4 10 0" stroke="#7ff3ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="31" cy="45" r="8" fill="#fff"/><path d="M31 39.6v10.8M25.6 45h10.8" stroke="#16c79a" stroke-width="3.6" stroke-linecap="round"/><rect x="70" y="44" width="8" height="5" rx="2.5" fill="#ffd86b"/><rect x="6" y="50" width="76" height="4" rx="2" fill="#0b4fa8"/><g class="care-r"><circle cx="24" cy="56" r="8" fill="#16243a"/><circle cx="24" cy="56" r="3.6" fill="#cfd8e6"/><circle cx="64" cy="56" r="8" fill="#16243a"/><circle cx="64" cy="56" r="3.6" fill="#cfd8e6"/></g></g></svg>`;
+// Progression visuelle : Pimpon roule le long d'une route pendant que l'agent travaille.
+const progHtml = () => `<div class="cpg" role="status"><div class="cpg-road"><span class="cpg-car">${CARE_SVG}</span></div><div class="cpg-bar"><i></i></div><p class="cpg-s" aria-live="polite"></p></div>`;
+function progSet(root, pct, txt) { const c = root && root.querySelector(".cpg"); if (!c) return; c.style.setProperty("--p", pct + "%"); if (txt) c.querySelector(".cpg-s").textContent = txt; }
+function progCreep(root, from, to, ms) { let v = from; const t = setInterval(() => { v += (to - v) * .12; progSet(root, Math.round(v)); }, ms || 1200); return () => clearInterval(t); }
 function careNews() {
   const td = today(), now = new Date(), hm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0"), L = [];
   const mails = of("mail").filter(inProj).filter(m => m.data.status === "draft").length;
@@ -3132,22 +3139,26 @@ function openMeetingNotes(eid, opts) {
     let notesAll = notes, photoDocs = [];
     if (PH.length) {
       const gb = g("go"); gb.disabled = true; gb.textContent = "Lecture de vos photos…";
+      const bx = w.querySelector(".fiche"), ov = document.createElement("div"); ov.className = "cpg-ov"; ov.innerHTML = `<h3>Lecture de vos photos…</h3><p class="m">Pimpon déchiffre votre écriture. Quelques secondes.</p>${progHtml()}`; bx.style.position = "relative"; bx.appendChild(ov); progSet(ov, 6, "Envoi des photos…"); let stopC = () => {};
       try {
         if (!(CFG.sb && SESSION)) throw new Error("Hors connexion.");
         photoDocs = PH.map((a, i) => put("doc", { type: "agent-file", title: "Notes " + label + " (photo " + (i + 1) + ")", name: a.name, mime: a.mime, size: a.size, b64: a.b64, agent: "scribe", project: curProj(), meetingPhoto: true }));
         clearTimeout(pushT); const waiting = pushQ; pushQ = []; await sbPush(waiting); if (!(await sbFresh())) throw new Error("Session expirée.");
+        progSet(ov, 22, "Lecture de l'écriture à la main…"); stopC = progCreep(ov, 22, 58);
         const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/functions/v1/meeting-transcribe", { method: "POST", headers: sbH(), body: JSON.stringify({ file_ids: photoDocs.map(x => x.id) }) });
         const j = await r.json().catch(() => ({})); if (!r.ok || !j.text) throw new Error(j.error === "unreadable" ? "Photo illisible." : "Lecture impossible (" + (j.error || r.status) + ").");
         notesAll = (notes ? notes + "\n\n" : "") + "Notes photographiées, transcrites avec les abréviations développées ([?] = mot douteux) :\n" + j.text;
-      } catch (er) { gb.disabled = false; gb.innerHTML = `${I("check", 15)}Mettre en ordre`; toast(String(er.message || er)); return; }
+        stopC(); progSet(ov, 60, "Photos lues. Mise en ordre des notes…");
+      } catch (er) { stopC(); ov.remove(); gb.disabled = false; gb.innerHTML = `${I("check", 15)}Mettre en ordre`; toast(String(er.message || er)); return; }
     }
     const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Abréviations de Romane déjà développées ; un mot [?] est douteux, ne le devine pas.\nNotes brutes :\n" + notesAll.slice(0, 12000);
     const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notesAll.slice(0, 8000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label + (PH.length ? " (photos)" : "") });
     // traitement sur place : pas de redirection vers la messagerie
     const box = w.querySelector(".fiche"), t0 = Date.now() - 2000, back = box.innerHTML;
-    box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide"><div class="progx"><i></i></div></section></div>`;
-    const fail = msg => { box.innerHTML = `<header><span class="av2 big">${I("x", 22)}</span><div class="fh"><h3>Pas enregistré</h3><div class="m">${esc(msg)} Vos notes sont gardées.</div></div></header><div class="bar noprint" style="padding:8px 18px 16px"><button class="pb pri" data-f="retry">Réessayer</button><button class="pb" data-f="x">Fermer</button></div>`; };
+    box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide">${progHtml()}</section></div>`; progSet(box, PH.length ? 60 : 10, "Mise en ordre des notes…"); const stopP = progCreep(box, PH.length ? 60 : 10, 94);
+    const fail = msg => { stopP(); box.innerHTML = `<header><span class="av2 big">${I("x", 22)}</span><div class="fh"><h3>Pas enregistré</h3><div class="m">${esc(msg)} Vos notes sont gardées.</div></div></header><div class="bar noprint" style="padding:8px 18px 16px"><button class="pb pri" data-f="retry">Réessayer</button><button class="pb" data-f="x">Fermer</button></div>`; };
     const show = () => {
+      stopP();
       const doc = items.filter(i => !i.deleted && i.kind === "doc" && i.data.meeting && i.ts >= t0).sort((a, b) => b.ts - a.ts)[0];
       if (!doc) return fail("Le compte rendu n'a pas pu être créé.");
       if (opts && opts.taskId) put("task", { done: true, doneAt: new Date().toISOString() }, opts.taskId);

@@ -631,3 +631,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Palette téléphone neutre (gris chaud, accent olive), jamais d'ensemble vert ; texte du « Conseil du jour » lisible en clair comme en sombre.
 - Écran de chargement et fond de connexion : sur écran étroit (< 600 px) les pixels du décor sont réduits pour que les trois maisons ne se chevauchent pas.
 - Tout changement d'affichage se teste en émulation iPhone, en clair et en sombre, avant fusion.
+
+## Progression visuelle et liste des discussions (8 décembre 2026)
+- Tout traitement long lancé depuis le Hub (lecture de photos, mise en ordre de notes) montre Pimpon, la petite ambulance CareWay, qui avance sur une route avec une barre et une phrase d'étape. Jamais un simple bouton grisé.
+- Dans la messagerie, la classe `.agn` de la liste des discussions ne doit pas hériter du badge de date de l'agenda (même nom de classe) : sinon noms illisibles sur fond sombre.
