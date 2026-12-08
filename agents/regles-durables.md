@@ -710,3 +710,11 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Notifications du Hub lisibles (8 décembre 2026)
 - Une notification reste au moins 5 secondes, plus 70 ms par caractère ; 9 secondes minimum quand elle propose une action. Elle se met en pause au survol ou au toucher, et un clic la ferme. Ne jamais revenir à un affichage de 2 secondes.
+
+## File d'attente Gmail visible (8 décembre 2026)
+- L'onglet « Mails à valider » affiche en haut une liste « En attente de Gmail » : les mails validés dont le brouillon Gmail n'est pas encore créé, avec l'heure de validation, un bouton Lire et, si le pont est renseigné, « Créer maintenant ». En dessous, « Déjà dans Gmail depuis 24 h ». Romane doit toujours pouvoir voir ce qui est enregistré et ce qui attend.
+- L'agent passe un mail en « drafted » dès que le brouillon existe, sans quoi il reste dans la file.
+
+## Valider un mail ferme sa tâche (8 décembre 2026, demandé plusieurs fois)
+- Dès que Romane valide un mail, la tâche d'écriture associée (titre commençant par écrire, répondre, envoyer, relancer, remercier, rédiger, ou tâche « brouillon attendu ») se termine si TOUS ses mails sont validés, déposés dans Gmail ou envoyés. Le rattachement se fait par `taskId`, `refs` ou `replyTo` = mail source de la tâche, jamais par ressemblance de nom.
+- L'agent renseigne donc toujours `taskId` et `replyTo` à la création d'un brouillon.

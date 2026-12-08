@@ -84,9 +84,10 @@ async function sbPull(full) {
   saveLocal(); await sbPush(toPush); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR");
   if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : ""));
 }
-function settleTasks() { // une tâche « brouillon attendu » se ferme seule quand le mail lié est validé, déposé dans Gmail ou envoyé
-  items.filter(t => t.kind === "task" && !t.deleted && t.data.awaitDraft && !t.data.done && t.data.agentStatus === "done").forEach(t => {
-    const ms = items.filter(m => !m.deleted && m.kind === "mail" && m.data.taskId === t.id);
+function settleTasks() { // une tâche d'écriture se ferme seule quand TOUS ses mails sont validés, déposés dans Gmail ou envoyés
+  const WRITE = /^\s*(écrire|ecrire|répondre|repondre|envoyer|relancer|remercier|rédiger|rediger|mail|courriel)\b/i;
+  items.filter(t => t.kind === "task" && !t.deleted && !t.data.done && !t.data.memo && (t.data.awaitDraft || WRITE.test(t.data.title || ""))).forEach(t => {
+    const ms = taskMails(t).filter(m => m.data.status !== "rejected");
     if (ms.length && ms.every(m => ["approved", "drafted", "scheduled", "sent"].includes(m.data.status))) put("task", { done: true, doneAt: new Date().toISOString(), awaitDraft: false }, t.id);
   });
 }
@@ -310,6 +311,14 @@ const CT_GROUPS = { accompagnement: "Accompagnement", terrain: "Santé et terrai
 const CT_COL = { accompagnement: "violet", terrain: "mint", institution: "blue", interop: "coral", industrie: "gold", recherche: "warn", financement: "mint", juridique: "rose" };
 const ctGroup = c => { const m = (c.data.source || "").match(/\((\w+)\)/); if (m && CT_GROUPS[m[1]]) return m[1]; const t = ((c.data.org || "") + " " + (c.data.role || "") + " " + (c.data.name || "")).toLowerCase();
   return /m2 droit|équipe juridique|juridique|avocat|cordelier/.test(t) ? "juridique" : /chercheu|ergonomie|recherche clinique|drci/.test(t) ? "recherche" : /bpifrance|bpi |financement|initiative |prêt d'honneur|iii-/.test(t) ? "financement" : /fhir|fyrstain|docaposte|géo soft|ptah|numih|connected health|nid stratégie|car-go|marenostrum|mayday|media start|miss mandarine|nubbo/.test(t) ? "industrie" : /\bars\b|assurance maladie|cpam|cnam|ad'occ|agence du numérique|sicoval|comue|\bcci\b|ministère|région|département/.test(t) ? "institution" : /chu\b|centre hospitalier|\bchic?\b|hôpital|hopital|clinique|\bght\b|fehap|\bfhf\b|\bfhp\b|dialyse|ramsay|emeis|institut (du cancer|bergonié|paoli)|\bcpts\b|ambulance|adru|fondation|groupe hospitalier|groupement hospitalier/.test(t) ? "terrain" : /université|champollion|isis|pépite|pepite|enstab|ptut|étudiant|fnege|\biut\b|\binu\b|technopole|beproject|widid|ri2s|tiers-lieu|silverocc|incubat|accélér/.test(t) ? "accompagnement" : "accompagnement"; };
+const agoT = ts => { const n = Math.max(0, Math.round((Date.now() - ts) / 60000)); return n < 1 ? "à l'instant" : n < 60 ? "il y a " + n + " min" : n < 1440 ? "il y a " + Math.round(n / 60) + " h" : "il y a " + Math.round(n / 1440) + " j"; };
+/* File d'attente visible : ce qui est validé et pas encore dans Gmail, et ce qui y est déjà. */
+function waitBox() {
+  const mine = of("mail").filter(inProj), wait = mine.filter(m => m.data.status === "approved").sort((a, b) => a.ts - b.ts), done = mine.filter(m => m.data.status === "drafted" && Date.now() - m.ts < 864e5).sort((a, b) => b.ts - a.ts), pf = PREF(), ok = !!(pf.bridgeUrl && pf.bridgeKey);
+  if (!wait.length && !done.length) return "";
+  const row = (m, w) => `<div class="row" style="align-items:center"><div class="t"><b>${esc(m.data.name || m.data.to || "")}</b><div class="m">${esc(m.data.subject || "")} · ${w ? "validé " : "dans Gmail "}${agoT(m.ts)}${w && (m.data.attachments || []).length ? " · pièce jointe : créé au passage de l'agent" : ""}</div></div><span class="noprint" style="display:flex;gap:6px">${ib("mail", "omail", m.id, "Lire")}${w && ok && !(m.data.attachments || []).length ? `<button class="pb sm" data-act="mretry" data-id="${m.id}">Créer maintenant</button>` : ""}</span></div>`;
+  return `<div class="pc wide" style="margin-bottom:14px;border-left:4px solid var(--gold)">${wait.length ? `<h3>${I("clock", 16)}En attente de Gmail (${wait.length})</h3><p class="m">Validés et enregistrés. Le brouillon Gmail se crée ${ok ? "tout de suite, ou au plus tard" : ""} au prochain passage de l'agent (toutes les heures, à la minute 43).${ok ? "" : " Le pont Gmail n'est pas renseigné (Réglages) : c'est pourquoi rien n'est instantané."}</p>${wait.map(m => row(m, true)).join("")}` : `<h3>${I("check", 16)}Rien en attente : tout est dans Gmail</h3>`}${done.length ? `<details style="margin-top:10px"><summary class="m" style="cursor:pointer">Déjà dans Gmail depuis 24 h (${done.length})</summary>${done.map(m => row(m, false)).join("")}</details>` : ""}</div>`;
+}
 const MS = { draft: ["à valider", "gold", "clock"], approved: ["brouillon en préparation", "blue", "clock"], drafted: ["brouillon Gmail", "mint", "mail"], scheduled: ["programmé dans Gmail", "mint", "clock"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
 const acct = () => agentCfg().account || ((String(agentCfg().signature || "").match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [""])[0]);
 const gmq = () => acct() ? "authuser=" + encodeURIComponent(acct()) + "&" : "";
@@ -1736,6 +1745,7 @@ const V = {
     const mcat = m => mailRep(m) ? "rep" : m.data.status === "draft" && noTo(m.id) ? "noaddr" : "pro", every = of("mail").filter(inProj), nRep = every.filter(m => mcat(m) === "rep" && m.data.status === "draft").length, nPro = every.filter(m => mcat(m) === "pro" && m.data.status === "draft").length, nNo = every.filter(m => mcat(m) === "noaddr").length, all = every.filter(m => m.data.status !== "rejected" && mcat(m) === MAIL_TYPE), cnt = s => all.filter(m => mfil(m, s)).length;
     const shown = all.filter(m => mfil(m, MAIL_FILTER)).sort((a, b) => UI.ms === "org" ? (a.data.org || "").localeCompare(b.data.org || "", "fr") : UI.ms === "name" ? (a.data.name || "").localeCompare(b.data.name || "", "fr") : UI.ms === "subject" ? (a.data.subject || "").localeCompare(b.data.subject || "", "fr") : b.ts - a.ts);
     return `${head("mail", "gold", "Mails à valider", `${nPro + nRep} à valider : ${nPro} de prospection et ${nRep} réponse${nRep > 1 ? "s" : ""}${nNo ? ". " + nNo + " autres n'ont pas d'adresse (onglet « Sans adresse »)" : ""}. Rien ne part sans votre validation.`)}
+    ${waitBox()}
     <div class="vei-bar noprint"><button type="button" class="cfl${MAIL_TYPE === "pro" ? " on" : ""}" style="--c:var(--gold)" data-act="mtype" data-v="pro">Prospection<b>${nPro}</b></button><button type="button" class="cfl${MAIL_TYPE === "rep" ? " on" : ""}" style="--c:var(--blue)" data-act="mtype" data-v="rep">Réponses et échanges<b>${nRep}</b></button><button type="button" class="cfl${MAIL_TYPE === "noaddr" ? " on" : ""}" style="--c:var(--coral)" data-act="mtype" data-v="noaddr">Sans adresse<b>${nNo}</b></button></div>
     <div class="tiles">${["draft", "sent"].map(s => `<button class="tile" data-act="mfilter" data-v="${s}" style="--c:var(--${MS[s][1]});${MAIL_FILTER === s ? "outline:2px solid var(--" + MS[s][1] + ")" : ""}"><span class="ti">${I(MS[s][2], 18)}</span><b>${cnt(s)}</b><span>${s === "sent" ? "validés ou envoyés" : MS[s][0]}</span></button>`).join("")}</div>
     <div class="bar noprint"><span class="m">${esc(MS[MAIL_FILTER]?.[0] || "Tous")} : ${shown.length} sur ${all.length}</span><span style="flex:1"></span>${sortSel("ms", [["recent", "Plus récents"], ["org", "Organisation"], ["name", "Destinataire"], ["subject", "Objet"]])}
@@ -2736,6 +2746,7 @@ function approveMail(id) {
   /* Le pont Google répond en mode aveugle (no-cors) : impossible de savoir si le brouillon existe. Un mail n'est donc jamais marqué « brouillon Gmail » par le Hub : il reste « validé » jusqu'à ce que l'agent crée le brouillon et le confirme avec son identifiant. */
   if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
   put("mail", { status: "approved", ...(d.html ? {} : { html: mailHtml(d.body) }) }, id);
+  settleTasks();
   /* Brouillon immédiat par le pont Google, avec vérification réelle : le Hub n'affiche « brouillon Gmail » que si Google confirme que le brouillon existe. Sinon le mail reste « validé » et l'agent le crée au passage suivant. */
   const pfb = PREF();
   if (pfb.bridgeUrl && pfb.bridgeKey && !(d.attachments || []).length) bridgeDraft(id, pfb);
@@ -3874,6 +3885,7 @@ pv.addEventListener("click", e => {
   else if (a === "go-pros") { goSec("pros"); render(true); return; }
   else if (a === "go-com") { goSec("com"); render(true); return; }
   else if (a === "omail") { openMail(id); return; }
+  else if (a === "mretry") { const pf = PREF(); if (pf.bridgeUrl && pf.bridgeKey) { toast("Création du brouillon Gmail…"); bridgeDraft(id, pf); } else toast("Pont Gmail non renseigné : Réglages > Pont Gmail"); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
   else if (a === "relancer") { const c = items.find(i => i.id === id), d = c.data; const it = put("msg", { role: "user", text: "Prépare une relance courte pour " + fullName(d) + (d.org ? " (" + d.org + ")" : "") + ", sans nouvelle depuis " + lateDays(c) + " jours. Dernier échange : " + (d.lastAction || "non renseigné") + ". Utilise mon style, propose un créneau précis, crée un brouillon à valider.", status: "pending", project: d.project }); put("contact", { stage: "relance" }, id); toast("Relance demandée à l'agent"); render(true); askNow(it); return; }
