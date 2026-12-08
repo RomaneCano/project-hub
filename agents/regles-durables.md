@@ -772,3 +772,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Chaleur selon la relation (8 déc. 2026)
 - Avec une personne déjà connue (Technopole : Clément, Marjorie, Yann), Romane est plus chaleureuse et simple, et calque le style des mails reçus et de ses envois précédents à cette personne : courts, « Bonjour Clément, », « Merci pour cette démarche », « Voici… », « N'hésitez pas si… », clôture « Bonne journée ! » puis « Cordialement, ». Pas de formules de première prise de contact. Avant de rédiger pour un contact connu, lire ses derniers échanges Gmail (reçus et envoyés) et imiter leur ton.
+
+## Carte des acteurs et Aujourd'hui (8 déc. 2026)
+- Carte des acteurs : les noms ne doivent jamais se chevaucher ; la séparation est recalculée à l'affichage et le cadrage s'adapte au nombre de contacts.
+- Aujourd'hui : le calendrier de droite n'a pas de défilement interne, c'est la page qui défile.
