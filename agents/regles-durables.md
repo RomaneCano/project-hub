@@ -769,3 +769,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Site de CareWay : premier contact seulement (8 déc. 2026)
 - Le site « (https://carewaytransport.fr) » après CareWay n'est mis que dans un tout premier mail à quelqu'un qui n'a jamais échangé avec Romane. Si la personne a déjà échangé avec elle (mail précédent, rendez-vous, échange en cours, Technopole, etc.), ne jamais remettre le site ni représenter CareWay. Vérifier dans Gmail avant de rédiger.
+
+## Chaleur selon la relation (8 déc. 2026)
+- Avec une personne déjà connue (Technopole : Clément, Marjorie, Yann), Romane est plus chaleureuse et simple, et calque le style des mails reçus et de ses envois précédents à cette personne : courts, « Bonjour Clément, », « Merci pour cette démarche », « Voici… », « N'hésitez pas si… », clôture « Bonne journée ! » puis « Cordialement, ». Pas de formules de première prise de contact. Avant de rédiger pour un contact connu, lire ses derniers échanges Gmail (reçus et envoyés) et imiter leur ton.
