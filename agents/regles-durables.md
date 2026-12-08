@@ -554,3 +554,10 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Les choix d'une tâche de créneau s'écrivent « Accepter [jour] [date] à [heure] » (ex. « Accepter jeudi 10 décembre à 15h00 »), un choix par créneau reçu, sans note de conflit : le Hub lit la date et l'heure.
 - Le Hub écarte tout créneau déjà passé (jamais « aujourd'hui à 16h » une fois 16h passée) et remplace un créneau en conflit avec un cours, un rendez-vous ou une période en entreprise par l'horaire libre le plus proche le même jour : « Proposer [jour] [date] à [heure] plutôt qu'à [heure demandée] ». Sans horaire libre ce jour-là, le créneau n'est pas proposé.
 - L'agent n'écrit donc ni « Conflit avec le cours… » ni « Libre dans l'agenda… » dans `detail`.
+
+## Calendrier : une fenêtre ne change jamais de taille sous le curseur (8 décembre 2026)
+- Au survol, un bloc du calendrier ne doit jamais devenir plus petit que son état normal (sinon le curseur sort du bloc, il se replie, puis se rouvre : clignotement). Le survol agrandit seulement : `min-height` reprend la hauteur normale (`--eh`) et le minimum (`--mh`).
+- Règle générale : aucun style `:hover` ne réduit la zone survolée.
+
+## Bas de page : jamais de contenu coupé (8 décembre 2026)
+- Dans Aujourd'hui, la colonne de gauche n'a plus de hauteur maximale ni de position collante : elle suit le défilement de la page, et la marge basse de 120 px reste visible. Un contenu qui dépasse son conteneur sans défilement propre est un défaut : vérifier avec une capture, page défilée tout en bas.
