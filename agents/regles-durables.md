@@ -596,3 +596,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Petits boutons et pastilles : jamais serrés (8 décembre 2026)
 - Les boutons de tri (« Trier : date croissante, décroissante, type ») ont de l'air entre eux et occupent toute la largeur sur petit écran. Les lignes d'échéance ont plus de marge, une pastille de compte à rebours plus large, et le titre passe sous la pastille quand la place manque. Tout nouveau groupe de petits boutons suit la même règle : au moins 6 px entre deux boutons, 34 px de hauteur.
+
+## Fiche de tâche en attente de brouillon : une seule étape claire (8 décembre 2026)
+- Quand Romane a choisi (tâche `awaitDraft`, non terminée), la fiche n'affiche qu'un bloc « Prochaine étape » : choix enregistré, rendez-vous ajouté au planning du Hub (avec date et heure), brouillon prêt, et un seul bouton principal « Relire et valider le brouillon ». Plus d'onglets, de doublons « Travail de l'agent », de texte « Ce qu'il y a à faire », de bouton « Ouvrir le mail » ni de pastille « Terminée ». Seul « Marquer comme faite » reste en bas.
+- La tâche se ferme toute seule (`settleTasks`) quand tous les mails liés (`taskId`) sont validés, déposés dans Gmail, programmés ou envoyés.
+- Le planning du Hub n'écrit pas dans Google Agenda : il l'importe seulement par lien ICS. Le dire clairement à Romane.
