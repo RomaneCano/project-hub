@@ -672,3 +672,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Mails courts, sans répétition. Si la personne qui fait la mise en relation a déjà présenté CareWay, ne pas le re-présenter : contexte en une phrase, demande, créneau.
 - Réponse à une mise en relation : ton de collègue, jamais de prospection ni d'argumentaire commercial.
 - Remerciements : jamais exhaustifs quand il y a plusieurs mises en relation ou plusieurs aides, un remerciement global en une phrase. Écrire « Je te remercie » / « Je vous remercie » plutôt que « merci ».
+
+## Modèle de remerciement à un introducteur (écrit par Romane, 8 décembre 2026)
+« Bonjour Anne-Sophie, Je te remercie infiniment pour les mises en relation récentes avec les établissements de santé, ainsi que pour le temps que tu consacres à CareWay. Entrer en contact avec ce type de profils est une aide plus que précieuse au stade actuel du projet, qui n'attend plus que la confiance des futurs utilisateurs pour décoller ! Je vais écrire très prochainement à [personnes présentées], et te tiendrai informée des suites. Merci encore et à très vite, »
+Remerciement global (jamais un établissement après l'autre), une phrase sur l'utilité pour le projet, annonce des prochaines étapes. Reprendre ce style pour tout remerciement d'un introducteur.
