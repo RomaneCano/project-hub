@@ -619,3 +619,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Modèles en stock : groupés par besoin, logo jamais déformé (8 décembre 2026)
 - La page Supports > Modèles regroupe les trames sous trois titres clairs (Présenter CareWay, Rencontrer un partenaire, Chercher un financement). Chaque carte : miniature, nom, public, durée, une description courte, deux boutons (Utiliser, Via l'agent). Pas de mur d'étiquettes.
 - Le logo CareWay d'une diapositive garde son ratio (`.sl .lg` en largeur automatique) : ne jamais le laisser s'étirer dans une miniature.
+
+## Documents : seulement de vrais fichiers, rangés comme sur l'ordinateur de Romane (8 décembre 2026)
+- L'onglet Documents (Armoire) n'affiche que les fichiers de Romane (type `fichier`) et ses comptes rendus de réunion. Jamais de mémos d'agent, fiches de préparation, décisions, publications, procédures, modèles de mails, supports ni tâches : ils restent dans leurs sections (Supports, Commercial, Stratégie…). Ne pas y ranger un résumé ou un « en bref » : si ce n'est pas un fichier que Romane aurait chez elle, ça ne va pas dans Documents.
+- Arborescence de premier niveau, identique à son ordinateur : Concours (CRECE 2026, Pépite 2026, Étudiant-Créateur 2026, Trophées E-santé 2025, Miss Mandarine 2026), Général, Partenaires, Présentation, Technique, plus Comptes rendus. Les sous-dossiers viennent de ses dossiers importés.
+- Fichiers jusqu'à 4 Mo : dans la base. De 4 à 50 Mo : bucket privé Supabase `armoire` (chemin `<user_id>/…`, politiques par propriétaire), la base ne garde que `storage` (chemin), `name`, `mime`, `size`. Au-delà de 50 Mo (ex. vidéo) : non copié, dit clairement.
+- L'import d'un dossier ignore les éléments d'une page web enregistrée (`*_files/`, .js, .css), saute les doublons (même dossier, même nom, même taille) et dit ce qui n'a pas été copié.
