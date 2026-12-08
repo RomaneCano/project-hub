@@ -676,3 +676,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Modèle de remerciement à un introducteur (écrit par Romane, 8 décembre 2026)
 « Bonjour Anne-Sophie, Je te remercie infiniment pour les mises en relation récentes avec les établissements de santé, ainsi que pour le temps que tu consacres à CareWay. Entrer en contact avec ce type de profils est une aide plus que précieuse au stade actuel du projet, qui n'attend plus que la confiance des futurs utilisateurs pour décoller ! Je vais écrire très prochainement à [personnes présentées], et te tiendrai informée des suites. Merci encore et à très vite, »
 Remerciement global (jamais un établissement après l'autre), une phrase sur l'utilité pour le projet, annonce des prochaines étapes. Reprendre ce style pour tout remerciement d'un introducteur.
+
+## Une tâche n'affiche que SES brouillons (8 décembre 2026, demandé plusieurs fois)
+- Dans une tâche (et sous une réponse de la messagerie), un brouillon n'apparaît que s'il est rattaché à cette tâche : même `taskId`, référence dans `refs`, ou `replyTo` égal à l'identifiant du mail source de la tâche. Jamais par ressemblance de nom ou d'organisation.
+- Quand l'agent crée un brouillon pour une tâche, il renseigne `taskId` (et `replyTo` pour une réponse) pour qu'il soit lié sans ambiguïté.
+- Romane doit voir, dans la tâche, uniquement ce qu'elle doit faire pour cette tâche précise.
