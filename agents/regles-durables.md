@@ -585,3 +585,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## Un clic sur une proposition est traité tout de suite
 - Le message « Décision prise » n'est plus marqué urgent : il part à l'agent instantané, qui crée aussitôt le brouillon de réponse (adresse tirée de la fiche, fil Gmail, taskId), puis le rendez-vous au planning quand le choix accepte un créneau daté, puis met la tâche à jour. L'agent horaire ne fait que rattraper ce qui n'a pas été traité.
 - Accepter un créneau ajoute toujours le rendez-vous au planning (jamais un simple brouillon de mail).
+
+## Fonction instantanée : toutes les modifications de Romane, avec sobriété (8 décembre 2026)
+- Avant chaque appel à la fonction instantanée, le Hub envoie d'abord toutes les modifications en attente (pas seulement le message), pour que l'agent lise l'état réel.
+- La fonction lit le doc « Consignes de réponse des agents » (id 6f1f1c0e-0000-4000-8000-0000000000f2), qui contient un condensé des règles durables. Toute nouvelle règle de comportement ajoutée ici doit y être reportée en une phrase.
+- Sobriété : l'agent horaire ne tourne que de 7 h à 21 h (heure de Paris), l'instantané gère le reste. Les petites demandes passent par le modèle léger, le gros modèle est réservé aux tâches complexes. Ne pas allonger les consignes sans nécessité : chaque mot est relu à chaque appel.
