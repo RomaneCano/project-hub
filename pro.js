@@ -1156,6 +1156,14 @@ body #pv .wgh>div.now{background:color-mix(in srgb,var(--violet) 16%,transparent
 body #pv .wgh>div.now b::after{content:" · auj.";font-weight:700;font-size:.8em}
 body #pv .wgc.now{background-color:color-mix(in srgb,var(--violet) 7%,transparent)!important;box-shadow:none}
 body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(--violet)!important;font-weight:800!important}
+/* Journal : boutons de jour grisés quand il n'y a rien au-delà */
+body #pv .lvp .pb[disabled]{opacity:.35!important;cursor:not-allowed!important;filter:grayscale(1)}
+/* Conseil du jour : barre du haut */
+#conseilBar{display:none;margin-left:auto;max-width:min(520px,44vw);font-size:12px;line-height:1.35;color:var(--fg,#22251c);padding:4px 12px;border-left:3px solid #6a45f0;border-radius:6px;background:color-mix(in srgb,#6a45f0 6%,transparent);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#conseilBar i{color:var(--muted,#686b5c)}
+body:not(.inpro) #conseilBar{display:none!important}
+@media(max-width:760px){#conseilBar{display:none!important}}
+@media(min-width:761px){body.inpro #pv .pc.conseil{display:none!important}}
 `;
 document.head.appendChild(css4);
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
@@ -1636,7 +1644,7 @@ const V = {
     const tm = x => new Date(x.data.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     const ix = Math.min(Math.max(UI.jd || 0, 0), Math.max(0, days.length - 1)), cur = days[ix], list = cur ? js.filter(x => day(x) === cur) : [];
     const left = `<div class="lvp lvl"><h3>Revue de Maysilee${rv && rv.data.at ? `<small>${new Date(rv.data.at).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</h3>${rv ? `<p class="lvr">${esc(rv.data.body || "")}</p>` : '<p class="m">Maysilee fait une revue de l\'inventaire toutes les heures. Sa première revue apparaîtra ici.</p>'}${days.length ? `<h4>Sommaire</h4><div class="lvs">${days.map((d, i) => `<button type="button" class="${i === ix ? "on" : ""}" data-act="jday" data-v="${i}">${fmtD(d)}<b>${js.filter(x => day(x) === d).length}</b></button>`).join("")}</div>` : ""}</div>`;
-    const right = `<div class="lvp lvr2"><h3>${cur ? fmtD(cur) : "Journal"}</h3>${list.length ? list.map(x => `<div class="lvl2"><time>${tm(x)}</time><span class="dot" style="--c:var(--${x.data.c || "muted"})"></span><p>${esc(x.data.text)}</p></div>`).join("") : '<p class="m">Le journal se remplit à chaque action : message, tâche faite ou confiée, choix, mail validé ou refusé.</p>'}<div class="lvn noprint"><button type="button" class="pb sm" data-act="jday" data-v="${ix + 1}"${ix >= days.length - 1 ? " disabled" : ""}>${I("chevl", 14)}Jour précédent</button><span class="m">${days.length ? ix + 1 + " / " + days.length : ""}</span><button type="button" class="pb sm" data-act="jday" data-v="${ix - 1}"${ix <= 0 ? " disabled" : ""}>Jour suivant${I("chevr", 14)}</button></div></div>`;
+    const right = `<div class="lvp lvr2"><h3>${cur ? fmtD(cur) : "Journal"}</h3>${list.length ? list.map(x => `<div class="lvl2"><time>${tm(x)}</time><span class="dot" style="--c:var(--${x.data.c || "muted"})"></span><p>${esc(x.data.text)}</p></div>`).join("") : '<p class="m">Le journal se remplit à chaque action : message, tâche faite ou confiée, choix, mail validé ou refusé.</p>'}<div class="lvn noprint"><button type="button" class="pb sm" data-act="jday" data-v="${ix + 1}"${ix >= days.length - 1 ? " disabled" : ""}>${I("chevl", 14)}Jour précédent</button><span class="m">${days.length ? ix + 1 + " / " + days.length : ""}</span><button type="button" class="pb sm" data-act="jday" data-v="${ix - 1}"${ix <= 0 ? " disabled" : ""}>${ix <= 0 ? "Dernier jour" : "Jour suivant"}${I("chevr", 14)}</button></div></div>`;
     return `${head("clock", "blue", "Journal", "Tout ce que vous décidez et faites ici, tracé au fil de l'eau par Maysilee, la scribe.")}
     <div class="livre">${left}${right}</div>`;
   },
@@ -2482,6 +2490,7 @@ function noDupRows() {
 function render(keepScroll, bg) {
   autoRh();
   if (pv.hidden) return;
+  try { conseilBar(); } catch (e) { /* jamais bloquant */ }
   try { autoRange(); } catch (e) { /* le rangement ne doit jamais bloquer l'affichage */ }
   if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
   const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()).concat([...pv.querySelectorAll("#pmain .tabgrp .ftab.on")].map(b => b.textContent.trim())), ch0 = $("#chat"), nearEnd = CH_BOTTOM || !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
@@ -3057,6 +3066,14 @@ function notesDueCard() {
   const list = allEvents().filter(e => { const d = e.data, st = String(d.start || ""); if (st.length < 16 || st.slice(0, 10) < from || d.course || skip.has(e.id) || done.has(e.id)) return false; const en = new Date(st).getTime() + (Number(d.dur) || 60) * 60000; return en <= nowT && (d.who || safeUrl(d.link) || MT.test(d.title || "")); }).sort((a, b) => String(b.data.start).localeCompare(String(a.data.start))).slice(0, 3);
   if (!list.length) return "";
   return `<div class="pc noprint notedue"><h3>${I("edit", 16)}Notes à déposer</h3>${list.map(e => `<div class="row"><div class="t"><b>${esc(e.data.title)}</b><span class="m">${fmtD(e.data.start)} · ${esc(String(e.data.start).slice(11, 16).replace(":", "h"))}</span></div><button class="pb pri sm" data-act="mnote" data-id="${esc(e.id)}">${I("edit", 14)}Déposer mes notes</button><button class="pb sm" data-act="mskip" data-id="${esc(e.id)}">Pas de notes</button></div>`).join("")}</div>`;
+}
+/* Conseil du jour dans la barre du haut (à droite, au-dessus de Messagerie) sur ordinateur ; la carte reste sur téléphone. */
+function conseilBar() {
+  const top = document.getElementById("top"); if (!top) return;
+  let b = document.getElementById("conseilBar");
+  if (!b) { b = document.createElement("div"); b.id = "conseilBar"; b.className = "noprint"; const tl = document.getElementById("tools"); top.insertBefore(b, tl || null); }
+  const [t, v, r] = conseilDuJour(), h = '<b>Conseil du jour</b> · ' + esc(t) + ' <i>« ' + esc(v) + ' » ' + esc(r) + '</i>';
+  if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; b.title = t + " « " + v + " » " + r; }
 }
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
