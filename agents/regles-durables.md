@@ -625,3 +625,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Arborescence de premier niveau, identique à son ordinateur : Concours (CRECE 2026, Pépite 2026, Étudiant-Créateur 2026, Trophées E-santé 2025, Miss Mandarine 2026), Général, Partenaires, Présentation, Technique, plus Comptes rendus. Les sous-dossiers viennent de ses dossiers importés.
 - Fichiers jusqu'à 4 Mo : dans la base. De 4 à 50 Mo : bucket privé Supabase `armoire` (chemin `<user_id>/…`, politiques par propriétaire), la base ne garde que `storage` (chemin), `name`, `mime`, `size`. Au-delà de 50 Mo (ex. vidéo) : non copié, dit clairement.
 - L'import d'un dossier ignore les éléments d'une page web enregistrée (`*_files/`, .js, .css), saute les doublons (même dossier, même nom, même taille) et dit ce qui n'a pas été copié.
+
+## Téléphone : menu, couleurs, écran de chargement (8 décembre 2026)
+- Sur téléphone (≤ 760 px), la navigation est une barre fixe en bas (Accueil, Mails, Agent, Menu) ; « Menu » ouvre une feuille qui liste toutes les rubriques et sous-rubriques. Le réglage « masquer le menu » est ignoré sur téléphone. Le web (> 760 px) ne change jamais.
+- Palette téléphone neutre (gris chaud, accent olive), jamais d'ensemble vert ; texte du « Conseil du jour » lisible en clair comme en sombre.
+- Écran de chargement et fond de connexion : sur écran étroit (< 600 px) les pixels du décor sont réduits pour que les trois maisons ne se chevauchent pas.
+- Tout changement d'affichage se teste en émulation iPhone, en clair et en sombre, avant fusion.

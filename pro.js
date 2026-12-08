@@ -1069,6 +1069,33 @@ html,body{background:#fff!important}
  .pwrap{padding-bottom:84px}
 }
 
+/* Téléphone : barre du bas, feuille Menu, palette neutre (≤ 760 px). Le web ne change pas. */
+#pbar,#pmenu{display:none}
+@media(max-width:760px){
+ body #pv,body .pmodal,body .ptoast{--bg:light-dark(#f6f6f3,#141516);--bg2:light-dark(#ecece7,#202224);--solid:light-dark(#fff,#1d1f21);--solid2:light-dark(#f2f2ee,#26282b);--line:light-dark(#dedfd6,#35383c);--fg:light-dark(#22251c,#ecede8);--muted:light-dark(#686b5c,#a4a79c);--shadow:light-dark(rgba(40,40,30,.12),rgba(0,0,0,.55))}
+ body #pv{background:var(--bg)}
+ body #phead{background:var(--solid)!important;box-shadow:0 1px 0 var(--line)}
+ body #phead .ptabs>button,body #pv .ptb-t,body #pv .proj{display:none!important}
+ body #phead .ptabs{display:flex;min-height:0}body #phead .psub{display:flex!important;background:none!important;border:0}
+ body #phead .ptop{padding:4px 8px}
+ body #pv.navoff #phead{display:block!important}body #pv.navoff .ptabs>button{font-size:15px!important}
+ body #pv .conseil .cs-t{color:var(--fg)!important}body #pv .conseil .cs-v{color:var(--muted)!important}
+ body #pv .pc.conseil{background:var(--solid)!important}
+ #pbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--solid);border-top:1px solid var(--line);padding:4px 4px max(6px,env(safe-area-inset-bottom,0px))}
+ #pbar .pb-i{display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--muted);font:600 11px var(--body,system-ui);padding:6px 0;border-radius:10px;min-height:48px}
+ #pbar .pb-i[aria-current="true"]{color:var(--violet)}
+ #pmenu{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);align-items:flex-end}#pmenu:not([hidden]){display:flex}
+ #pmenu .pm-p{width:100%;max-height:82dvh;overflow:auto;background:var(--solid);border-radius:18px 18px 0 0;padding:6px 14px max(18px,env(safe-area-inset-bottom,0px));color:var(--fg)}
+ #pmenu header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--solid);padding:10px 0;font-size:18px}
+ #pmenu header button{border:0;background:none;color:var(--fg);font-size:20px;min-width:44px;min-height:44px}
+ #pmenu h4{display:flex;gap:6px;align-items:center;margin:12px 0 6px;font:700 12px var(--body,system-ui);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+ #pmenu .pm-l{display:flex;flex-wrap:wrap;gap:6px}
+ #pmenu .pm-l button{border:1px solid var(--line);background:var(--solid2);color:var(--fg);border-radius:999px;padding:9px 14px;font-size:15px;min-height:40px}
+ #pmenu .pm-l button[aria-current="true"]{background:var(--violet);color:light-dark(#fff,#1d1e11);border-color:var(--violet)}
+ .fab{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+ .pwrap{padding-bottom:140px}
+}
+
 `;
 document.head.appendChild(css4);
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
@@ -2322,6 +2349,12 @@ const sideTools = () => {
   const ln = /^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "");
   return `<div class="ptools">${ln ? `<a class="ibc" style="--c:#0A66C2" href="${esc(agentCfg().linkedin)}" target="_blank" rel="noopener" data-tip="Ouvrir LinkedIn" aria-label="LinkedIn">${I("linkedin", 18)}</a>` : ""}<button type="button" class="ibc" style="--c:var(--mint)" data-act="fab" data-k="notes" data-tip="Notes de réunion" aria-label="Notes de réunion">${I("edit", 18)}</button><button type="button" class="ibc" style="--c:var(--blue)" data-act="refresh" data-tip="Actualiser (touche R)" aria-label="Actualiser">${I("refresh", 18)}</button><button type="button" class="ibc" style="--c:var(--violet)" data-act="printall" data-tip="Imprimer cette page" aria-label="Imprimer">${I("print", 18)}</button></div>`;
 };
+// Téléphone uniquement : barre du bas + feuille « Menu » listant toutes les rubriques (masquées au-dessus de 760 px par la feuille de style).
+function phoneBar() {
+  const cur = tabOf(SEC), mk = id => { const t = TABS.find(x => x.id === id); return `<button type="button" class="pb-i" data-sec="${LAST[t.id] || t.subs[0][0]}" aria-current="${t === cur}">${I(t.icon, 22)}<span>${id === "pilot" ? "Accueil" : id === "comm" ? "Mails" : "Agent"}</span></button>`; };
+  const sheet = TABS.map(t => `<div class="pm-g"><h4>${I(t.icon, 15)}${t.label}</h4><div class="pm-l">${t.subs.map(([id, l]) => `<button type="button" data-sec="${id}" aria-current="${SEC === id}">${l}</button>`).join("")}</div></div>`).join("");
+  return `<nav id="pbar" class="noprint" aria-label="Navigation">${mk("pilot")}${mk("comm")}${mk("agent")}<button type="button" class="pb-i" data-act="pmenu" aria-label="Ouvrir le menu">${I("sidebar", 22)}<span>Menu</span></button></nav><div id="pmenu" hidden data-act="pmenu"><div class="pm-p" data-act="noop"><header><b>Menu</b><button type="button" data-act="pmenu" aria-label="Fermer">✕</button></header>${sheet}</div></div>`;
+}
 function nav() {
   const cur = tabOf(SEC), pr = projects();
   const bd = id => { if (id === "agent") { const u = agentUnread().length; return u && !(SEC.split(":")[0] === "agent") ? `<span class="n" style="--c:var(--coral)">${u}</span>` : ""; } const t = TABS.find(x => x.id === id), n = t.subs.reduce((a, [sid]) => a + badgeOf(sid)[0], 0); return n ? `<span class="n" style="--c:var(--${t.subs.map(([sid]) => badgeOf(sid)).find(b => b[0])[1]})">${n}</span>` : ""; };
@@ -2389,7 +2422,7 @@ function render(keepScroll, bg) {
   if (bg) { const ae = document.activeElement; if (document.querySelector(".pmodal") || (ae && /^(input|textarea|select)$/i.test(ae.tagName) && pv.contains(ae))) return; const sig = items.map(x => x.id + ":" + x.ts + ":" + (x.deleted ? 1 : 0)).join("|"); if (sig === LASTSIG) return; LASTSIG = sig; }
   const openD = [...pv.querySelectorAll("#pmain details")].filter(d => d.open).map(d => (d.querySelector("summary")?.textContent || "").trim()).concat([...pv.querySelectorAll("#pmain .tabgrp .ftab.on")].map(b => b.textContent.trim())), ch0 = $("#chat"), nearEnd = CH_BOTTOM || !ch0 || ch0.scrollHeight - ch0.scrollTop - ch0.clientHeight < 60, chTop = ch0 ? ch0.scrollTop : 0;
   const sc = $("#pmain")?.scrollTop || 0, [leaf, sub] = SEC.split(":");
-  pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain">${topbar()}<div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>`;
+  pv.innerHTML = `<div id="phead">${nav()}</div><div id="pmain">${topbar()}<div class="printhead">${esc(projects()[0].name)} · ${esc(TITLES[leaf] || "")} · ${new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div><div class="pwrap">${V[leaf](sub)}</div>${FAB[leaf] ? `<button class="fab noprint" data-act="fab" data-k="${FAB[leaf][0]}" data-d="${leaf === "plan" ? CAL.sel : ""}" aria-label="${FAB[leaf][1]}" title="${FAB[leaf][1]}">${I("plus", 28)}</button>` : ""}</div>${phoneBar()}`;
   pv.classList.toggle("navoff", !!PREF().navOff);
   try { if (agentCfg().icsUrl) loadIcs(); } catch { /* agenda indisponible */ }
   try { notifyAgents(); } catch { /* ne bloque jamais l'écran */ }
@@ -3752,6 +3785,8 @@ pv.addEventListener("click", e => {
     put("msg", { proposal: { ...p, applied: true, contactId: c.id } }, m.id); toast("Ajouté à la fiche de " + (p.name || "la personne")); render(true); return; }
   else if (a === "notifon") { if (!("Notification" in window)) { toast("Votre navigateur ne gère pas les notifications"); return; } Notification.requestPermission().then(p => { setPref("notifOn", p === "granted"); toast(p === "granted" ? "Notifications activées" : "Notifications refusées par le navigateur"); render(true); }); return; }
   else if (a === "gmail") { if (!acct()) { toast("Ajoutez la signature dans Réglages"); return; } window.open("https://mail.google.com/mail/?authuser=" + encodeURIComponent(acct()) + "#inbox", "_blank", "noopener"); return; }
+  else if (a === "noop") return;
+  else if (a === "pmenu") { const m = $("#pmenu"); if (m) m.hidden = !m.hidden; return; }
   else if (a === "navtoggle") { setPref("navOff", !PREF().navOff); render(true); return; }
   else if (a === "refresh") { doRefresh(); return; }
   else if (a === "go-pros") { goSec("pros"); render(true); return; }

@@ -72,7 +72,7 @@ const decrypt=async key=>new TextDecoder().decode(await crypto.subtle.decrypt({n
 const lerp=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),m=s=>Math.round((A>>s&255)*(1-t)+(B>>s&255)*t);return`rgb(${m(16)},${m(8)},${m(0)})`};
 const HOUSES=[["#19c3b1","#0f7f78"],["#ff7ab6","#b73b7a"],["#ffb23f","#b86f0a"]];
 function scene(cv,t,build){
-  const k=4,g=cv.getContext("2d"),w=Math.ceil(cv.width/k),h=Math.ceil(cv.height/k),hz=Math.round(h*.6);
+  const k=cv.width<600?2:4,g=cv.getContext("2d"),w=Math.ceil(cv.width/k),h=Math.ceil(cv.height/k),hz=Math.round(h*.6);
   g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
   const R=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),a,b)};
   for(let y=0;y<hz;y+=4){const f=y/hz;R(0,y,w,4,f<.55?lerp("#0a0d2c","#2a1f6b",f/.55):lerp("#2a1f6b","#c0508f",(f-.55)/.45))}
