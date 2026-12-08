@@ -315,10 +315,11 @@ const agoT = ts => { const n = Math.max(0, Math.round((Date.now() - ts) / 60000)
 /* File d'attente visible : ce qui est validé et pas encore dans Gmail, et ce qui y est déjà. */
 function waitBox() {
   const mine = of("mail").filter(inProj), wait = mine.filter(m => m.data.status === "approved").sort((a, b) => a.ts - b.ts), done = mine.filter(m => m.data.status === "drafted" && Date.now() - m.ts < 864e5).sort((a, b) => b.ts - a.ts), pf = PREF(), ok = !!(pf.bridgeUrl && pf.bridgeKey);
-  if (!wait.length && !done.length) return "";
   const row = (m, w) => `<div class="row" style="align-items:center"><div class="t"><b>${esc(m.data.name || m.data.to || "")}</b><div class="m">${esc(m.data.subject || "")} · ${w ? "validé " : "dans Gmail "}${agoT(m.ts)}${w && (m.data.attachments || []).length ? " · pièce jointe : créé au passage de l'agent" : ""}</div></div><span class="noprint" style="display:flex;gap:6px">${ib("mail", "omail", m.id, "Lire")}${w && ok && !(m.data.attachments || []).length ? `<button class="pb sm" data-act="mretry" data-id="${m.id}">Créer maintenant</button>` : ""}</span></div>`;
   return `<div class="pc wide" style="margin-bottom:14px;border-left:4px solid var(--gold)">${wait.length ? `<h3>${I("clock", 16)}En attente de Gmail (${wait.length})</h3><p class="m">Validés et enregistrés. Le brouillon Gmail se crée ${ok ? "tout de suite, ou au plus tard" : ""} au prochain passage de l'agent (toutes les heures, à la minute 43).${ok ? "" : " Le pont Gmail n'est pas renseigné (Réglages) : c'est pourquoi rien n'est instantané."}</p>${wait.map(m => row(m, true)).join("")}` : `<h3>${I("check", 16)}Rien en attente : tout est dans Gmail</h3>`}${done.length ? `<details style="margin-top:10px"><summary class="m" style="cursor:pointer">Déjà dans Gmail depuis 24 h (${done.length})</summary>${done.map(m => row(m, false)).join("")}</details>` : ""}</div>`;
 }
+/* Rappel sur la page Aujourd'hui : ce qui est validé mais pas encore dans Gmail, avec accès direct à la liste. */
+const waitChip = () => { const n = of("mail").filter(inProj).filter(m => m.data.status === "approved").length; return n ? `<div class="pc noprint" style="margin:0 0 14px;border-left:4px solid var(--gold);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>${I("clock", 15)} ${n} mail${n > 1 ? "s" : ""} validé${n > 1 ? "s" : ""}, en attente de Gmail</b><span style="flex:1"></span><button class="pb sm" data-act="go-pros" data-id="x">Voir la liste d'attente</button></div>` : ""; };
 const MS = { draft: ["à valider", "gold", "clock"], approved: ["brouillon en préparation", "blue", "clock"], drafted: ["brouillon Gmail", "mint", "mail"], scheduled: ["programmé dans Gmail", "mint", "clock"], sent: ["envoyé", "mint", "send"], rejected: ["refusé", "bad", "x"] };
 const acct = () => agentCfg().account || ((String(agentCfg().signature || "").match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [""])[0]);
 const gmq = () => acct() ? "authuser=" + encodeURIComponent(acct()) + "&" : "";
@@ -1689,6 +1690,7 @@ const V = {
     const SOFT = /^(com|pipe|pros)$/; steps.sort((a, b) => SOFT.test(a.go || "") - SOFT.test(b.go || ""));
     const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} style="--c:var(--${x.c});cursor:pointer"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="ibc noprint" style="--c:var(--violet)" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} data-tip="${esc(x.l)}" title="${esc(x.l)}" aria-label="${esc(x.l)}">${I("chevr", 18)}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
+    ${waitChip()}
     ${conseilCard()}
     ${notesDueCard()}
     ${heroToday(steps)}
