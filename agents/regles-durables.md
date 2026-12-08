@@ -759,3 +759,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Le logo CareWay (https://carewaytransport.fr/photos/careway-logo-horizontal.png, 170 px) s'ajoute au-dessus du nom dans le HTML. Le Hub reconstruit le champ `html` depuis le texte final à CHAQUE validation (jamais repris d'une ancienne version) : le texte signature du corps en est retiré puis remplacé par le bloc HTML avec logo, donc une seule signature.
 - L'agent crée le brouillon Gmail avec `htmlBody` = champ `html` du mail, SANS `includeSignature` (sinon doublon). Si `html` manque, il le construit avec ce gabarit : paragraphes, puis logo, puis signature. Contrôle après création : un seul logo, une seule signature.
 - Cette règle remplace « includeSignature: true » et le retrait du bloc texte.
+
+## L'heure du prochain passage est toujours affichée (8 décembre 2026)
+- Partout où quelque chose attend l'agent (file d'attente, rappel d'Aujourd'hui, message après validation d'un mail, tâches confiées), le Hub affiche « prochain passage à HH h MM (dans N min) », calculé depuis la minute réglée dans Réglages > Agent (43 par défaut).
