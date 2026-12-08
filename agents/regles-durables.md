@@ -611,3 +611,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Tout ajustement pour iPhone vit dans un bloc `@media(max-width:760px)` en fin de la dernière feuille de style de `pro.js` (après les règles `!important` d'agrandissement du texte). Au-dessus de 760 px, le web ne bouge pas.
 - Sur téléphone : en-tête compact (pas de ligne logo, boutons d'outils réduits, impression masquée), onglets et pastilles à taille de téléphone, fiches (tâche, rendez-vous…) avec icône et actions sur une ligne puis titre pleine largeur, mascotte flottante masquée, bouton « + » plus petit.
 - Tester avec Playwright en émulation iPhone sur `dist/index.html` (qui porte la balise viewport ; `preview.html` ne l'a pas).
+
+## Tâche d'appel ou de réunion : un seul geste, déposer les notes (8 décembre 2026)
+- Une tâche dont le titre commence par appeler, appel, téléphoner, visio, réunion, entretien, rdv ou rendez-vous n'affiche que : le rappel du sujet, un bouton « Déposer mes notes de réunion » et « Marquer comme faite ». Rien d'autre (ni travail de l'agent, ni source, ni onglets). Une fois le compte rendu enregistré, la tâche se ferme seule.
+- « Travail de l'agent » ne liste que les mails dont `taskId` est celui de la tâche (ou `refs`) et seulement ceux encore à traiter (brouillon, validé). Jamais un mail déjà envoyé, jamais un mail simplement de la même conversation (`replyTo`) : il peut être adressé à une autre personne.
