@@ -572,3 +572,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Interlocuteurs > Carte des acteurs est un graphe : une pastille par personne (couleur = catégorie, taille = nombre de liens), des traits pour les liens (violet plein = lien noté, tirets = même réunion, bleu fin = même structure), un halo par structure avec son nom. Survol : la personne et ses liens ressortent, le reste s'estompe ; clic : ouvre la fiche ; molette et glisser : zoom et déplacement ; boutons zoom et recentrer.
 - Mêmes filtres que la liste (catégorie, recherche). Les interlocuteurs sans lien sont masqués, avec un bouton pour les afficher. La liste (liens notés, par structure) reste disponible sous la carte, repliée (« Voir en liste »).
 - Pas de bibliothèque externe : mise en page calculée dans `pro.js` (`netLayout`, `netSvg`), mémorisée tant que les liens ne changent pas.
+
+## Travail de l'agent : seulement ce qui appartient à la tâche
+- Dans la fiche d'une tâche, le bloc « Travail de l'agent » ne liste que les mails réellement liés : taskId de la tâche, réponse dans le même fil Gmail (replyTo = src.id) ou référence explicite (refs). Un mail qui concerne seulement la même organisation ou le même interlocuteur n'y figure jamais ; il reste visible dans l'onglet Liens.
+- Quand un agent prépare un brouillon pour une tâche, il renseigne taskId (et replyTo si c'est une réponse) pour que le lien soit exact.
