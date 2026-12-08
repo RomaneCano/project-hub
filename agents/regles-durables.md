@@ -549,3 +549,8 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Affichage : une tâche, un mail ou un rendez-vous n'apparaît qu'une fois par liste. Toute liste construite en réunissant plusieurs filtres (retards, mails reçus, tâche du jour) se dédoublonne par identifiant avant l'affichage. Le garde-fou `noDupRows` (après chaque rendu) masque un second exemplaire dans l'accueil et dans « À ne pas rater ».
 - Données : avant de créer une tâche ou un brouillon, l'agent cherche une tâche ouverte avec le même `src.id` et un titre voisin (même personne, même action) et la met à jour au lieu d'en créer une seconde. Un contrôle des doublons de titres parmi les tâches ouvertes fait partie de chaque passage ; en trouver un, le fusionner (`deleted=true` sur le doublon, `updated_at=now()`).
 - Toute nouvelle liste de l'accueil réutilise ce dédoublonnage.
+
+## Créneaux proposés par mail : le Hub calcule, l'agent ne commente pas
+- Les choix d'une tâche de créneau s'écrivent « Accepter [jour] [date] à [heure] » (ex. « Accepter jeudi 10 décembre à 15h00 »), un choix par créneau reçu, sans note de conflit : le Hub lit la date et l'heure.
+- Le Hub écarte tout créneau déjà passé (jamais « aujourd'hui à 16h » une fois 16h passée) et remplace un créneau en conflit avec un cours, un rendez-vous ou une période en entreprise par l'horaire libre le plus proche le même jour : « Proposer [jour] [date] à [heure] plutôt qu'à [heure demandée] ». Sans horaire libre ce jour-là, le créneau n'est pas proposé.
+- L'agent n'écrit donc ni « Conflit avec le cours… » ni « Libre dans l'agenda… » dans `detail`.
