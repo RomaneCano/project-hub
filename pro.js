@@ -2817,6 +2817,31 @@ function cyclePhase(date) {
   }
   return CYC_CACHE.map[date] || "";
 }
+// Créneaux proposés par mail : un créneau passé n'est plus proposé ; un créneau en conflit (cours, rendez-vous, entreprise) est remplacé par l'horaire libre le plus proche le même jour.
+const MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"], JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const hhmm = m => Math.floor(m / 60) + "h" + pad2(m % 60);
+function slotOf(label) {
+  const m = String(label || "").match(/(\d{1,2})(?:er)?\s+(janvier|f[ée]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[ée]cembre)\b[^\d]{0,12}(\d{1,2})\s*h\s*(\d{2})?/i);
+  if (!m) return null;
+  const mo = MOIS_FR.findIndex(x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "") === m[2].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")), now = new Date();
+  let y = now.getFullYear(); const dt = new Date(y, mo, +m[1]); if (dt < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30)) y++;
+  return { date: y + "-" + pad2(mo + 1) + "-" + pad2(+m[1]), min: +m[3] * 60 + (+m[4] || 0) };
+}
+function smartChoices(d) {
+  const src = d.choices || [], out = [], seen = new Set(), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), td = today(), DUR = 60;
+  src.forEach((c, k) => {
+    const sl = /^Accepter/i.test(c.label || "") ? slotOf(c.label) : null;
+    if (!sl) { if (!seen.has(c.label)) { seen.add(c.label); out.push({ ...c, k }); } return; }
+    if (sl.date < td || (sl.date === td && sl.min <= nowMin)) return; // créneau déjà passé : jamais proposé
+    const iv = dayLoad(sl.date).iv || [], busy = (a) => iv.some(([x, y]) => a < y + 15 && a + DUR > x - 15);
+    if (!busy(sl.min)) { if (!seen.has(c.label)) { seen.add(c.label); out.push({ ...c, k }); } return; }
+    let best = null; for (let m = 480; m + DUR <= 1080; m += 15) { if (sl.date === td && m <= nowMin) continue; if (!busy(m) && (best === null || Math.abs(m - sl.min) < Math.abs(best - sl.min))) best = m; }
+    if (best === null) return; // aucun horaire libre ce jour-là
+    const dt = new Date(sl.date + "T12:00"), lab = "Proposer " + JOURS_FR[dt.getDay()] + " " + dt.getDate() + " " + MOIS_FR[dt.getMonth()] + " à " + hhmm(best) + " plutôt qu'à " + hhmm(sl.min);
+    if (!seen.has(lab)) { seen.add(lab); out.push({ label: lab, k }); }
+  });
+  return out;
+}
 function dayLoad(date) {
   const W0 = 480, W1 = 1080, iv = [], add = (a, b) => { a = Math.max(a, W0); b = Math.min(b, W1); if (b > a) iv.push([a, b]); };
   let cours = 0, work = 0; edtEvents().filter(e => e.data.start.length > 10 && e.data.start.slice(0, 10) === date).forEach(e => { const m = Math.max(0, Math.min(hmin(e.data.end), W1) - Math.max(hmin(e.data.start), W0)); add(hmin(e.data.start), hmin(e.data.end)); if (e.data.kind === "work") work += m; else cours += m; });
@@ -2824,7 +2849,7 @@ function dayLoad(date) {
   iv.sort((a, b) => a[0] - b[0]); let busy = 0, end = W0; iv.forEach(([a, b]) => { if (b > end) { busy += b - Math.max(a, end); end = b; } });
   const tk = of("task").filter(inProj).filter(t => !t.data.done && !t.data.dropped && t.data.due === date && !bgTask(t)).length, tmin = tk * 30;
   const cyc = cyclePhase(date), pct = Math.round((busy + tmin) / 6), free = Math.max(0, 600 - busy - tmin), lv = cyc ? (pct < 30 ? ["Légère", "mint"] : pct < 55 ? ["Chargée pour une journée allégée", "gold"] : ["Trop chargée pour une journée allégée", "coral"]) : pct < 60 ? ["Légère", "mint"] : pct < 85 ? ["Chargée", "gold"] : ["Saturée", "coral"];
-  return { cyc, pct, busy, cours, work, rdv: busy - cours - work, tk, tmin, free, lab: lv[0], c: lv[1] };
+  return { iv, cyc, pct, busy, cours, work, rdv: busy - cours - work, tk, tmin, free, lab: lv[0], c: lv[1] };
 }
 const durH = m => { m = Math.round(m / 15) * 15; return Math.floor(m / 60) + " h" + (m % 60 ? " " + pad2(m % 60) : ""); };
 // Conseil du jour : un mot bref et un verset (Louis Segond), choisis selon la journée (charge, jours ménagés, dimanche, Avent, Noël) et différents chaque jour.
@@ -3201,7 +3226,7 @@ function openTask(id) {
   <div class="ftabs noprint" role="tablist">${[["todo", "À faire", "doc", ""], ["docs", "Documents", "clip", nDocs || ""], ["links", "Liens", "link", (links.length + (d.urls || []).filter(safeUrl).length) || ""], ["agent", "Agent", "send", st ? "1" : ""]].map(t => `<button type="button" role="tab" class="ftab${TT === t[0] ? " on" : ""}" data-f="ttab" data-k="${t[0]}">${I(t[2], 15)}${t[1]}${t[3] !== "" ? `<i>${t[3]}</i>` : ""}</button>`).join("")}</div>
   <div class="fgrid fp${TT === "todo" ? " on" : ""}" data-p="todo">
    ${actHtml}${agentWork}
-   ${d.choices && d.choices.length && !d.done && !act ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${d.choices.map((c, k) => { const ct = choiceTyp(c); return `<button class="pb dcb" style="--c:${ct[1]}" data-f="choose" data-k="${k}"><span class="dct">${I(ct[2], 13)}${ct[0]}</span><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`; }).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
+   ${d.choices && d.choices.length && !d.done && !act ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${smartChoices(d).map(c => { const ct = choiceTyp(c); return `<button class="pb dcb" style="--c:${ct[1]}" data-f="choose" data-k="${c.k}"><span class="dct">${I(ct[2], 13)}${ct[0]}</span><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`; }).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    ${isSolicit(t) ? `<section class="wide" style="--c:var(--mint)"><h4>${I("users", 14)}Rangée dans RH</h4><p class="m" style="margin:0 0 8px">Cette proposition est déjà dans RH, Propositions reçues. Cette tâche sert seulement à décider de répondre ou non.</p><button type="button" class="pb sm" data-f="rhgo">${I("users", 14)}Voir dans RH</button></section>` : ""}
   <section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(todoText(d))}</section>
    ${d.src ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmSrc(d.src)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
@@ -3253,7 +3278,7 @@ function openTask(id) {
     if (a === "t-close") close(); else if (a === "t-print") window.print(); else if (a === "t-edit") { close(); openEditor(null, id); }
     else if (f === "draft") { const i = b.dataset.i; close(); openMail(i); }
     else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else if (k === "doc") armOpen(i); else openEditor(null, i); }
-    else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? d.choices[+b.dataset.k]?.label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); }
+    else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? (smartChoices(d).find(c => c.k === +b.dataset.k) || d.choices[+b.dataset.k] || {}).label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); }
     else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
     else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
     else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); }
