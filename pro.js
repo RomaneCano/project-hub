@@ -1994,14 +1994,17 @@ function openProj(id) {
   w.addEventListener("click", e => { const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") return w.remove(); if (!f) return; if (f === "del") { del(id); w.remove(); render(true); return; } const fm = w.querySelector("form"), g = n => fm.querySelector(`[name="${n}"]`).value.trim(); if (!g("title")) { toast("Donnez un nom au projet"); return; } put("doc", { type: "projet", title: g("title"), goal: g("goal"), deadline: g("deadline"), area: g("area"), status: g("status"), project: curProj() }, id || undefined); w.remove(); render(true); });
 }
 const ARM = { f: "", q: "", shut: new Set() };
-const ARM_TREE = [["Administratif et juridique", ["Statuts et confidentialité", "Conventions", "Comptes rendus"]], ["Finance", ["Factures", "Justificatifs Pépite", "Procédures"]], ["Commercial", ["Fiches de visio", "Comptes rendus", "Modèles de mails", "Prospection"]], ["Partenaires et institutions", ["CPAM", "ARS", "Technopole", "Université"]], ["Stratégie", ["Décisions", "Besoins identifiés"]], ["Communication", ["Supports", "LinkedIn", "Presse"]], ["RH", []], ["Concours et financements", []], ["Veille et réglementaire", []], ["Fichiers reçus", []]];
-const armFolderOf = i => { const d = i.data, t = d.type; if (t === "fichier" || t === "fiche") return d.folder || (t === "fiche" ? "Commercial/Fiches de visio" : "Fichiers reçus"); if (t === "modele-mail" || t === "guide-mail") return "Commercial/Modèles de mails"; if (t === "deck") return "Communication/Supports"; if (t === "post") return "Communication/LinkedIn"; if (t === "procedure") return "Finance/Procédures"; if (t === "decision") return "Stratégie/Décisions"; if (t === "concours") return "Concours et financements"; if (/^rh-/.test(t || "")) return "RH"; if (t === "agent-file") return d.folder || "Fichiers reçus"; if (t === "autre") return d.folder || "Stratégie"; if (t === "revue-securite" || t === "revue-inventaire" || t === "societe") return "Administratif et juridique"; if (t === "canva") return "Communication/Supports"; if (t === "presse" || t === "presse-kit") return "Communication/Presse"; if (["business-plan", "instructions-dev", "financement", "prix-releves"].includes(t)) return d.folder || "Stratégie"; if (t === "veille-reglementaire" || t === "source-sure") return "Veille et réglementaire"; if (t === "historique-prospection") return "Commercial/Prospection"; if (t === "edt") return "Fichiers reçus"; return d.folder || "Fichiers reçus"; };
+const ARM_TREE = [["Concours", ["CRECE 2026", "Pépite 2026", "Étudiant-Créateur 2026", "Trophées E-santé 2025", "Miss Mandarine 2026"]], ["Général", []], ["Partenaires", []], ["Présentation", []], ["Technique", []], ["Comptes rendus", []]];
+/* Documents : uniquement de vrais fichiers de Romane et ses comptes rendus de réunion. Ni mémos, ni fiches d'agent, ni décisions, ni publications, ni tâches. */
+const armIsFile = i => i.data.type === "fichier" || (i.data.type === "fiche" && i.data.meeting);
+const armFolderOf = i => { const d = i.data, t = d.type; if (t === "fiche" && d.meeting) return "Comptes rendus"; if (t === "fichier" || t === "fiche") return d.folder || (t === "fiche" ? "Commercial/Fiches de visio" : "Fichiers reçus"); if (t === "modele-mail" || t === "guide-mail") return "Commercial/Modèles de mails"; if (t === "deck") return "Communication/Supports"; if (t === "post") return "Communication/LinkedIn"; if (t === "procedure") return "Finance/Procédures"; if (t === "decision") return "Stratégie/Décisions"; if (t === "concours") return "Concours et financements"; if (/^rh-/.test(t || "")) return "RH"; if (t === "agent-file") return d.folder || "Fichiers reçus"; if (t === "autre") return d.folder || "Stratégie"; if (t === "revue-securite" || t === "revue-inventaire" || t === "societe") return "Administratif et juridique"; if (t === "canva") return "Communication/Supports"; if (t === "presse" || t === "presse-kit") return "Communication/Presse"; if (["business-plan", "instructions-dev", "financement", "prix-releves"].includes(t)) return d.folder || "Stratégie"; if (t === "veille-reglementaire" || t === "source-sure") return "Veille et réglementaire"; if (t === "historique-prospection") return "Commercial/Prospection"; if (t === "edt") return "Fichiers reçus"; return d.folder || "Fichiers reçus"; };
 /* Fiches techniques de l'application : jamais montrées comme documents */
 const ARM_HIDE = /^(cycle|journal|reglages-agent|sync-status|memoire|consignes-.*|lecons-style|revue-.*|societe|projet|dossier)$/;
 const ARM_KINDS = { fichier: ["Fichier", "doc"], fiche: ["Fiche", "brief"], "modele-mail": ["Modèle de mail", "mail"], "guide-mail": ["Guide de mail", "mail"], deck: ["Support", "doc"], post: ["Publication", "chat"], procedure: ["Procédure", "doc"], concours: ["Concours", "flag"], decision: ["Décision", "flag"], "agent-file": ["Fichier", "doc"] };
 const bytes = n => n > 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1e3)) + " Ko";
 function armOpenRaw(id) {
   const i = items.find(x => x.id === id); if (!i) return; const d = i.data, t = d.type;
+  if ((t === "fichier" || t === "agent-file") && d.storage) { toast("Ouverture…"); stGet(d).then(b => showBlob(b, d)).catch(e => toast(String(e.message || e))); return; }
   if (t === "fichier" || t === "agent-file") { if (!d.b64) { toast("Fichier vide"); return; } const bin = atob(d.b64), u8 = Uint8Array.from(bin, c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: d.mime || "application/octet-stream" })); if (/^(application\/pdf|image\/)/.test(d.mime || "")) window.open(url, "_blank", "noopener"); else { const a = document.createElement("a"); a.href = url; a.download = d.name || "fichier"; a.click(); } setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
   if (t === "fiche") { openFicheDoc(id); return; }
   if (t === "post") { openPost(id); return; } if (t === "concours") { openConc(id); return; }
@@ -2054,6 +2057,7 @@ const safeName = s => String(s || "document").replace(/[\\/:*?"<>|]+/g, " ").rep
 function saveBlob(blob, name) { const url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 function armDownload(id) {
   const x = items.find(i => i.id === id); if (!x) return; const d = x.data;
+  if ((d.type === "fichier" || d.type === "agent-file") && d.storage) { toast("Téléchargement…"); stGet(d).then(b => saveBlob(b, d.name || "fichier")).catch(e => toast(String(e.message || e))); return; }
   if (d.type === "fichier" || d.type === "agent-file") { const b = fileOf(x); if (!b) { toast("Fichier vide"); return; } saveBlob(b, d.name || "fichier"); return; }
   saveBlob(docxBlob(x), safeName(d.title || d.name) + ".docx"); toast("Document Word téléchargé");
 }
@@ -2137,25 +2141,45 @@ function armOpen(id, sc) {
   };
 }
 
-const MAXF = 4 * 1024 * 1024;
+const MAXF = 4 * 1024 * 1024, MAXS = 50 * 1024 * 1024;
+/* Gros fichiers : stockés à part (bucket privé « armoire »), seule la référence est dans le Hub. */
+const stUrl = p => CFG.sb.url.replace(/\/$/, "") + "/storage/v1/object/armoire/" + p.split("/").map(encodeURIComponent).join("/");
+async function stPut(f, mime) {
+  if (!(await sbFresh())) throw new Error("Session expirée.");
+  const path = SESSION.user + "/" + uid() + "-" + f.name.replace(/\.[^.]+$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 60) + "." + (extOf(f.name).replace(/[^a-z0-9]/g, "") || "bin");
+  const r = await fetch(stUrl(path), { method: "POST", headers: { apikey: CFG.sb.anon, Authorization: "Bearer " + SESSION.access_token, "Content-Type": mime || "application/octet-stream", "x-upsert": "false" }, body: f });
+  if (!r.ok) throw new Error("Envoi impossible (" + r.status + ")");
+  return path;
+}
+async function stGet(d) {
+  if (!(await sbFresh())) throw new Error("Session expirée.");
+  const r = await fetch(stUrl(d.storage), { headers: { apikey: CFG.sb.anon, Authorization: "Bearer " + SESSION.access_token } });
+  if (!r.ok) throw new Error("Fichier introuvable (" + r.status + ")");
+  return new Blob([await r.blob()], { type: d.mime || "application/octet-stream" });
+}
+const showBlob = (b, d) => { const url = URL.createObjectURL(b); if (/^(application\/pdf|image\/)/.test(d.mime || "")) window.open(url, "_blank", "noopener"); else { const a = document.createElement("a"); a.href = url; a.download = d.name || "fichier"; a.click(); } setTimeout(() => URL.revokeObjectURL(url), 60000); };
 const shrinkImg = f => new Promise(res => { if (!/^image\//.test(f.type)) return res(null); const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1800 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); const d = c.toDataURL("image/jpeg", 0.85); res({ mime: "image/jpeg", b64: d.split(",")[1], size: Math.round(d.length * 0.75) }); }; im.onerror = () => { URL.revokeObjectURL(u); res(null); }; im.src = u; });
 const readB64 = f => new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => res(""); r.readAsDataURL(f); });
 async function importFiles(files, tree) {
-  const skipped = []; let n = 0, first = "";
+  const skipped = []; let n = 0, dup = 0, first = "";
   const dirs = new Set();
   for (const f of files) {
     const rel = tree ? (f.webkitRelativePath || f.name) : f.name, base = rel.split("/").pop();
     if (/^(Thumbs\.db|desktop\.ini|\.DS_Store)$/i.test(base) || /^~\$/.test(base)) continue;
-    if (f.size > MAXF) { skipped.push(rel + " (" + bytes(f.size) + ")"); continue; }
+    if (/_files\//.test(rel) || /\.(js|css|map|téléchargement)$/i.test(base)) continue; /* éléments d'une page web enregistrée : pas des documents */
+    if (f.size > MAXS || (f.size > MAXF && !(CFG.sb && SESSION))) { skipped.push(rel + " (" + bytes(f.size) + ")"); continue; }
     let folder = ARM.f || "Fichiers reçus";
     if (tree) { const dp = rel.split("/").slice(0, -1).join("/"); folder = ARM.f ? ARM.f + "/" + dp : dp; if (!first) first = folder.split("/").slice(0, ARM.f ? ARM.f.split("/").length + 1 : 1).join("/"); folder.split("/").forEach((_, k) => dirs.add(folder.split("/").slice(0, k + 1).join("/"))); }
+    if (items.some(i => !i.deleted && i.kind === "doc" && i.data.type === "fichier" && i.data.folder === folder && i.data.name === base && i.data.size === f.size)) { dup++; continue; }
+    const mime = f.type || MIME_BY_EXT[extOf(base)] || "application/octet-stream";
+    if (f.size > MAXF) { let sp = ""; try { sp = await stPut(f, mime); } catch (er) { skipped.push(rel + " (" + String(er.message || er) + ")"); continue; } put("doc", { type: "fichier", name: base, mime, size: f.size, storage: sp, folder, project: curProj() }); n++; continue; }
     const b64 = await readB64(f); if (!b64 && f.size) { skipped.push(rel + " (illisible)"); continue; }
-    put("doc", { type: "fichier", name: base, mime: f.type || MIME_BY_EXT[extOf(base)] || "application/octet-stream", size: f.size, b64, folder, project: curProj() }); n++;
+    put("doc", { type: "fichier", name: base, mime, size: f.size, b64, folder, project: curProj() }); n++;
   }
   dirs.forEach(p => { if (!items.some(i => !i.deleted && i.kind === "doc" && i.data.type === "dossier" && i.data.path === p)) put("doc", { type: "dossier", path: p, project: curProj() }); });
   if (first) ARM.f = first;
-  toast(n + " fichier" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + (skipped.length ? " · " + skipped.length + " trop lourd(s)" : "")); render(true);
-  if (skipped.length) { const w = document.createElement("div"); w.className = "pmodal"; w.innerHTML = `<div class="fiche" style="max-width:560px"><header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${skipped.length} fichier${skipped.length > 1 ? "s" : ""} non copié${skipped.length > 1 ? "s" : ""}</h3><div class="m">Limite : 4 Mo par fichier. Ces fichiers restent sur votre ordinateur.</div></div></header><div class="fgrid"><section class="wide">${skipped.slice(0, 40).map(s => `<p class="m">${esc(s)}</p>`).join("")}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="x">Fermer</button></div></div>`; document.body.appendChild(w); w.onclick = e => { if (e.target === w || e.target.closest("[data-f=x]")) w.remove(); }; }
+  toast(n + " fichier" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + (dup ? " · " + dup + " déjà présent" + (dup > 1 ? "s" : "") : "") + (skipped.length ? " · " + skipped.length + " non copié(s)" : "")); render(true);
+  if (skipped.length) { const w = document.createElement("div"); w.className = "pmodal"; w.innerHTML = `<div class="fiche" style="max-width:560px"><header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${skipped.length} fichier${skipped.length > 1 ? "s" : ""} non copié${skipped.length > 1 ? "s" : ""}</h3><div class="m">Limite : 50 Mo par fichier. Ces fichiers restent sur votre ordinateur.</div></div></header><div class="fgrid"><section class="wide">${skipped.slice(0, 40).map(s => `<p class="m">${esc(s)}</p>`).join("")}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="x">Fermer</button></div></div>`; document.body.appendChild(w); w.onclick = e => { if (e.target === w || e.target.closest("[data-f=x]")) w.remove(); }; }
 }
 function askName(title, ph, cb) {
   const w = document.createElement("div"); w.className = "pmodal";
@@ -2177,7 +2201,7 @@ function openNewText() {
   };
 }
 V.arm = function () {
-  const all = items.filter(i => !i.deleted && i.kind === "doc" && !ARM_HIDE.test(i.data.type || "") && armFolderOf(i)).filter(inProj), q = nrm(ARM.q);
+  const all = items.filter(i => !i.deleted && i.kind === "doc" && armIsFile(i) && armFolderOf(i)).filter(inProj), q = nrm(ARM.q);
   const used = new Set(all.map(armFolderOf)), custom = new Set(), ord = new Map(), fl = [];
   items.filter(i => !i.deleted && i.kind === "doc" && i.data.type === "dossier" && i.data.path).forEach(i => { const ps = i.data.path.split("/"); ps.forEach((_, k) => custom.add(ps.slice(0, k + 1).join("/"))); });
   const addPath = p => { const ps = p.split("/"); ps.forEach((_, k) => { const q = ps.slice(0, k + 1).join("/"); if (!ord.has(q)) ord.set(q, ord.size); }); };
@@ -2195,7 +2219,7 @@ V.arm = function () {
   const subs = q ? [] : fl.filter(([p]) => par(p) === ARM.f && (custom.has(p) || cnt(p) > 0 || p.split("/").length === 1));
   const crumbs = `<nav class="ex-bc noprint"><button type="button" data-act="arf" data-v="">Tout CareWay</button>${ARM.f ? ARM.f.split("/").map((n, k, a2) => `<span>›</span><button type="button" data-act="arf" data-v="${esc(a2.slice(0, k + 1).join("/"))}">${esc(n)}</button>`).join("") : ""}</nav>`;
   const frow = ([p]) => `<div class="ex-r ex-f"><button type="button" class="ex-n" data-act="arf" data-v="${esc(p)}">${I("folder", 18)}<span>${esc(p.split("/").pop())}</span></button><span class="ex-c"></span><span class="ex-c">Dossier</span><span class="ex-c ex-s">${cnt(p)} élément${cnt(p) > 1 ? "s" : ""}</span><span class="ex-a"></span></div>`;
-  return `${head("doc", "violet", "Armoire de documents", "Tous les documents CareWay, rangés par dossier. Tout se télécharge : Word, PDF, image ou texte.")}
+  return `${head("doc", "violet", "Armoire de documents", "Vos fichiers, rangés comme sur votre ordinateur : concours, général, partenaires, présentation, technique. Rien d'autre ici.")}
   <input id="armup" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.pptx,.txt,.csv">
   <div class="arm"><nav class="arm-t noprint" aria-label="Dossiers"><button type="button" class="${!ARM.f ? "on" : ""}" data-act="arf" data-v="">${I("folder", 16)}Tout CareWay<b>${all.length}</b></button>${fl.filter(([p, lv]) => (!lv || custom.has(p) || cnt(p) > 0 || ARM.f === p || ARM.f.startsWith(p + "/") || p.startsWith(ARM.f.split("/")[0] + "/") && ARM.f) && ![...ARM.shut].some(x => p.startsWith(x + "/"))).map(([p, lv]) => `<button type="button" class="${ARM.f === p ? "on" : ""} lv${lv}" style="padding-left:${10 + lv * 16}px" data-act="arf" data-v="${esc(p)}">${kids(p) ? `<span class="chv" role="button" tabindex="0" data-act="artog" data-v="${esc(p)}" title="${ARM.shut.has(p) ? "Déplier" : "Replier"}" aria-label="${ARM.shut.has(p) ? "Déplier" : "Replier"}">${I(ARM.shut.has(p) ? "chevr" : "chevd", 14)}</span>` : `<span class="chv"></span>`}${I("folder", 16)}${esc(p.split("/").pop())}<b>${cnt(p)}</b></button>`).join("")}</nav>
   <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><button type="button" class="pb" data-act="arnewf">${I("plus", 15)}Nouveau dossier</button><button type="button" class="pb" data-act="arnewt">${I("edit", 15)}Nouveau texte</button><label class="pb" for="armdir">${I("upload", 15)}Importer un dossier</label><input id="armdir" type="file" webkitdirectory multiple hidden><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
@@ -3088,7 +3112,7 @@ function openMeetingNotes(eid, opts) {
     const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notesAll.slice(0, 8000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label + (PH.length ? " (photos)" : "") });
     // traitement sur place : pas de redirection vers la messagerie
     const box = w.querySelector(".fiche"), t0 = Date.now() - 2000, back = box.innerHTML;
-    box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Commercial > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide"><div class="progx"><i></i></div></section></div>`;
+    box.innerHTML = `<header><span class="av2 big">${I("edit", 22)}</span><div class="fh"><h3>Mise en ordre en cours…</h3><div class="m">Quelques secondes. Vous pouvez fermer cette fenêtre : le compte rendu sera rangé dans Documents > Comptes rendus.</div></div></header><div class="fgrid"><section class="wide"><div class="progx"><i></i></div></section></div>`;
     const fail = msg => { box.innerHTML = `<header><span class="av2 big">${I("x", 22)}</span><div class="fh"><h3>Pas enregistré</h3><div class="m">${esc(msg)} Vos notes sont gardées.</div></div></header><div class="bar noprint" style="padding:8px 18px 16px"><button class="pb pri" data-f="retry">Réessayer</button><button class="pb" data-f="x">Fermer</button></div>`; };
     const show = () => {
       const doc = items.filter(i => !i.deleted && i.kind === "doc" && i.data.meeting && i.ts >= t0).sort((a, b) => b.ts - a.ts)[0];
@@ -3098,7 +3122,7 @@ function openMeetingNotes(eid, opts) {
       if (photoDocs.length) put("doc", { docIds: [...new Set([...(doc.data.docIds || []), ...photoDocs.map(x => x.id)])] }, doc.id);
       const d = doc.data, ppl = (d.people || []).map(id => items.find(i => i.id === id)).filter(Boolean), tk = (d.taskIds || []).length;
       box.innerHTML = `<header><span class="av2 big">${I("check", 22)}</span><div class="fh"><h3>Compte rendu prêt</h3><div class="m">${esc(d.title)}</div></div></header><div class="fgrid"><section class="wide"><h4>${I("doc", 14)}Ce qui est retenu</h4><p>${esc(d.summary || "")}</p></section>
-      <section class="wide"><h4>${I("folder" in ICONS ? "folder" : "doc", 14)}Où le trouver</h4><div class="row"><div class="t"><b>Compte rendu</b><span class="m">Documents > Commercial > Comptes rendus</span></div><button class="pb pri sm" data-f="odoc">Ouvrir</button></div>
+      <section class="wide"><h4>${I("folder" in ICONS ? "folder" : "doc", 14)}Où le trouver</h4><div class="row"><div class="t"><b>Compte rendu</b><span class="m">Documents > Comptes rendus</span></div><button class="pb pri sm" data-f="odoc">Ouvrir</button></div>
       ${ppl.map(p => `<div class="row"><div class="t"><b>${esc(fullName(p.data) || p.data.name)}</b><span class="m">Fiche mise à jour (onglet Chronologie)</span></div><button class="pb sm" data-f="ofi" data-i="${p.id}">Ouvrir</button></div>`).join("")}
       ${tk ? `<div class="row"><div class="t"><b>${tk} tâche${tk > 1 ? "s" : ""} créée${tk > 1 ? "s" : ""}</b><span class="m">Pilotage > Aujourd'hui > Mes tâches</span></div></div>` : ""}
       ${(d.unknownPeople || []).length ? `<p class="m">Pas encore dans le Hub : ${esc(d.unknownPeople.join(", "))}.</p>` : ""}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb" data-f="x">Fermer</button></div>`;
