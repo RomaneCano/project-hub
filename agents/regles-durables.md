@@ -704,3 +704,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Avant d'écrire à quelqu'un, lire le fil source. Si l'introducteur a déjà présenté Romane et CareWay (même en copie), ne pas se re-présenter : pas de « Je suis Romane Cano, fondatrice de CareWay, une plateforme… ».
 - Écrire seulement « [Introducteur] m'a mise en relation avec vous au sujet de CareWay (https://carewaytransport.fr) », remercier d'avoir accepté l'échange, puis la demande ou les coordonnées. CareWay reste nommé dans le corps avec le site entre parenthèses, sans description.
 - Présenter CareWay en détail uniquement pour un contact froid, ou si personne ne l'a présenté.
+
+## L'apprentissage du style joue aussi à la validation (8 décembre 2026)
+- Quand Romane valide un brouillon qu'elle a modifié (`orig.body` différent de `body`), le message de validation envoyé à l'agent lui demande de comparer les deux versions, d'ajouter les règles apprises et de renseigner `styleLearned`, avant de créer le brouillon Gmail.
