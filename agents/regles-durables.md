@@ -734,3 +734,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Planning : aujourd'hui bien visible (8 décembre 2026)
 - Dans le planning, la journée du jour est toujours très visible : case du mois teintée avec contour violet et pastille « n · auj. », en-tête et colonne de la semaine en violet avec « auj. », bouton « Aujourd'hui » en violet. Ne jamais l'atténuer.
+
+## Noms de structures : double vérification par le domaine (8 décembre 2026, exigence de Romane)
+- Avant d'écrire le nom d'une structure (mail, fiche, tâche), le comparer au domaine de l'adresse mail de la personne : v.noel@clinavenir.fr donne « Clinavenir » (et non « Clinique Avenir »), cassoun@clinique-pasteur.com donne « Clinique Pasteur ».
+- En cas de doute ou d'écart, le domaine, la signature et le site officiel font foi sur la déduction. Ne jamais reprendre un nom depuis un résumé sans le recouper avec le domaine.
