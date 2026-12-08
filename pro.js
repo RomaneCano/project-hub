@@ -2759,7 +2759,8 @@ function approveMail(id) {
   const note = d.sendAt ? "x" : "";
   /* Le pont Google répond en mode aveugle (no-cors) : impossible de savoir si le brouillon existe. Un mail n'est donc jamais marqué « brouillon Gmail » par le Hub : il reste « validé » jusqu'à ce que l'agent crée le brouillon et le confirme avec son identifiant. */
   if (!(CFG.sb && (SESSION || J("rph.pro.session", null)))) { toast("Non enregistré : synchronisation interrompue. Reconnectez-vous dans Réglages puis validez à nouveau."); return; }
-  put("mail", { status: "approved", ...(d.html ? {} : { html: mailHtml(d.body) }) }, id);
+  /* Signature et logo : le HTML est toujours reconstruit depuis le texte final au moment de valider, jamais repris d'une ancienne version. */
+  put("mail", { status: "approved", html: mailHtml(d.body) }, id);
   settleTasks();
   /* Brouillon immédiat par le pont Google, avec vérification réelle : le Hub n'affiche « brouillon Gmail » que si Google confirme que le brouillon existe. Sinon le mail reste « validé » et l'agent le crée au passage suivant. */
   const pfb = PREF();
@@ -3781,7 +3782,7 @@ function mailModal(id) {
   <div class="medit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message" spellcheck="true" lang="fr">${m.data.html ? cleanHtml(m.data.html) : textToHtml(m.data.body)}</div>
   <textarea name="body" hidden></textarea>
   <div class="matt noprint"></div></div></div>
-  <div class="bar" style="margin:0"><button class="pb ok" data-s="approved">${I("check", 15)}Valider</button><button class="pb" data-s="draft">Enregistrer</button><button class="pb no" type="button" data-s="rejected">${I("x", 15)}Refuser</button>${/meet\.google\.com/.test(m.data.body || "") ? "" : `<button class="pb ib" type="button" data-s="md" title="Copier toute la discussion en Markdown pour une IA" aria-label="Copier la discussion en Markdown">${I("copy", 16)}</button><button class="pb" type="button" data-s="meet">${I("video", 15)}Créer un lien Google Meet</button>`}<span style="flex:1"></span><button class="pb" type="button" data-s="x">${I("chevr", 14)}Retour au mail</button></div></form>`;
+  <p class="m" style="margin:0 0 8px">Le logo CareWay et la signature sont ajoutés au brouillon Gmail, une seule fois, quoi qu'il arrive.</p><div class="bar" style="margin:0"><button class="pb ok" data-s="approved">${I("check", 15)}Valider</button><button class="pb" data-s="draft">Enregistrer</button><button class="pb no" type="button" data-s="rejected">${I("x", 15)}Refuser</button>${/meet\.google\.com/.test(m.data.body || "") ? "" : `<button class="pb ib" type="button" data-s="md" title="Copier toute la discussion en Markdown pour une IA" aria-label="Copier la discussion en Markdown">${I("copy", 16)}</button><button class="pb" type="button" data-s="meet">${I("video", 15)}Créer un lien Google Meet</button>`}<span style="flex:1"></span><button class="pb" type="button" data-s="x">${I("chevr", 14)}Retour au mail</button></div></form>`;
   document.body.appendChild(w);
   const f = w.querySelector("form"), ed = w.querySelector(".medit"), attBox = w.querySelector(".matt");
   const sync = () => { f.body.value = htmlToText(ed.innerHTML); };

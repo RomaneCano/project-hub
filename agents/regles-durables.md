@@ -753,3 +753,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## La file d'attente a sa propre page (8 décembre 2026)
 - Pilotage > File d'attente : mails validés et tâches confiées qui passeront au prochain passage de l'agent. Elle n'est PAS dans « Mails à valider » (réservé aux mails à valider). Pastille de compteur dans le menu et rappel sur Aujourd'hui.
 - Tout ce qui s'ouvre se referme au second clic : l'en-tête de la file, chaque ligne (aperçu du mail inline), et plus généralement tout panneau ouvert par un clic. Ne jamais livrer un panneau qu'on ne peut pas refermer.
+
+## Signature et logo : une seule règle, toujours (8 décembre 2026, remplace les règles précédentes sur la signature)
+- Tout brouillon a, à la fin de son texte, le bloc signature : Romane Cano / Fondatrice de CareWay / 07 82 91 56 93 / carewaypro@gmail.com. Ajouter le bloc à tout brouillon qui n'en a pas.
+- Le logo CareWay (https://carewaytransport.fr/photos/careway-logo-horizontal.png, 170 px) s'ajoute au-dessus du nom dans le HTML. Le Hub reconstruit le champ `html` depuis le texte final à CHAQUE validation (jamais repris d'une ancienne version) : le texte signature du corps en est retiré puis remplacé par le bloc HTML avec logo, donc une seule signature.
+- L'agent crée le brouillon Gmail avec `htmlBody` = champ `html` du mail, SANS `includeSignature` (sinon doublon). Si `html` manque, il le construit avec ce gabarit : paragraphes, puis logo, puis signature. Contrôle après création : un seul logo, une seule signature.
+- Cette règle remplace « includeSignature: true » et le retrait du bloc texte.
