@@ -687,3 +687,15 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Interdits : adverbes et tournures de politesse appuyée (« très aimablement », « sincèrement », « chaleureusement », « gentillesse »), et toute formule qui fait mendier (« consacrer un peu de votre temps », « si vous avez quelques minutes », « je me permets »).
 - Dire simplement ce qu'on fait et ce qu'on propose : « Je suis disponible pour un échange par téléphone ou en visio, selon ce qui vous convient le mieux. »
 - Exemple validé : « Madame El Fassi m'a mise en relation avec vous. Je suis Romane Cano, fondatrice de CareWay (https://carewaytransport.fr), une plateforme qui simplifie la coordination du transport sanitaire programmé. »
+
+## Apprendre le style de Romane à partir de ses corrections (8 décembre 2026, permanent)
+- À chaque passage, pour chaque brouillon dont `data.orig.body` (version de l'agent) diffère de `data.body` (version de Romane) et sans `data.styleLearned`, déduire la règle de chaque correction, l'ajouter ici et dans le document de consignes (Supabase), puis renseigner `styleLearned` avec la date. Romane ne doit jamais avoir à le demander ni à répéter une correction.
+- Règles apprises le 8 décembre 2026 :
+  1. Clôture « Cordialement, » (plus « Bien cordialement ») pour les mails institutionnels ; « Belle journée, » puis « Cordialement, » pour les partenaires.
+  2. La présentation de CareWay dans son propre paragraphe, la demande dans un autre.
+  3. Mails plus courts : supprimer « Si ce créneau devait évoluer… je m'adapterai », « Je souhaiterais recueillir votre regard… » quand la demande est claire, et toute excuse ou politesse en trop.
+  4. Le remerciement tient dans un paragraphe court, avant le fond.
+  5. Avec partenaires et introducteurs (Anne-Sophie, Mme El Fassi, Mme Nedjari, Léandre), elle écrit chaleureux et positif : remercie l'équipe dans son ensemble, peut dire « infiniment », « réel plaisir », « bienveillance », « J'espère, comme vous, que… », « Je reste à votre entière disposition », et finit sur une phrase d'élan (« Je prendrai contact avec eux au plus tôt ! »). La chaleur est permise envers eux, pas dans une première prise de contact ni un mail de rendez-vous.
+  6. Prénom possible avec vouvoiement quand la relation est installée (« Bonjour Fatem-Zahra, » + « vous »). « Madame Nedjari, » sans « Bonjour » est possible.
+  7. Récapitulatifs : puces sans point final, pas de détails financiers ni de noms individuels superflus, pas de « avec plaisir » ni « très reconnaissante ». Ajouter le contexte utile (profils d'interlocuteurs, calendrier), formuler ce qu'elle peut faire (« je peux débloquer les fonds… ») plutôt que des engagements chiffrés.
+  8. « Me convient parfaitement » plutôt que « très bien » pour accepter un créneau.
