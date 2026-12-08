@@ -665,3 +665,10 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 ## « Nous revenons vers vous » (8 décembre 2026)
 - Quand un interlocuteur répond « nous revenons vers vous » (ou renvoie la suite à plus tard), il n'y a rien à faire maintenant : ni tâche de réponse, ni brouillon. On laisse environ 2 semaines. Sans nouvelles passé ce délai, une seule tâche « Relancer X si pas de nouvelles » (échéance = date du mail + 14 jours), puis un brouillon de relance. Un simple accusé de réception n'appelle pas de remerciement.
 - Premier cas : Cécile Dedieu (CHU de Toulouse), message du 8 décembre. Tâche de relance au 22 décembre 2026, brouillon écarté.
+
+## Mails : consignes définitives (8 décembre 2026, ne jamais redemander)
+- CareWay est nommé dans le corps du mail (pas seulement dans la signature), le site entre parenthèses juste après le premier « CareWay » : CareWay (https://carewaytransport.fr). Jamais de ligne « Pour en savoir plus ».
+- Aucun sentiment ni gratitude appuyée : heureuse, ravie, enchantée, contente, plaisir, honorée, touchée, reconnaissante, « cela compte beaucoup ». Écrire « Pourriez-vous… ? » plutôt que « Je vous serais reconnaissante de… ».
+- Mails courts, sans répétition. Si la personne qui fait la mise en relation a déjà présenté CareWay, ne pas le re-présenter : contexte en une phrase, demande, créneau.
+- Réponse à une mise en relation : ton de collègue, jamais de prospection ni d'argumentaire commercial.
+- Remerciements : jamais exhaustifs quand il y a plusieurs mises en relation ou plusieurs aides, un remerciement global en une phrase. Écrire « Je te remercie » / « Je vous remercie » plutôt que « merci ».
