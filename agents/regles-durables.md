@@ -681,3 +681,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Dans une tâche (et sous une réponse de la messagerie), un brouillon n'apparaît que s'il est rattaché à cette tâche : même `taskId`, référence dans `refs`, ou `replyTo` égal à l'identifiant du mail source de la tâche. Jamais par ressemblance de nom ou d'organisation.
 - Quand l'agent crée un brouillon pour une tâche, il renseigne `taskId` (et `replyTo` pour une réponse) pour qu'il soit lié sans ambiguïté.
 - Romane doit voir, dans la tâche, uniquement ce qu'elle doit faire pour cette tâche précise.
+
+## Ton des mails pro (8 décembre 2026, définitif)
+- Posé, sûr de soi sans arrogance ni fermeté, toujours bienveillant et positif.
+- Interdits : adverbes et tournures de politesse appuyée (« très aimablement », « sincèrement », « chaleureusement », « gentillesse »), et toute formule qui fait mendier (« consacrer un peu de votre temps », « si vous avez quelques minutes », « je me permets »).
+- Dire simplement ce qu'on fait et ce qu'on propose : « Je suis disponible pour un échange par téléphone ou en visio, selon ce qui vous convient le mieux. »
+- Exemple validé : « Madame El Fassi m'a mise en relation avec vous. Je suis Romane Cano, fondatrice de CareWay (https://carewaytransport.fr), une plateforme qui simplifie la coordination du transport sanitaire programmé. »
