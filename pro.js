@@ -1040,6 +1040,26 @@ html,body{background:#fff!important}
 .hzk2{padding:8px 14px}.hzk2 b{font-size:22px}.hzo li{padding:9px 14px!important}.tlR{padding:7px 12px}
 .scard{padding:2px 18px 4px;margin-bottom:12px}.srow{padding:10px 0}
 
+/* Téléphone uniquement (≤ 760 px) : en-tête compact, tailles de texte ramenées à l'écran, mascotte masquée. Le web ne change pas. */
+@media(max-width:760px){
+ #top{padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
+ #phead .ptools{margin-top:0;padding:2px 0 4px;border-top:0;gap:6px}body #pv .ptools .ibc{width:34px!important;height:34px!important}body #pv .ptools .ibc svg{width:17px;height:17px}#phead .ptools [data-act="printall"]{display:none}
+ body #pv .ptabs>button{font-size:15px!important;padding:8px 10px!important}body #pv .ptabs .n,body #pv .psub .n{font-size:11px!important;padding:0 6px!important}
+ body #pv .psub button{font-size:14px!important;padding:7px 10px!important}
+ body #pv [data-act=tfset],body #pv [data-act=tsort],body #pv .chip,body #pv .pill,body #pv .seg button,body #pv .sort button{font-size:13px!important;padding:6px 11px!important}
+ body #pv .cfl{font-size:13px!important;padding:6px 12px!important}.legend{gap:4px 10px;font-size:11px;margin-bottom:6px}
+ .pmodal{padding:8px}.fiche{max-height:94dvh}
+ body .fiche>header{flex-wrap:wrap;gap:6px 10px;padding:12px 14px 8px}body .fiche>header .av2.big{order:1;width:38px;height:38px}body .fiche>header .fx{order:2;margin-left:auto}body .fiche>header .fh{order:3;flex:1 1 100%}
+ body .fiche h3{font-size:19px;line-height:1.25}.fiche .fgrid{padding-left:12px;padding-right:12px}
+ body .fiche .ftabs{padding-left:10px;padding-right:10px}body .fiche .ftab{font-size:14px!important;padding:8px 10px!important}
+ #phead .proj{display:none}
+ #pmain .ptb{padding-top:6px;padding-bottom:6px;gap:8px}
+ .ph h2{font-size:24px;gap:8px}.ph .sub{margin-top:2px}
+ #care{display:none}.fab{width:48px;height:48px;right:14px;bottom:max(14px,env(safe-area-inset-bottom,0px))}
+ .notedue .row{flex-wrap:wrap}.notedue .row .t{flex:1 1 100%}
+ .pwrap{padding-bottom:84px}
+}
+
 `;
 document.head.appendChild(css4);
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
