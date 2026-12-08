@@ -62,19 +62,27 @@ async function sbPush(list) {
   syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")";
   return r.ok;
 }
-async function sbPull() {
+// Lecture complète toutes les 12 lectures (et au premier appel) ; entre deux, seulement ce qui a changé depuis la dernière lecture (toutes les 10 secondes).
+let LASTSRV = 0, PULLN = 0;
+async function sbPull(full) {
   if (!(await sbFresh())) return;
-  const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?select=id,kind,data,deleted,updated_at&order=updated_at.desc&limit=5000", { headers: sbH() });
+  const inc = !full && LASTSRV > 0 && (++PULLN % 12 !== 0);
+  const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?select=id,kind,data,deleted,updated_at&order=updated_at.desc" + (inc ? "&updated_at=gt." + encodeURIComponent(new Date(LASTSRV - 5000).toISOString()) : "&limit=5000"), { headers: sbH() });
   if (!r.ok) { syncMsg = "Lecture impossible (" + r.status + ")"; return; }
-  const byId = new Map(items.map(i => [i.id, i])); const toPush = [];
+  const byId = new Map(items.map(i => [i.id, i])); const toPush = [], seenFirst = LASTSRV > 0, fresh = [];
   for (const x of await r.json()) {
     const ts = Date.parse(x.updated_at), cur = byId.get(x.id);
+    if (ts > LASTSRV) LASTSRV = ts;
+    if (!cur && seenFirst && x.kind === "task" && x.data && x.data.instant && !x.deleted && !x.data.done) fresh.push(x.data.title);
     if (!cur || cur.ts < ts) byId.set(x.id, { id: x.id, kind: x.kind, data: x.data, deleted: x.deleted, ts });
   }
+  if (!LASTSRV) LASTSRV = Date.now() - 60000;
+  if (inc) { items = [...byId.values()]; saveLocal(); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR"); if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : "")); return; }
   const remote = new Set(); // éléments locaux plus récents ou inconnus du serveur -> envoyés
   const ids = new Set((await (await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?select=id,updated_at", { headers: sbH() })).json()).map(x => x.id + "|" + Date.parse(x.updated_at)));
   items = [...byId.values()]; items.forEach(i => { if (!ids.has(i.id + "|" + i.ts)) toPush.push(i); });
   saveLocal(); await sbPush(toPush); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR");
+  if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : ""));
 }
 let pushQ = [], pushT = 0;
 function put(kind, data, id) {
@@ -3740,7 +3748,7 @@ window.addEventListener("afterprint", () => { if (PGALL) { PGALL = false; render
 pv.addEventListener("input", e => { if (e.target.id === "ctq") { CT.q = e.target.value; const l = $("#ctlist"); if (l) l.innerHTML = UI.cm === "map" ? networkHtml(ctFiltered()) : ctList(); } });
 
 // synchro périodique + ouverture directe
-if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 60000); const back = () => { if (!document.hidden && CFG.sb) sbPull().then(() => render(true, true)).catch(() => {}); }; document.addEventListener("visibilitychange", back); window.addEventListener("online", back); }
+if (CFG.sb && SESSION) { pingAgent(); sbPull().then(() => render(true)).catch(() => {}); setInterval(() => { if (!document.hidden) sbPull().then(() => render(true, true)).catch(() => {}); }, 10000); const back = () => { if (!document.hidden && CFG.sb) sbPull().then(() => render(true, true)).catch(() => {}); }; document.addEventListener("visibilitychange", back); window.addEventListener("online", back); }
 /* Nouvelle version : si la page publiée a changé, on propose de recharger (une fenêtre ouverte garde sinon l'ancien code) */
 { let base = null, shown = false;
   const check = async () => { if (shown || !/^https?:/.test(location.protocol)) return; try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), e = r.headers.get("etag") || r.headers.get("last-modified"); if (!e) return; if (base === null) { base = e; return; } if (e !== base) { shown = true; const b = document.createElement("div"); b.className = "pupd noprint"; b.setAttribute("role", "status"); b.innerHTML = '<span>Une nouvelle version du Hub est disponible.</span><button type="button" class="pb pri sm">Mettre à jour</button>'; b.querySelector("button").onclick = () => location.reload(); document.body.appendChild(b); } } catch {} };

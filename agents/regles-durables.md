@@ -561,3 +561,9 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Bas de page : jamais de contenu coupé (8 décembre 2026)
 - Dans Aujourd'hui, la colonne de gauche n'a plus de hauteur maximale ni de position collante : elle suit le défilement de la page, et la marge basse de 120 px reste visible. Un contenu qui dépasse son conteneur sans défilement propre est un défaut : vérifier avec une capture, page défilée tout en bas.
+
+## Réactivité : détection immédiate des mails (8 décembre 2026)
+- Chaîne : le script Gmail « Pont HUB » (déclencheur toutes les minutes, lecture seule) envoie chaque nouveau mail reçu à la fonction `mail-intake` de la base. Elle l'analyse aussitôt et crée les tâches et rendez-vous (`from:"mail"`, `instant:true`, `src {id: fil, msgId: message, label}`), écrit une ligne au journal et mémorise le message (`kind:"intake"`, une ligne par message) pour ne jamais l'analyser deux fois. Le Hub lit les changements toutes les 10 secondes (lecture incrémentale, lecture complète toutes les 2 minutes) et affiche « Nouveau mail détecté : … ».
+- Sources de la fonction : `supabase/functions/mail-intake/index.ts` (la clé de réception n'y figure pas : elle est injectée au déploiement et dans le script Gmail, jamais dans le dépôt).
+- L'agent horaire reste le seul à rédiger les brouillons. Pour chaque tâche `instant:true` sans brouillon, il prépare la réponse reliée par `taskId` et `replyTo`, sans recréer la tâche : avant toute création il cherche une tâche ouverte avec le même `src.id`.
+- Dans le Hub, toute lecture périodique reste incrémentale : jamais de relecture complète de la table toutes les 10 secondes.
