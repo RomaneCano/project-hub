@@ -762,3 +762,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## L'heure du prochain passage est toujours affichée (8 décembre 2026)
 - Partout où quelque chose attend l'agent (file d'attente, rappel d'Aujourd'hui, message après validation d'un mail, tâches confiées), le Hub affiche « prochain passage à HH h MM (dans N min) », calculé depuis la minute réglée dans Réglages > Agent (43 par défaut).
+
+## Conseil du jour et journal (8 déc. 2026)
+- Le « Conseil du jour » s'affiche dans la barre du haut du Hub, à droite, au-dessus de Messagerie (ordinateur) ; sur téléphone il reste en carte dans Aujourd'hui.
+- Journal : « Jour suivant » est grisé (« Dernier jour ») quand on est déjà sur le jour le plus récent ; un bouton désactivé doit toujours se voir comme tel.
