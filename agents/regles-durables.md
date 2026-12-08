@@ -726,3 +726,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Un brouillon n'appartient qu'à UNE tâche. Son `taskId` l'emporte toujours : le rattachement par fil source (`replyTo`) ne s'applique qu'aux mails sans tâche propre. Ainsi la tâche « Écrire à Mmes Assoun et Noël » n'affiche pas le remerciement à Anne-Sophie, même s'ils répondent au même fil.
 - Un brouillon créé pour une tâche porte toujours son `taskId` (obligatoire). Avant de créer une tâche, vérifier qu'aucune tâche ouverte n'a le même objet ; ne jamais créer deux tâches pour le même mail.
 - Valider ou fermer une tâche ne concerne que ses propres mails.
+
+## Mise en relation avec plusieurs personnes : un mail par personne (8 décembre 2026, exigence de Romane)
+- Quand un mail de mise en relation présente plusieurs personnes, lire leurs structures. Si elles viennent de groupes différents (ex. Clinique Pasteur et groupe Clinique Avenir), les contacter indépendamment : un brouillon par personne, avec son seul destinataire, une mention de SA structure, sans citer l'autre. L'introducteur reste en copie.
+- Un seul mail commun uniquement pour des personnes de la même structure.
+- Vérifier ce point à chaque mise en relation, avant de rédiger. Les brouillons d'une même tâche portent le même `taskId` ; la tâche ne se termine que lorsque tous sont validés.
