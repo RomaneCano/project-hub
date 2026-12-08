@@ -596,3 +596,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 
 ## Petits boutons et pastilles : jamais serrés (8 décembre 2026)
 - Les boutons de tri (« Trier : date croissante, décroissante, type ») ont de l'air entre eux et occupent toute la largeur sur petit écran. Les lignes d'échéance ont plus de marge, une pastille de compte à rebours plus large, et le titre passe sous la pastille quand la place manque. Tout nouveau groupe de petits boutons suit la même règle : au moins 6 px entre deux boutons, 34 px de hauteur.
+
+## Romane choisit : clé API ou abonnement (8 décembre 2026)
+- Deux interrupteurs dans Réglages : « Réponse instantanée » (messagerie) et « Analyse des mails à leur arrivée ». Activés, ils utilisent la clé API. Désactivés, tout passe par le passage horaire des agents, sur l'abonnement Claude de Romane.
+- La fonction de réception des mails lit le réglage « intake » du doc de réglages (id 6f1f1c0e-0000-4000-8000-0000000000a9). À « off », elle ne fait aucun appel au modèle et laisse l'analyse à l'agent horaire.

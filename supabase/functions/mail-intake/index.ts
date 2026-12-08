@@ -46,6 +46,9 @@ Deno.serve(async (req) => {
     const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
     if (!apiKey) return json({ error: "no_api_key" }, 400);
     const out: unknown[] = [];
+    // réglage de Romane : analyse immédiate désactivée, les agents horaires (abonnement) s'en chargent
+    const { data: cfgRow } = await sb.from("pro_items").select("data").eq("id", "6f1f1c0e-0000-4000-8000-0000000000a9").maybeSingle();
+    if (cfgRow?.data?.intake === "off") return json({ ok: true, paused: true, results: mails.map((m: { messageId?: string }) => ({ msgId: String(m.messageId ?? ""), skipped: "analyse horaire" })) });
 
     const rows = async (kind: string, n: number) => (await sb.from("pro_items").select("id,data").eq("user_id", UID).eq("kind", kind).eq("deleted", false).order("updated_at", { ascending: false }).limit(n)).data ?? [];
     const [tasks, contacts, rulesRow] = await Promise.all([
