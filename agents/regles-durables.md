@@ -640,3 +640,10 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Dans la vue et l'édition d'un mail, le volet « Historique » ouvre chaque mail envoyé à la personne et chaque mail reçu d'elle en texte intégral (expéditeur, destinataires, copie, texte exact), jamais seulement une ligne.
 - L'onglet « Mails qui la mentionnent » liste tous les mails du Hub où elle est citée, avec un extrait et « Lire le mail entier ». Le mail de mise en relation (celui où quelqu'un la présente à Romane) passe en premier avec l'étiquette « Mise en relation », pour ne jamais se répéter.
 - Valable pour tous les interlocuteurs. La fonction de réception conserve désormais le texte intégral des mails reçus (7 000 caractères) ; tant qu'elle n'est pas redéployée, seuls le résumé et les fils déjà chargés sont lisibles.
+
+## Les vrais mails dans le Hub (8 décembre 2026)
+- Romane veut relire, dans la fiche d'un mail, le texte exact des mails échangés avec la personne, ceux qui la mentionnent, et le mail de mise en relation. Ces mails doivent donc être dans le Hub, jamais seulement dans Gmail.
+- Format : un document `doc` de type `mail-archive` par fil Gmail (`threadId`, `subject`, `msgs` : id, dir « in » ou « out », from, fromEmail, to, cc, date, subject, text). Id : `md5('mail-archive:' || threadId)::uuid` (réécriture sans doublon). Texte mot pour mot : on retire seulement les images, les liens de réseaux sociaux, la mention de confidentialité et la partie citée.
+- À chaque passage, pour tout mail créé ou mis à jour pour un interlocuteur (brouillon, réponse, remerciement), l'agent archive d'abord le fil Gmail d'origine, le fil de mise en relation s'il y en a un, et les fils où la personne est citée. Pas d'archive pour un premier contact froid sans échange.
+- Un document `mail-archive` n'apparaît jamais dans Documents. Le Hub fusionne archives et brouillons sans doublon (même sens, même jour, même objet). Les notes de l'agent de la fiche contact s'affichent sous l'étiquette « Note de l'agent ».
+- Une même personne peut avoir deux adresses : le Hub la reconnaît aussi par son nom (« DONADIO Laure » = « Laure Donadio »).
