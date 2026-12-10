@@ -870,3 +870,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Générateur : `visuels/specs.json` (une entrée par visuel : key, tag, title, sub, icon) puis `node scripts/visuels.mjs`. Le visuel `visuels/<key>.png` est embarqué au build, et la publication reçoit `imageKey:"<key>"`.
 - Romane peut ajouter plusieurs images, remplacer, retirer, mettre une image en premier, télécharger. La première image est celle de la publication (`data.images`, liste de `{k}` visuel embarqué ou `{d}` document).
 - Calendrier annuel : chaque jour reste lisible dans les cartes étroites (7 colonnes qui rétrécissent, titre du mois qui passe à la ligne).
+
+## Supports (Mes supports, Modèles)
+- Présentation en liste hiérarchisée, jamais en cartes : une ligne par support avec aperçu, titre et description, destinataire, durée de présentation (minutes et nombre de diapositives), objectif ou catégorie, actions. Tri par un clic sur l'en-tête de colonne (un second clic inverse). Sur petit écran, les colonnes passent sous le titre avec leur étiquette.
+- Chaque support Canva porte un aperçu de sa première diapositive (`imageKey`, PNG dans `visuels/`, exporté depuis Canva). Tout nouveau support Canva reçoit son aperçu à la création.
