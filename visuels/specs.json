@@ -1,0 +1,17 @@
+[
+ {"key":"pepite-2026","tag":"Preuves et réseau","title":"Lauréate du <b>Prix Pépite 2026</b>","sub":"CareWay, la coordination du transport sanitaire programmé","icon":"award"},
+ {"key":"co-construction-equipes","tag":"CareWay avance","title":"On construit <b>avec les équipes</b>","sub":"Chaque étape se décide avec celles et ceux du terrain","icon":"people"},
+ {"key":"cadre-de-sante","tag":"Terrain","title":"Le point de vue <b>d'un cadre de santé</b>","sub":"Ce que le transport programmé change dans un service","icon":"chat"},
+ {"key":"espace-transporteur","tag":"CareWay avance","title":"L'espace transporteur <b>prend forme</b>","sub":"Planning, trajets et justificatifs au même endroit","icon":"screen"},
+ {"key":"facturation-cpam","tag":"Réglementation","title":"Du <b>trajet</b> à la <b>facturation CPAM</b>","sub":"Transport sanitaire et facturation, en clair","icon":"steps","steps":["Prescription","Trajet","Facturation CPAM"]},
+ {"key":"technopole","tag":"Preuves et réseau","title":"Pourquoi la <b>Technopole Castres-Mazamet</b>","sub":"Un ancrage local pour construire CareWay","icon":"pin"},
+ {"key":"santenov-days","tag":"Preuves et réseau","title":"<b>Santenov Days</b>, à Dijon","sub":"Les 10 et 11 février","icon":"cal"},
+ {"key":"retour-pitch","tag":"Preuves et réseau","title":"Retour de pitch, <b>merci</b> aux organisateurs","sub":"Une belle occasion de présenter CareWay","icon":"mic"},
+ {"key":"quotidien-transport","tag":"Terrain","title":"Le quotidien d'une <b>entreprise de transport sanitaire</b>","sub":"Un regard sur les journées du terrain","icon":"truck"},
+ {"key":"phase-co-construction","tag":"CareWay avance","title":"CareWay en phase de <b>co-construction</b>","sub":"Démonstrateur fonctionnel, phase de POC","icon":"people"},
+ {"key":"pourquoi-careway","tag":"Fondatrice","title":"Pourquoi j'ai <b>fondé CareWay</b>","sub":"Simplifier la coordination du transport sanitaire","icon":"heart"},
+ {"key":"preuve-de-passage","tag":"Réglementation","title":"La <b>preuve de passage</b>","sub":"Retour d'expérience du terrain","icon":"check"},
+ {"key":"printemps","tag":"CareWay avance","title":"Ce qui est <b>prévu au printemps</b>","sub":"La suite, étape par étape","icon":"road"},
+ {"key":"trajet-retour","tag":"Terrain","title":"Le <b>trajet du retour</b>","sub":"Un temps du soin qu'on oublie souvent","icon":"road"},
+ {"key":"un-an-careway","tag":"Preuves et réseau","title":"Un an de CareWay : <b>ce qu'on a appris</b>","sub":"Retour sur une première année","icon":"cal"}
+]

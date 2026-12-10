@@ -864,3 +864,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Construit : onglet Commercial, « Messages LinkedIn » (fiches `doc` de type `dm`). Fenêtre de lecture avec le message, la réponse proposée modifiable, « Copier la réponse et ouvrir LinkedIn », « C'est répondu », « Pas de réponse ». Consignes de l'agent dans `agents/commercial.md`.
 - Prérequis côté Romane : activer dans LinkedIn l'envoi par e-mail des notifications de messagerie. LinkedIn ne fournit qu'un extrait du message dans le mail.
 - Décision de Romane (10/12/2026) : les DM LinkedIn passent uniquement par les mails de notification (notifications de messagerie activées avec l'option E-mail). Aucun outil externe connecté à son compte LinkedIn, aucune extension, aucune automatisation de sa session.
+
+## Images des publications
+- Toute publication en brouillon ou planifiée a son image, créée par l'agent, sans consigne « image prévue » laissée à Romane. Visuels de marque (logo CareWay, bleu #0B6FD9, vert #1FA971, Plus Jakarta Sans), sans photo de personne inventée, sans fausse capture d'écran du produit, sans logo d'un tiers.
+- Générateur : `visuels/specs.json` (une entrée par visuel : key, tag, title, sub, icon) puis `node scripts/visuels.mjs`. Le visuel `visuels/<key>.png` est embarqué au build, et la publication reçoit `imageKey:"<key>"`.
+- Romane peut ajouter plusieurs images, remplacer, retirer, mettre une image en premier, télécharger. La première image est celle de la publication (`data.images`, liste de `{k}` visuel embarqué ou `{d}` document).
+- Calendrier annuel : chaque jour reste lisible dans les cartes étroites (7 colonnes qui rétrécissent, titre du mois qui passe à la ligne).
