@@ -874,3 +874,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Supports (Mes supports, Modèles)
 - Présentation en liste hiérarchisée, jamais en cartes : une ligne par support avec aperçu, titre et description, destinataire, durée de présentation (minutes et nombre de diapositives), objectif ou catégorie, actions. Tri par un clic sur l'en-tête de colonne (un second clic inverse). Sur petit écran, les colonnes passent sous le titre avec leur étiquette.
 - Chaque support Canva porte un aperçu de sa première diapositive (`imageKey`, PNG dans `visuels/`, exporté depuis Canva). Tout nouveau support Canva reçoit son aperçu à la création.
+
+## Carte des acteurs : couleurs et proximité
+- Une couleur distincte par structure (palette de 16 teintes, la plus grande structure reçoit la première), appliquée au cercle, aux points et aux noms. Le titre du cercle reprend sa couleur.
+- Les structures dont les personnes se connaissent ou sont liées sont posées côte à côte (attraction proportionnelle au nombre de liens, sans chevauchement). Dans chaque cercle, chaque personne se place du côté de ses contacts extérieurs, pour réduire les traits qui se croisent.
