@@ -883,3 +883,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Toute visio ou rendez-vous avec un établissement de santé (objectif pilote ou co-construction) rattache systématiquement la « Fiche de coût : co-construction d'un premier pilote CareWay » (doc `35b1f4aa-f7ee-4f4a-be60-552353494773`, Commercial/Fiches de visio) dans `docIds` de l'événement, à côté de la fiche d'aide de la visio.
 - La fiche d'aide de la visio indique quand l'ouvrir (en fin d'échange, si l'interlocuteur demande comment se cadre un pilote) et ne la fait pas envoyer sans validation de Romane. Les montants restent des hypothèses à valider.
 - Origine de l'idée : Pierre Passemard (appel du 8 décembre) et Mme El Fassi.
+
+## Contexte de l'établissement dans les fiches de visio
+- Toute fiche d'aide de visio avec un établissement de santé contient, juste après « Qui est-elle », une section « Contexte de l'établissement » : taille et activité (lits, séjours, consultations, urgences, spécialités fortes), budget, achat de transport (marchés publics, lots, montants, volumes si publiés), organisation du transport (service, outil de commande), contexte régional (ARS, CPAM), innovation (programmes, partenaires), logiciels déjà en place.
+- Chaque ligne indique sa fiabilité et son année ; ce qui n'est pas public est écrit « non publié » avec la question à poser, jamais inventé. Les chiffres sont pour la compréhension de Romane, pas à citer comme acquis devant l'interlocuteur.
+- Sources : rapport d'activité, marchés publics (BOAMP, TED, centrale des marchés), DREES, ARS, CPAM, presse. Modèle : fiche « Visio Laure Donadio (CHU de Toulouse) ».
