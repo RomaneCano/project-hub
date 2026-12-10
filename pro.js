@@ -1156,6 +1156,19 @@ body #pv .wgh>div.now{background:color-mix(in srgb,var(--violet) 16%,transparent
 body #pv .wgh>div.now b::after{content:" · auj.";font-weight:700;font-size:.8em}
 body #pv .wgc.now{background-color:color-mix(in srgb,var(--violet) 7%,transparent)!important;box-shadow:none}
 body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(--violet)!important;font-weight:800!important}
+/* Fiches (documents) en mode lecture : onglets en barre horizontale, contenu centré et lisible */
+@media screen{
+.fd-doc.fd-live{display:block!important;max-width:1040px;margin:0 auto;padding:18px 22px 34px!important}
+.fd-doc.fd-live>.fd-tabs{position:sticky!important;top:0;z-index:3;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 0 12px!important;margin:0 0 14px!important;background:#fffdf8;border-bottom:1px solid #e4e0c6}
+.fd-doc.fd-live>.fd-tabs button{width:auto!important;flex:none!important;white-space:nowrap!important;border-radius:99px!important;font:600 13.5px var(--body,system-ui)!important;padding:7px 15px!important;background:#fff!important;border:1px solid #d9d5b8!important;color:#3d3e1d!important}
+.fd-doc.fd-live>.fd-tabs button:hover{background:#f4f1e1!important}
+.fd-doc.fd-live>.fd-tabs button.on,.fd-doc.fd-live>.fd-tabs button[aria-selected="true"],.fd-doc.fd-live>.fd-tabs button[aria-current="true"]{background:#4f5020!important;border-color:#4f5020!important;color:#fff!important}
+.fd-doc.fd-live>.fd-pn,.fd-doc.fd-live>footer{grid-column:auto!important}
+.fd-doc.fd-live .fd-s{box-shadow:none;border-radius:14px}
+.fd-doc.fd-live .fd-sum{max-width:none;font-size:17px!important;line-height:1.65}
+.fd-doc.fd-live>header{padding-bottom:4px}
+.fd-doc.fd-live>footer{margin-top:22px}
+}
 /* File d'attente : mise en page */
 body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}
 body #pv .qdone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}body #pv .qdone h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}body #pv .qdone h4 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--fg)}

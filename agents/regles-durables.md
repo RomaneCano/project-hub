@@ -788,3 +788,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Modèle des conversations (10 déc. 2026)
 - Toute nouvelle conversation avec Claude utilise Sonnet 5.5, effort moyen. Réglage Hub : doc settings (model = claude-sonnet-5-5, effort = medium).
+
+## Fiches en lecture (10 déc. 2026)
+- Les fiches (préparation de visio, notes, documents) s'affichent avec les onglets en barre horizontale sous le titre et le contenu centré, large, sans colonne latérale ni vide.
