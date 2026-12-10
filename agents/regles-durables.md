@@ -893,3 +893,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Une fiche destinée à être lue ou envoyée (fiche de coût, proposition) est une vraie page : `flat:true` dans la fiche, toutes les sections affichées à la suite, sans onglets. « En bref » porte les chiffres clés (`chiffres`: liste de `[libellé, valeur, gros?, détail]`), pas une seule phrase.
 - Fiche de coût : un budget fixe total approximatif, séparé des éléments variables, avec le calcul ligne à ligne (jours × coût journalier, hébergement), les hypothèses visibles et les sources. Aucune donnée inventée : ce qui n'a pas de prix public est écrit « non publié » ou « à chiffrer sur devis ».
 - Tout nom de personne cité dans un rendez-vous (onglet Participants) ouvre directement sa fiche quand elle existe dans le Hub.
+
+## Notes de Romane et transcription d'une même réunion
+- Romane peut fournir les deux : ses notes (zone de texte ou photos) et la transcription (PDF, texte ou lien). Les deux comptent. En cas de contradiction, la transcription fait foi, surtout pour les chiffres ; le compte rendu signale l'écart au lieu de le trancher en silence.
+- Ce que seules les notes de Romane contiennent (impressions, décisions, intentions) est conservé.
