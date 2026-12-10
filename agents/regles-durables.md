@@ -853,3 +853,11 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## DM LinkedIn
 - Romane veut gérer ses messages LinkedIn dans le Hub avec le même système que les mails : file à traiter, réponse proposée dans son style, validation par elle, lien direct vers la conversation.
 - Elle veut du direct, pas un export de données. LinkedIn n'offre pas d'API publique pour la messagerie personnelle : le seul flux direct fiable sans risque pour son compte passe par les mails de notification LinkedIn reçus dans Gmail. Rien n'est envoyé sans sa validation, et l'envoi se fait par elle sur LinkedIn.
+
+## Propositions reçues : « Ne pas donner suite »
+- Quand Romane choisit « Ne pas donner suite » (ou dit qu'elle ne répond pas), aucun brouillon de réponse n'est créé et aucune relance n'est proposée. La proposition reste dans RH, Propositions reçues, et la tâche « Répondre ou non » se ferme.
+- Un brouillon déjà préparé dans ce cas est supprimé, pas laissé à valider.
+
+## Fenêtres d'ajout et de modification (tâche, rendez-vous, échéance, interlocuteur…)
+- Même gabarit que le formulaire des concours : fenêtre large (820 px), en-tête avec icône, sections titrées (Essentiel, Remarques, Pièces jointes), deux colonnes, étiquettes toujours visibles, barre d'actions fixe en bas.
+- Un titre long s'affiche en entier (zone qui s'agrandit), jamais sur une seule ligne coupée. Les remarques ont une grande zone qui s'adapte au texte.
