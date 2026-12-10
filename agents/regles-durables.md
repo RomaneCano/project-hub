@@ -785,3 +785,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Rendez-vous en double (même titre et même début) : le Hub n'en garde qu'un, automatiquement.
 - Gmail : lien du site toujours https://carewaytransport.fr/ ; le pont (agents/pont-gmail.gs, version 3) applique la signature Gmail « Signature CareWay » (signature par défaut) et n'ajoute jamais de pièce jointe.
 - Messagerie des agents : toujours une réponse en texte, jamais « Je n'ai rien modifié » (règle ajoutée aux consignes lues par les agents).
+
+## Modèle des conversations (10 déc. 2026)
+- Toute nouvelle conversation avec Claude utilise Sonnet 5.5, effort moyen. Réglage Hub : doc settings (model = claude-sonnet-5-5, effort = medium).
