@@ -861,3 +861,5 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Fenêtres d'ajout et de modification (tâche, rendez-vous, échéance, interlocuteur…)
 - Même gabarit que le formulaire des concours : fenêtre large (820 px), en-tête avec icône, sections titrées (Essentiel, Remarques, Pièces jointes), deux colonnes, étiquettes toujours visibles, barre d'actions fixe en bas.
 - Un titre long s'affiche en entier (zone qui s'agrandit), jamais sur une seule ligne coupée. Les remarques ont une grande zone qui s'adapte au texte.
+- Construit : onglet Commercial, « Messages LinkedIn » (fiches `doc` de type `dm`). Fenêtre de lecture avec le message, la réponse proposée modifiable, « Copier la réponse et ouvrir LinkedIn », « C'est répondu », « Pas de réponse ». Consignes de l'agent dans `agents/commercial.md`.
+- Prérequis côté Romane : activer dans LinkedIn l'envoi par e-mail des notifications de messagerie. LinkedIn ne fournit qu'un extrait du message dans le mail.
