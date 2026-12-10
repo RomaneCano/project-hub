@@ -900,3 +900,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Accueil : « À faire en premier »
 - Le bouton d'un rendez-vous du jour ouvre directement la fiche du rendez-vous (préparation, lien, participants, compte rendu), jamais le planning.
+
+## Animation de chargement (lecture des fichiers, mise en ordre)
+- Écran centré avec route animée et fourgon, barre qui avance, temps écoulé, et quatre étapes visibles (Envoi, Lecture, Mise en ordre, Rangement). Le texte annonce la durée probable (une à deux minutes pour une transcription longue). Mouvement coupé si l'appareil demande moins d'animations.
