@@ -818,3 +818,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Carte des acteurs
 - Un grand cercle = une structure ; les personnes y sont rangées en anneau ; les traits relient des structures différentes. Une phrase l'explique au-dessus de la carte.
 - Le zoom (molette ou boutons) est progressif et borné : jamais de zoom démesuré.
+
+## Page Aujourd'hui
+- Sur grand écran, la colonne de gauche (tâches) et le calendrier de droite ont toujours la même hauteur.
