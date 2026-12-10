@@ -897,3 +897,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Notes de Romane et transcription d'une même réunion
 - Romane peut fournir les deux : ses notes (zone de texte ou photos) et la transcription (PDF, texte ou lien). Les deux comptent. En cas de contradiction, la transcription fait foi, surtout pour les chiffres ; le compte rendu signale l'écart au lieu de le trancher en silence.
 - Ce que seules les notes de Romane contiennent (impressions, décisions, intentions) est conservé.
+
+## Accueil : « À faire en premier »
+- Le bouton d'un rendez-vous du jour ouvre directement la fiche du rendez-vous (préparation, lien, participants, compte rendu), jamais le planning.
