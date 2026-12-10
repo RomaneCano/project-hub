@@ -3549,6 +3549,7 @@ function parseFacture(txt, fname) {
   return { amount, date, label: vendor ? "Facture " + vendor : (base || "Facture") };
 }
 async function readFacture(fl) { if (/pdf/i.test(fl.type) || /\.pdf$/i.test(fl.name)) { const t = await pdfText(fl); return t.replace(/\s/g, "").length < 20 ? null : parseFacture(t, fl.name); } return null; }
+let DZEDIT = null; /* id du justificatif en cours de modification */
 function dossierHtml(d) {
   if (d.done && !d.dossier) return "";
   const dz = d.dossier;
@@ -3557,7 +3558,7 @@ function dossierHtml(d) {
   return `<section class="wide dz"><h4>${I("clip", 14)}Dossier de justificatifs</h4>
   <div class="dzb"><div class="dzbar"><i style="width:${pct}%;background:var(--${ok ? "mint" : "gold"})"></i></div><b>${eur(tot)}</b><span class="m"> sur ${eur(tg2)} · ${pct} %</span></div>
   ${ok ? `<div class="dzok">${I("check", 15)}Objectif atteint : le dossier peut être envoyé.</div>` : `<p class="m" style="margin:4px 0">Il manque ${eur(Math.max(0, tg2 - tot))} de justificatifs.</p>`}
-  ${(dz.items || []).map((x, i) => `<div class="row"><div class="t"><b>${esc(x.label || "Dépense")}</b><span class="m">${x.date ? esc(fmtD(x.date)) + " · " : ""}${eur(x.amount)}${x.file ? " · " + esc(x.file.name) : " · sans fichier"}</span></div>${x.file ? `<button class="pb sm" data-f="dget" data-i="${i}">${I("download", 14)}Ouvrir</button>` : ""}<button class="ib" data-f="ddel" data-i="${i}" title="Retirer" aria-label="Retirer">${I("trash", 15)}</button></div>`).join("") || '<p class="m">Aucun justificatif pour le moment.</p>'}
+  ${(dz.items || []).map((x, i) => DZEDIT && DZEDIT === x.id ? `<div class="row dzedit noprint" style="flex-wrap:wrap;gap:8px"><div class="dzf2" style="flex:1 1 100%"><label>Dépense<input data-e="label" value="${esc(x.label || "")}"></label><label>Montant (€)<input data-e="amount" type="number" step="0.01" min="0" value="${esc(String(x.amount ?? ""))}"></label><label>Date<input data-e="date" type="date" value="${esc(x.date || "")}"></label></div><div class="bar" style="margin:0"><button class="pb pri" data-f="dsave" data-i="${i}">${I("check", 15)}Enregistrer les modifications</button><button class="pb" data-f="dcancel">Annuler</button></div></div>` : `<div class="row"><div class="t"><b>${esc(x.label || "Dépense")}</b><span class="m">${x.date ? esc(fmtD(x.date)) + " · " : ""}${eur(x.amount)}${x.file ? " · " + esc(x.file.name) : " · sans fichier"}</span></div>${x.file ? `<button class="pb sm" data-f="dget" data-i="${i}">${I("download", 14)}Ouvrir</button>` : ""}<button class="ib" data-f="dedit" data-i="${i}" title="Modifier" aria-label="Modifier">${I("edit", 15)}</button><button class="ib" data-f="ddel" data-i="${i}" title="Retirer" aria-label="Retirer">${I("trash", 15)}</button></div>`).join("") || '<p class="m">Aucun justificatif pour le moment.</p>'}
   <div class="dzf noprint dzf2"><label>Dépense<input data-d="label" placeholder="ex. hébergement site"></label><label>Montant (€)<input data-d="amount" type="number" step="0.01" min="0" placeholder="0,00"></label><label>Date<input data-d="date" type="date"></label><label>Facture (PDF ou image)<input data-d="file" type="file" accept="application/pdf,image/*"></label></div><div class="noprint dzadd"><button class="pb pri" data-f="dadd">${I("plus", 16)}Ajouter ce justificatif au dossier</button><span class="m">Remplissez les cases ou choisissez la facture, puis cliquez ici pour l'enregistrer.</span></div>
   <div class="bar noprint" style="margin:8px 0 0">${ok ? `<button class="pb ok" data-f="dsent">${I("check", 15)}C'est envoyé, clore la tâche</button>` : ""}<label class="m" style="display:flex;gap:6px;align-items:center">Objectif <input data-d="target" type="number" min="0" value="${tg2}" style="width:90px"> €</label></div></section>`;
 }
@@ -3693,6 +3694,14 @@ function openTask(id) {
     else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? (smartChoices(d).find(c => c.k === +b.dataset.k) || d.choices[+b.dataset.k] || {}).label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); setTimeout(() => openTask(id), 50); }
     else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
     else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file && x.file.storage) { stGet(x.file).then(bl => showBlob(bl, x.file)).catch(er => toast(String(er.message || er))); return; } if (x && x.file && x.file.b64) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
+    else if (f === "dedit") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x) { if (!x.id) { toast("Ce justificatif ne peut pas être modifié"); return; } DZEDIT = x.id; close(); openTask(id); } }
+    else if (f === "dcancel") { DZEDIT = null; close(); openTask(id); }
+    else if (f === "dsave") {
+      const g = k2 => w.querySelector(`[data-e="${k2}"]`), label = g("label").value.trim(), amount = parseFloat(g("amount").value);
+      if (!label || !(amount > 0)) { toast("Indiquez la dépense et son montant"); return; }
+      const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).map(x => x.id === DZEDIT ? { ...x, label, amount, date: g("date").value } : x);
+      DZEDIT = null; put("task", { dossier: dz }, id); close(); openTask(id); toast("Justificatif modifié");
+    }
     else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); toast("Justificatif retiré"); }
     else if (f === "dsent") { put("task", { done: true, doneAt: new Date().toISOString() }, id); close(); toast("Tâche close"); render(true); }
     else if (f === "dadd") {
