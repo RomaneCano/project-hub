@@ -791,3 +791,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Fiches en lecture (10 déc. 2026)
 - Les fiches (préparation de visio, notes, documents) s'affichent avec les onglets en barre horizontale sous le titre et le contenu centré, large, sans colonne latérale ni vide.
+
+## Clément (Technopole) : tutoiement
+- Romane tutoie Clément Chacon : « J'espère que tu vas bien. », « Je t'informe aussi que… ». Ne plus le vouvoyer.
+- Ses mails à lui se terminent par « Bonne journée ! » puis « Cordialement, ». Une touche de familiarité (« :) ») est acceptée avec lui.
+- Exemple validé par Romane (10 déc.) : « Bonjour Clément, / J'espère que tu vas bien. Voici mes trois idées de formations pour le calendrier 2027 : … / Je t'informe aussi que j'ai fait le virement de 100€ pour l'accompagnement de la Technopole :) / Bonne journée ! / Cordialement, ».
+- Penser à mentionner un paiement effectué quand il est connu dans le Hub.
