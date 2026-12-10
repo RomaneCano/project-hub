@@ -863,3 +863,4 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Un titre long s'affiche en entier (zone qui s'agrandit), jamais sur une seule ligne coupée. Les remarques ont une grande zone qui s'adapte au texte.
 - Construit : onglet Commercial, « Messages LinkedIn » (fiches `doc` de type `dm`). Fenêtre de lecture avec le message, la réponse proposée modifiable, « Copier la réponse et ouvrir LinkedIn », « C'est répondu », « Pas de réponse ». Consignes de l'agent dans `agents/commercial.md`.
 - Prérequis côté Romane : activer dans LinkedIn l'envoi par e-mail des notifications de messagerie. LinkedIn ne fournit qu'un extrait du message dans le mail.
+- Décision de Romane (10/12/2026) : les DM LinkedIn passent uniquement par les mails de notification (notifications de messagerie activées avec l'option E-mail). Aucun outil externe connecté à son compte LinkedIn, aucune extension, aucune automatisation de sa session.
