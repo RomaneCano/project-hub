@@ -1159,9 +1159,11 @@ body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(-
 /* Fiches (documents) en mode lecture : onglets en barre horizontale, contenu centré et lisible */
 @media screen{
 .fd-doc.fd-live{display:block!important;max-width:1040px;margin:0 auto;padding:18px 22px 34px!important}
-.fd-doc.fd-live>.fd-tabs{position:sticky!important;top:0;z-index:3;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 0 12px!important;margin:0 0 14px!important;background:#fffdf8;border-bottom:1px solid #e4e0c6}
+.fd-doc.fd-live>.fd-tabs{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 0 12px!important;min-height:52px;margin:0 0 14px!important;background:#fffdf8;border-bottom:1px solid #e4e0c6}
 .fd-doc.fd-live>.fd-tabs button{width:auto!important;flex:none!important;white-space:nowrap!important;border-radius:99px!important;font:600 13.5px var(--body,system-ui)!important;padding:7px 15px!important;background:#fff!important;border:1px solid #d9d5b8!important;color:#3d3e1d!important}
 .fd-doc.fd-live>.fd-tabs button:hover{background:#f4f1e1!important}
+.fd-doc.fd-live>.fd-tabs button{transform:none!important;transition:background .12s,color .12s!important}
+.fiche:has(.fd-live),.pvbox:has(.fd-live),.pmodal:has(.fd-live){scrollbar-gutter:stable}
 .fd-doc.fd-live>.fd-tabs button.on,.fd-doc.fd-live>.fd-tabs button[aria-selected="true"],.fd-doc.fd-live>.fd-tabs button[aria-current="true"]{background:#4f5020!important;border-color:#4f5020!important;color:#fff!important}
 .fd-doc.fd-live>.fd-pn,.fd-doc.fd-live>footer{grid-column:auto!important}
 .fd-doc.fd-live .fd-s{box-shadow:none;border-radius:14px}
@@ -2193,7 +2195,7 @@ function fdAct(fd, b, id, close) {
   const x = items.find(i => i.id === id); if (!x) return; const d = x.data, w = b.closest(".pmodal"), sc = w?.querySelector(".pvbox")?.scrollTop || 0;
   const again = () => { close(); render(true); armOpen(id, sc); };
   if (fd === "otask") { close(); openTask(b.dataset.id); return; }
-  if (fd === "toc") { const i = +b.dataset.i; FDTAB[id] = i; w.querySelectorAll(".fd-tabs button").forEach(t => t.classList.toggle("on", +t.dataset.i === i)); w.querySelectorAll(".fd-live .fd-pn").forEach(p => p.classList.toggle("on", +p.dataset.p === i)); const pb = w.querySelector(".pvbox .fd-doc"); if (pb) pb.scrollTop = 0; return; }
+  if (fd === "toc") { const i = +b.dataset.i; FDTAB[id] = i; w.querySelectorAll(".fd-tabs button").forEach(t => t.classList.toggle("on", +t.dataset.i === i)); w.querySelectorAll(".fd-live .fd-pn").forEach(p => p.classList.toggle("on", +p.dataset.p === i)); const pb = w.querySelector(".pvbox .fd-doc"); if (pb) pb.scrollTop = 0; for (let e = b.parentElement; e && e !== document.body; e = e.parentElement) if (e.scrollTop > 0) e.scrollTop = 0; return; }
   if (fd === "all") { const bx = [...w.querySelectorAll("[data-fdsel]")], on = bx.some(c => !c.checked); bx.forEach(c => c.checked = on); return; }
   if (fd === "val") { put("doc", { validated: d.validated ? null : { at: new Date().toISOString() } }, id); toast(d.validated ? "Validation retirée" : "Informations validées"); again(); return; }
   if (fd === "cite") {
