@@ -59,7 +59,8 @@ async function sbPush(list) {
   if (!list.length || !(await sbFresh())) return;
   if (list.length > 40) { let ok = true; for (let k = 0; k < list.length; k += 40) ok = (await sbPush(list.slice(k, k + 40))) !== false && ok; return ok; }
   let r; try { r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?on_conflict=id", { method: "POST", headers: { ...sbH(), Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(list.map(row)) }); } catch (e) { syncMsg = "Erreur de synchro (réseau)"; return false; }
-  syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")";
+  let detail = ""; if (!r.ok) { try { detail = (await r.text()).replace(/\s+/g, " ").slice(0, 140); } catch (e) { detail = ""; } }
+  syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")" + (detail ? " : " + detail : "");
   return r.ok;
 }
 // Lecture complète toutes les 12 lectures (et au premier appel) ; entre deux, seulement ce qui a changé depuis la dernière lecture (toutes les 10 secondes).
@@ -115,7 +116,7 @@ function put(kind, data, id) {
     it.data = { ...it.data, ...data }; it.ts = Date.now(); it.deleted = false; }
   else { it = { id: id || uid(), kind, data, ts: Date.now() }; items.push(it); }
   try { undoRec(it, prev0, undoLabel(kind, dat0, !prev0)); } catch (e) { /* l'annulation ne bloque jamais une action */ }
-  saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(() => render(true)); }, 600); }
+  saveLocal(); if (CFG.sb && SESSION) { pushQ.push(it); clearTimeout(pushT); pushT = setTimeout(() => { const q = pushQ; pushQ = []; sbPush(q).then(ok => { if (ok === false) { pushQ = q.concat(pushQ); clearTimeout(pushT); pushT = setTimeout(() => { const q2 = pushQ; pushQ = []; sbPush(q2).then(ok2 => { if (ok2 === false) { pushQ = q2.concat(pushQ); toast("Non enregistré sur le serveur : " + syncMsg); } render(true); }); }, 4000); } render(true); }); }, 600); }
   try { journalOf(kind, data, it, !!id); } catch (e) { /* le journal ne doit jamais bloquer une action */ }
   return it;
 }
@@ -3681,15 +3682,15 @@ function openTask(id) {
     else if (f === "open") { const k = b.dataset.k, i = b.dataset.i; close(); if (k === "contact") openFiche(i); else if (k === "doc") armOpen(i); else openEditor(null, i); }
     else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? (smartChoices(d).find(c => c.k === +b.dataset.k) || d.choices[+b.dataset.k] || {}).label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); setTimeout(() => openTask(id), 50); }
     else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
-    else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
+    else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file && x.file.storage) { stGet(x.file).then(bl => showBlob(bl, x.file)).catch(er => toast(String(er.message || er))); return; } if (x && x.file && x.file.b64) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
     else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); toast("Justificatif retiré"); }
     else if (f === "dsent") { put("task", { done: true, doneAt: new Date().toISOString() }, id); close(); toast("Tâche close"); render(true); }
     else if (f === "dadd") {
       const g = k2 => w.querySelector(`[data-d="${k2}"]`), label = g("label").value.trim(), amount = parseFloat(g("amount").value), fl = g("file").files[0];
       if (!label || !(amount > 0)) { toast("Indiquez la dépense et son montant"); return; }
-      if (fl && fl.size > 4 * 1024 * 1024) { toast("Fichier trop lourd (4 Mo au plus) : réduisez-le ou ajoutez-le sans fichier"); return; }
-      const save = file => { const dz = { ...(items.find(i => i.id === id)?.data.dossier || { target: 2000 }) }; dz.items = [...(dz.items || []), { id: uid(), label, amount, date: g("date").value, ...(file ? { file } : {}) }]; put("task", { dossier: dz }, id); const tot2 = dz.items.reduce((a, x) => a + (+x.amount || 0), 0); close(); openTask(id); toast("Justificatif ajouté : " + eur(tot2) + " sur " + eur(+dz.target || 0)); (async () => { try { clearTimeout(pushT); const waiting = pushQ; pushQ = []; if (waiting.length && CFG.sb && SESSION) await sbPush(waiting); } catch (er) { toast("Ajouté sur cet appareil, mais pas encore synchronisé : " + String(er.message || er)); } })(); };
-      if (fl) { const r = new FileReader(); r.onload = () => save({ name: fl.name, mime: fl.type, size: fl.size, b64: String(r.result).split(",")[1] }); r.readAsDataURL(fl); } else save(null);
+      if (fl && fl.size > MAXS / 2) { toast("Fichier trop lourd (25 Mo au plus) : réduisez-le ou ajoutez-le sans fichier"); return; }
+      const save = file => { const dz = { ...(items.find(i => i.id === id)?.data.dossier || { target: 2000 }) }; dz.items = [...(dz.items || []), { id: uid(), label, amount, date: g("date").value, ...(file ? { file } : {}) }]; put("task", { dossier: dz }, id); const tot2 = dz.items.reduce((a, x) => a + (+x.amount || 0), 0); close(); openTask(id); toast("Justificatif ajouté : " + eur(tot2) + " sur " + eur(+dz.target || 0)); (async () => { try { clearTimeout(pushT); const waiting = pushQ; pushQ = []; if (waiting.length && CFG.sb && SESSION) { const ok = await sbPush(waiting); if (ok === false) { pushQ = waiting.concat(pushQ); toast("Ajouté sur cet appareil, mais pas enregistré sur le serveur : " + syncMsg); } } } catch (er) { toast("Ajouté sur cet appareil, mais pas encore synchronisé : " + String(er.message || er)); } })(); };
+      if (fl) { toast("Ajout du fichier…"); (async () => { try { if (CFG.sb && SESSION) { const path = await stPut(fl, fl.type); save({ name: fl.name, mime: fl.type, size: fl.size, storage: path }); } else { save({ name: fl.name, mime: fl.type, size: fl.size, b64: await readB64(fl) }); } } catch (er) { if (fl.size <= 4 * 1024 * 1024) { try { save({ name: fl.name, mime: fl.type, size: fl.size, b64: await readB64(fl) }); } catch (e2) { toast("Ajout impossible : " + String(e2.message || e2)); } } else toast("Fichier non envoyé : " + String(er.message || er)); } })(); } else save(null);
     }
     else if (f === "del") { close(); delegateTask(id); }
     else if (f === "undel") { items.filter(m => !m.deleted && m.kind === "msg" && m.data.taskId === id && m.data.status === "pending").forEach(m => put("msg", { status: "done" }, m.id)); put("task", { delegated: false, agentStatus: "", agentNote: "" }, id); close(); render(true); toast("Vous avez repris la main"); }
