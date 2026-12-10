@@ -849,3 +849,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Ordre et présentation
 - Toute liste de dates (À ne pas rater, cette semaine, ce mois-ci, frise « À venir ») est classée dans l'ordre chronologique, heure comprise. Un rendez-vous affiche toujours son heure.
 - La file d'attente montre un titre lisible par tâche confiée (première phrase), l'état (En attente, En cours) ; la consigne technique complète reste repliée.
+
+## DM LinkedIn
+- Romane veut gérer ses messages LinkedIn dans le Hub avec le même système que les mails : file à traiter, réponse proposée dans son style, validation par elle, lien direct vers la conversation.
+- Elle veut du direct, pas un export de données. LinkedIn n'offre pas d'API publique pour la messagerie personnelle : le seul flux direct fiable sans risque pour son compte passe par les mails de notification LinkedIn reçus dans Gmail. Rien n'est envoyé sans sa validation, et l'envoi se fait par elle sur LinkedIn.
