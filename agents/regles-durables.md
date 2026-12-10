@@ -797,3 +797,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Ses mails à lui se terminent par « Bonne journée ! » puis « Cordialement, ». Une touche de familiarité (« :) ») est acceptée avec lui.
 - Exemple validé par Romane (10 déc.) : « Bonjour Clément, / J'espère que tu vas bien. Voici mes trois idées de formations pour le calendrier 2027 : … / Je t'informe aussi que j'ai fait le virement de 100€ pour l'accompagnement de la Technopole :) / Bonne journée ! / Cordialement, ».
 - Penser à mentionner un paiement effectué quand il est connu dans le Hub.
+
+## Code à copier-coller
+- Quand Romane doit coller du code ou un texte quelque part, envoyer uniquement le texte complet et prêt à copier, dans un seul bloc, sans explication ni étapes autour. Jamais un extrait à insérer à la main : toujours le fichier entier.
