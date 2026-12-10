@@ -814,3 +814,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Communication : fenêtre dédiée, pas de filtres en pastilles
 - Les publications se travaillent dans une fenêtre dédiée (clic sur une ligne) : image, texte, mots-clés, date, validation, navigation précédent / suivant.
 - Pas de tri ni de filtre par pastilles (toggle) dans Communication : liste simple par mois.
+
+## Carte des acteurs
+- Un grand cercle = une structure ; les personnes y sont rangées en anneau ; les traits relient des structures différentes. Une phrase l'explique au-dessus de la carte.
+- Le zoom (molette ou boutons) est progressif et borné : jamais de zoom démesuré.
