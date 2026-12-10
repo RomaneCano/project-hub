@@ -1243,6 +1243,10 @@ document.head.appendChild(css4);
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
 
 
+/* Toute erreur inattendue est affichée en bas de l'écran (plus d'échec silencieux), au plus une fois toutes les 4 secondes. */
+{ let lastErr = 0; const show = msg => { if (Date.now() - lastErr < 4000) return; lastErr = Date.now(); try { toast("Erreur : " + String(msg || "inconnue").slice(0, 160)); } catch (e) { /* rien */ } };
+  window.addEventListener("error", e => { if (e && e.message && !/ResizeObserver|Script error/i.test(e.message)) show(e.message); });
+  window.addEventListener("unhandledrejection", e => show(e && e.reason && (e.reason.message || e.reason))); }
 // ---------- onglet et vue ----------
 $(".tabs").insertAdjacentHTML("beforeend", '<button id="tabPro" aria-pressed="false">Pro</button>');
 $("#app").insertBefore(Object.assign(document.createElement("main"), { id: "pv", hidden: true }), $("#layer"));
@@ -3686,6 +3690,7 @@ function openTask(id) {
     else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); toast("Justificatif retiré"); }
     else if (f === "dsent") { put("task", { done: true, doneAt: new Date().toISOString() }, id); close(); toast("Tâche close"); render(true); }
     else if (f === "dadd") {
+      toast("Ajout du justificatif…");
       const g = k2 => w.querySelector(`[data-d="${k2}"]`), label = g("label").value.trim(), amount = parseFloat(g("amount").value), fl = g("file").files[0];
       if (!label || !(amount > 0)) { toast("Indiquez la dépense et son montant"); return; }
       if (fl && fl.size > MAXS / 2) { toast("Fichier trop lourd (25 Mo au plus) : réduisez-le ou ajoutez-le sans fichier"); return; }
