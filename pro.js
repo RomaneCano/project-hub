@@ -1158,7 +1158,7 @@ body #pv .wgc.now{background-color:color-mix(in srgb,var(--violet) 7%,transparen
 body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(--violet)!important;font-weight:800!important}
 /* Fiches (documents) en mode lecture : onglets en barre horizontale, contenu centré et lisible */
 @media screen{
-.fd-doc.fd-live{display:block!important;max-width:1040px;margin:0 auto;padding:18px 22px 34px!important}
+.fd-doc.fd-live{display:block!important;max-width:none;width:100%;margin:0;padding:14px 28px 30px!important;box-sizing:border-box}
 .fd-doc.fd-live>.fd-tabs{position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;gap:6px!important;padding:10px 0 12px!important;min-height:52px;margin:0 0 14px!important;background:#fffdf8;border-bottom:1px solid #e4e0c6}
 .fd-doc.fd-live>.fd-tabs button{width:auto!important;flex:none!important;white-space:nowrap!important;border-radius:99px!important;font:600 13.5px var(--body,system-ui)!important;padding:7px 15px!important;background:#fff!important;border:1px solid #d9d5b8!important;color:#3d3e1d!important}
 .fd-doc.fd-live>.fd-tabs button:hover{background:#f4f1e1!important}
@@ -1178,6 +1178,23 @@ body .fiche[aria-label="Rendez-vous"] .ftabs{flex-wrap:wrap!important;overflow:v
 body .fiche[aria-label="Rendez-vous"] .ftab{padding:9px 14px!important;font-size:14.5px!important;white-space:nowrap}
 body .fiche[aria-label="Rendez-vous"] .fp,body .fiche[aria-label="Rendez-vous"] section{min-width:0;overflow-wrap:anywhere}
 body .fiche[aria-label="Rendez-vous"]>*{max-width:100%}
+}
+/* Fiches en lecture : la fenêtre occupe l'écran, l'en-tête reste visible, seul le contenu défile */
+@media screen{
+body .pmodal:has(.fd-live){align-items:center!important;justify-content:center!important;overflow:hidden!important}
+body .fiche:has(.fd-live){display:flex!important;flex-direction:column!important;height:96dvh!important;max-height:96dvh!important;overflow:hidden!important}
+body .fiche:has(.fd-live)>header{flex:none}
+body .fiche:has(.fd-live) .pvbox{flex:1 1 auto;min-height:0;overflow-y:auto!important;overflow-x:hidden;padding:0 10px!important}
+body .fiche:has(.fd-live) .pvbox .fd-doc.fd-live{max-height:none!important;overflow:visible!important}
+body .fiche:has(.fd-live)>footer,body .fiche:has(.fd-live)>.fx{flex:none}
+}
+/* Filet de sécurité commun à toutes les fenêtres : jamais de défilement horizontal, jamais de coupe en haut, onglets sur plusieurs lignes, seul le corps défile */
+@media screen{
+body .pmodal .fiche{max-width:min(1400px,97vw);max-height:96dvh;overflow-x:hidden!important}
+body .pmodal .fiche .ftabs,body .pmodal .fiche .fd-tabs,body .pmodal .fiche .ctabs{flex-wrap:wrap!important;overflow:visible!important}
+body .pmodal .fiche *{min-width:0}
+body .pmodal .fiche img,body .pmodal .fiche table{max-width:100%}
+body .pmodal .fiche p,body .pmodal .fiche .m,body .pmodal .fiche li{overflow-wrap:anywhere}
 }
 /* File d'attente : mise en page */
 body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}

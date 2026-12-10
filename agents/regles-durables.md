@@ -800,3 +800,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Code à copier-coller
 - Quand Romane doit coller du code ou un texte quelque part, envoyer uniquement le texte complet et prêt à copier, dans un seul bloc, sans explication ni étapes autour. Jamais un extrait à insérer à la main : toujours le fichier entier.
+
+## Mise en page des fenêtres (règle durable)
+- Toute fenêtre (rendez-vous, fiche, mail, document) : jamais de défilement horizontal, jamais de titre coupé en haut, onglets sur plusieurs lignes plutôt que défilants, en-tête et boutons toujours visibles, seul le contenu défile, largeur utilisée au maximum sans grands vides.
+- Une capture de Romane montrant une coupe ou un défilement est un défaut à corriger partout (même composant), pas seulement sur l'écran photographié. Un filet de sécurité commun existe dans le CSS (« Filet de sécurité commun à toutes les fenêtres ») : l'enrichir plutôt que d'ajouter des cas isolés.
