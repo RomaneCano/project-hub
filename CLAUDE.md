@@ -5,3 +5,4 @@
 - Aucun mail ne part sans sa validation ; les mails validés vont dans les brouillons Gmail.
 - Règles produit durables (charge, titres de tâches, réponse par lien, mails) : voir agents/regles-durables.md, à relire avant tout changement du Hub ou du comportement des agents.
 - Modèle : toute nouvelle conversation avec Claude (nouvelle session, agent, tâche planifiée) utilise Sonnet 5.5 avec un effort moyen, sauf demande contraire de Romane.
+- Code ou texte à coller : envoyer seulement le texte complet à copier-coller, en un seul bloc (voir agents/regles-durables.md).
