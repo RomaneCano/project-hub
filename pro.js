@@ -320,7 +320,7 @@ const waitTasks = () => of("task").filter(inProj).filter(t => !t.data.done && !t
 function waitBox() {
   const mine = of("mail").filter(inProj), wait = mine.filter(m => m.data.status === "approved").sort((a, b) => a.ts - b.ts), wt = waitTasks(), done = mine.filter(m => m.data.status === "drafted" && Date.now() - m.ts < 864e5).sort((a, b) => b.ts - a.ts), pf = PREF(), ok = !!(pf.bridgeUrl && pf.bridgeKey);
   const row = (m, w) => `<div class="row qrow" data-act="qrow" data-id="${m.id}" style="align-items:center;flex-wrap:wrap;cursor:pointer" aria-expanded="${UI.qopen === m.id}"><div class="t"><b>${esc(m.data.name || m.data.to || "")}</b><div class="m">${esc(m.data.subject || "")} · ${w ? "validé " : "dans Gmail "}${agoT(m.ts)}${w && (m.data.attachments || []).length ? " · pièce jointe : créé au passage de l'agent" : ""}</div></div><span class="noprint" style="display:flex;gap:6px">${ib("mail", "omail", m.id, "Lire")}${w && ok && !(m.data.attachments || []).length ? `<button class="pb sm" data-act="mretry" data-id="${m.id}">Créer maintenant</button>` : ""}${ib(UI.qopen === m.id ? "chevu" : "chevd", "qrow", m.id, UI.qopen === m.id ? "Fermer" : "Ouvrir")}</span>${UI.qopen === m.id ? `<div class="m" style="flex-basis:100%;white-space:pre-wrap;padding:8px 10px;margin-top:6px;border-radius:10px;background:color-mix(in srgb,var(--gold) 8%,transparent)"><b>À : ${esc(m.data.to || "")}${m.data.cc ? " · Cc : " + esc(m.data.cc) : ""}</b>\n${esc(m.data.body || "")}</div>` : ""}</div>`;
-  return `<div class="pc wide" style="margin-bottom:14px;border-left:4px solid var(--gold)">${wait.length || wt.length ? `<h3 data-act="qsec" style="cursor:pointer;display:flex;align-items:center;gap:6px" aria-expanded="${UI.qsec !== false}">${I("clock", 16)}File d'attente du passage de l'agent (${wait.length + wt.length})<span style="flex:1"></span>${I(UI.qsec === false ? "chevd" : "chevu", 16)}</h3>${UI.qsec === false ? "" : `<p class="m">Validés et enregistrés. Le brouillon Gmail se crée ${ok ? "tout de suite, ou au plus tard" : ""} au prochain passage de l'agent : <b>${passTxt()}</b>.${ok ? "" : " Le pont Gmail n'est pas renseigné (Réglages) : c'est pourquoi rien n'est instantané."}</p>${wait.map(m => row(m, true)).join("")}${wt.length ? `<div class="m" style="margin-top:8px"><b>Tâches confiées à l'agent (${wt.length})</b></div>${wt.map(t => `<div class="row" style="align-items:center"><div class="t"><b>${esc(t.data.title || "")}</b><div class="m">confiée ${agoT(t.ts)} · ${passTxt()}</div></div><span class="noprint">${ib("chevr", "otask", t.id, "Ouvrir")}</span></div>`).join("")}` : ""}`}` : `<h3>${I("check", 16)}Rien en attente : tout est traité</h3>`}${done.length ? `<details style="margin-top:10px"><summary class="m" style="cursor:pointer">Déjà dans Gmail depuis 24 h (${done.length})</summary>${done.map(m => row(m, false)).join("")}</details>` : ""}</div>`;
+  return `<div class="pc wide" style="margin-bottom:14px;border-left:4px solid var(--gold)">${wait.length || wt.length ? `<h3 data-act="qsec" style="cursor:pointer;display:flex;align-items:center;gap:6px" aria-expanded="${UI.qsec !== false}">${I("clock", 16)}File d'attente du passage de l'agent (${wait.length + wt.length})<span style="flex:1"></span>${I(UI.qsec === false ? "chevd" : "chevu", 16)}</h3>${UI.qsec === false ? "" : `<p class="m">Validés et enregistrés. Le brouillon Gmail se crée ${ok ? "tout de suite, ou au plus tard" : ""} au prochain passage de l'agent : <b>${passTxt()}</b>.${ok ? "" : " Le pont Gmail n'est pas renseigné (Réglages) : c'est pourquoi rien n'est instantané."}</p>${wait.map(m => row(m, true)).join("")}${wt.length ? `<div class="m" style="margin-top:8px"><b>Tâches confiées à l'agent (${wt.length})</b></div>${wt.map(t => `<div class="row" style="align-items:center"><div class="t"><b>${esc(t.data.title || "")}</b><div class="m">confiée ${agoT(t.ts)} · ${passTxt()}</div></div><span class="noprint">${ib("chevr", "otask", t.id, "Ouvrir")}</span></div>`).join("")}` : ""}`}` : `<div class="qok">${I("check", 20)}<div><b>Rien en attente</b><span class="m">Tout est traité, rien n'attend le prochain passage.</span></div></div>`}${done.length ? `<section class="qdone"><h4>${I("mail", 15)}Déjà dans Gmail depuis 24 h<em>${done.length}</em></h4><div class="qgrid">${done.map(m => row(m, false)).join("")}</div></section>` : ""}</div>`;
 }
 /* Rappel sur la page Aujourd'hui : ce qui est validé mais pas encore dans Gmail, avec accès direct à la liste. */
 const waitChip = () => { const n = of("mail").filter(inProj).filter(m => m.data.status === "approved").length + waitTasks().length; return n ? `<div class="pc noprint" style="margin:0 0 14px;border-left:4px solid var(--gold);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>${I("clock", 15)} ${n} élément${n > 1 ? "s" : ""} (mails validés, tâches confiées) en attente : ${passTxt()}</b><span style="flex:1"></span><button class="pb sm" data-act="go-queue" data-id="x">Voir la file d'attente</button></div>` : ""; };
@@ -1156,6 +1156,10 @@ body #pv .wgh>div.now{background:color-mix(in srgb,var(--violet) 16%,transparent
 body #pv .wgh>div.now b::after{content:" · auj.";font-weight:700;font-size:.8em}
 body #pv .wgc.now{background-color:color-mix(in srgb,var(--violet) 7%,transparent)!important;box-shadow:none}
 body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(--violet)!important;font-weight:800!important}
+/* File d'attente : mise en page */
+body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}
+body #pv .qdone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}body #pv .qdone h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}body #pv .qdone h4 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--fg)}
+body #pv .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}body #pv .qgrid .row{margin:0!important;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--solid)}body #pv .qgrid .row .t{min-width:0;flex:1}body #pv .qgrid .row .t b{display:block}body #pv .qgrid .row .m{white-space:normal}
 /* Aujourd'hui : le calendrier n'a plus de défilement interne, la page entière défile */
 body #pv .tdr{position:static!important;max-height:none!important;height:auto!important;overflow:visible!important}
 body #pv .tdr .wg,body #pv .tdr .wgs,body #pv .tdr .wgb{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
@@ -1706,6 +1710,7 @@ const V = {
     const plan = `<div class="pc" style="margin-bottom:14px"><h3>${I("target", 16)}Par où commencer</h3>${steps.length ? steps.slice(0, 3).map((x, i) => `<div class="row step" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} style="--c:var(--${x.c});cursor:pointer"><span class="num">${i + 1}</span><div class="t"><b>${esc(x.t)}</b><span class="m">${esc(x.s)}</span></div><button class="ibc noprint" style="--c:var(--violet)" ${x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`} data-tip="${esc(x.l)}" title="${esc(x.l)}" aria-label="${esc(x.l)}">${I("chevr", 18)}</button></div>`).join("") : '<p class="m">Rien d\'urgent aujourd\'hui.</p>'}</div>`;
     return `${head("home", "violet", "Aujourd'hui", new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }))}
     ${waitChip()}
+    ${prepTodayCard()}
     ${conseilCard()}
     ${notesDueCard()}
     ${heroToday(steps)}
@@ -2490,7 +2495,15 @@ function noDupRows() {
     });
   } catch (e) { /* le garde-fou ne bloque jamais l'écran */ }
 }
+/* Doublons de rendez-vous : même titre, même début => on n'en garde qu'un (celui qui a le plus de contenu), l'autre est supprimé. */
+let DEDUP_T = 0;
+function dedupeEvents() {
+  if (Date.now() - DEDUP_T < 4000) return; DEDUP_T = Date.now();
+  const g = {}; of("event").forEach(e => { const k = String(e.data.title || "").toLowerCase().replace(/\s+/g, " ").trim() + "|" + String(e.data.start || "").slice(0, 16); if (e.data.title && e.data.start && !e.data.ics && !e.data.course) (g[k] ||= []).push(e); });
+  Object.values(g).filter(l => l.length > 1).forEach(l => { const sc = e => (e.data.docIds || []).length * 5 + (e.data.link ? 3 : 0) + String(e.data.notes || "").length / 100 + (e.data.src ? 1 : 0); l.sort((a, b) => sc(b) - sc(a) || a.ts - b.ts); l.slice(1).forEach(x => del(x.id)); });
+}
 function render(keepScroll, bg) {
+  try { dedupeEvents(); } catch (e) { /* jamais bloquant */ }
   autoRh();
   if (pv.hidden) return;
   try { conseilBar(); } catch (e) { /* jamais bloquant */ }
@@ -2742,19 +2755,19 @@ function paraHtml(p, f, st) {
   ft(); fl(); return out.join("");
 }
 const SIGLOGO = "https://carewaytransport.fr/photos/careway-logo-horizontal.png";
-function mailHtml(body) {
+function mailHtml(body, noSig) {
   const e = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1">$1</a>');
+  const lk = t => e(t).replace(/(https?:\/\/[^\s<)]+)/g, (u0, u) => { u = u.replace(/[.,;:!?]+$/, ""); if (/^https:\/\/(www\.)?carewaytransport\.fr\/?$/i.test(u)) u = "https://carewaytransport.fr/"; return '<a href="' + u + '" style="color:#0B2545">' + u + "</a>" + u0.slice(u0.length - (u0.length - u0.replace(/[.,;:!?]+$/, "").length)); });
   const sig = String(agentCfg().signature || "").split("\n").map(x => x.trim()).filter(Boolean), first = sig[0] ? sig[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : "", m = first ? String(body || "").match(new RegExp("\\n\\s*" + first, "i")) : null, main = m ? body.slice(0, m.index) : String(body || "");
   const paras = main.trim().split(/\n{2,}/).map(x => paraHtml(x, lk, "margin:0 0 14px")).join("");
-  const sg = `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
+  const sg = noSig ? "" : `<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px;font-family:Arial,sans-serif;font-size:14px;color:#0B2545"><tr><td><img src="${SIGLOGO}" alt="CareWay" width="170" style="display:block;border:0;margin:0 0 8px"></td></tr>${sig.length ? `<tr><td><b>${e(sig[0])}</b>${sig.slice(1).map(x => "<br>" + (/^[^\s@]+@[^\s@]+$/.test(x) ? `<a href="mailto:${e(x)}">${e(x)}</a>` : e(x))).join("")}${/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(agentCfg().linkedin || "") ? `<br><a href="${e(agentCfg().linkedin)}">LinkedIn</a>` : ""}</td></tr>` : ""}</table>`;
   return `<div style="font-family:Arial,sans-serif;font-size:14px;color:#0B2545;line-height:1.5">${paras}${sg}</div>`;
 }
 async function bridgeDraft(id, pf) {
   const m = items.find(i => i.id === id); if (!m) return; const d = m.data, base = pf.bridgeUrl;
-  const html = d.html || mailHtml(d.body);
+  const html = d.html || mailHtml(d.body), htmlNoSig = mailHtml(d.body, true);
   try {
-    await fetch(base, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", cc: d.cc || "", bcc: d.bcc || "", subject: d.subject || "", body: d.body || "", html, replyTo: d.replyTo || "" }) });
+    await fetch(base, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: pf.bridgeKey, to: d.to || "", cc: d.cc || "", bcc: d.bcc || "", subject: d.subject || "", body: d.body || "", html, htmlNoSig, gmailSignature: "Signature CareWay", noAttachments: true, replyTo: d.replyTo || "" }) });
     for (let k = 0; k < 6; k++) {
       await new Promise(z => setTimeout(z, 1500 + k * 500));
       const r = await fetch(base + (base.includes("?") ? "&" : "?") + new URLSearchParams({ key: pf.bridgeKey, to: d.to || "", subject: d.subject || "" })).then(x => x.json()).catch(() => null);
@@ -2906,16 +2919,20 @@ const SRCH = { contact: ["Interlocuteur", "users", d => (d.name || "") + (d.org 
 function openSearch() {
   if (document.querySelector(".pmodal.srch")) return;
   const w = document.createElement("div"); w.className = "pmodal srch";
-  w.innerHTML = `<div class="fiche" style="max-width:640px" role="dialog" aria-label="Recherche"><div style="padding:16px 18px"><input class="inp" data-f="q" placeholder="Rechercher un nom, un mail, une organisation, un mot..." style="width:100%;font-size:16px" autocomplete="off"><div data-f="res" style="margin-top:12px;max-height:55vh;overflow:auto"><p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p></div></div></div>`;
+  w.innerHTML = `<div class="fiche" style="max-width:640px" role="dialog" aria-label="Recherche"><div style="padding:16px 18px"><input class="inp" data-f="q" placeholder="Rechercher un nom, un mail, une organisation, un mot..." style="width:100%;font-size:16px" autocomplete="off"><div data-f="chips" class="bar" style="margin:10px 0 0;flex-wrap:wrap;gap:6px"></div><div data-f="res" style="margin-top:12px;max-height:55vh;overflow:auto"><p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p></div></div></div>`;
   document.body.appendChild(w);
-  const q = w.querySelector("[data-f=q]"), res = w.querySelector("[data-f=res]"); q.focus();
+  const q = w.querySelector("[data-f=q]"), res = w.querySelector("[data-f=res]"), chips = w.querySelector("[data-f=chips]"); q.focus();
+  let SF = "";
   const run = () => {
-    const t = NORM(q.value.trim()); if (t.length < 2) { res.innerHTML = '<p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p>'; return; }
-    const hit = items.filter(i => !i.deleted && SRCH[i.kind] && NORM(JSON.stringify(i.data)).includes(t)).slice(0, 40);
+    const t = NORM(q.value.trim()); if (t.length < 2) { res.innerHTML = '<p class="m">Tapez au moins 2 lettres. Échap pour fermer.</p>'; chips.innerHTML = ""; return; }
+    const all = items.filter(i => !i.deleted && SRCH[i.kind] && NORM(JSON.stringify(i.data)).includes(t)), cnt = {}; all.forEach(i => { cnt[i.kind] = (cnt[i.kind] || 0) + 1; });
+    if (SF && !cnt[SF]) SF = "";
+    chips.innerHTML = all.length ? `<button type="button" class="pb sm${SF ? "" : " pri"}" data-sf="">Tout (${all.length})</button>` + Object.keys(cnt).map(k => `<button type="button" class="pb sm${SF === k ? " pri" : ""}" data-sf="${k}">${esc(SRCH[k][0])} (${cnt[k]})</button>`).join("") : "";
+    const hit = all.filter(i => !SF || i.kind === SF).slice(0, 80);
     res.innerHTML = hit.length ? hit.map(i => { const [l, ic, f] = SRCH[i.kind]; return `<div class="row" data-id="${i.id}" data-k="${i.kind}" style="cursor:pointer"><div class="t">${I(ic in ICONS ? ic : "doc", 15)} <b>${esc(String(f(i.data) || "Sans titre").slice(0, 90))}</b><span class="m"> ${l}</span></div></div>`; }).join("") : '<p class="m">Aucun résultat.</p>';
   };
   q.addEventListener("input", run);
-  w.addEventListener("click", e => { if (e.target === w) return w.remove(); const r = e.target.closest("[data-id]"); if (!r) return; w.remove(); SRCH[r.dataset.k][3](r.dataset.id); });
+  w.addEventListener("click", e => { if (e.target === w) return w.remove(); const sf = e.target.closest("[data-sf]"); if (sf) { SF = sf.dataset.sf; run(); q.focus(); return; } const r = e.target.closest("[data-id]"); if (!r) return; w.remove(); SRCH[r.dataset.k][3](r.dataset.id); });
   w.addEventListener("keydown", e => { if (e.key === "Escape") w.remove(); if (e.key === "Enter") w.querySelector("[data-id]")?.click(); });
 }
 UI.wk = UI.wk || 0;
@@ -3078,6 +3095,12 @@ function conseilBar() {
   const [t, v, r] = conseilDuJour(), h = '<b>Conseil du jour</b> · ' + esc(t) + ' <i>« ' + esc(v) + ' » ' + esc(r) + '</i>';
   if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; b.title = t + " « " + v + " » " + r; }
 }
+/* Aujourd'hui : pour chaque rendez-vous encore à venir ce jour, un accès direct à sa fiche de préparation. */
+function prepTodayCard() {
+  const td = today(), now = Date.now(), evs = of("event").filter(inProj).filter(e => String(e.data.start || "").slice(0, 10) === td && String(e.data.start).length > 10 && !e.data.course && !e.data.ics && new Date(e.data.start).getTime() + evDur(e.data) * 60000 > now).sort((a, b) => String(a.data.start).localeCompare(String(b.data.start)));
+  if (!evs.length) return "";
+  return `<section class="pc prepcard noprint" style="margin-bottom:14px;border-left:4px solid var(--violet)"><h3>${I("target", 16)}À préparer aujourd'hui</h3>${evs.map(e => { const f = prepDocFor(e); return `<div class="row" style="align-items:center"><div class="t"><b>${esc(String(e.data.start).slice(11, 16).replace(":", " h "))} · ${esc(e.data.title)}</b><span class="m">${f ? "Fiche de préparation prête" : "Pas encore de fiche"}</span></div>${f ? `<button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button>` : `<button class="pb sm" data-act="oev" data-id="${e.id}">Ouvrir le rendez-vous</button>`}</div>`; }).join("")}</section>`;
+}
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
   return `<section class="pc conseil noprint"><h3>${I("chat", 15)}Conseil du jour</h3><p class="cs-t">${esc(t)}</p><p class="cs-v">« ${esc(v)} » <b>${esc(r)}</b></p></section>`;
@@ -3110,11 +3133,25 @@ function weekGrid(compact, only, noNav) {
   <div class="wgb" style="grid-template-columns:44px repeat(${days.length},minmax(0,1fr));min-height:${H}px"><div class="wgt">${Array.from({ length: h1 - h0 }, (_, i) => `<span style="top:calc(${i / (h1 - h0) * 100}% - 7px)">${pad2(h0 + i)}h</span>`).join("")}</div>${days.map(d => `<div class="wgc${ymd(d) === td ? " now" : ""}" style="background-size:100% ${100 / (h1 - h0)}%">${col(d)}</div>`).join("")}</div></div></div>`;
 }
 const pickFile = (cb) => { const inp = document.createElement("input"); inp.type = "file"; inp.onchange = () => { const fl = inp.files[0]; if (!fl) return; if (fl.size > 4 * 1024 * 1024) { toast(fl.name + " dépasse 4 Mo"); return; } const r = new FileReader(); r.onload = () => cb({ name: fl.name, mime: fl.type || "application/octet-stream", size: fl.size, b64: String(r.result).split(",")[1] || "" }); r.readAsDataURL(fl); }; inp.click(); };
+/* Fiche de préparation d'un rendez-vous : liée au rendez-vous, sinon retrouvée par le nom de la personne dans Fiches de visio. */
+function prepDocFor(ev) {
+  const d = ev.data, fiches = of("doc").filter(x => x.data.type === "fiche" && /fiches? de visio|pr[ée]par/i.test((x.data.folder || "") + " " + (x.data.title || ""))), linked = fiches.find(x => (d.docIds || []).includes(x.id));
+  if (linked) return linked;
+  const toks = (String(d.title || "") + " " + String(d.who || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z]+/).filter(w => w.length >= 5 && !/visio|avec|rendez|toulouse|reunion|entretien|echange|appel/.test(w));
+  const day = String(d.start || "").slice(0, 10);
+  return fiches.find(x => { const s = (String(x.data.title || "") + " " + String(x.data.sub || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return toks.some(w => s.includes(w)); }) || null;
+}
+function prepSection(ev) {
+  const d = ev.data; if ((d.start || "").slice(0, 10) < today() || d.course || d.ics) return "";
+  const f = prepDocFor(ev);
+  if (f) return `<section class="wide prep"><h4>${I("target", 14)}Préparation</h4><div class="row"><div class="t"><b>${esc(f.data.title || "Fiche de préparation")}</b><span class="m">${esc(f.data.sub || "À relire avant l'échange")}</span></div><button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button></div></section>`;
+  return `<section class="wide prep noprint"><h4>${I("target", 14)}Préparation</h4><p class="m">Pas encore de fiche de préparation pour ce rendez-vous.</p><div class="bar" style="margin:6px 0 0"><button class="pb pri sm" data-act="e-prep">${I("plus", 14)}Préparer la fiche maintenant</button></div></section>`;
+}
 function openEvent(id) {
   const t = items.find(i => i.id === id) || allEvents().find(i => i.id === id) || edtEvents().find(i => i.id === id); if (!t) return; const d = t.data, timedE = String(d.start || "").length > 10, m = timedE ? Number(d.start.slice(11, 13)) * 60 + Number(d.start.slice(14, 16)) : 0, du = evDur(d);
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="--c:var(--blue);max-width:880px" role="dialog" aria-label="Rendez-vous"><header><span class="av2 big">${I("calendar", 22)}</span><div class="fh"><h3>${esc(d.title)}</h3><div class="tags">${tg(fmtD(d.start), "muted", "calendar")}${timedE ? tg(hm(m) + " à " + hm(m + du) + " · " + du + " min", "blue", "clock") : tg("journée entière", "muted")}</div></div><div class="fx noprint">${d.ics ? "" : ib("edit", "e-edit", id, "Modifier")}${d.course ? "" : ib("trash", "e-del", id, "Supprimer")}${ib("x", "e-close", id, "Fermer")}</div></header>
-  <div class="fgrid">${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
+  <div class="fgrid">${prepSection(t)}${safeUrl(d.link) ? `<section class="wide"><h4>${I("video", 14)}Lien</h4><div class="row"><div class="t"><b style="word-break:break-all">${esc(d.link)}</b></div><a class="pb pri sm" href="${esc(d.link)}" target="_blank" rel="noopener">${I("video", 14)}Rejoindre</a></div></section>` : ""}
   ${!safeUrl(d.link) && !d.ics && (d.start || "") >= today() ? `<section class="wide noprint"><h4>${I("video", 14)}Lien de visio</h4><p class="m">Aucun lien. Un Google Meet est créé automatiquement par l'agent, sans invité.</p><div class="bar" style="margin:6px 0 0"><button class="pb sm" data-act="e-meet">${I("video", 14)}Créer un lien Google Meet</button></div></section>` : ""}
   ${(d.start || "").slice(0, 10) <= today() ? `<section class="wide noprint"><h4>${I("edit", 14)}Compte rendu</h4><p class="m">Après la réunion, entrez vos notes : tout est remis en ordre et rangé dans les fiches.</p><div class="bar" style="margin:6px 0 0"><button class="pb pri sm" data-act="e-notes">${I("edit", 14)}Mes notes de réunion</button></div></section>` : ""}
   ${urlsBlock(d)}${docsBlock(d)}
@@ -3124,7 +3161,8 @@ function openEvent(id) {
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
-  w.onclick = e => { if (e.target === w) return close(); if (e.target.closest("[data-f=attach]")) { pickFile(a => { const dd = put("doc", { type: "fichier", name: a.name, mime: a.mime, size: a.size, b64: a.b64, folder: "Fichiers reçus", project: curProj() }); linkDoc(t.id, dd.id); toast(a.name + " joint au rendez-vous"); w.remove(); document.removeEventListener("keydown", kd); openEvent(id); }); return; } const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "aropen") { armOpen(b.dataset.id); return; } if (b.dataset.act === "e-notes") { close(); openMeetingNotes(id); return; } if (b.dataset.act === "e-meet") { put("msg", { role: "user", text: "Crée un lien Google Meet pour ce rendez-vous du Hub (id " + id + ", « " + d.title + " », " + d.start + (d.who ? ", avec " + d.who : "") + ") : suis la règle LIENS DE VISIO (événement Google Agenda avec Meet, sans invité), puis renseigne le lien dans ce rendez-vous.", status: "pending", urgent: true, agent: "lia", project: curProj() }); toast("Lien Meet demandé"); close(); return; } if (b.dataset.act === "e-close") close(); else if (b.dataset.act === "e-del") { close(); quickDel(id); } else if (b.dataset.act === "e-edit") { close(); openEditor(null, id); } };
+  w.onclick = e => { if (e.target === w) return close(); if (e.target.closest("[data-f=attach]")) { pickFile(a => { const dd = put("doc", { type: "fichier", name: a.name, mime: a.mime, size: a.size, b64: a.b64, folder: "Fichiers reçus", project: curProj() }); linkDoc(t.id, dd.id); toast(a.name + " joint au rendez-vous"); w.remove(); document.removeEventListener("keydown", kd); openEvent(id); }); return; } const b = e.target.closest("[data-act]"); if (!b) return; if (b.dataset.act === "aropen") { armOpen(b.dataset.id); return; } if (b.dataset.act === "e-notes") { close(); openMeetingNotes(id); return; } if (b.dataset.act === "e-prep") { const it = put("msg", { role: "user", text: "Prépare la fiche de préparation de ce rendez-vous (id " + id + ", « " + d.title + " », " + d.start + (d.who ? ", avec " + d.who : "") + ") : search_items sur la fiche contact et les mails de cette personne, puis create_item kind doc type fiche, folder Commercial/Fiches de visio, titre « Préparer : " + String(d.title).replace(/"/g, "") + " » (qui est la personne, historique, objectif, 3 questions à poser, points d'attention). Puis update_item sur ce rendez-vous avec docIds contenant l'id de la fiche créée.", status: "pending", agent: "lia", project: curProj() }); toast("Préparation en cours : la fiche arrive dans quelques secondes"); close(); askNow(it); return; }
+    if (b.dataset.act === "e-meet") { put("msg", { role: "user", text: "Crée un lien Google Meet pour ce rendez-vous du Hub (id " + id + ", « " + d.title + " », " + d.start + (d.who ? ", avec " + d.who : "") + ") : suis la règle LIENS DE VISIO (événement Google Agenda avec Meet, sans invité), puis renseigne le lien dans ce rendez-vous.", status: "pending", urgent: true, agent: "lia", project: curProj() }); toast("Lien Meet demandé"); close(); return; } if (b.dataset.act === "e-close") close(); else if (b.dataset.act === "e-del") { close(); quickDel(id); } else if (b.dataset.act === "e-edit") { close(); openEditor(null, id); } };
 }
 function networkHtml(cs) {
   const byId = new Map(cs.map(c => [c.id, c])), E = new Map();
@@ -3577,13 +3615,13 @@ function openTask(id) {
     else if (f === "choose" || f === "chooseother") { e.preventDefault(); const lbl = f === "choose" ? (smartChoices(d).find(c => c.k === +b.dataset.k) || d.choices[+b.dataset.k] || {}).label : (w.querySelector('input[name="other"]')?.value || "").trim(); if (!lbl) return; decideTask(id, lbl, f === "chooseother"); close(); setTimeout(() => openTask(id), 50); }
     else if (f === "dnew") { put("task", { dossier: { target: 2000, items: [] } }, id); close(); openTask(id); }
     else if (f === "dget") { const x = ((items.find(i => i.id === id)?.data.dossier || {}).items || [])[+b.dataset.i]; if (x && x.file) { const bin = atob(x.file.b64), u8 = Uint8Array.from(bin, ch => ch.charCodeAt(0)), url = URL.createObjectURL(new Blob([u8], { type: x.file.mime || "application/octet-stream" })); window.open(url, "_blank", "noopener"); setTimeout(() => URL.revokeObjectURL(url), 60000); } }
-    else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); }
+    else if (f === "ddel") { const dz = { ...(items.find(i => i.id === id)?.data.dossier || {}) }; dz.items = (dz.items || []).filter((_, i) => i !== +b.dataset.i); put("task", { dossier: dz }, id); close(); openTask(id); toast("Justificatif retiré"); }
     else if (f === "dsent") { put("task", { done: true, doneAt: new Date().toISOString() }, id); close(); toast("Tâche close"); render(true); }
     else if (f === "dadd") {
       const g = k2 => w.querySelector(`[data-d="${k2}"]`), label = g("label").value.trim(), amount = parseFloat(g("amount").value), fl = g("file").files[0];
       if (!label || !(amount > 0)) { toast("Indiquez la dépense et son montant"); return; }
-      if (fl && fl.size > 1500000) { toast("Fichier trop lourd (1,5 Mo au plus)"); return; }
-      const save = file => { const dz = { ...(items.find(i => i.id === id)?.data.dossier || { target: 2000 }) }; dz.items = [...(dz.items || []), { id: uid(), label, amount, date: g("date").value, ...(file ? { file } : {}) }]; put("task", { dossier: dz }, id); close(); openTask(id); };
+      if (fl && fl.size > 4 * 1024 * 1024) { toast("Fichier trop lourd (4 Mo au plus) : réduisez-le ou ajoutez-le sans fichier"); return; }
+      const save = file => { const dz = { ...(items.find(i => i.id === id)?.data.dossier || { target: 2000 }) }; dz.items = [...(dz.items || []), { id: uid(), label, amount, date: g("date").value, ...(file ? { file } : {}) }]; put("task", { dossier: dz }, id); const tot2 = dz.items.reduce((a, x) => a + (+x.amount || 0), 0); close(); openTask(id); toast("Justificatif ajouté : " + eur(tot2) + " sur " + eur(+dz.target || 0)); (async () => { try { clearTimeout(pushT); const waiting = pushQ; pushQ = []; if (waiting.length && CFG.sb && SESSION) await sbPush(waiting); } catch (er) { toast("Ajouté sur cet appareil, mais pas encore synchronisé : " + String(er.message || er)); } })(); };
       if (fl) { const r = new FileReader(); r.onload = () => save({ name: fl.name, mime: fl.type, size: fl.size, b64: String(r.result).split(",")[1] }); r.readAsDataURL(fl); } else save(null);
     }
     else if (f === "del") { close(); delegateTask(id); }

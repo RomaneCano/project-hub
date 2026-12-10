@@ -776,3 +776,12 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Carte des acteurs et Aujourd'hui (8 déc. 2026)
 - Carte des acteurs : les noms ne doivent jamais se chevaucher ; la séparation est recalculée à l'affichage et le cadrage s'adapte au nombre de contacts.
 - Aujourd'hui : le calendrier de droite n'a pas de défilement interne, c'est la page qui défile.
+
+## Lot du 10 déc. 2026
+- Recherche : filtres par type (tâche, mail, fiche contact, concurrent, échéance, rendez-vous) avec compteurs.
+- File d'attente : « Rien en attente » et « Déjà dans Gmail depuis 24 h » en cartes sur toute la largeur.
+- Dossier de justificatifs d'une tâche : l'ajout confirme le total, force la synchronisation et signale tout échec ; fichier jusqu'à 4 Mo.
+- Rendez-vous : section « Préparation » en tête (fiche liée, sinon retrouvée par le nom, sinon bouton « Préparer la fiche maintenant ») et carte « À préparer aujourd'hui » dans Aujourd'hui.
+- Rendez-vous en double (même titre et même début) : le Hub n'en garde qu'un, automatiquement.
+- Gmail : lien du site toujours https://carewaytransport.fr/ ; le pont (agents/pont-gmail.gs, version 3) applique la signature Gmail « Signature CareWay » (signature par défaut) et n'ajoute jamais de pièce jointe.
+- Messagerie des agents : toujours une réponse en texte, jamais « Je n'ai rien modifié » (règle ajoutée aux consignes lues par les agents).
