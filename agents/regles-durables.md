@@ -807,3 +807,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Brouillons de relance ou de réponse : toujours le contexte
 - Tout brouillon qui suit un échange existant (relance, réponse) doit contenir : le mail d'origine complet dans `thread` (de, à, copie, date, objet, texte) et, dans `context`, une note courte sur la personne (poste, qui l'a recommandée, dernier échange, durée sans réponse). Un brouillon sans mail d'origine ni contexte est incomplet : le retrouver dans Gmail (messages envoyés) avant de créer le brouillon.
+
+## Heure des rendez-vous (règle durable)
+- Tout rendez-vous affiché ou cité (Hub, messages des agents, fiches, mails, journal) porte toujours son heure quand elle existe : « jeu. 10 déc. 2026 · 15 h 00 », jamais la date seule. Dans le code, utiliser `fmtE(start)` pour un rendez-vous (et non `fmtD`).
