@@ -20,7 +20,9 @@ const ABREV = `ABRÉVIATIONS DE ROMANE (toujours les développer en français co
 - vrm = vraiment
 - tps = temps
 - ds = dans
-- avc = avec`;
+- avc = avec
+- w/ = avec (de l'anglais with)
+- w/o = sans (without)`;
 
 const SYSTEM = `Tu transcris des notes de réunion manuscrites ou tapées, photographiées par Romane Cano, fondatrice de CareWay (transport sanitaire programmé).
 ${ABREV}
