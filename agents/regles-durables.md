@@ -878,3 +878,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Carte des acteurs : couleurs et proximité
 - Une couleur distincte par structure (palette de 16 teintes, la plus grande structure reçoit la première), appliquée au cercle, aux points et aux noms. Le titre du cercle reprend sa couleur.
 - Les structures dont les personnes se connaissent ou sont liées sont posées côte à côte (attraction proportionnelle au nombre de liens, sans chevauchement). Dans chaque cercle, chaque personne se place du côté de ses contacts extérieurs, pour réduire les traits qui se croisent.
+
+## Fiche de coût dans les visios avec les établissements
+- Toute visio ou rendez-vous avec un établissement de santé (objectif pilote ou co-construction) rattache systématiquement la « Fiche de coût : co-construction d'un premier pilote CareWay » (doc `35b1f4aa-f7ee-4f4a-be60-552353494773`, Commercial/Fiches de visio) dans `docIds` de l'événement, à côté de la fiche d'aide de la visio.
+- La fiche d'aide de la visio indique quand l'ouvrir (en fin d'échange, si l'interlocuteur demande comment se cadre un pilote) et ne la fait pas envoyer sans validation de Romane. Les montants restent des hypothèses à valider.
+- Origine de l'idée : Pierre Passemard (appel du 8 décembre) et Mme El Fassi.

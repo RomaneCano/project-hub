@@ -51,3 +51,6 @@ LinkedIn n'a pas d'API pour la messagerie personnelle : les messages arrivent pa
 
 ## Images des publications
 Quand tu crées ou modifies une publication `com-plan`, crée aussi son visuel : ajoute une entrée dans `visuels/specs.json`, lance `node scripts/visuels.mjs`, enregistre le PNG dans `visuels/` et mets `imageKey` dans la publication. Pas de photo de personne, pas de fausse capture du produit, pas de logo de tiers. Voir `agents/regles-durables.md`, section Images des publications.
+
+## Fiche de coût dans les visios établissements
+Quand tu crées ou prépares un événement de visio avec un établissement de santé, ajoute l'id `35b1f4aa-f7ee-4f4a-be60-552353494773` à `data.docIds` de l'événement, avec la fiche d'aide. Dans la fiche d'aide, ajoute une ligne « Fiche de coût : à ouvrir seulement si l'interlocuteur demande comment cadrer un pilote ». Voir `agents/regles-durables.md`.
