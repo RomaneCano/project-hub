@@ -48,3 +48,6 @@ LinkedIn n'a pas d'API pour la messagerie personnelle : les messages arrivent pa
 - Un message dont tu ne vois qu'un extrait : `truncated:true`, et la réponse reste prudente.
 - Tu n'envoies jamais rien sur LinkedIn : Romane copie la réponse depuis le Hub et l'envoie elle-même.
 - Si un contact existe pour l'expéditeur, ajoute une ligne « Message LinkedIn du JJ/MM » dans sa fiche seulement quand Romane a répondu (`status:"done"`).
+
+## Images des publications
+Quand tu crées ou modifies une publication `com-plan`, crée aussi son visuel : ajoute une entrée dans `visuels/specs.json`, lance `node scripts/visuels.mjs`, enregistre le PNG dans `visuels/` et mets `imageKey` dans la publication. Pas de photo de personne, pas de fausse capture du produit, pas de logo de tiers. Voir `agents/regles-durables.md`, section Images des publications.
