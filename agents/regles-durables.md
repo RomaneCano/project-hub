@@ -907,3 +907,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Pièces jointes d'un compte rendu
 - Les photos de notes et la transcription (PDF) d'une réunion restent rattachées au compte rendu (`docIds`) et s'affichent dans la section « Pièces jointes » de la fiche, avec aperçu et bouton Ouvrir. Un bouton « Ajouter un fichier » permet d'en joindre d'autres après coup, sans refaire le compte rendu.
 - Une réunion = un seul compte rendu : si Romane complète avec une transcription ou des notes, on fusionne dans la fiche existante (la transcription prime sur les chiffres) au lieu d'en créer une seconde. Une demande faite dans le même mail = une seule tâche.
+
+## Mails après une réunion : relire les notes avant d'écrire
+- Avant de rédiger un mail de suivi, relire le compte rendu et les notes de la réunion : reprendre ce que l'interlocuteur a déjà dit (par exemple « visite possible à partir du 18 janvier ») et proposer des créneaux précis APRÈS cette date, jamais des crochets vides ni une demande déjà acceptée reformulée. Vérifier l'agenda du Hub et les périodes école (ALT, cours ADE) avant de proposer, et signaler à Romane que les créneaux sont à confirmer.
