@@ -3412,14 +3412,17 @@ function openMeetingNotes(eid, opts) {
   <div class="fgrid"><section class="wide"><label class="m">Quelle réunion ?</label><select class="inp" data-f="ev" style="width:100%"><option value="">Autre réunion (non planifiée)</option>${evs.map(e => `<option value="${e.id}"${e.id === sel0 ? " selected" : ""}>${esc(lab(e))}</option>`).join("")}</select>
   <input class="inp" data-f="title" placeholder="Titre de la réunion (si autre réunion)" value="${esc(opts && opts.title || "")}" style="width:100%;margin-top:8px;display:${sel0 ? "none" : "block"}">
   <label class="m" style="margin-top:10px;display:block">Vos notes</label><textarea class="inp" data-f="notes" placeholder="Qui était là, ce qui a été dit, ce qui est décidé, ce que chacun doit faire, qui recommande qui…" style="width:100%;min-height:200px"></textarea>
-  <label class="m" style="margin-top:10px;display:block">Ou une photo de vos notes (écriture à la main acceptée)</label><div class="bar noprint" style="margin:0 0 6px"><button type="button" class="pb" data-f="pick">${I("clip", 15)}Photographier ou ajouter mes notes</button><input type="file" data-f="pf" accept="image/*" multiple hidden></div><div data-f="plist" class="tags" style="margin:0 0 4px"></div><p class="m" style="margin:0">Vos abréviations (solu°, pr, pcq, ds, avc…) sont développées automatiquement. Les mots douteux sont marqués [?].</p>
+  <label class="m" style="margin-top:10px;display:block">Ou une photo, un PDF ou un fichier texte de vos notes (écriture à la main acceptée)</label><div class="bar noprint" style="margin:0 0 6px"><button type="button" class="pb" data-f="pick">${I("clip", 15)}Photographier ou ajouter mes notes ou une transcription</button><input type="file" data-f="pf" accept="image/*,application/pdf,.pdf,.txt,.md" multiple hidden></div><div data-f="plist" class="tags" style="margin:0 0 4px"></div><p class="m" style="margin:0">Vos abréviations (solu°, pr, pcq, ds, avc…) sont développées automatiquement. Les mots douteux sont marqués [?].</p>
   <label class="m" style="margin-top:10px;display:block">Ou le lien de la transcription : je la lis moi-même</label><input class="inp" data-f="link" type="url" placeholder="https://… (Notion, Google Drive, TurboScribe, Google Docs)" style="width:100%"><p class="m" style="margin:4px 0 0">Avec un lien, la lecture se fait au prochain passage de l'agent (moins d'une heure) et vous n'avez rien d'autre à écrire.</p></section></div>
   <div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="go">${I("check", 15)}Mettre en ordre</button><button class="pb" data-f="x">Annuler</button></div></div>`;
   document.body.appendChild(w);
   const g = k => w.querySelector(`[data-f="${k}"]`);
   g("ev").onchange = () => { g("title").style.display = g("ev").value ? "none" : "block"; };
   const PH = [], drawPH = () => { g("plist").innerHTML = PH.map((x, i) => `<span class="tag" style="display:inline-flex;align-items:center;gap:6px">${I("clip", 13)}${esc(x.name)}<button type="button" class="ib" data-f="prm" data-i="${i}" aria-label="Retirer" title="Retirer" style="width:22px;height:22px">${I("x", 12)}</button></span>`).join(""); };
-  g("pf").onchange = async e => { for (const fl of e.target.files) { if (PH.length >= 6) { toast("6 photos au maximum"); break; } const r = await shrinkImg(fl); if (!r) { toast(fl.name + " : photo illisible"); continue; } PH.push({ name: fl.name || "photo.jpg", ...r }); } e.target.value = ""; drawPH(); };
+  g("pf").onchange = async e => { for (const fl of e.target.files) { if (PH.length >= 6) { toast("6 fichiers au maximum"); break; } const isPdf = fl.type === "application/pdf" || /\.pdf$/i.test(fl.name), isTxt = /^text\//.test(fl.type) || /\.(txt|md)$/i.test(fl.name);
+      if (isTxt) { const t = await fl.text(); g("notes").value = (g("notes").value ? g("notes").value + "\n\n" : "") + t; toast(fl.name + " : texte ajouté à vos notes"); continue; }
+      if (isPdf) { if (fl.size > 6 * 1024 * 1024) { toast(fl.name + " dépasse 6 Mo"); continue; } const b64 = await readB64(fl); if (!b64) { toast(fl.name + " : PDF illisible"); continue; } PH.push({ name: fl.name || "notes.pdf", mime: "application/pdf", size: fl.size, b64 }); continue; }
+      const r = await shrinkImg(fl); if (!r) { toast(fl.name + " : fichier non reconnu (photo, PDF ou texte attendu)"); continue; } PH.push({ name: fl.name || "photo.jpg", ...r }); } e.target.value = ""; drawPH(); };
   w.addEventListener("click", async e => {
     const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") return w.remove();
     if (f === "pick") { g("pf").click(); return; }
@@ -3434,7 +3437,7 @@ function openMeetingNotes(eid, opts) {
     }
     let notesAll = notes, photoDocs = [];
     if (PH.length) {
-      const gb = g("go"); gb.disabled = true; gb.textContent = "Lecture de vos photos…";
+      const gb = g("go"); gb.disabled = true; gb.textContent = "Lecture de vos fichiers…";
       const bx = w.querySelector(".fiche"), ov = document.createElement("div"); ov.className = "cpg-ov"; ov.innerHTML = `<h3>Lecture de vos photos…</h3><p class="m">Pimpon déchiffre votre écriture. Quelques secondes.</p>${progHtml()}`; bx.style.position = "relative"; bx.appendChild(ov); progSet(ov, 6, "Envoi des photos…"); let stopC = () => {};
       try {
         if (!(CFG.sb && SESSION)) throw new Error("Hors connexion.");
@@ -3447,7 +3450,7 @@ function openMeetingNotes(eid, opts) {
         stopC(); progSet(ov, 60, "Photos lues. Mise en ordre des notes…");
       } catch (er) { stopC(); ov.remove(); gb.disabled = false; gb.innerHTML = `${I("check", 15)}Mettre en ordre`; toast(String(er.message || er)); return; }
     }
-    const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Abréviations de Romane déjà développées ; un mot [?] est douteux, ne le devine pas.\nNotes brutes :\n" + notesAll.slice(0, 12000);
+    const text = "Compte rendu de réunion à traiter : fais un seul appel à save_meeting_notes. Réunion : " + label + ". Date : " + date + (ev && ev.data.who ? ". Participants prévus : " + ev.data.who : "") + (ev ? ". event_id : " + ev.id : "") + ". Abréviations de Romane déjà développées ; un mot [?] est douteux, ne le devine pas.\nNotes brutes :\n" + notesAll.slice(0, 40000);
     const it = put("msg", { role: "user", text, status: "pending", project: curProj(), agent: "scribe", meeting: true, raw: notesAll.slice(0, 8000), eventId: ev ? ev.id : undefined, shown: "Notes de réunion : " + label + (PH.length ? " (photos)" : "") });
     // traitement sur place : pas de redirection vers la messagerie
     const box = w.querySelector(".fiche"), t0 = Date.now() - 2000, back = box.innerHTML;

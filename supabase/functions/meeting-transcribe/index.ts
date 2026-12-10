@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 4000, system: SYSTEM, messages: [{ role: "user", content: [...blocks, { type: "text", text: "Transcris ces notes." }] }] }),
+      body: JSON.stringify({ model: "claude-sonnet-5-5", max_tokens: 16000, system: SYSTEM, messages: [{ role: "user", content: [...blocks, { type: "text", text: "Transcris ces notes." }] }] }),
     });
     const j = await r.json();
     if (!r.ok) return json({ error: "anthropic_" + r.status, detail: j?.error?.message ?? "" }, 502);
