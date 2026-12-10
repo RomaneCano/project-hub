@@ -830,3 +830,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Tout concours ou appel à projets ajouté est vérifié contre le règlement officiel avant d'être proposé : éligibilité (oui, non, sous conditions), société exigée ou non, zone géographique, date limite. Le résultat et sa source sont notés dans la fiche (« Vérification du JJ/MM/AAAA »). Une condition non lue à la source reste « à vérifier ».
 - Profil à confronter : étudiante entrepreneure (statut Pépite), société (SASU) non créée, création début 2027, basée en Occitanie, porteuse seule.
 - Chaque fiche porte deux liens : le site du concours (`url`) et le formulaire d'inscription direct (`applyUrl`, bouton « S'inscrire » sur la carte). Si le formulaire n'existe pas, le dire.
+
+## Documents : import de zip
+- Documents > « Importer un zip » dézippe dans le navigateur de Romane et range les fichiers dans un dossier au nom du zip (sous-dossiers conservés, doublons ignorés). Aucune clé ni secret : c'est sa session qui envoie les fichiers.
