@@ -297,9 +297,10 @@ writeFileSync(prevPath, JSON.stringify(data, null, 2));
 mkdirSync(join(root, "dist"), { recursive: true });
 const rd = f => readFileSync(join(root, f), "utf8");
 const logo = rd("logo.svg");
+const VIS = {}; if (existsSync(join(root, "visuels"))) for (const f of readdirSync(join(root, "visuels"))) if (/\.png$/.test(f) && f !== "logo-careway.png") VIS[f.replace(/\.png$/, "")] = "data:image/png;base64," + readFileSync(join(root, "visuels", f)).toString("base64");
 const page = rd("template.html")
   .replace("/*__APP__*/", () => rd("app.js"))
-  .replace("/*__PRO__*/", () => rd("pro.js"))
+  .replace("/*__PRO__*/", () => rd("pro.js").replace("/*__VISUELS__*/ {}", () => JSON.stringify(VIS)))
   .replace("/*__LOGO__*/", () => JSON.stringify(logo))
   .replace("/*__SQL__*/", () => JSON.stringify(rd("usage/hub-stats.sql")))
   .replace("/*__DATA__*/null", () => JSON.stringify(data).replace(/</g, "\\u003c"));

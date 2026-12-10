@@ -833,3 +833,10 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Documents : import de zip
 - Documents > « Importer un zip » dézippe dans le navigateur de Romane et range les fichiers dans un dossier au nom du zip (sous-dossiers conservés, doublons ignorés). Aucune clé ni secret : c'est sa session qui envoie les fichiers.
+
+## Publications LinkedIn : fenêtre, images, brouillon
+- Un clic sur une publication ouvre la fenêtre dédiée, lisible d'un seul regard (image à gauche, texte à droite, consigne d'image repliée).
+- Les visuels sont créés avec le vrai logo CareWay, Plus Jakarta Sans, #0B2545 / #0B6FD9 / vert, et rangés dans `visuels/` (clé `imageKey` de la publication). Ils sont intégrés au Hub au build, sans les publier sur le site. Pas de visuel inventé quand la consigne exige une photo, un badge ou un accord : on le dit.
+- « Valider » une publication LinkedIn copie le texte et ouvre le brouillon de publication LinkedIn prérempli. Rien n'est publié sans qu'elle clique sur « Publier » dans LinkedIn.
+- Avant de rédiger une publication, relire les publications déjà postées (statut « fait » et inventaire LinkedIn de Romane) pour ne jamais répéter un angle, un titre ou une tournure.
+- Guide de style LinkedIn : à construire d'après les vraies publications et réponses aux commentaires de Romane (export LinkedIn des données). Sans ces textes, ne pas inventer sa voix.
