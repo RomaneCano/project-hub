@@ -38,3 +38,13 @@ Toute recherche, tout chiffre et toute affirmation de marché doivent être sour
 - Une source secondaire (presse, site d'entreprise, réseau social) n'est jamais citée seule comme preuve : elle est marquée « non vérifié » ou « déclaratif » tant qu'un document officiel ne la confirme pas.
 - Si aucune source sûre n'est trouvée, écrire « non vérifié » et ne pas présenter la donnée comme un fait. Ne rien inventer, ne rien arrondir sans le dire.
 - Les chiffres issus des anciens supports de Romane sans source (taux de rejet, ponctualité, 50 M€ par an, chiffres Occitanie) restent « à vérifier » jusqu'à preuve.
+
+## Messages LinkedIn (kind `doc`, `data.type:"dm"`)
+LinkedIn n'a pas d'API pour la messagerie personnelle : les messages arrivent par les mails de notification LinkedIn (expéditeurs `messages-noreply@linkedin.com`, `notifications-noreply@linkedin.com`, objet du type « vous a envoyé un message »).
+À chaque passage, cherche dans Gmail ces mails non encore traités (`search_threads`, `from:linkedin.com newer_than:3d`), ignore les notifications qui ne sont pas des messages privés (offres, anniversaires, « qui a consulté votre profil »), et crée un `doc` par message :
+`{type:"dm", from:"Prénom Nom", headline:"fonction, structure si présente", at:"AAAA-MM-JJTHH:MM", text:"extrait reçu, tel quel", truncated:true|false, link:"lien de la conversation extrait du mail (https://www.linkedin.com/messaging/...)", reply:"réponse proposée", why:"une phrase : intention du message et choix de ton", contactId:"id du contact s'il existe", status:"new", gmailId:"id du fil", project}`.
+- Ne crée pas deux fois le même message (`gmailId` déjà présent).
+- La réponse proposée suit le guide de style LinkedIn de Romane s'il existe (`agents/regles-durables.md`, section Publications LinkedIn), sinon un ton sobre, chaleureux, court, avec une proposition concrète de créneau quand un échange est demandé, sans rien affirmer d'officiel sur CareWay. Si le message est une vente à froid ou du spam, propose « Pas de réponse » dans `why` et laisse `reply` vide.
+- Un message dont tu ne vois qu'un extrait : `truncated:true`, et la réponse reste prudente.
+- Tu n'envoies jamais rien sur LinkedIn : Romane copie la réponse depuis le Hub et l'envoie elle-même.
+- Si un contact existe pour l'expéditeur, ajoute une ligne « Message LinkedIn du JJ/MM » dans sa fiche seulement quand Romane a répondu (`status:"done"`).
