@@ -1238,8 +1238,8 @@ body #pv .tdr .wg,body #pv .tdr .wgs,body #pv .tdr .wgb{height:auto!important;ma
 /* Journal : boutons de jour grisés quand il n'y a rien au-delà */
 body #pv .lvp .pb[disabled]{opacity:.35!important;cursor:not-allowed!important;filter:grayscale(1)}
 /* Conseil du jour : barre du haut */
-#conseilBar{display:none;margin-left:auto;max-width:min(520px,44vw);font-size:12px;line-height:1.35;color:var(--fg,#22251c);padding:4px 12px;border-left:3px solid #6a45f0;border-radius:6px;background:color-mix(in srgb,#6a45f0 6%,transparent);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#conseilBar i{color:var(--muted,#686b5c)}
+#conseilBar{display:none;margin-left:auto;max-width:min(760px,54vw);font-size:14px;line-height:1.45;color:var(--fg,#22251c);padding:8px 16px;border-left:4px solid #6a45f0;border-radius:8px;background:color-mix(in srgb,#6a45f0 9%,var(--solid,#fff));overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#conseilBar b{color:#5a3bd0}#conseilBar i{color:color-mix(in srgb,var(--fg,#22251c) 78%,transparent);font-style:italic}
 body:not(.inpro) #conseilBar{display:none!important}
 @media(max-width:760px){#conseilBar{display:none!important}}
 @media(min-width:761px){body.inpro #pv .pc.conseil{display:none!important}}
