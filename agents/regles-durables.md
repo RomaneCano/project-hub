@@ -903,3 +903,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Animation de chargement (lecture des fichiers, mise en ordre)
 - Écran centré avec route animée et fourgon, barre qui avance, temps écoulé, et quatre étapes visibles (Envoi, Lecture, Mise en ordre, Rangement). Le texte annonce la durée probable (une à deux minutes pour une transcription longue). Mouvement coupé si l'appareil demande moins d'animations.
+
+## Pièces jointes d'un compte rendu
+- Les photos de notes et la transcription (PDF) d'une réunion restent rattachées au compte rendu (`docIds`) et s'affichent dans la section « Pièces jointes » de la fiche, avec aperçu et bouton Ouvrir. Un bouton « Ajouter un fichier » permet d'en joindre d'autres après coup, sans refaire le compte rendu.
+- Une réunion = un seul compte rendu : si Romane complète avec une transcription ou des notes, on fusionne dans la fiche existante (la transcription prime sur les chiffres) au lieu d'en créer une seconde. Une demande faite dans le même mail = une seule tâche.
