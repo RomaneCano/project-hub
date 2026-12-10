@@ -3111,10 +3111,11 @@ function conseilBar() {
   if (b.dataset.h !== h) { b.dataset.h = h; b.innerHTML = h; b.title = t + " « " + v + " » " + r; }
 }
 /* Aujourd'hui : pour chaque rendez-vous encore à venir ce jour, un accès direct à sa fiche de préparation. */
+const prepShut = () => { try { return localStorage.getItem("rph.prepShut") === "1"; } catch (e) { return false; } };
 function prepTodayCard() {
   const td = today(), now = Date.now(), evs = of("event").filter(inProj).filter(e => String(e.data.start || "").slice(0, 10) === td && String(e.data.start).length > 10 && !e.data.course && !e.data.ics && new Date(e.data.start).getTime() + evDur(e.data) * 60000 > now).sort((a, b) => String(a.data.start).localeCompare(String(b.data.start)));
   if (!evs.length) return "";
-  return `<section class="pc prepcard noprint" style="margin-bottom:14px;border-left:4px solid var(--violet)"><h3>${I("target", 16)}À préparer aujourd'hui</h3>${evs.map(e => { const f = prepDocFor(e); return `<div class="row" style="align-items:center"><div class="t"><b>${esc(String(e.data.start).slice(11, 16).replace(":", " h "))} · ${esc(e.data.title)}</b><span class="m">${f ? "Fiche de préparation prête" : "Pas encore de fiche"}</span></div>${f ? `<button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button>` : `<button class="pb sm" data-act="oev" data-id="${e.id}">Ouvrir le rendez-vous</button>`}</div>`; }).join("")}</section>`;
+  return `<section class="pc prepcard noprint" style="margin-bottom:14px;border-left:4px solid var(--violet)"><h3 data-act="prepfold" role="button" tabindex="0" aria-expanded="${!prepShut()}" style="cursor:pointer;display:flex;align-items:center;gap:8px">${I("target", 16)}À préparer aujourd'hui<span class="n" style="margin-left:auto">${evs.length}</span>${I(prepShut() ? "chevd" : "chevu", 16)}</h3>${prepShut() ? "" : evs.map(e => { const f = prepDocFor(e); return `<div class="row" style="align-items:center"><div class="t"><b>${esc(String(e.data.start).slice(11, 16).replace(":", " h "))} · ${esc(e.data.title)}</b><span class="m">${f ? "Fiche de préparation prête" : "Pas encore de fiche"}</span></div>${f ? `<button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button>` : `<button class="pb sm" data-act="oev" data-id="${e.id}">Ouvrir le rendez-vous</button>`}</div>`; }).join("")}</section>`;
 }
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
@@ -3988,6 +3989,7 @@ pv.addEventListener("click", e => {
   else if (a === "qsec") { UI.qsec = UI.qsec === false; render(true); return; }
   else if (a === "go-com") { goSec("com"); render(true); return; }
   else if (a === "omail") { openMail(id); return; }
+  else if (a === "prepfold") { try { localStorage.setItem("rph.prepShut", prepShut() ? "0" : "1"); } catch (e) {} render(true); return; }
   else if (a === "mretry") { const pf = PREF(); if (pf.bridgeUrl && pf.bridgeKey) { toast("Création du brouillon Gmail…"); bridgeDraft(id, pf); } else toast("Pont Gmail non renseigné : Réglages > Pont Gmail"); return; }
   else if (a === "ofiche") { openFiche(id); return; }
   else if (a === "stgp" || a === "stgn") { const c = items.find(i => i.id === id), i = stageIdx(c) + (a === "stgn" ? 1 : -1); if (STAGES[i]) put("contact", { stage: STAGES[i][0] }, id); }
