@@ -1211,6 +1211,17 @@ body .dzf2 label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-
 body .dzf2 label input{font-weight:400;font-size:14px;width:100%;box-sizing:border-box}
 body .dzadd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
 body .dzadd .pb{font-size:15px;padding:11px 20px}
+/* Carte « À préparer aujourd'hui » */
+body #pv .prl{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+body #pv .prr{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--solid)}
+body #pv .prr.ok{border-color:color-mix(in srgb,var(--violet) 40%,var(--line))}
+body #pv .prt{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;border-radius:10px;background:color-mix(in srgb,var(--violet) 12%,transparent);text-align:center}
+body #pv .prt b{font-size:17px;line-height:1.1;color:var(--fg)}body #pv .prt small{font-size:11.5px;color:var(--muted)}
+body #pv .prm{display:flex;flex-direction:column;gap:4px;min-width:0}body #pv .prm>b{font-size:15.5px;overflow-wrap:anywhere}
+body #pv .prc{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--gold,#d6a32a) 20%,transparent);color:#7a5a00}
+body #pv .prc.ok{background:color-mix(in srgb,var(--mint,#0f9f72) 18%,transparent);color:#0a6b4d}
+body #pv .prb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){body #pv .prr{grid-template-columns:72px minmax(0,1fr)}body #pv .prb{grid-column:1/-1;justify-content:flex-start}}
 /* File d'attente : mise en page */
 body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}
 body #pv .qdone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}body #pv .qdone h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}body #pv .qdone h4 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--fg)}
@@ -3179,7 +3190,7 @@ const prepShut = () => { try { return localStorage.getItem("rph.prepShut") === "
 function prepTodayCard() {
   const td = today(), now = Date.now(), evs = of("event").filter(inProj).filter(e => String(e.data.start || "").slice(0, 10) === td && String(e.data.start).length > 10 && !e.data.course && !e.data.ics && new Date(e.data.start).getTime() + evDur(e.data) * 60000 > now).sort((a, b) => String(a.data.start).localeCompare(String(b.data.start)));
   if (!evs.length) return "";
-  return `<section class="pc prepcard noprint" style="margin-bottom:14px;border-left:4px solid var(--violet)"><h3 data-act="prepfold" role="button" tabindex="0" aria-expanded="${!prepShut()}" style="cursor:pointer;display:flex;align-items:center;gap:8px">${I("target", 16)}À préparer aujourd'hui<span class="n" style="margin-left:auto">${evs.length}</span>${I(prepShut() ? "chevd" : "chevu", 16)}</h3>${prepShut() ? "" : evs.map(e => { const f = prepDocFor(e); return `<div class="row" style="align-items:center"><div class="t"><b>${esc(String(e.data.start).slice(11, 16).replace(":", " h "))} · ${esc(e.data.title)}</b><span class="m">${f ? "Fiche de préparation prête" : "Pas encore de fiche"}</span></div>${f ? `<button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button>` : `<button class="pb sm" data-act="oev" data-id="${e.id}">Ouvrir le rendez-vous</button>`}</div>`; }).join("")}</section>`;
+  return `<section class="pc prepcard noprint" style="margin-bottom:14px;border-left:4px solid var(--violet)"><h3 data-act="prepfold" role="button" tabindex="0" aria-expanded="${!prepShut()}" style="cursor:pointer;display:flex;align-items:center;gap:8px">${I("target", 16)}À préparer aujourd'hui<span class="n" style="margin-left:auto">${evs.length}</span>${I(prepShut() ? "chevd" : "chevu", 16)}</h3>${prepShut() ? "" : `<div class="prl">${evs.map(e => { const f = prepDocFor(e), st = new Date(e.data.start).getTime(), mn = Math.round((st - now) / 60000), du = evDur(e.data), hh = String(e.data.start).slice(11, 16).replace(":", " h "), dans = mn <= 0 ? "en cours" : mn < 60 ? "dans " + mn + " min" : "dans " + Math.floor(mn / 60) + " h" + (mn % 60 ? " " + String(mn % 60).padStart(2, "0") : ""); return `<div class="prr${f ? " ok" : ""}"><div class="prt"><b>${esc(hh)}</b><small>${esc(dans)}</small></div><div class="prm"><b>${esc(e.data.title)}</b><span class="m">${du ? du + " min · " : ""}${f ? '<i class="prc ok">Fiche de préparation prête</i>' : '<i class="prc">Pas encore de fiche</i>'}</span></div><div class="prb">${f ? `<button class="pb pri sm" data-act="aropen" data-id="${f.id}">${I("doc", 14)}Ouvrir la fiche</button><button class="pb sm" data-act="oev" data-id="${e.id}">Rendez-vous</button>` : `<button class="pb sm" data-act="oev" data-id="${e.id}">Ouvrir le rendez-vous</button>`}</div></div>`; }).join("")}</div>`}</section>`;
 }
 function conseilCard() {
   const [t, v, r] = conseilDuJour();
