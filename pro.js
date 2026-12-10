@@ -1213,6 +1213,26 @@ body:not(.inpro) #conseilBar{display:none!important}
 @media(min-width:761px){body.inpro #pv .pc.conseil{display:none!important}}
 `;
 document.head.appendChild(css4);
+/* Ajustement automatique de TOUTES les fenêtres : à l'ouverture et au redimensionnement, tout défilement horizontal, débordement ou coupe en haut est corrigé sans cas par cas. */
+(function () {
+  const fit = w => {
+    const f = w.querySelector(".fiche, [role=dialog]"); if (!f) return;
+    f.querySelectorAll("*").forEach(el => {
+      if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0) {
+        const cs = getComputedStyle(el);
+        if (/(auto|scroll)/.test(cs.overflowX) && !el.matches("pre,code,table,.pvi,.pvf,.netw,svg")) {
+          if (cs.display.includes("flex")) { el.style.flexWrap = "wrap"; el.style.overflowX = "visible"; } else el.style.overflowX = "hidden";
+        }
+      }
+    });
+    if (f.scrollWidth > f.clientWidth + 2) f.style.overflowX = "hidden";
+    const r = f.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight + 2) { f.style.maxHeight = "96dvh"; w.style.alignItems = "flex-start"; w.scrollTop = 0; }
+  };
+  const run = () => document.querySelectorAll(".pmodal").forEach(w => requestAnimationFrame(() => fit(w)));
+  let t; const later = () => { clearTimeout(t); t = setTimeout(run, 60); };
+  try { new MutationObserver(later).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", later); } catch (e) {}
+})();
 if (!document.getElementById("pfont2")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pfont2", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Parisienne&display=swap" }));
 
 
