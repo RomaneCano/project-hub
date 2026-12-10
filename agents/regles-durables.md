@@ -810,3 +810,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Heure des rendez-vous (règle durable)
 - Tout rendez-vous affiché ou cité (Hub, messages des agents, fiches, mails, journal) porte toujours son heure quand elle existe : « jeu. 10 déc. 2026 · 15 h 00 », jamais la date seule. Dans le code, utiliser `fmtE(start)` pour un rendez-vous (et non `fmtD`).
+
+## Communication : fenêtre dédiée, pas de filtres en pastilles
+- Les publications se travaillent dans une fenêtre dédiée (clic sur une ligne) : image, texte, mots-clés, date, validation, navigation précédent / suivant.
+- Pas de tri ni de filtre par pastilles (toggle) dans Communication : liste simple par mois.
