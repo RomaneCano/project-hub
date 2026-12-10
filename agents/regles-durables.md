@@ -888,3 +888,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Toute fiche d'aide de visio avec un établissement de santé contient, juste après « Qui est-elle », une section « Contexte de l'établissement » : taille et activité (lits, séjours, consultations, urgences, spécialités fortes), budget, achat de transport (marchés publics, lots, montants, volumes si publiés), organisation du transport (service, outil de commande), contexte régional (ARS, CPAM), innovation (programmes, partenaires), logiciels déjà en place.
 - Chaque ligne indique sa fiabilité et son année ; ce qui n'est pas public est écrit « non publié » avec la question à poser, jamais inventé. Les chiffres sont pour la compréhension de Romane, pas à citer comme acquis devant l'interlocuteur.
 - Sources : rapport d'activité, marchés publics (BOAMP, TED, centrale des marchés), DREES, ARS, CPAM, presse. Modèle : fiche « Visio Laure Donadio (CHU de Toulouse) ».
+
+## Fiches de coût et fiches à lire d'un trait
+- Une fiche destinée à être lue ou envoyée (fiche de coût, proposition) est une vraie page : `flat:true` dans la fiche, toutes les sections affichées à la suite, sans onglets. « En bref » porte les chiffres clés (`chiffres`: liste de `[libellé, valeur, gros?, détail]`), pas une seule phrase.
+- Fiche de coût : un budget fixe total approximatif, séparé des éléments variables, avec le calcul ligne à ligne (jours × coût journalier, hébergement), les hypothèses visibles et les sources. Aucune donnée inventée : ce qui n'a pas de prix public est écrit « non publié » ou « à chiffrer sur devis ».
+- Tout nom de personne cité dans un rendez-vous (onglet Participants) ouvre directement sa fiche quand elle existe dans le Hub.
