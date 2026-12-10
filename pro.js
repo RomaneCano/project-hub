@@ -2379,6 +2379,24 @@ async function importFiles(files, tree) {
   toast(n + " fichier" + (n > 1 ? "s" : "") + " ajouté" + (n > 1 ? "s" : "") + (dup ? " · " + dup + " déjà présent" + (dup > 1 ? "s" : "") : "") + (skipped.length ? " · " + skipped.length + " non copié(s)" : "")); render(true);
   if (skipped.length) { const w = document.createElement("div"); w.className = "pmodal"; w.innerHTML = `<div class="fiche" style="max-width:560px"><header><span class="av2 big">${I("flag", 22)}</span><div class="fh"><h3>${skipped.length} fichier${skipped.length > 1 ? "s" : ""} non copié${skipped.length > 1 ? "s" : ""}</h3><div class="m">Limite : 50 Mo par fichier. Ces fichiers restent sur votre ordinateur.</div></div></header><div class="fgrid"><section class="wide">${skipped.slice(0, 40).map(s => `<p class="m">${esc(s)}</p>`).join("")}</section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="x">Fermer</button></div></div>`; document.body.appendChild(w); w.onclick = e => { if (e.target === w || e.target.closest("[data-f=x]")) w.remove(); }; }
 }
+let JSZ = null;
+const loadJSZip = () => window.JSZip ? Promise.resolve(window.JSZip) : JSZ || (JSZ = new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; sc.onload = () => ok(window.JSZip); sc.onerror = () => { JSZ = null; ko(new Error("bibliothèque zip indisponible")); }; document.head.appendChild(sc); }));
+async function importZips(zips) {
+  if (!zips.length) return; const base = ARM.f; let total = 0;
+  try {
+    const JS = await loadJSZip();
+    for (const z of zips) {
+      toast("Lecture de " + z.name + "…"); const zip = await JS.loadAsync(z), root = z.name.replace(/\.zip$/i, "").normalize("NFC");
+      const ents = Object.values(zip.files).filter(e => !e.dir && !/(^|\/)(__MACOSX|\.DS_Store)/.test(e.name));
+      for (let i = 0; i < ents.length; i += 8) {
+        const batch = [];
+        for (const e of ents.slice(i, i + 8)) { const blob = await e.async("blob"), nm = e.name.normalize("NFC"), rel = nm.startsWith(root + "/") ? nm : root + "/" + nm, f = new File([blob], nm.split("/").pop(), { type: MIME_BY_EXT[extOf(nm)] || "" }); Object.defineProperty(f, "webkitRelativePath", { value: rel }); batch.push(f); }
+        ARM.f = base; await importFiles(batch, true); total += batch.length; toast(root + " : " + Math.min(i + 8, ents.length) + " / " + ents.length);
+      }
+    }
+    ARM.f = base; toast("Zip importé : " + total + " fichier" + (total > 1 ? "s" : "") + " traité" + (total > 1 ? "s" : "")); render(true);
+  } catch (er) { ARM.f = base; toast("Import du zip impossible : " + String(er.message || er)); }
+}
 function askName(title, ph, cb) {
   const w = document.createElement("div"); w.className = "pmodal";
   w.innerHTML = `<div class="fiche" style="max-width:460px" role="dialog"><header><span class="av2 big">${I("plus", 22)}</span><div class="fh"><h3>${esc(title)}</h3>${ARM.f ? `<div class="m">Dans : ${esc(ARM.f.replace(/\//g, " › "))}</div>` : ""}</div></header><div class="fgrid"><section class="wide"><input class="inp" data-f="nm" placeholder="${esc(ph)}" style="width:100%"></section></div><div class="bar noprint" style="padding:0 18px 16px"><button class="pb pri" data-f="ok">Créer</button><button class="pb" data-f="x">Annuler</button></div></div>`;
@@ -2420,7 +2438,7 @@ V.arm = function () {
   return `${head("doc", "violet", "Armoire de documents", "Vos fichiers, rangés comme sur votre ordinateur : concours, général, partenaires, présentation, technique. Rien d'autre ici.")}
   <input id="armup" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.pptx,.txt,.csv">
   <div class="arm"><nav class="arm-t noprint" aria-label="Dossiers"><button type="button" class="${!ARM.f ? "on" : ""}" data-act="arf" data-v="">${I("folder", 16)}Tout CareWay<b>${all.length}</b></button>${fl.filter(([p, lv]) => (!lv || custom.has(p) || cnt(p) > 0 || ARM.f === p || ARM.f.startsWith(p + "/") || p.startsWith(ARM.f.split("/")[0] + "/") && ARM.f) && ![...ARM.shut].some(x => p.startsWith(x + "/"))).map(([p, lv]) => `<button type="button" class="${ARM.f === p ? "on" : ""} lv${lv}" style="padding-left:${10 + lv * 16}px" data-act="arf" data-v="${esc(p)}">${kids(p) ? `<span class="chv" role="button" tabindex="0" data-act="artog" data-v="${esc(p)}" title="${ARM.shut.has(p) ? "Déplier" : "Replier"}" aria-label="${ARM.shut.has(p) ? "Déplier" : "Replier"}">${I(ARM.shut.has(p) ? "chevr" : "chevd", 14)}</span>` : `<span class="chv"></span>`}${I("folder", 16)}${esc(p.split("/").pop())}<b>${cnt(p)}</b></button>`).join("")}</nav>
-  <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><button type="button" class="pb" data-act="arnewf">${I("plus", 15)}Nouveau dossier</button><button type="button" class="pb" data-act="arnewt">${I("edit", 15)}Nouveau texte</button><label class="pb" for="armdir">${I("upload", 15)}Importer un dossier</label><input id="armdir" type="file" webkitdirectory multiple hidden><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
+  <section class="arm-m"><div class="bar noprint" style="margin:0 0 10px"><label class="pb pri" for="armup">${I("upload", 15)}Ajouter un fichier</label><button type="button" class="pb" data-act="arnewf">${I("plus", 15)}Nouveau dossier</button><button type="button" class="pb" data-act="arnewt">${I("edit", 15)}Nouveau texte</button><label class="pb" for="armdir">${I("upload", 15)}Importer un dossier</label><input id="armdir" type="file" webkitdirectory multiple hidden><label class="pb" for="armzip">${I("upload", 15)}Importer un zip</label><input id="armzip" type="file" accept=".zip,application/zip" multiple hidden><input class="arm-q" data-armq placeholder="Chercher un document…" value="${esc(ARM.q)}"><span class="m">${ARM.f ? esc(ARM.f.replace(/\//g, " › ")) : "Tout CareWay"} · ${shown.length} document${shown.length > 1 ? "s" : ""}</span></div>
   ${crumbs}<div class="ex"><div class="ex-r ex-h"><span>Nom</span><span>Modifié le</span><span>Type</span><span class="ex-s">Taille</span><span></span></div>${subs.map(frow).join("")}${paged("arm" + ARM.f, shown, card, 40)}${!subs.length && !shown.length ? '<div class="empty">Dossier vide. Ajoutez un fichier, ou demandez une fiche à un agent.</div>' : ""}</div></section></div>`;
 };
 const FDTAB = {};
@@ -4198,6 +4216,7 @@ pv.addEventListener("change", e => {
   const t = e.target, d = t.dataset || {};
   if (t.id === "pproj") { CFG.project = t.value; saveCfg(); render(); }
   else if (d.armmove !== undefined) { if (t.value) { put("doc", { folder: t.value }, d.armmove); render(true); } }
+  else if (t.id === "armzip") { importZips([...t.files]); t.value = ""; }
   else if (t.id === "armup" || t.id === "armdir") { importFiles([...t.files], t.id === "armdir"); t.value = ""; }
   else if (d.conc) { CONC[d.conc] = t.value; render(true); }
   else if (d.ipa) { put("task", { [d.ipa]: t.value }, d.id); render(true); }
