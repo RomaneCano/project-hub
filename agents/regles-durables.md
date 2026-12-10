@@ -910,3 +910,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Mails après une réunion : relire les notes avant d'écrire
 - Avant de rédiger un mail de suivi, relire le compte rendu et les notes de la réunion : reprendre ce que l'interlocuteur a déjà dit (par exemple « visite possible à partir du 18 janvier ») et proposer des créneaux précis APRÈS cette date, jamais des crochets vides ni une demande déjà acceptée reformulée. Vérifier l'agenda du Hub et les périodes école (ALT, cours ADE) avant de proposer, et signaler à Romane que les créneaux sont à confirmer.
+
+## Soirées et événements de réseau (10 décembre 2026)
+- Après une soirée ou un événement de réseau (remise des prix, salon, conférence), l'agent crée un compte rendu (type `fiche`, `meeting`, dossier `Commercial/Comptes rendus`, rattaché à l'événement par `eventId` et `docIds`) qui liste les mises en relation établies : personne, fonction, ce qu'elle propose, qui recontacter et dans quel but, délai. Exemple : remise des prix du concours étudiants créateurs de Castres-Mazamet, 10 décembre 2026.
+- Chaque personne rencontrée a une fiche contact (téléphone et fonction notés, nom à compléter signalé) et le Hub crée UNE tâche par personne à recontacter, avec le but dans les notes.
+- Tout le monde est remercié : le remerciement est inclus dans le mail de recontact (un seul mail par personne, brouillon à valider, jamais envoyé ni mis dans Gmail sans validation). Sans adresse mail, la tâche contient un SMS prêt à envoyer. Adresse ou nom inconnu : champ laissé entre crochets, jamais deviné.
+- Tutoiement ou vouvoiement comme Romane l'a indiqué pour la personne ; ton sobre avec les institutions et établissements (pas de « J'espère que vous allez bien »).
