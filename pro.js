@@ -3652,6 +3652,14 @@ function openTask(id) {
   const agentWork = wk.length && !simple ? `<section class="wide agwork"><h4>${I("send", 14)}Travail de l'agent</h4>${wk.map(w2 => `<div class="row"><div class="t"><b>${esc(w2.i.data.subject || w2.i.data.title || w2.i.data.name || "Document")}</b><span class="m">${w2.i.data.to ? "Pour " + esc(w2.i.data.name || w2.i.data.to) + " · " : ""}${w2.i.data.status === "draft" || w2.i.data.status === "pending" ? "à valider avant envoi" : (w2.k === "mail" && MS[w2.i.data.status] ? MS[w2.i.data.status][0] : "prêt")}</span></div><button class="pb pri sm" data-f="open" data-k="${w2.k}" data-i="${w2.i.id}">${I(w2.ic, 14)}${w2.lab}</button></div>`).join("")}</section>` : "";
   const act = d.action && d.action.type === "link" && safeUrl(d.action.url) ? d.action : null;
   const actHtml = act ? `<section class="wide agwork actlink"><h4>${I("link", 14)}À faire en ligne, pas par mail</h4><div class="row"><div class="t"><b>${esc(act.label || "Ouvrir le lien")}</b>${act.note ? `<span class="m">${esc(act.note)}</span>` : ""}</div><a class="pb pri" href="${esc(act.url)}" target="_blank" rel="noopener">${I("link", 15)}Ouvrir le lien</a></div></section>` : "";
+  const goT = (() => { if (act || d.done || d.dropped) return null; const T = String(d.title || "").toLowerCase(), has = r => r.test(T);
+    if (!mkw.length && has(/brouillons? de mails?|mails? (de prospection|à valider)|valider.*(mail|brouillon)/)) return { sec: "pros", label: "Ouvrir les mails à valider", ic: "mail" };
+    if (has(/publication|linkedin|post\b|communication/)) return { sec: "com", label: "Ouvrir la communication", ic: "chat" };
+    if (has(/concours|appel à projets|candidature/)) return { sec: "conc", label: "Ouvrir les concours", ic: "flag" };
+    if (has(/trésorerie|facture|paiement|virement|rembours/)) return { sec: "treso", label: "Ouvrir la trésorerie", ic: "dollar" };
+    const ct = of("contact").find(c => c.data.name && c.data.name.length > 4 && T.includes(String(c.data.name).toLowerCase())); if (ct) return { fiche: ct.id, label: "Ouvrir la fiche de " + ct.data.name, ic: "user" };
+    return null; })();
+  const goHtml = goT ? `<section class="wide agwork actlink"><h4>${I("target", 14)}Aller à l'action</h4><div class="row"><div class="t"><b>${esc(goT.label)}</b></div><button type="button" class="pb pri" data-f="tgo">${I(goT.ic, 15)}${esc(goT.label)}</button></div></section>` : "";
   const sentMsgs = items.filter(i => !i.deleted && i.kind === "msg" && i.data.taskId === id && i.data.role === "user" && i.data.fromFiles).sort((x, y) => y.ts - x.ts);
   let TF = [];
   const step = (k, label, on) => `<li class="${on ? "on" : ""}"><span></span>${label}</li>`;
@@ -3662,11 +3670,11 @@ function openTask(id) {
   <div class="fx noprint">${ib("print", "t-print", id, "Imprimer")}${ib("edit", "t-edit", id, "Modifier")}${ib("x", "t-close", id, "Fermer")}</div></header>
   <div class="ftabs noprint" role="tablist"${simple ? " hidden" : ""}>${[["todo", "À faire", "doc", ""], ["docs", "Documents", "clip", nDocs || ""], ["links", "Liens", "link", (links.length + (d.urls || []).filter(safeUrl).length) || ""], ["agent", "Agent", "send", st ? "1" : ""]].map(t => `<button type="button" role="tab" class="ftab${TT === t[0] ? " on" : ""}" data-f="ttab" data-k="${t[0]}">${I(t[2], 15)}${t[1]}${t[3] !== "" ? `<i>${t[3]}</i>` : ""}</button>`).join("")}</div>
   <div class="fgrid fp${TT === "todo" ? " on" : ""}" data-p="todo">
-   ${actHtml}${awaitHtml}${agentWork}
+   ${actHtml}${goHtml}${awaitHtml}${agentWork}
    ${d.choices && d.choices.length && !d.done && !act && !d.chosen ? `<section class="wide decs"><h4>${I("flag", 14)}${d.chosen ? "Votre choix" : "À vous de choisir"}</h4>${d.chosen ? `<p><b>${esc(d.chosen)}</b></p><p class="m">L'agent rédige le brouillon de réponse avec ce choix. Vous le validez avant tout envoi.</p>` : `<p class="m">Propositions tirées du mail reçu. Un clic suffit, l'agent rédige ensuite.</p><div class="dch noprint">${smartChoices(d).map(c => { const ct = choiceTyp(c); return `<button class="pb dcb" style="--c:${ct[1]}" data-f="choose" data-k="${c.k}"><span class="dct">${I(ct[2], 13)}${ct[0]}</span><b>${esc(c.label)}</b>${c.detail ? `<span class="m">${esc(c.detail)}</span>` : ""}</button>`; }).join("")}</div><form class="bar noprint" data-f="other" style="margin:8px 0 0"><input name="other" placeholder="Autre réponse, à préciser" style="flex:1;min-width:200px"><button class="pb" data-f="chooseother">${I("send", 14)}Envoyer</button></form>`}</section>` : ""}
    ${isSolicit(t) ? `<section class="wide" style="--c:var(--mint)"><h4>${I("users", 14)}Rangée dans RH</h4><p class="m" style="margin:0 0 8px">Cette proposition est déjà dans RH, Propositions reçues. Cette tâche sert seulement à décider de répondre ou non.</p><button type="button" class="pb sm" data-f="rhgo">${I("users", 14)}Voir dans RH</button></section>` : ""}
   ${simple ? "" : `<section class="wide"><h4>${I("doc", 14)}Ce qu'il y a à faire</h4>${notesHtml(todoText(d))}</section>`}
-   ${d.src && !simple ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmSrc(d.src)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
+   ${d.src && !simple && (d.src.id || d.src.label || d.src.type || d.src.kind) ? `<section class="wide"><h4>${I("mail", 14)}Source de l'information</h4>${d.src.id ? `<div class="row"><div class="t"><b>${esc(d.src.label || "Mail")}</b></div><a class="pb pri sm" href="${gmSrc(d.src)}" target="_blank" rel="noopener">${I("mail", 14)}Ouvrir le mail</a></div>` : `<div class="tags">${srcChip(d.src)}</div>`}</section>` : ""}
   </div>
   <div class="fgrid fp${TT === "docs" ? " on" : ""}" data-p="docs">
    ${docsSection(d)}
@@ -3755,6 +3763,7 @@ function openTask(id) {
     else if (f === "done") { put("task", { done: true }, id); close(); render(true); toast("Tâche faite"); }
     else if (f === "opendoc") { const dc = b.dataset.doc; close(); armOpen(dc); }
     else if (f === "rhgo") { close(); goSec("rh:propos"); render(true); }
+    else if (f === "tgo") { close(); if (goT.fiche) openFiche(goT.fiche); else { goSec(goT.sec); render(true); } }
     else if (f === "rhkeep") { keepPropo(id); close(); goSec("rh:propos"); render(true); }
     else if (f === "memo") { put("task", { memo: true, due: "", prio: "normal" }, id); close(); toast("Gardée en mémo, sans date"); render(true); }
     else if (f === "snooze") { close(); snoozeTask(id); }

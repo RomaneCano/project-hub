@@ -840,3 +840,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - « Valider » une publication LinkedIn copie le texte et ouvre le brouillon de publication LinkedIn prérempli. Rien n'est publié sans qu'elle clique sur « Publier » dans LinkedIn.
 - Avant de rédiger une publication, relire les publications déjà postées (statut « fait » et inventaire LinkedIn de Romane) pour ne jamais répéter un angle, un titre ou une tournure.
 - Guide de style LinkedIn : à construire d'après les vraies publications et réponses aux commentaires de Romane (export LinkedIn des données). Sans ces textes, ne pas inventer sa voix.
+
+## Toujours un lien vers l'action demandée
+- Chaque tâche ouvre un bouton direct vers l'action attendue. Si la tâche porte un lien externe (`action = {type:"link"}`, formulaire, portail), il est affiché en premier. Sinon le Hub propose « Aller à l'action » vers la bonne section (mails à valider, communication, concours, trésorerie) ou la fiche de la personne citée.
+- L'agent qui crée une tâche renseigne toujours le lien de l'action (`action.url`) quand il existe, jamais deviné ; sinon il cite le nom de la section ou de la personne dans le titre pour que le Hub trouve la cible. Une tâche sans lien possible le dit dans ses notes.
+- Un bloc vide (par exemple « Source de l'information » sans source) n'est jamais affiché.
