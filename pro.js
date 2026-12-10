@@ -1171,6 +1171,14 @@ body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(-
 .fd-doc.fd-live>header{padding-bottom:4px}
 .fd-doc.fd-live>footer{margin-top:22px}
 }
+/* Rendez-vous : fenêtre plus large, onglets sur plusieurs lignes, plus de défilement horizontal */
+@media screen{
+body .fiche[aria-label="Rendez-vous"]{width:min(1000px,96vw)!important;max-width:min(1000px,96vw)!important;overflow-x:hidden!important;max-height:94dvh!important}
+body .fiche[aria-label="Rendez-vous"] .ftabs{flex-wrap:wrap!important;overflow:visible!important;gap:4px 6px!important;padding:8px 14px 0!important}
+body .fiche[aria-label="Rendez-vous"] .ftab{padding:9px 14px!important;font-size:14.5px!important;white-space:nowrap}
+body .fiche[aria-label="Rendez-vous"] .fp,body .fiche[aria-label="Rendez-vous"] section{min-width:0;overflow-wrap:anywhere}
+body .fiche[aria-label="Rendez-vous"]>*{max-width:100%}
+}
 /* File d'attente : mise en page */
 body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}
 body #pv .qdone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}body #pv .qdone h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}body #pv .qdone h4 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--fg)}
