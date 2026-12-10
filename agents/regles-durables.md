@@ -845,3 +845,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Chaque tâche ouvre un bouton direct vers l'action attendue. Si la tâche porte un lien externe (`action = {type:"link"}`, formulaire, portail), il est affiché en premier. Sinon le Hub propose « Aller à l'action » vers la bonne section (mails à valider, communication, concours, trésorerie) ou la fiche de la personne citée.
 - L'agent qui crée une tâche renseigne toujours le lien de l'action (`action.url`) quand il existe, jamais deviné ; sinon il cite le nom de la section ou de la personne dans le titre pour que le Hub trouve la cible. Une tâche sans lien possible le dit dans ses notes.
 - Un bloc vide (par exemple « Source de l'information » sans source) n'est jamais affiché.
+
+## Ordre et présentation
+- Toute liste de dates (À ne pas rater, cette semaine, ce mois-ci, frise « À venir ») est classée dans l'ordre chronologique, heure comprise. Un rendez-vous affiche toujours son heure.
+- La file d'attente montre un titre lisible par tâche confiée (première phrase), l'état (En attente, En cours) ; la consigne technique complète reste repliée.
