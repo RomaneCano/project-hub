@@ -1174,7 +1174,7 @@ body #pv [data-act="cal-today"]{border-color:var(--violet)!important;color:var(-
 /* File d'attente : mise en page */
 body #pv .qok{display:flex;align-items:center;gap:12px;padding:6px 2px 4px;color:var(--mint,#0f9f72)}body #pv .qok b{display:block;font-size:15px;color:var(--fg)}body #pv .qok .m{font-size:12.5px}
 body #pv .qdone{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}body #pv .qdone h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}body #pv .qdone h4 em{font-style:normal;background:var(--line);border-radius:99px;padding:1px 9px;font-size:12px;color:var(--fg)}
-body #pv .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:8px}body #pv .qgrid .row{margin:0!important;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--solid)}body #pv .qgrid .row .t{min-width:0;flex:1}body #pv .qgrid .row .t b{display:block}body #pv .qgrid .row .m{white-space:normal}
+body #pv .qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px}body #pv .qgrid .row{margin:0!important;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--solid)}body #pv .qgrid .row .t{min-width:0;flex:1}body #pv .qgrid .row .t b{display:block}body #pv .qgrid .row .m{white-space:normal}
 /* Aujourd'hui : le calendrier n'a plus de défilement interne, la page entière défile */
 body #pv .tdr{position:static!important;max-height:none!important;height:auto!important;overflow:visible!important}
 body #pv .tdr .wg,body #pv .tdr .wgs,body #pv .tdr .wgb{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
