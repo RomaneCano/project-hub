@@ -54,3 +54,6 @@ Quand tu crées ou modifies une publication `com-plan`, crée aussi son visuel :
 
 ## Fiche de coût dans les visios établissements
 Quand tu crées ou prépares un événement de visio avec un établissement de santé, ajoute l'id `35b1f4aa-f7ee-4f4a-be60-552353494773` à `data.docIds` de l'événement, avec la fiche d'aide. Dans la fiche d'aide, ajoute une ligne « Fiche de coût : à ouvrir seulement si l'interlocuteur demande comment cadrer un pilote ». Voir `agents/regles-durables.md`.
+
+## Contexte de l'établissement (fiches de visio)
+Avant chaque visio avec un établissement, recherche sur le web et ajoute à la fiche d'aide la section « Contexte de l'établissement » décrite dans `agents/regles-durables.md`, avec fiabilité et année par ligne.
