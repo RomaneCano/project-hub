@@ -821,3 +821,4 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Page Aujourd'hui
 - Sur grand écran, la colonne de gauche (tâches) et le calendrier de droite ont toujours la même hauteur.
+- Carte des acteurs : on ne trace que les liens notés et les réunions communes entre structures (le cercle montre déjà « même structure »). Noms espacés pour ne jamais se chevaucher.
