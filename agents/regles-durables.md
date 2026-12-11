@@ -922,7 +922,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Cas du 10-11 décembre 2026 : un second brouillon à Laure Donadio a été créé par l'agent de fond alors que le mail validé existait déjà ; supprimé.
 
 ## Mails : objets (11 décembre 2026)
-- L'objet dit précisément de quoi parle le mail, en une ligne de 40 à 70 caractères : le sujet ou la demande, et l'organisme ou le projet concerné. Exemples : « Remerciements et mise en relation avec le CHIC de Castres-Mazamet », « Merci et mise en relation avec Pierre Fabre », « Suite à notre visio du 10 décembre : visite du service de régulation ».
+- L'objet dit précisément de quoi parle le mail, en une ligne de 40 à 70 caractères : le sujet ou la demande, et l'organisme ou le projet concerné. Exemples tirés des mails envoyés par Romane : « CareWay - rencontre sur site », « CareWay - Mise en relation avec le CHIC de Castres-Mazamet », « CareWay - Mise en relation avec Pierre Fabre ».
 - Jamais d'objet vague (« Merci pour ce soir », « Un échange »), ni lié au moment de la rédaction (« ce soir », « hier »), ni générique d'un mailing. Une réponse garde « RE: » et l'objet d'origine.
 
 ## Brouillons Gmail : signature avec logo, toujours (11 décembre 2026, règle finale)
@@ -939,3 +939,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Écrire le format réel de l'échange, jamais celui prévu à l'agenda. Si Romane dit qu'on s'est parlé au téléphone (par exemple parce que l'interlocuteur n'a pas pu ouvrir le lien de visio), écrire « appel » ou « échange téléphonique » dans le titre de l'événement, le compte rendu, la fiche contact, les tâches et les mails, et le noter dans les notes de l'événement. Exemple : Laure Donadio, CHU de Toulouse, 10 décembre 2026 : appel, pas visio.
 - Dans le doute sur le format (appel, visio, présentiel), le demander à Romane ou le dire dans « Limites », sans l'écrire comme un fait.
 - `update_draft` supprime la signature Gmail quand on change le corps : pour modifier le texte d'un brouillon, le supprimer et le recréer avec `includeSignature: true`. Un changement d'objet seul ne touche pas au corps.
+
+## Mails : objets, forme de Romane (11 décembre 2026)
+- Jamais « merci », « remerciement » ni « remerciements » dans l'objet : le remerciement est dans le corps du mail.
+- Forme habituelle de Romane : « CareWay - [sujet précis] » (tiret simple entouré d'espaces), ou « [sujet] - CareWay » pour une mise en relation par quelqu'un (« Mise en relation par Luc Chatty - CareWay »).
+- Les adresses réellement utilisées par Romane à l'envoi font foi sur la fiche : si elle corrige l'adresse d'un brouillon avant d'envoyer, le signaler et ne pas remettre l'ancienne.
