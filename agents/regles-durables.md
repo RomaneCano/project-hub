@@ -304,7 +304,7 @@ Procédure à chaque correction d'affichage demandée par Romane : 1) corriger l
 
 ## Mails : jamais se dégrader, registre soutenu
 - Dans un mail, Romane ne se rabaisse jamais : pas de « je suis désolée de ce gros retard », « pardon encore ». Une excuse tient en une phrase sobre, sans exagérer le délai (« Je m'excuse pour le délai de ce récapitulatif : sa rédaction a demandé plus de temps que prévu »), et ne se répète pas.
-- Registre soutenu et professionnel, même au tutoiement : pas de « vraiment » (écrire « particulièrement » à la place, consigne du 11 décembre 2026), « très heureuse », « dis-moi si j'ai oublié ». Préférer « une aide précieuse », « je souhaiterais », « je te remercie de me signaler ». Romane est une professionnelle.
+- Registre soutenu et professionnel, même au tutoiement : pas de « vraiment » (écrire « particulièrement » à la place, consigne du 11 décembre 2026), « très heureuse », « dis-moi si j'ai oublié », « dis-moi comment tu préfères faire » (ni aucune formule qui laisse le choix ouvert à l'interlocuteur : proposer une action précise ou ne rien demander de plus, consigne du 11 décembre 2026). Préférer « une aide précieuse », « je souhaiterais », « je te remercie de me signaler ». Romane est une professionnelle.
 
 ## Rédaction des mails : synthèse des consignes de Romane (6 déc. 2026)
 À relire avant tout mail, récap, relance ou publication écrit en son nom.
