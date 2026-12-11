@@ -916,3 +916,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Chaque personne rencontrée a une fiche contact (téléphone et fonction notés, nom à compléter signalé) et le Hub crée UNE tâche par personne à recontacter, avec le but dans les notes.
 - Tout le monde est remercié : le remerciement est inclus dans le mail de recontact (un seul mail par personne, brouillon à valider, jamais envoyé ni mis dans Gmail sans validation). Sans adresse mail, la tâche contient un SMS prêt à envoyer. Adresse ou nom inconnu : champ laissé entre crochets, jamais deviné.
 - Tutoiement ou vouvoiement comme Romane l'a indiqué pour la personne ; ton sobre avec les institutions et établissements (pas de « J'espère que vous allez bien »).
+
+## Mails : jamais de doublon pour une même tâche (11 décembre 2026)
+- Avant de rédiger un mail pour une tâche, chercher les mails déjà liés à cette tâche (`taskId`) ou au même destinataire et au même sujet, en brouillon, validés, en attente ou envoyés. S'il en existe un, le modifier au lieu d'en créer un second. Une tâche déléguée dont le mail existe déjà passe en `agentStatus: done` avec une note, sans nouveau brouillon.
+- Cas du 10-11 décembre 2026 : un second brouillon à Laure Donadio a été créé par l'agent de fond alors que le mail validé existait déjà ; supprimé.
