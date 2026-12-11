@@ -944,3 +944,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Jamais « merci », « remerciement » ni « remerciements » dans l'objet : le remerciement est dans le corps du mail.
 - Forme habituelle de Romane : « CareWay - [sujet précis] » (tiret simple entouré d'espaces), ou « [sujet] - CareWay » pour une mise en relation par quelqu'un (« Mise en relation par Luc Chatty - CareWay »).
 - Les adresses réellement utilisées par Romane à l'envoi font foi sur la fiche : si elle corrige l'adresse d'un brouillon avant d'envoyer, le signaler et ne pas remettre l'ancienne.
+
+## Vérifier avant d'agir sur un mail (11 décembre 2026)
+- Avant de créer, recréer, modifier ou supprimer un brouillon Gmail, vérifier l'état réel : statut du mail dans le Hub, puis Gmail (`search_threads` avec `in:sent` et `in:drafts`, ou `get_draft`). Si Romane a déjà envoyé le mail, ne rien recréer : passer le mail du Hub en « sent » avec l'adresse et l'objet réellement utilisés.
+- Plus généralement : relire l'état actuel (Hub, Gmail, agenda) avant de se lancer dans une correction, parce que Romane agit en parallèle (elle envoie, modifie, valide pendant que l'agent travaille). Le dire dans « Fait » quand l'état réel a changé le plan.
