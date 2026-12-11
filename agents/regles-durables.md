@@ -948,3 +948,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Vérifier avant d'agir sur un mail (11 décembre 2026)
 - Avant de créer, recréer, modifier ou supprimer un brouillon Gmail, vérifier l'état réel : statut du mail dans le Hub, puis Gmail (`search_threads` avec `in:sent` et `in:drafts`, ou `get_draft`). Si Romane a déjà envoyé le mail, ne rien recréer : passer le mail du Hub en « sent » avec l'adresse et l'objet réellement utilisés.
 - Plus généralement : relire l'état actuel (Hub, Gmail, agenda) avant de se lancer dans une correction, parce que Romane agit en parallèle (elle envoie, modifie, valide pendant que l'agent travaille). Le dire dans « Fait » quand l'état réel a changé le plan.
+
+## Signature des documents : société en formation (11 décembre 2026)
+Tant que CareWay n'est pas immatriculée, tout document à signer (convention, devis, lettre d'engagement, contrat) se signe : « Romane Cano, agissant au nom et pour le compte de la société en formation CareWay ». Ne pas écrire « Fondatrice de CareWay » seule sur un engagement. La signature des mails reste celle de Gmail. Les documents à portée juridique restent validés par M. Cordelier. Source : appel avec Léandre du 11 décembre.
