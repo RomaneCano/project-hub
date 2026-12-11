@@ -934,3 +934,8 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Établissements de santé : l'avancement reste dans la fiche contact (11 décembre 2026)
 - Pour chaque contact d'un établissement de santé (CHU de Toulouse, CHIC de Castres-Mazamet, CPAM…), la fiche garde tout l'avancement : `history` daté après chaque échange (mail, visio, visite, soirée), `stage` à jour, `lastAction` et `nextAction` avec date, et `docIds` vers le compte rendu, la fiche de coût et la fiche de visio. Après chaque événement, les agents mettent la fiche à jour, sans attendre qu'on le demande.
 - Ne pas confondre les établissements : la visite du service de régulation est celle du CHIC de Castres-Mazamet ; avec le CHU de Toulouse, il s'agit d'une rencontre en présentiel. Vérifier l'établissement avant d'écrire dans un objet, une tâche ou un mail.
+
+## Format réel de l'échange : appel, visio ou rencontre (11 décembre 2026)
+- Écrire le format réel de l'échange, jamais celui prévu à l'agenda. Si Romane dit qu'on s'est parlé au téléphone (par exemple parce que l'interlocuteur n'a pas pu ouvrir le lien de visio), écrire « appel » ou « échange téléphonique » dans le titre de l'événement, le compte rendu, la fiche contact, les tâches et les mails, et le noter dans les notes de l'événement. Exemple : Laure Donadio, CHU de Toulouse, 10 décembre 2026 : appel, pas visio.
+- Dans le doute sur le format (appel, visio, présentiel), le demander à Romane ou le dire dans « Limites », sans l'écrire comme un fait.
+- `update_draft` supprime la signature Gmail quand on change le corps : pour modifier le texte d'un brouillon, le supprimer et le recréer avec `includeSignature: true`. Un changement d'objet seul ne touche pas au corps.
