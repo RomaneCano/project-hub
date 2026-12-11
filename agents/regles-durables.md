@@ -924,3 +924,9 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Mails : objets (11 décembre 2026)
 - L'objet dit précisément de quoi parle le mail, en une ligne de 40 à 70 caractères : le sujet ou la demande, et l'organisme ou le projet concerné. Exemples : « Remerciements et mise en relation avec le CHIC de Castres-Mazamet », « Merci et mise en relation avec Pierre Fabre », « Suite à notre visio du 10 décembre : visite du service de régulation ».
 - Jamais d'objet vague (« Merci pour ce soir », « Un échange »), ni lié au moment de la rédaction (« ce soir », « hier »), ni générique d'un mailing. Une réponse garde « RE: » et l'objet d'origine.
+
+## Brouillons Gmail : signature avec logo, toujours (11 décembre 2026, règle finale)
+- Cette règle remplace toutes les règles précédentes sur la signature et le logo (y compris celle du 8 décembre 2026 sur `html`).
+- Tout brouillon Gmail est créé avec `create_draft` et `includeSignature: true`. Le `body` s'arrête après la formule de politesse (Cordialement, Belle journée…) : aucun bloc signature écrit à la main. La signature de carewaypro@gmail.com, avec le logo, s'ajoute seule.
+- Après création, `get_draft` (FULL_CONTENT) : la signature `gmail_signature` figure une seule fois. Sinon, supprimer et recréer. `update_draft` ne permet pas d'ajouter la signature : pour corriger, supprimer le brouillon et en créer un nouveau, puis mettre à jour `gmailDraftId` dans le Hub.
+- Le message de validation envoyé par le Hub à l'agent rappelle cette consigne à chaque mail validé.
