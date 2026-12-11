@@ -930,3 +930,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 - Tout brouillon Gmail est créé avec `create_draft` et `includeSignature: true`. Le `body` s'arrête après la formule de politesse (Cordialement, Belle journée…) : aucun bloc signature écrit à la main. La signature de carewaypro@gmail.com, avec le logo, s'ajoute seule.
 - Après création, `get_draft` (FULL_CONTENT) : la signature `gmail_signature` figure une seule fois. Sinon, supprimer et recréer. `update_draft` ne permet pas d'ajouter la signature : pour corriger, supprimer le brouillon et en créer un nouveau, puis mettre à jour `gmailDraftId` dans le Hub.
 - Le message de validation envoyé par le Hub à l'agent rappelle cette consigne à chaque mail validé.
+
+## Établissements de santé : l'avancement reste dans la fiche contact (11 décembre 2026)
+- Pour chaque contact d'un établissement de santé (CHU de Toulouse, CHIC de Castres-Mazamet, CPAM…), la fiche garde tout l'avancement : `history` daté après chaque échange (mail, visio, visite, soirée), `stage` à jour, `lastAction` et `nextAction` avec date, et `docIds` vers le compte rendu, la fiche de coût et la fiche de visio. Après chaque événement, les agents mettent la fiche à jour, sans attendre qu'on le demande.
+- Ne pas confondre les établissements : la visite du service de régulation est celle du CHIC de Castres-Mazamet ; avec le CHU de Toulouse, il s'agit d'une rencontre en présentiel. Vérifier l'établissement avant d'écrire dans un objet, une tâche ou un mail.
