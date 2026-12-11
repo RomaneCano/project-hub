@@ -920,3 +920,7 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 ## Mails : jamais de doublon pour une même tâche (11 décembre 2026)
 - Avant de rédiger un mail pour une tâche, chercher les mails déjà liés à cette tâche (`taskId`) ou au même destinataire et au même sujet, en brouillon, validés, en attente ou envoyés. S'il en existe un, le modifier au lieu d'en créer un second. Une tâche déléguée dont le mail existe déjà passe en `agentStatus: done` avec une note, sans nouveau brouillon.
 - Cas du 10-11 décembre 2026 : un second brouillon à Laure Donadio a été créé par l'agent de fond alors que le mail validé existait déjà ; supprimé.
+
+## Mails : objets (11 décembre 2026)
+- L'objet dit précisément de quoi parle le mail, en une ligne de 40 à 70 caractères : le sujet ou la demande, et l'organisme ou le projet concerné. Exemples : « Remerciements et mise en relation avec le CHIC de Castres-Mazamet », « Merci et mise en relation avec Pierre Fabre », « Suite à notre visio du 10 décembre : visite du service de régulation ».
+- Jamais d'objet vague (« Merci pour ce soir », « Un échange »), ni lié au moment de la rédaction (« ce soir », « hier »), ni générique d'un mailing. Une réponse garde « RE: » et l'objet d'origine.
