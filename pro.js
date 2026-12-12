@@ -1955,7 +1955,7 @@ function roiEtabs() {
   const m = new Map(), add = (org, cid, doc) => { const k = roiKey(org); if (!k) return; const e = m.get(k) || { key: k, org: orgShort(org), cid: "", doc: null }; if (cid && !e.cid) e.cid = cid; if (doc) e.doc = doc; m.set(k, e); };
   add("CHU de Toulouse");
   roiDocs().forEach(d => add(d.data.org, d.data.contactId, d));
-  of("contact").filter(inProj).forEach(c => { if (c.data.org && ctGroup(c) === "terrain") add(c.data.org, c.id); });
+  of("contact").filter(inProj).forEach(c => { if (c.data.org && ctGroup(c) === "terrain" && ["contacte", "relance", "reponse", "rdv", "accord", "pilote", "partenaire"].includes(c.data.stage)) add(c.data.org, c.id); });
   return [...m.values()];
 }
 function roiData() {
