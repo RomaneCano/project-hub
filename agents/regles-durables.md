@@ -1046,3 +1046,9 @@ Dans tout mail qui cite des personnes que le destinataire ne connaît pas forcé
 - Si deux brouillons existent déjà pour un destinataire : garder celui lié au fil (replyTo) et à la tâche de réponse, y fusionner le meilleur de l'autre (texte, pièces jointes), puis supprimer l'autre. Ne jamais laisser Romane choisir entre deux versions.
 - Le Hub signale les doublons : mention « doublon possible » dans la carte Mails à valider d'Aujourd'hui, et bandeau rouge en haut du mail avec « Ouvrir l'autre » et « Refuser l'autre ».
 - Un brouillon qui mentionne une pièce jointe affiche cette pièce dans le mail, et la fiche ou le document joint est fourni à Romane dans un format lisible (PDF) quand elle doit le relire.
+
+## Pièces jointes d'un mail : ouvrir, remplacer, retirer dans le Hub (12 décembre 2026)
+- Dans l'éditeur de mail, chaque pièce jointe s'ouvre d'un clic dans le Hub (aperçu des PDF et images, téléchargement des autres formats), peut être remplacée par une version modifiée (bouton « Remplacer ») ou retirée.
+- Une pièce jointe d'un brouillon doit être un fichier du Hub (`source.hub.docId`), pas un fichier Drive : seul un fichier du Hub s'ouvre et se modifie dans le Hub. Si le fichier n'y est pas, le dire à Romane et lui donner une version lisible (PDF) à joindre.
+- Toute version PDF faite pour être lue doit tenir en largeur sur la page (ajuster à la largeur, hors onglets techniques) et être relue en image avant envoi.
+- Un tableur ou un document Word se modifie dans son application : le Hub n'en propose que le téléchargement et le remplacement par la version corrigée.
