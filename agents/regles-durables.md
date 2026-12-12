@@ -1022,3 +1022,5 @@ Avant toute démonstration ou tout partage de contenu non public à un tiers (pa
 ## Récap et comptes rendus : recenser toutes les personnes et mises en relation
 
 Avant tout récap, mail de point d'étape ou compte rendu, relire en entier les mails, les transcriptions, les comptes rendus et les fiches contacts de la période. Lister chaque personne citée et chaque mise en relation (qui a présenté qui, à quelle date), puis croiser Hub, Gmail et transcription. Une mise en relation ne s'efface pas derrière une autre : si une visio débouche sur deux contacts, les deux figurent dans le récap, les contacts et les tâches. Le récap suit l'ordre chronologique strict.
+
+Toujours tout lire, sans exception : avant un récap, relire l'intégralité des mails reçus et envoyés de la période, de tous les comptes rendus et de toutes les fiches contacts, et ne jamais livrer en annonçant que le reste n'a pas été relu. Si un récap existait déjà, le reprendre et le compléter ligne par ligne contre les sources. Ne jamais résumer une conversation en une ligne quand son compte rendu détaille des conseils ou des mises en relation.
