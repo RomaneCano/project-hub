@@ -578,7 +578,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Quand un agent prépare un brouillon pour une tâche, il renseigne taskId (et replyTo si c'est une réponse) pour que le lien soit exact.
 
 ## Choix d'un créneau ou d'une réponse : jamais de tâche fermée en silence
-- Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche reste ouverte et passe en « Votre choix est enregistré » avec le choix rappelé. Elle ne se ferme qu'une fois le brouillon relu, ou si elle la marque faite.
+- Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche se ferme aussitôt (12 décembre 2026, remplace l'ancienne règle « la tâche reste ouverte ») : son choix est fait, elle n'a plus à la voir dans Aujourd'hui. Le choix reste rappelé sur la tâche fermée, et le brouillon de réponse l'attend dans « Mails à valider » (compteur et rappel inclus). L'agent ne rouvre jamais la tâche : il ne touche pas à `done` ni à `awaitDraft`.
 - La fiche s'ouvre aussitôt sur cet état. Tant que le brouillon n'existe pas, elle dit que l'agent le rédige ; dès qu'il existe, un bouton « Voir le brouillon de réponse » y mène directement.
 - Pour cela, l'agent enregistre le brouillon avec taskId = id de la tâche et replyTo = fil Gmail de la tâche.
 
@@ -1028,3 +1028,7 @@ Toujours tout lire, sans exception : avant un récap, relire l'intégralité des
 ## Mails : la fonction de chaque personne citée, entre parenthèses
 
 Dans tout mail qui cite des personnes que le destinataire ne connaît pas forcément (récap, point d'étape, mise en relation), indiquer la fonction de chacune entre parenthèses à sa première mention, pour donner du contexte. Exemple de forme : « Mme X (référente des transports sanitaires dans une caisse d'assurance maladie) ». Reprendre la fonction depuis la fiche contact ; si elle est inconnue, la vérifier avant d'écrire le mail, sans l'inventer. Quand le mail existe en deux versions dans le Hub (texte et mise en forme), modifier les deux. Aucun nom de personne dans ce fichier : le dépôt est public.
+
+## Recharger le Hub : rapide (12 décembre 2026)
+- Au rechargement, les événements de l'agenda s'affichent tout de suite depuis une copie locale, puis l'agenda est relu en arrière-plan.
+- La synchro garde sur l'appareil son repère de dernière lecture (seulement si les données tiennent dans le stockage local) : au rechargement elle ne lit que ce qui a changé, au lieu de retélécharger tous les éléments (environ 7 Mo). Lecture complète toutes les 5 minutes.

@@ -19,7 +19,8 @@ const lk = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, 
 // ---------- stockage ----------
 let items = J("rph.pro.items", []);
 let CFG = J("rph.pro.cfg", { sb: null, treso: "", project: "" });
-const saveLocal = () => lsSet("rph.pro.items", JSON.stringify(items));
+let LOCAL_OK = false;
+const saveLocal = () => { const j = JSON.stringify(items); lsSet("rph.pro.items", j); try { LOCAL_OK = (localStorage.getItem("rph.pro.items") || "").length === j.length; } catch { LOCAL_OK = false; } };
 const saveCfg = () => lsSet("rph.pro.cfg", JSON.stringify(CFG));
 const of = k => items.filter(i => i.kind === k && !i.deleted);
 let SESSION = J("rph.pro.session", null), syncMsg = "";
@@ -65,11 +66,14 @@ async function sbPush(list) {
   syncMsg = r.ok ? "Synchronisé " + new Date().toLocaleTimeString("fr-FR") : "Erreur de synchro (" + r.status + ")" + (detail ? " : " + detail : "");
   return r.ok;
 }
-// Lecture complète toutes les 12 lectures (et au premier appel) ; entre deux, seulement ce qui a changé depuis la dernière lecture (toutes les 10 secondes).
+// Lecture complète toutes les 30 lectures (soit toutes les 5 minutes) ; entre deux, et dès le rechargement de la page, seulement ce qui a changé depuis la dernière lecture (toutes les 10 secondes).
+// Le repère de dernière lecture est gardé sur l'appareil : au rechargement, le Hub n'a plus à retélécharger les 7 Mo de données déjà présentes en local.
 let LASTSRV = 0, PULLN = 0;
+try { const m = JSON.parse(localStorage.getItem("rph.pro.sync") || "null"); if (m && items.length && Date.now() - Number(m.full) < 3 * 864e5 && Number(m.srv) > 0) LASTSRV = Number(m.srv); } catch { /* repère indisponible */ }
+const saveSync = full => { try { if (!LOCAL_OK) { localStorage.removeItem("rph.pro.sync"); return; } const m = JSON.parse(localStorage.getItem("rph.pro.sync") || "null") || {}; localStorage.setItem("rph.pro.sync", JSON.stringify({ srv: LASTSRV, full: full ? Date.now() : Number(m.full) || Date.now() })); } catch { /* repère indisponible */ } };
 async function sbPull(full) {
   if (!(await sbFresh())) return;
-  const inc = !full && LASTSRV > 0 && (++PULLN % 12 !== 0);
+  const inc = !full && LASTSRV > 0 && (++PULLN % 30 !== 0);
   const r = await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?select=id,kind,data,deleted,updated_at&order=updated_at.desc" + (inc ? "&updated_at=gt." + encodeURIComponent(new Date(LASTSRV - 5000).toISOString()) : "&limit=5000"), { headers: sbH() });
   if (!r.ok) { syncMsg = "Lecture impossible (" + r.status + ")"; return; }
   const byId = new Map(items.map(i => [i.id, i])); const toPush = [], seenFirst = LASTSRV > 0, fresh = [];
@@ -80,11 +84,11 @@ async function sbPull(full) {
     if (!cur || cur.ts < ts) byId.set(x.id, { id: x.id, kind: x.kind, data: x.data, deleted: x.deleted, ts });
   }
   if (!LASTSRV) LASTSRV = Date.now() - 60000;
-  if (inc) { items = [...byId.values()]; saveLocal(); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR"); if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : "")); return; }
+  if (inc) { items = [...byId.values()]; saveLocal(); saveSync(false); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR"); if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : "")); return; }
   const remote = new Set(); // éléments locaux plus récents ou inconnus du serveur -> envoyés
   const ids = new Set((await (await fetch(CFG.sb.url.replace(/\/$/, "") + "/rest/v1/pro_items?select=id,updated_at", { headers: sbH() })).json()).map(x => x.id + "|" + Date.parse(x.updated_at)));
   items = [...byId.values()]; items.forEach(i => { if (!ids.has(i.id + "|" + i.ts)) toPush.push(i); });
-  saveLocal(); await sbPush(toPush); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR");
+  saveLocal(); saveSync(true); await sbPush(toPush); syncMsg = "Synchronisé " + new Date().toLocaleTimeString("fr-FR");
   if (fresh.length) toast("Nouveau mail détecté : " + fresh[0] + (fresh.length > 1 ? " (+" + (fresh.length - 1) + ")" : ""));
 }
 function settleTasks() { // une tâche d'écriture se ferme seule quand TOUS ses mails sont validés, déposés dans Gmail ou envoyés
@@ -4157,9 +4161,9 @@ function decideTask(id, label, other) {
   if (isSolicit(t)) keepPropo(id, true);
   if (/^\s*(ne pas donner suite|ne pas r[ée]pondre|pas de r[ée]ponse|laisser sans suite|ignorer)/i.test(label)) { put("task", { chosen: label, done: true, doneAt: new Date().toISOString() }, id); toast("Noté : aucune réponse, la proposition reste dans RH"); render(true); return; }
   const needMail = isSolicit(t) || (!!(t.data.src && t.data.src.id) && /r[ée]pond|r[ée]ponse|mail|courrier|[ée]crire|relanc|cr[ée]neau|accept|refus|confirm/i.test((t.data.title || "") + " " + (t.data.notes || "")) && !/^(d[ée]cider|choisir|trancher|arbitrer)\b.*(positionn|strat[ée]g|mod[èe]le|collaboration|prestation|tarif|prix|forme juridique)/i.test(t.data.title || ""));
-  put("task", needMail ? { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString(), awaitDraft: true, done: false } : { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString(), done: true, doneAt: new Date().toISOString() }, id);
+  put("task", needMail ? { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString(), done: true, doneAt: new Date().toISOString() } : { chosen: label, delegated: true, agentStatus: "queued", delegatedAt: new Date().toISOString(), done: true, doneAt: new Date().toISOString() }, id);
   const base = "Décision prise (tâche id " + id + ") : " + t.data.title + ". Mon choix : « " + label + " »" + (other ? " (réponse libre, à reprendre telle quelle)" : "") + ". ";
-  const steps = " Étapes : 1) cherche la fiche de l'interlocuteur (search_items kind contact) pour son adresse e-mail, jamais devinée ; 2) crée le brouillon de réponse (create_item kind mail, data {name, org, to, subject = « RE: » + objet du mail reçu, body, why, cat:'reponse', replyTo:'" + ((t.data.src && t.data.src.id) || "") + "', taskId:'" + id + "'}) dans le style de Romane, qui n'exprime que ce choix et ce que le mail reçu permet de dire" + (agentCfg().visioLink ? ", avec ce lien de visio : " + agentCfg().visioLink : "") + " ; 3) si le choix accepte un créneau daté, crée le rendez-vous correspondant (create_item kind event, data {title, start:'AAAA-MM-JJTHH:MM', dur:60, who, link, notes, src:{id:'" + ((t.data.src && t.data.src.id) || "") + "', label}}) ; 4) mets la tâche à jour (update_item sur " + id + ", patch {done:false, awaitDraft:true, agentStatus:'done', agentNote:'Brouillon de réponse prêt à valider.'}). Réponds en une phrase qui dit ce que tu as créé. Rien n'est envoyé.";
+  const steps = " Étapes : 1) cherche la fiche de l'interlocuteur (search_items kind contact) pour son adresse e-mail, jamais devinée ; 2) crée le brouillon de réponse (create_item kind mail, data {name, org, to, subject = « RE: » + objet du mail reçu, body, why, cat:'reponse', replyTo:'" + ((t.data.src && t.data.src.id) || "") + "', taskId:'" + id + "'}) dans le style de Romane, qui n'exprime que ce choix et ce que le mail reçu permet de dire" + (agentCfg().visioLink ? ", avec ce lien de visio : " + agentCfg().visioLink : "") + " ; 3) si le choix accepte un créneau daté, crée le rendez-vous correspondant (create_item kind event, data {title, start:'AAAA-MM-JJTHH:MM', dur:60, who, link, notes, src:{id:'" + ((t.data.src && t.data.src.id) || "") + "', label}}) ; 4) mets la tâche à jour (update_item sur " + id + ", patch {agentStatus:'done', agentNote:'Brouillon de réponse prêt à valider dans Mails à valider.'}, sans toucher à done). Réponds en une phrase qui dit ce que tu as créé. Rien n'est envoyé.";
   const um = put("msg", { role: "user", text: needMail ? base + "Rédige maintenant le brouillon de mail de réponse avec ce choix." + steps : base + "Ne rédige AUCUN mail : c'est une décision de stratégie. Enregistre-la dans le rapport de stratégie concerné (Business model, Business plan ou Synthèse décisionnelle) et dans le dossier Stratégie/Décisions, mets à jour les documents et tâches qui en dépendent, puis mets la tâche à jour avec agentStatus:'done' et agentNote:'décision enregistrée'.", status: "pending", taskId: id, agent: "lia", project: t.data.project });
   toast(needMail ? "Choix enregistré : l'agent rédige le brouillon de réponse" : "Choix enregistré dans la stratégie"); render(true);
   askNow(um);
