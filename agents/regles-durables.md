@@ -960,3 +960,11 @@ Dans les fiches de sollicitation, dossiers de candidature et papiers de présent
 - Une pièce trop lourde pour être stockée dans le Hub (plus de 4 Mo ou fichier produit par un agent) est déposée dans le Drive de carewaypro@gmail.com et listée dans `attachments` du mail avec la source {drive:{fileId}}.
 - Au passage du brouillon validé : pour une pièce {drive:{fileId}}, download_file_content, enregistrer le fichier dans le dossier de travail, puis create_draft avec une référence de fichier (sha256:<empreinte>:<chemin absolu>) et le nom indiqué dans `filename`. Vérifier avec get_draft que la pièce est présente une seule fois, avec la signature Gmail.
 - Romane peut ajouter d'autres pièces (par exemple un accord signé) avec « Joindre un fichier » dans l'éditeur du mail ; elles gardent la source {hub:{docId}}.
+
+## Notes, transcriptions et résumés : toujours en tirer les actions (12 décembre 2026)
+Chaque fois que Romane ajoute des notes, une transcription, un résumé ou un compte rendu de rendez-vous, d'appel, de visio ou d'événement, y compris quand l'agent le traite en direct hors du pipeline du Hub, l'agent analyse tout le contenu, phrase par phrase, pour en dégager les actions avant de répondre. Ce n'est pas facultatif et il ne faut pas attendre qu'elle le demande.
+- Chercher : conseils à appliquer, contacts à relancer ou à joindre, documents à envoyer ou à refaire, calculs et chiffrages à faire, démarches administratives, décisions à trancher (tâche mémo), mails à préparer (brouillon dans le Hub, jamais envoyé sans validation), personnes à ajouter ou à mettre à jour dans les fiches contact.
+- Créer une tâche par action, titre qui commence par un verbe, notes qui citent la source (rendez-vous et date), `refs` vers le contact, `docIds` vers le compte rendu, échéance quand elle est donnée par la personne ou par un événement daté, sans en inventer. Ajouter les tâches dans `taskIds` et `tasks` du compte rendu.
+- Avant de créer : vérifier qu'une tâche équivalente n'existe pas déjà (pas de doublon, voir aussi la règle des mails), et compléter la tâche existante si besoin.
+- Dans la réponse à Romane, annoncer le nombre de tâches créées et leurs échéances, sans les recopier une à une.
+- Un compte rendu sans aucune action est suspect : relire une seconde fois le contenu avant de conclure qu'il n'y en a pas, puis le dire.
