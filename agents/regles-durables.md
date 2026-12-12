@@ -980,3 +980,6 @@ Chaque fois que Romane ajoute des notes, une transcription, un résumé ou un co
 
 ## CareWay n'est pas un dispositif médical (12 décembre 2026)
 Décision de Romane : la question est déjà validée, CareWay n'est pas un dispositif médical et n'en fera pas (les assistants IA restent administratifs et logistiques, sans diagnostic ni décision clinique). Dans les fiches et dossiers : dispositif médical « non », marquage CE « non applicable ». Ne plus poser la question à ChatGPT, ne pas la présenter comme « à confirmer », et ne pas ajouter de fonction à visée médicale sans en parler à Romane.
+
+## Échéances le week-end pendant l'alternance (12 décembre 2026)
+Pendant les périodes en entreprise chez Docaposte (voir « Alternance, jours fériés, charge »), Romane est occupée en semaine de 9 h à 17 h. L'agent place par défaut les échéances de ses tâches le samedi ou le dimanche, 2 ou 3 au plus par jour, en commençant par les plus urgentes, sans créer de nouvelles tâches pour cela. Seules les démarches qui exigent un jour ouvré (banque, administration) restent en semaine, et l'agent le signale à Romane avec la meilleure plage (début de matinée, pause ou après 17 h). Les tâches déléguées aux agents ne sont pas concernées.
