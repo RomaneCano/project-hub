@@ -123,7 +123,7 @@ function put(kind, data, id) {
   return it;
 }
 function journalOf(kind, d, it, isUpdate) {
-  if (kind === "doc" && (it.data.type === "journal" || it.data.type === "agent-file")) return;
+  if (kind === "doc" && (it.data.type === "journal" || it.data.type === "agent-file" || it.data.type === "simulateur")) return;
   let t = null, ic = "edit", c = "muted";
   const nm = it.data.title || it.data.name || it.data.label || it.data.subject || "";
   if (false) {}
@@ -1257,6 +1257,27 @@ body:not(.inpro) #conseilBar{display:none!important}
 @media(min-width:761px){body.inpro #pv .pc.conseil{display:none!important}}
 `;
 document.head.appendChild(css4);
+const css5 = document.createElement("style");
+css5.textContent = `
+/* Simulateurs de rentabilité */
+.roi{display:grid;gap:14px;min-width:0}.roiw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.roiin{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}.roiin>*,.roires>*{min-width:0;max-width:100%}.roires{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto;padding:0 2px 2px 0}
+.roig>summary{cursor:pointer;font:800 17px var(--body);color:var(--fg)}.roig .m{font-size:13px;color:var(--muted)}
+.roibar{flex-wrap:wrap;align-items:center;gap:8px;margin:0}.roiadd{font:14px var(--body);padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--solid);color:var(--fg);max-width:100%}
+.roir{display:grid;gap:8px;padding:12px 0 12px 12px;border-top:1px solid var(--line);border-left:5px solid var(--c,var(--line));min-width:0}
+.roil b{display:block;font-size:14.5px;overflow-wrap:anywhere}.roil small{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}
+.roiv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0}.roiv input[type=range]{flex:1 1 160px;min-width:0;accent-color:var(--blue)}.roiv input[type=number]{width:130px;max-width:100%;font:15px var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--solid);color:var(--fg)}.roiu{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.roim{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;min-width:0}.roim select{font:14px var(--body);padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--solid);color:var(--fg)}
+.roid{flex:1 1 220px;min-width:0}.roid summary{cursor:pointer;font-size:13px;color:var(--muted)}.roig2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:8px}.roig2 label{display:grid;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}.roig2 input{font:14px var(--body);padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--solid);color:var(--fg);min-width:0;width:100%}
+.roit{width:100%;border-collapse:collapse;font-size:14px}.roit th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:7px 8px;border-bottom:2px solid var(--line)}.roit td:first-child{width:36%}.roit td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.roit .n{text-align:right;font-variant-numeric:tabular-nums}.roit td.on,.roit th.on{background:color-mix(in srgb,var(--blue) 9%,transparent)}.roit .neg{color:var(--bad);font-weight:700}.roit tr.tot td{font-weight:800;border-top:2px solid var(--line)}.roit small{font-weight:600;color:var(--muted)}
+.roiwl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.roiwl li{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 9%,transparent);padding:8px 12px;border-radius:8px;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.roijump{display:none!important}.roiver{display:flex;align-items:center;gap:10px}.roick{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+.roiti{font:800 20px var(--body);margin:0 0 8px}.fd-bar .roick{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px}.fd-bar .roick input{width:auto;margin:0}.roinego section{margin:0 0 16px}.roinego h3{margin:0 0 6px;font-size:15px}.roinego .callout{margin:0}
+@media print{.roinego .roit td,.roinego .roit th{border-color:#c9d3df}}
+@media(max-width:1100px){.roijump{display:inline-flex!important}.roiw{grid-template-columns:minmax(0,1fr)}.roires{position:static;max-height:none;overflow:visible}}
+@media(max-width:760px){.roiv input[type=number],.roig2 input,.roim select,.roiadd{font-size:16px}.roiv input[type=number]{width:100%}.roit{font-size:13px}.roibar .pb{flex:0 0 auto}.roi .pc{padding:14px 12px}.roit th,.roit td{padding:6px 5px}}
+`;
+document.head.appendChild(css5);
 /* Ajustement automatique de TOUTES les fenêtres : à l'ouverture et au redimensionnement, tout défilement horizontal, débordement ou coupe en haut est corrigé sans cas par cas. */
 (function () {
   const fit = w => {
@@ -1744,6 +1765,343 @@ function supList(view, rows, cols, defKey) {
 function comRefs(x) { if (Array.isArray(x.images)) return x.images; const r = []; if (x.imageKey) r.push({ k: x.imageKey }); if (x.imageDocId) r.push({ d: x.imageDocId }); return r; }
 function comImgs(x) { const out = []; comRefs(x).forEach((r, i) => { let src = ""; if (r.k) src = COM_VISUELS[r.k] || ""; else if (r.d) { const dd = items.find(m => m.id === r.d && !m.deleted); if (dd && dd.data.b64) src = `data:${dd.data.mime || "image/png"};base64,${dd.data.b64}`; } if (src) out.push({ r, i, src }); }); if (!out.length && safeUrl(x.imageUrl)) out.push({ r: { u: x.imageUrl }, i: -1, src: x.imageUrl }); return out; }
 const comImg = x => (comImgs(x)[0] || {}).src || "";
+// ---------- Simulateurs de rentabilité par établissement (Pro > Stratégie > Simulateurs) ----------
+// Aucune donnée chiffrée réelle dans ce code : toutes les valeurs sont saisies dans Pro et stockées dans pro_items (doc, type 'simulateur').
+/*ROI-CALC-START*/
+const ROI_ST = [["mesure", "Mesuré", "mint"], ["declare", "Déclaré", "blue"], ["hypothese", "Hypothèse", "gold"], ["inconnu", "Inconnu", "muted"]];
+const ROI_SC = [["prudent", "Prudent"], ["central", "Central"], ["ambitieux", "Ambitieux"]];
+const ROI_MODES = [["amb", "Ambulance"], ["vsl", "VSL"], ["taxi", "Taxi conventionné"]];
+const ROI_FLOWS = [["amb", "vsl", "reo_amb_vsl"], ["vsl", "taxi", "reo_vsl_taxi"]];
+const ROI_MED = "Validée par le prescripteur sur critère médical. Jamais une substitution pour le seul motif financier.";
+// Champ : [clé, libellé, unité, type (n : positif ou nul, p : pourcentage de 0 à 100, y : strictement positif), maximum du curseur, pas, aide]
+const ROI_G = [
+  ["vol", "Transports : volumes et coûts", false, [].concat(
+    ROI_MODES.map(m => ["vol_" + m[0] + "_a80", m[1] + " : transports par mois, article 80 (à la charge de l'établissement)", "transports par mois", "n", 2000, 5, "Périmètre article 80 : transports prescrits par l'établissement et payés sur son budget."]),
+    ROI_MODES.map(m => ["vol_" + m[0] + "_oth", m[1] + " : transports par mois, autres payeurs", "transports par mois", "n", 2000, 5, "Assurance Maladie et autres payeurs. Ne pas compter deux fois un même transport."]),
+    ROI_MODES.map(m => ["cost_" + m[0], m[1] + " : coût contractuel d'un transport", "euros par transport", "n", 400, 1, "Coût du marché ou du contrat en vigueur, hors taxes."]))],
+  ["reo", "Réorientation validée et adoption", false, [
+    ["reo_amb_vsl", "Part d'ambulance réorientable vers le VSL", "% des transports en ambulance", "p", 100, 1, ROI_MED],
+    ["reo_vsl_taxi", "Part de VSL réorientable vers le taxi conventionné", "% des transports en VSL", "p", 100, 1, ROI_MED],
+    ["adoption", "Adoption effective du service", "% des dossiers concernés", "p", 100, 1, "Part réellement utilisée, pas la part prévue au contrat."]]],
+  ["inc", "Annulations et déplacements inutiles", false, [
+    ["inc_n", "Annulations et déplacements inutiles", "incidents par an", "n", 5000, 10, "Volume constaté sur le périmètre étudié."],
+    ["inc_red", "Réduction attribuable au service", "% des incidents", "p", 100, 1, "Seulement ce qui est attribuable au service, pas à d'autres actions."],
+    ["inc_indem", "Fraction réellement indemnisée", "% des incidents", "p", 100, 1, "Part des incidents qui donne lieu à un paiement."],
+    ["inc_cost", "Coût évitable par incident", "euros par incident", "n", 500, 1, "Coût réellement évitable, hors taxes."]]],
+  ["tps", "Temps administratif", false, [
+    ["t_dossiers", "Dossiers de transport traités", "dossiers par an", "n", 100000, 100, "Périmètre couvert par le service."],
+    ["t_before", "Temps par dossier avant", "minutes", "n", 120, 0.5, "Temps mesuré ou déclaré avant le service."],
+    ["t_after", "Temps par dossier après", "minutes", "n", 120, 0.5, "Temps visé ou mesuré avec le service."],
+    ["t_rate", "Coût horaire chargé", "euros par heure", "n", 150, 1, "Salaire chargé du personnel concerné."],
+    ["t_overlap", "Part de ce temps déjà comptée dans une autre ligne", "% de la valeur du temps", "p", 100, 1, "Évite le double comptage. Saisir 0 si rien n'est déjà compté."]]],
+  ["sw", "Logiciel existant", false, [
+    ["sw_cost", "Coût annuel du logiciel existant", "euros par an", "n", 200000, 500, "Licence et maintenance du logiciel actuel, hors taxes."],
+    ["sw_share", "Part réellement supprimable", "% du coût", "p", 100, 1, "Ce qui s'arrête vraiment, pas ce qui pourrait s'arrêter."]]],
+  ["cli", "Coûts pour l'établissement", false, [
+    ["licence", "Licence annuelle testée, hors taxes", "euros par an", "n", 300000, 500, "Fourchette conditionnelle à tester, jamais un prix validé."],
+    ["c_integ", "Intégration (coût unique)", "euros", "n", 200000, 500, "Raccordement au système d'information."],
+    ["c_train", "Formation (coût unique)", "euros", "n", 100000, 250, ""],
+    ["c_other", "Autres coûts de déploiement (coût unique)", "euros", "n", 200000, 500, ""],
+    ["c_maint", "Maintenance côté établissement", "euros par an", "n", 100000, 250, ""],
+    ["c_years", "Durée d'amortissement des coûts uniques", "années", "y", 10, 1, "Sert à répartir les coûts uniques sur la durée du contrat."],
+    ["c_tva", "TVA non récupérable", "% du coût hors taxes", "p", 100, 1, "Part de TVA que l'établissement ne peut pas récupérer."],
+    ["roi_target", "Retour sur investissement direct visé", "%", "n", 300, 5, "Sert à calculer le prix plafond."]]],
+  ["cw", "CareWay : coûts internes", true, [
+    ["w_direct", "Coûts directs annuels pour ce client", "euros par an", "n", 200000, 500, "Hébergement, support, prestataires liés à ce client."],
+    ["w_fixed", "Part de coûts fixes allouée à ce client", "euros par an", "n", 200000, 500, "Allocation documentée : indiquer la règle d'allocation dans la source."],
+    ["w_setup_cost", "Coût de la prestation initiale", "euros", "n", 200000, 500, "Coût interne de la mise en place."],
+    ["w_setup_price", "Prix de la prestation initiale, hors taxes", "euros", "n", 200000, 500, "Facturé séparément de la licence."],
+    ["w_margin", "Taux de marge sur vente visé", "% du prix de vente", "p", 100, 1, "Marge sur le prix de vente, pas sur le coût."],
+    ["w_fixed_total", "Coûts fixes annuels de CareWay", "euros par an", "n", 1000000, 1000, "Sert au seuil de rentabilité global."]]]
+];
+const ROI_LIST = [], ROI_F = {};
+ROI_G.forEach(g => g[3].forEach(a => { const f = { key: a[0], label: a[1], unit: a[2], kind: a[3], max: a[4], step: a[5], help: a[6], g: g[0], int: g[2] }; ROI_LIST.push(f); ROI_F[f.key] = f; }));
+const roiEff = e => (!e || e.st === "inconnu" || e.v === null || e.v === undefined || e.v === "" || !Number.isFinite(Number(e.v))) ? null : Number(e.v);
+const roiVals = sc => { const o = {}; ROI_LIST.forEach(f => { o[f.key] = roiEff(sc && sc[f.key]); }); return o; };
+function roiTrust(sc) {
+  const c = { mesure: 0, declare: 0, hypothese: 0, inconnu: 0 };
+  ROI_LIST.filter(f => !f.int).forEach(f => { const e = sc && sc[f.key]; if (roiEff(e) === null) c.inconnu++; else c[e.st in c ? e.st : "hypothese"]++; });
+  return c;
+}
+function roiCalc(raw) {
+  raw = raw || {};
+  const W = [], v = {}, bad = [];
+  const w = (c, t, i) => W.push({ c, t, int: !!i });
+  ROI_LIST.forEach(f => {
+    let n = raw[f.key]; n = (n === null || n === undefined || n === "") ? null : Number(n);
+    if (n !== null && !Number.isFinite(n)) n = null;
+    if (n !== null && (n < 0 || (f.kind === "p" && n > 100) || (f.kind === "y" && n <= 0))) { bad.push(f.label); n = null; }
+    v[f.key] = n;
+  });
+  if (bad.length) w("bad", "Valeur hors plage ignorée (traitée comme inconnue) : " + bad.join(", ") + ".");
+  const K = (...ks) => ks.every(k => v[k] !== null), lab = k => ROI_F[k].label, miss = ks => ks.filter(k => v[k] === null).map(lab);
+  const sumPart = items => { const ok = items.filter(x => x.val !== null); return { v: ok.length ? ok.reduce((a, x) => a + x.val, 0) : null, partial: ok.length < items.length || ok.some(x => x.partial), miss: [].concat(...items.filter(x => x.val === null || x.partial).map(x => x.need)) }; };
+  const R = { W, v };
+  const modeName = k => (ROI_MODES.find(m => m[0] === k) || [])[1] || k;
+  // volumes
+  const allVols = ["a80", "oth"].every(p => ROI_MODES.every(m => v["vol_" + m[0] + "_" + p] !== null));
+  const volA80 = allVols ? ROI_MODES.reduce((a, m) => a + v["vol_" + m[0] + "_a80"], 0) : null, volOth = allVols ? ROI_MODES.reduce((a, m) => a + v["vol_" + m[0] + "_oth"], 0) : null;
+  // économie de mode : volume éligible x part réorientable x adoption x différentiel de coût (annuel)
+  const flowEco = (fl, p) => { const [o, t, rk] = fl, ks = ["vol_" + o + "_" + p, rk, "adoption", "cost_" + o, "cost_" + t]; return { val: K(...ks) ? 12 * v["vol_" + o + "_" + p] * v[rk] / 100 * v.adoption / 100 * (v["cost_" + o] - v["cost_" + t]) : null, need: miss(ks), name: modeName(o) + " vers " + modeName(t) }; };
+  const modeP = p => sumPart(ROI_FLOWS.map(fl => flowEco(fl, p)));
+  const mA = modeP("a80"), mO = modeP("oth");
+  ROI_FLOWS.forEach(fl => { if (K("cost_" + fl[0], "cost_" + fl[1]) && v["cost_" + fl[0]] < v["cost_" + fl[1]]) w("bad", "Le coût en " + modeName(fl[0]) + " est inférieur au coût en " + modeName(fl[1]) + " : l'économie de réorientation est négative. Vérifier les coûts.") });
+  // incidents : incidents x réduction attribuable x fraction indemnisée x coût évitable, sans recouvrement avec la réorientation
+  const incRaw = K("inc_n", "inc_red", "inc_indem", "inc_cost") ? v.inc_n * v.inc_red / 100 * v.inc_indem / 100 * v.inc_cost : null;
+  let reoShare = null;
+  if (allVols && K("reo_amb_vsl", "reo_vsl_taxi", "adoption")) { const tot = 12 * (volA80 + volOth); const reo = ROI_FLOWS.reduce((a, fl) => a + 12 * (v["vol_" + fl[0] + "_a80"] + v["vol_" + fl[0] + "_oth"]) * v[fl[2]] / 100 * v.adoption / 100, 0); reoShare = tot > 0 ? Math.min(1, reo / tot) : 0; }
+  const inc = incRaw === null ? null : incRaw * (1 - (reoShare === null ? 0 : reoShare));
+  if (incRaw !== null && reoShare === null) w("gold", "Double comptage possible entre incidents et réorientation : volumes ou parts réorientables incomplets, aucune correction appliquée.");
+  const a80Share = allVols && volA80 + volOth > 0 ? volA80 / (volA80 + volOth) : null;
+  const incEtab = inc !== null && a80Share !== null ? inc * a80Share : null, incAM = inc !== null && a80Share !== null ? inc * (1 - a80Share) : null;
+  if (inc !== null && a80Share === null) w("gold", "Économie d'incidents non répartie entre payeurs (volumes manquants) : non comptée dans les économies de l'établissement.");
+  // logiciel existant
+  const sw = K("sw_cost", "sw_share") ? v.sw_cost * v.sw_share / 100 : null;
+  // économies par payeur
+  const direct = sumPart([{ val: mA.v, need: mA.miss, partial: mA.partial, name: "économie de mode (article 80)" }, { val: incEtab, need: inc === null ? miss(["inc_n", "inc_red", "inc_indem", "inc_cost"]) : ["volumes par mode et par payeur"], name: "économie d'incidents" }, { val: sw, need: miss(["sw_cost", "sw_share"]), name: "logiciel supprimé" }]);
+  const am = sumPart([{ val: mO.v, need: mO.miss, partial: mO.partial, name: "économie de mode (autres payeurs)" }, { val: incAM, need: [], name: "économie d'incidents (autres payeurs)" }]);
+  if (direct.v === null) w("gold", "Économies directes non calculables. Il manque : " + [...new Set(direct.miss)].join(", ") + ".");
+  else if (direct.partial) w("gold", "Économies directes partielles : les lignes inconnues sont exclues, le chiffre est un minimum et non un total. Il manque : " + [...new Set(direct.miss)].join(", ") + ".");
+  // valeur du temps : dossiers couverts x minutes nettes gagnées / 60 x coût horaire
+  const hours = K("t_dossiers", "adoption", "t_before", "t_after") ? v.t_dossiers * v.adoption / 100 * (v.t_before - v.t_after) / 60 : null;
+  const timeGross = hours !== null && v.t_rate !== null ? hours * v.t_rate : null;
+  const timeCounted = timeGross !== null && v.t_overlap !== null ? timeGross * (1 - v.t_overlap / 100) : null;
+  if (K("t_before", "t_after") && v.t_after > v.t_before) w("bad", "Le temps par dossier après est supérieur au temps avant : la capacité récupérée est négative.");
+  if (timeGross !== null && v.t_overlap === null) w("gold", "Valeur du temps non comptée ailleurs : part déjà comptée dans une autre ligne non renseignée, gain économique non calculable.");
+  if (timeGross === null) w("blue", "Temps administratif non calculable. Il manque : " + [...new Set(miss(["t_dossiers", "adoption", "t_before", "t_after", "t_rate"]))].join(", ") + ".");
+  // coût client
+  const unique = sumPart([{ val: v.c_integ, need: [lab("c_integ")] }, { val: v.c_train, need: [lab("c_train")] }, { val: v.c_other, need: [lab("c_other")] }]);
+  const U = unique.v === null ? 0 : unique.v, M = v.c_maint === null ? 0 : v.c_maint, tva = v.c_tva === null ? 0 : v.c_tva / 100, N = v.c_years;
+  const annU = U === 0 ? 0 : (N !== null ? U / N : null);
+  const costPartial = unique.v === null || unique.partial || v.c_maint === null || v.c_tva === null;
+  const L = v.licence;
+  const costAnnual = L !== null && annU !== null ? (L + annU + M) * (1 + tva) : null;
+  const cost1 = L !== null ? (L + U + M) * (1 + tva) : null, costNext = L !== null ? (L + M) * (1 + tva) : null;
+  if (L === null) w("gold", "Licence testée non renseignée : coût total, gain et retour sur investissement non calculables.");
+  if (U > 0 && N === null) w("gold", "Durée d'amortissement des coûts uniques non renseignée : coût annualisé non calculable.");
+  if (L !== null && costPartial) w("gold", "Coût pour l'établissement partiel (coûts uniques, maintenance ou TVA non renseignés) : le gain et le retour sur investissement peuvent être surestimés.");
+  const gainNet = direct.v !== null && costAnnual !== null ? direct.v - costAnnual : null;
+  const pct = (g, c) => g !== null && c !== null && c > 0 ? g / c : null;
+  const roi = pct(gainNet, costAnnual), roi1 = pct(direct.v !== null && cost1 !== null ? direct.v - cost1 : null, cost1), roiNext = pct(direct.v !== null && costNext !== null ? direct.v - costNext : null, costNext);
+  const gainEco = direct.v !== null && timeCounted !== null && costAnnual !== null ? direct.v + timeCounted - costAnnual : null;
+  const roiEco = pct(gainEco, costAnnual);
+  // prix plafond pour un retour sur investissement visé r : économies / (1 + r), moins les autres coûts, TVA ajustée
+  const X = annU === null ? null : annU + M, r = v.roi_target === null ? null : v.roi_target / 100;
+  const ceilOf = E => E !== null && r !== null && X !== null ? E / ((1 + r) * (1 + tva)) - X : null;
+  const ceil = ceilOf(direct.v), ceilEco = ceilOf(direct.v !== null && timeCounted !== null ? direct.v + timeCounted : null);
+  if (v.roi_target === null) w("blue", "Retour sur investissement visé non renseigné : prix plafond non calculable.");
+  if (ceil === null && direct.v === null) w("gold", "Aucune donnée fiable ne permet de fixer un prix plafond : économies directes inconnues.");
+  // rentabilité de CareWay
+  const m = v.w_margin === null ? null : v.w_margin / 100, margeImpossible = m !== null && m >= 1;
+  const setupMode = v.w_setup_cost === null && v.w_setup_price === null ? "none" : (v.w_setup_cost !== null && v.w_setup_price !== null ? "ok" : "partial");
+  const shortfall = setupMode === "ok" ? Math.max(0, v.w_setup_cost - v.w_setup_price) : 0;
+  const annShort = shortfall === 0 ? 0 : (N !== null ? shortfall / N : null);
+  const fullCost = K("w_direct", "w_fixed") && setupMode !== "partial" && annShort !== null ? v.w_direct + v.w_fixed + annShort : null;
+  const floor = fullCost !== null && m !== null && !margeImpossible ? fullCost / (1 - m) : null;
+  if (margeImpossible) w("bad", "Marge impossible : un taux de marge sur vente de 100 % ou plus ne peut pas être atteint, aucun prix plancher n'existe.", 1);
+  else if (fullCost === null) w("blue", "Prix plancher non calculable. Il manque : " + [...new Set(miss(["w_direct", "w_fixed"]).concat(setupMode === "partial" ? ["coût ou prix de la prestation initiale (les deux ou aucun)"] : [], shortfall > 0 && N === null ? [lab("c_years")] : []))].join(", ") + ".", 1);
+  else if (m === null) w("blue", "Taux de marge visé non renseigné : prix plancher non calculable.", 1);
+  if (setupMode === "none" && fullCost !== null) w("blue", "Prestation initiale non renseignée : non prise en compte dans le prix plancher.", 1);
+  const contrib = L !== null && v.w_direct !== null ? L - v.w_direct : null, margeC = L !== null && fullCost !== null ? L - fullCost : null, margeTaux = margeC !== null && L > 0 ? margeC / L : null;
+  const breakeven = contrib !== null && contrib > 0 && v.w_fixed_total !== null ? Math.ceil(v.w_fixed_total / contrib) : null;
+  if (contrib !== null && contrib <= 0) w("bad", "Contribution marginale nulle ou négative : le seuil de rentabilité global n'est jamais atteint à cette licence.", 1);
+  let interval = { s: "incomplet" };
+  if (floor !== null && ceil !== null) { interval = ceil > 0 && floor <= ceil ? { s: "viable", lo: floor, hi: ceil } : { s: "non-viable", lo: floor, hi: ceil }; }
+  else if (ceil !== null && ceil <= 0) interval = { s: "non-viable", lo: floor, hi: ceil };
+  if (interval.s === "non-viable") w("bad", "Offre non viable à ces hypothèses : la fourchette de licence est vide. Aucun prix n'est proposé.");
+  if (interval.s === "viable" && L !== null) interval.pos = L < interval.lo ? "sous" : L > interval.hi ? "au-dessus" : "dans";
+  // avant / après (annuel)
+  const bTr = p => ROI_MODES.every(mm => v["vol_" + mm[0] + "_" + p] !== null && v["cost_" + mm[0]] !== null) ? ROI_MODES.reduce((a, mm) => a + 12 * v["vol_" + mm[0] + "_" + p] * v["cost_" + mm[0]], 0) : null;
+  const sub = (b, e) => b !== null && e !== null ? b - e : null;
+  const bInc = K("inc_n", "inc_indem", "inc_cost") ? v.inc_n * v.inc_indem / 100 * v.inc_cost : null, bTime = K("t_dossiers", "t_before", "t_rate") ? v.t_dossiers * v.t_before / 60 * v.t_rate : null;
+  const trA = bTr("a80"), trO = bTr("oth");
+  const ba = [
+    { l: "Transports, article 80", p: "Établissement", b: trA, a: sub(trA, mA.v) },
+    { l: "Transports, autres payeurs", p: "Assurance Maladie et autres", b: trO, a: sub(trO, mO.v) },
+    { l: "Annulations et déplacements inutiles indemnisés", p: "Établissement et autres", b: bInc, a: sub(bInc, inc) },
+    { l: "Logiciel existant", p: "Établissement", b: v.sw_cost, a: sub(v.sw_cost, sw) },
+    { l: "Temps administratif valorisé (capacité, non budgétaire)", p: "Établissement", b: bTime, a: sub(bTime, timeGross), cap: true },
+    { l: "Coût de la solution (licence, coûts annualisés, TVA)", p: "Établissement", b: 0, a: costAnnual }];
+  Object.assign(R, { volA80, volOth, mode: { a80: mA, oth: mO }, inc, incEtab, incAM, reoShare, sw, direct, am, hours, timeGross, timeCounted, unique: unique.v, costPartial, costAnnual, cost1, costNext, gainNet, roi, roi1, roiNext, gainEco, roiEco, ceil, ceilEco, fullCost, floor, margeImpossible, contrib, margeC, margeTaux, breakeven, interval, ba });
+  return R;
+}
+/*ROI-CALC-END*/
+// --- Interface des simulateurs ---
+const ROI_ROWS = [
+  ["Économies directes de l'établissement", r => r.direct.v, "e", r => r.direct.partial],
+  ["Économies pour l'Assurance Maladie et autres payeurs", r => r.am.v, "e", r => r.am.partial],
+  ["Capacité récupérée, en heures par an (non budgétaire)", r => r.hours, "n"],
+  ["Valeur du temps non comptée ailleurs", r => r.timeCounted, "e"],
+  ["Coût total annuel pour l'établissement", r => r.costAnnual, "e", r => r.costPartial],
+  ["Gain net direct", r => r.gainNet, "e"],
+  ["Gain économique net", r => r.gainEco, "e"],
+  ["Retour sur investissement direct", r => r.roi, "p"],
+  ["Retour la première année", r => r.roi1, "p"],
+  ["Retour les années suivantes", r => r.roiNext, "p"],
+  ["Prix plafond de licence pour le retour visé", r => r.ceil, "e"],
+  ["Prix plafond, approche économique", r => r.ceilEco, "e"],
+  ["Prix plancher de licence", r => r.floor, "e", null, 1],
+  ["Contribution marginale par client et par an", r => r.contrib, "e", null, 1],
+  ["Marge complète par client et par an", r => r.margeC, "e", null, 1],
+  ["Seuil de rentabilité global, en clients", r => r.breakeven, "n", null, 1]];
+const ROI_EX = { vol_amb_a80: 120, vol_vsl_a80: 300, vol_taxi_a80: 80, vol_amb_oth: 200, vol_vsl_oth: 500, vol_taxi_oth: 150, cost_amb: 160, cost_vsl: 70, cost_taxi: 45, reo_amb_vsl: 10, reo_vsl_taxi: 15, adoption: 60, inc_n: 400, inc_red: 30, inc_indem: 50, inc_cost: 55, t_dossiers: 9000, t_before: 12, t_after: 8, t_rate: 35, t_overlap: 20, sw_cost: 20000, sw_share: 50, licence: 10000, c_integ: 15000, c_train: 4000, c_other: 3000, c_maint: 2000, c_years: 3, c_tva: 20, roi_target: 10, w_direct: 3000, w_fixed: 2500, w_setup_cost: 12000, w_setup_price: 10000, w_margin: 30, w_fixed_total: 150000 };
+const roiEF = { e: n => n == null || !Number.isFinite(n) ? "Non renseigné" : Math.round(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }), p: n => n == null || !Number.isFinite(n) ? "Non renseigné" : (n * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " %", n: n => n == null || !Number.isFinite(n) ? "Non renseigné" : Math.round(n).toLocaleString("fr-FR") };
+const ROI = { key: null, org: "", cid: "", sc: "central", int: false, work: null, t: null };
+const roiKey = o => nrm(orgShort(o)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const roiDocs = () => of("doc").filter(d => d.data.type === "simulateur" && inProj(d));
+const roiSc = (d, k) => (d.sc && d.sc[k]) || {};
+const roiBlank = (key, org, cid) => ({ type: "simulateur", title: "Simulateur de rentabilité : " + org, org, orgKey: key, contactId: cid || "", project: curProj(), sc: { prudent: {}, central: {}, ambitieux: {} }, ver: 0, versions: [] });
+function roiEtabs() {
+  const m = new Map(), add = (org, cid, doc) => { const k = roiKey(org); if (!k) return; const e = m.get(k) || { key: k, org: orgShort(org), cid: "", doc: null }; if (cid && !e.cid) e.cid = cid; if (doc) e.doc = doc; m.set(k, e); };
+  add("CHU de Toulouse");
+  roiDocs().forEach(d => add(d.data.org, d.data.contactId, d));
+  of("contact").filter(inProj).forEach(c => { if (c.data.org && ctGroup(c) === "terrain") add(c.data.org, c.id); });
+  return [...m.values()];
+}
+function roiData() {
+  const ets = roiEtabs();
+  if (!ROI.key) { const d0 = roiDocs().sort((a, b) => b.ts - a.ts)[0]; ROI.key = d0 ? d0.data.orgKey : roiKey("CHU de Toulouse"); }
+  const e = ets.find(x => x.key === ROI.key) || { key: ROI.key, org: ROI.org || ROI.key, cid: ROI.cid, doc: null };
+  if (!ets.includes(e)) ets.push(e);
+  if (ROI.work && ROI.work.orgKey === e.key) return { d: ROI.work, e, ets };
+  return { d: e.doc ? e.doc.data : roiBlank(e.key, e.org, e.cid), e, ets };
+}
+const roiHas = d => ROI_SC.some(([k]) => Object.values(roiSc(d, k)).some(x => x && x.v != null));
+function roiSnap(d, label) {
+  const sc = {}; ROI_SC.forEach(([k]) => { sc[k] = Object.fromEntries(Object.entries(roiSc(d, k)).filter(([, x]) => x && (x.v != null || x.src))); });
+  d.ver = (d.ver || 0) + 1; d.versions = [...(d.versions || []), { n: d.ver, at: Date.now(), label, sc }].slice(-15);
+}
+function roiWork() {
+  const c = roiData();
+  if (!ROI.work || ROI.work.orgKey !== c.e.key) {
+    roiFlush(); const w = JSON.parse(JSON.stringify(c.d)); w.sc = w.sc || {}; ROI_SC.forEach(([k]) => { w.sc[k] = w.sc[k] || {}; }); w.versions = w.versions || [];
+    const last = w.versions[w.versions.length - 1]; if (roiHas(w) && (!last || Date.now() - last.at > 864e5)) roiSnap(w, "Version automatique avant modification");
+    w.org = c.e.org; w.orgKey = c.e.key; w.contactId = w.contactId || c.e.cid || ""; ROI.work = w;
+  }
+  return ROI.work;
+}
+function roiFlush() {
+  clearTimeout(ROI.t); const w = ROI.work; if (!w) return; ROI.work = null; w.updated = new Date().toISOString();
+  const doc = roiDocs().find(x => x.data.orgKey === w.orgKey), data = JSON.parse(JSON.stringify(w));
+  if (doc) put("doc", data, doc.id); else put("doc", data);
+}
+window.addEventListener("pagehide", () => { try { roiFlush(); } catch (e) { /* jamais bloquant */ } });
+function roiOpen(org, cid) {
+  roiFlush(); if (org) { ROI.key = roiKey(org); ROI.org = orgShort(org); ROI.cid = cid || ""; }
+  goSec("strat:simu"); render(); const m = $("#pmain"); if (m) m.scrollTop = 0;
+}
+const roiGuess = txt => { const t = nrm(txt); const e = roiEtabs().find(x => t.includes(nrm(x.org))); return e || null; };
+function roiRow(d, f) {
+  const e = roiSc(d, ROI.sc)[f.key] || {}, known = roiEff(e) !== null, st = known ? e.st : "inconnu", sc = ROI_ST.find(s => s[0] === st) || ROI_ST[3], mx = Math.max(f.max, known ? e.v : 0);
+  const a = (fld) => `data-roi="${f.key}" data-rf="${fld}"`;
+  return `<div class="roir" data-k="${f.key}" style="--c:var(--${sc[2]})"><div class="roil"><b>${esc(f.label)}</b>${f.help ? `<small>${esc(f.help)}</small>` : ""}</div>
+  <div class="roiv"><input type="range" class="roirg" min="0" max="${mx}" step="${f.step}" value="${known ? e.v : 0}" ${a("s")} aria-label="Curseur : ${esc(f.label)}"><input type="number" inputmode="decimal" min="0"${f.kind === "p" ? ' max="100"' : ""} step="any" value="${known ? e.v : ""}" placeholder="Non renseigné" ${a("v")} aria-label="${esc(f.label)}"><span class="roiu">${esc(f.unit)}</span></div>
+  <div class="roim"><select ${a("st")} aria-label="Statut de la valeur">${ROI_ST.map(s => `<option value="${s[0]}"${s[0] === st ? " selected" : ""}>${s[1]}</option>`).join("")}</select>
+  <details class="roid"><summary>Source, date, périmètre</summary><div class="roig2"><label>Source<input type="text" ${a("src")} value="${esc(e.src || "")}" placeholder="Non renseigné"></label><label>Date<input type="date" ${a("date")} value="${esc(e.date || "")}"></label><label>Périmètre<input type="text" ${a("per")} value="${esc(e.per || "")}" placeholder="Non renseigné"></label></div></details></div></div>`;
+}
+function roiPage() {
+  const { d, e, ets } = roiData(), top = roiKey("CHU de Toulouse"), shown = ets.filter(x => x.doc || x.key === e.key || x.key === top), others = ets.filter(x => !shown.includes(x));
+  const tabs = `<div class="vei-bar simtabs noprint" role="tablist" aria-label="Établissements">${shown.map(x => `<button type="button" class="cfl${x.key === e.key ? " on" : ""}" style="--c:var(--blue)" data-act="roisel" data-v="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</button>`).join("")}${others.length ? `<select class="roiadd" data-roi-add aria-label="Ajouter un établissement connu"><option value="">Ajouter un établissement connu</option>${others.map(x => `<option value="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</option>`).join("")}</select>` : ""}<button type="button" class="cfl" style="--c:var(--mint)" data-act="roinew">${I("plus", 14)}Nouvel établissement</button></div>`;
+  const bar = `<div class="bar noprint roibar"><b>Scénario</b>${ROI_SC.map(([k, l]) => `<button type="button" class="pb${ROI.sc === k ? " pri" : ""}" data-act="roisc" data-v="${k}" aria-pressed="${ROI.sc === k}">${l}</button>`).join("")}<span style="flex:1"></span>${ib("copy", "roicopy", "", "Copier les valeurs du scénario central dans ce scénario")}${ib("clock", "roiver", "", "Enregistrer une version")}${ib("eye", "roiex", "", "Remplir avec un exemple fictif")}${e.doc ? ib("trash", "roidel", e.doc.id, "Supprimer cette simulation") : ""}${ib("trend", "roijump", "", "Aller aux résultats", "roijump")}<button type="button" class="pb pri" data-act="roinego">${I("print", 15)}Fiche de négociation</button></div>`;
+  const vers = (d.versions || []).slice().reverse();
+  const groups = ROI_G.map(g => { const fs = ROI_LIST.filter(f => f.g === g[0]), n = fs.filter(f => roiEff(roiSc(d, ROI.sc)[f.key]) !== null).length; return `<details class="pc roig" open${g[2] ? ' style="--c:var(--coral)"' : ""}><summary>${esc(g[1])}</summary><div class="m">${n} sur ${fs.length} renseignées pour le scénario ${esc(ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase())}${g[2] ? " · données internes à CareWay, jamais exportées par défaut" : ""}</div>${fs.map(f => roiRow(d, f)).join("")}</details>`; }).join("");
+  return `<div class="roi"><div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Valeurs déclaratives tant qu'elles ne sont pas confirmées.</b> La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est acquise. Une réorientation de transport ne se décide jamais pour le seul motif financier. Les données restent dans Pro, jamais dans le code public.</div></div>
+  ${tabs}${bar}
+  <div class="roiw"><div class="roiin">${groups}
+  <details class="pc roig"><summary>Versions enregistrées</summary><div class="m">${vers.length ? vers.length + " version" + (vers.length > 1 ? "s" : "") + " (15 au plus)." : "Aucune version. Une version automatique est gardée avant la première modification du jour."}</div>${vers.map(x => `<div class="row roiver"><div class="t"><b>Version ${x.n}</b><span class="m">${esc(x.label || "")} · ${esc(new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }))} à ${esc(fmtT(x.at))}</span></div>${ib("undo", "roirest", String(x.n), "Restaurer cette version")}</div>`).join("")}</details></div>
+  <aside class="roires" id="roires" aria-live="polite">${roiResultsHtml(d)}</aside></div></div>`;
+}
+const roiW = { bad: ["Problème", "bad"], gold: ["Attention", "gold"], blue: ["À savoir", "blue"] };
+function roiRowsHtml(R, inc) {
+  return ROI_ROWS.filter(x => inc || !x[4]).map(x => `<tr${x[4] ? ' class="roint"' : ""}><td>${esc(x[0])}${x[4] ? ` ${tg("Interne", "coral")}` : ""}</td>${ROI_SC.map(([k]) => { const val = x[1](R[k]), part = x[3] && val !== null && x[3](R[k]); return `<td class="n${k === ROI.sc ? " on" : ""}${typeof val === "number" && val < 0 ? " neg" : ""}">${roiEF[x[2]](val)}${part ? " <small>partiel</small>" : ""}</td>`; }).join("")}</tr>`).join("");
+}
+function roiIntervalHtml(r, inc) {
+  const i = r.interval, E = roiEF.e;
+  if (i.s === "viable") return `<div class="callout" style="--c:var(--mint)">${I("check", 16)}<div><b>Fourchette conditionnelle de licence : ${inc ? `de ${E(i.lo)} à ${E(i.hi)}` : `jusqu'à ${E(i.hi)}`} par an, hors taxes.</b> Ce n'est pas un prix validé : elle dépend de données à confirmer.${i.pos ? ` La licence testée est ${i.pos === "dans" ? "dans la fourchette" : i.pos === "sous" ? "sous le prix plancher" : "au-dessus du prix plafond"}.` : ""}</div></div>`;
+  if (i.s === "non-viable") return `<div class="callout" style="--c:var(--bad)">${I("alert", 16)}<div><b>Offre non viable à ces hypothèses.</b> ${i.hi <= 0 ? "Aucune licence positive ne respecte le retour visé." : inc ? `Le prix plancher (${E(i.lo)}) dépasse le prix plafond (${E(i.hi)}).` : "La fourchette de licence est vide."} Aucun prix n'est proposé : revoir les hypothèses, pas le prix.</div></div>`;
+  return `<div class="callout" style="--c:var(--blue)">${I("info", 16)}<div><b>Fourchette non calculable.</b> ${r.ceil === null ? "Le prix plafond manque (économies directes ou retour visé inconnus)." : "Le prix plancher manque (coûts internes ou marge visée inconnus)."} Aucun prix n'est proposé.</div></div>`;
+}
+function roiResultsHtml(d) {
+  const R = {}; ROI_SC.forEach(([k]) => { R[k] = roiCalc(roiVals(roiSc(d, k))); });
+  const r = R[ROI.sc], tr = roiTrust(roiSc(d, ROI.sc)), E = roiEF.e, tot = tr.mesure + tr.declare + tr.hypothese;
+  const trust = `<div class="tags">${ROI_ST.map(s => tg(s[1] + " : " + tr[s[0]], s[2])).join("")}</div>${tot === 0 ? `<p class="m">Aucune valeur saisie dans ce scénario : aucun résultat.</p>` : tr.mesure === 0 ? `<div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Aucune valeur mesurée.</b> Tous les résultats sont déclaratifs ou des hypothèses. Rien n'est acquis tant que l'établissement ne l'a pas confirmé.</div></div>` : ""}`;
+  const cmp = `<section class="pc"><h3>Comparaison des scénarios, par an</h3>${trust}<div class="tscroll"><table class="roit"><thead><tr><th>Résultat</th>${ROI_SC.map(([k, l]) => `<th class="n${k === ROI.sc ? " on" : ""}">${l}</th>`).join("")}</tr></thead><tbody>${roiRowsHtml(R, true)}</tbody></table></div></section>`;
+  const ivl = roiIntervalHtml(r, true);
+  const ba = r.ba, budget = ba.filter(x => !x.cap), allK = budget.every(x => x.b !== null && x.a !== null), sum = k => budget.reduce((a, x) => a + x[k], 0);
+  const avap = `<section class="pc"><h3>Avant et après, par an</h3><div class="tscroll"><table class="roit"><thead><tr><th>Poste</th><th class="n">Avant</th><th class="n">Après</th><th class="n">Écart</th></tr></thead><tbody>${ba.map(x => `<tr><td>${esc(x.l)}<small class="m"> · ${esc(x.p)}</small></td><td class="n">${E(x.b)}</td><td class="n">${E(x.a)}</td><td class="n${x.a !== null && x.b !== null && x.a - x.b < 0 ? " neg" : ""}">${x.a !== null && x.b !== null ? E(x.a - x.b) : "Non renseigné"}</td></tr>`).join("")}<tr class="tot"><td>Total budgétaire, capacité exclue</td><td class="n">${allK ? E(sum("b")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a") - sum("b")) : "Non renseigné"}</td></tr></tbody></table></div></section>`;
+  const pay = `<section class="pc"><h3>Ventilation par payeur, par an</h3><div class="tscroll"><table class="roit"><thead><tr><th>Payeur</th><th class="n">Économies</th><th class="n">Coût</th><th class="n">Net</th></tr></thead><tbody>
+  <tr><td>Établissement : budget (article 80, incidents, logiciel)</td><td class="n">${E(r.direct.v)}</td><td class="n">${E(r.costAnnual)}</td><td class="n${r.gainNet < 0 ? " neg" : ""}">${E(r.gainNet)}</td></tr>
+  <tr><td>Assurance Maladie et autres payeurs</td><td class="n">${E(r.am.v)}</td><td class="n">Aucun</td><td class="n">${E(r.am.v)}</td></tr>
+  <tr><td>Établissement : capacité récupérée (non budgétaire)</td><td class="n">${E(r.timeCounted)}</td><td class="n">Aucun</td><td class="n">${E(r.timeCounted)}</td></tr></tbody></table></div><p class="m">Les trois lignes ne s'additionnent pas : seules les économies du budget de l'établissement sont comparées à son coût.</p></section>`;
+  const ws = r.W.slice().sort((a, b) => ["bad", "gold", "blue"].indexOf(a.c) - ["bad", "gold", "blue"].indexOf(b.c));
+  const warn = `<section class="pc"><h3>Avertissements (${esc(ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase())})</h3>${ws.length ? `<ul class="roiwl">${ws.map(x => `<li style="--c:var(--${roiW[x.c][1]})"><b>${roiW[x.c][0]} : </b>${esc(x.t)}</li>`).join("")}</ul>` : `<p class="m">Aucun avertissement.</p>`}</section>`;
+  return cmp + `<section class="pc"><h3>Fourchette de licence</h3>${ivl}</section>` + avap + pay + warn;
+}
+function roiAfter() { clearTimeout(ROI.t); ROI.t = setTimeout(roiFlush, 600); const r = document.getElementById("roires"); if (r) { const s = r.scrollTop; r.innerHTML = roiResultsHtml(roiData().d); r.scrollTop = s; } }
+function roiInput(e) {
+  const t = e.target, k = t.dataset && t.dataset.roi, f = t.dataset && t.dataset.rf; if (!k || !f || f === "st") return;
+  const w = roiWork(), en = w.sc[ROI.sc][k] = w.sc[ROI.sc][k] || { v: null, st: "inconnu" }, row = t.closest(".roir");
+  if (f === "v" || f === "s") {
+    let n = t.value === "" ? null : parseFloat(String(t.value).replace(",", ".")); if (n !== null && !Number.isFinite(n)) n = null;
+    en.v = n; if (n === null) en.st = "inconnu"; else if (en.st === "inconnu") en.st = "hypothese";
+    if (row) { const num = row.querySelector('[data-rf="v"]'), rg = row.querySelector('[data-rf="s"]'), sel = row.querySelector('[data-rf="st"]'); if (f === "s" && num) num.value = n === null ? "" : n; if (f === "v" && rg && n !== null) { rg.max = Math.max(ROI_F[k].max, n); rg.value = n; } if (sel) sel.value = en.st; roiRowColor(row, en); }
+  } else en[f] = t.value;
+  roiAfter();
+}
+function roiRowColor(row, en) { const s = ROI_ST.find(x => x[0] === (roiEff(en) === null ? "inconnu" : en.st)) || ROI_ST[3]; row.style.setProperty("--c", "var(--" + s[2] + ")"); }
+function roiChange(e) {
+  const t = e.target; if (t.dataset && t.dataset.roiAdd !== undefined) { if (!t.value) return; const o = t.selectedOptions[0]; roiFlush(); ROI.key = t.value; ROI.org = o.dataset.o; ROI.cid = o.dataset.c || ""; render(true); return; }
+  const k = t.dataset && t.dataset.roi; if (!k || t.dataset.rf !== "st") return;
+  const w = roiWork(), en = w.sc[ROI.sc][k] = w.sc[ROI.sc][k] || { v: null, st: "inconnu" }, row = t.closest(".roir");
+  if (t.value === "inconnu") { en.v = null; en.st = "inconnu"; if (row) { row.querySelector('[data-rf="v"]').value = ""; } }
+  else if (en.v === null || en.v === undefined) { t.value = "inconnu"; toast("Saisissez d'abord une valeur : une donnée inconnue reste vide."); return; }
+  else en.st = t.value;
+  if (row) roiRowColor(row, en); roiAfter();
+}
+pv.addEventListener("input", roiInput); pv.addEventListener("change", roiChange);
+function roiExample(w) {
+  const up = ["reo_amb_vsl", "reo_vsl_taxi", "adoption", "inc_red", "sw_share"], today0 = today(), f = { prudent: [0.6, 1.25], central: [1, 1], ambitieux: [1.4, 0.75] };
+  ROI_SC.forEach(([k]) => { w.sc[k] = {}; ROI_LIST.forEach(fl => { let v = ROI_EX[fl.key]; if (v === undefined) return; if (up.includes(fl.key)) v = Math.min(100, v * f[k][0]); else if (fl.key === "t_after") v = v * f[k][1]; w.sc[k][fl.key] = { v: Math.round(v * 10) / 10, st: "hypothese", src: "Exemple fictif, à effacer", date: today0, per: "" }; }); });
+}
+function roiAct(a, b) {
+  roiFlush();
+  if (a === "roisel") { ROI.key = b.dataset.v; ROI.org = b.dataset.o; ROI.cid = b.dataset.c || ""; return true; }
+  if (a === "roisc") { ROI.sc = b.dataset.v; return true; }
+  if (a === "roinew") { const f0 = ARM.f; ARM.f = ""; askName("Nouvel établissement", "Nom de l'établissement", nm => { ROI.key = roiKey(nm); ROI.org = orgShort(nm); ROI.cid = ""; render(true); }); ARM.f = f0; return false; }
+  if (a === "roicopy") { if (ROI.sc === "central") { toast("Choisissez le scénario prudent ou ambitieux, puis copiez le central."); return false; } ask("Remplacer les valeurs du scénario " + ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase() + " par celles du central ?", () => { const w = roiWork(); w.sc[ROI.sc] = JSON.parse(JSON.stringify(w.sc.central)); roiFlush(); render(true); }, "Copier"); return false; }
+  if (a === "roiver") { const w = roiWork(); roiSnap(w, "Version enregistrée"); roiFlush(); toast("Version enregistrée"); return true; }
+  if (a === "roirest") { const n = +b.dataset.id, cur = roiData().d, v = (cur.versions || []).find(x => x.n === n); if (!v) return false; ask("Restaurer la version " + n + " ? Les valeurs actuelles sont d'abord gardées comme nouvelle version.", () => { const w = roiWork(); roiSnap(w, "Avant restauration de la version " + n); w.sc = JSON.parse(JSON.stringify(v.sc)); ROI_SC.forEach(([k]) => { w.sc[k] = w.sc[k] || {}; }); roiFlush(); render(true); }, "Restaurer"); return false; }
+  if (a === "roiex") { const go = () => { const w = roiWork(); if (roiHas(w)) roiSnap(w, "Avant l'exemple fictif"); roiExample(w); roiFlush(); render(true); toast("Exemple fictif chargé : à effacer avant tout usage réel"); }; if (roiHas(roiData().d)) ask("Remplacer les valeurs saisies par un exemple fictif ? Une version est gardée avant.", go, "Remplacer"); else go(); return false; }
+  if (a === "roidel") { ask("Supprimer cette simulation et toutes ses versions ?", () => { ROI.work = null; del(b.dataset.id); render(true); }, "Supprimer"); return false; }
+  if (a === "roinego") { roiNego(); return false; }
+  if (a === "roijump") { const r = document.getElementById("roires"); if (r) r.scrollIntoView({ behavior: "smooth", block: "start" }); return false; }
+  return false;
+}
+function roiNego() {
+  const { d, e } = roiData(), SCN = ROI_SC.find(s => s[0] === ROI.sc)[1], E = roiEF.e, R = {}; ROI.int = false;
+  ROI_SC.forEach(([k]) => { R[k] = roiCalc(roiVals(roiSc(d, k))); });
+  const build = () => {
+    const inc = ROI.int, r = R[ROI.sc], sc = roiSc(d, ROI.sc), ws = r.W.filter(x => inc || !x.int);
+    const known = ROI_LIST.filter(f => (inc || !f.int) && roiEff(sc[f.key]) !== null), unk = ROI_LIST.filter(f => (inc || !f.int) && roiEff(sc[f.key]) === null);
+    const stn = k => (ROI_ST.find(s => s[0] === k) || ROI_ST[2])[1];
+    const th = ROI_SC.map(([k, l]) => `<th class="n">${l}</th>`).join("");
+    return `<article class="fd-doc fd-live roinego"><div class="roiti noprint">Fiche de négociation : ${esc(e.org)}</div><header><h2>Fiche de négociation : ${esc(e.org)}</h2><p class="fd-sub">Document de travail du ${esc(new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))} · scénario ${esc(SCN.toLowerCase())} · version ${d.ver || 0}</p></header>
+    <div class="fd-c fd-sum"><span>À lire d'abord</span>Ces valeurs sont déclaratives tant que l'établissement ne les a pas confirmées. La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est présentée comme acquise. Aucune réorientation de transport n'est proposée pour le seul motif financier.</div>
+    <section><h3>Résultats annuels par scénario</h3><table class="roit"><thead><tr><th>Résultat</th>${th}</tr></thead><tbody>${roiRowsHtml(R, inc)}</tbody></table></section>
+    <section><h3>Fourchette de licence (${esc(SCN.toLowerCase())})</h3>${roiIntervalHtml(r, inc)}</section>
+    <section><h3>Données retenues (${esc(SCN.toLowerCase())})</h3>${known.length ? `<table class="roit"><thead><tr><th>Donnée</th><th class="n">Valeur</th><th>Statut</th><th>Source</th><th>Date</th><th>Périmètre</th></tr></thead><tbody>${known.map(f => { const x = sc[f.key]; return `<tr><td>${esc(f.label)}</td><td class="n">${esc(Number(x.v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }))} <small>${esc(f.unit)}</small></td><td>${esc(stn(x.st))}</td><td>${esc(x.src || "Non renseigné")}</td><td>${x.date ? esc(fmtD(x.date)) : "Non renseigné"}</td><td>${esc(x.per || "Non renseigné")}</td></tr>`; }).join("")}</tbody></table>` : `<p>Aucune donnée saisie.</p>`}</section>
+    <section><h3>Points à confirmer</h3>${ws.length ? `<ul>${ws.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}${unk.length ? `<p><b>Données inconnues, laissées vides :</b> ${unk.map(f => esc(f.label)).join(" ; ")}.</p>` : ""}</section>
+    ${inc ? `<section><h3>Données internes, confidentielles</h3><p>À ne pas transmettre à l'établissement : coût complet, prix plancher, marge et seuil de rentabilité.</p></section>` : ""}
+    <footer>Document de travail CareWay · ${inc ? "avec données internes, confidentiel" : "sans coûts internes"}</footer></article>`;
+  };
+  const w = document.createElement("div"); w.className = "pmodal printable";
+  w.innerHTML = `<div class="fiche fd" role="dialog" aria-label="Fiche de négociation"><div class="fd-bar noprint"><button class="pb pri" data-f="print">${I("print", 15)}Imprimer ou enregistrer en PDF</button><button class="pb" data-f="copy">${I("copy", 15)}Copier le texte</button><label class="roick"><input type="checkbox" data-f="int"> Inclure les données internes (coûts, marge, prix plancher)</label><button class="pb" data-f="x">Fermer</button></div><div class="fd-prh"><img src="${SIGLOGO}" alt="CareWay" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'CareWay'}))"><span>Document de travail</span></div><div id="roidoc">${build()}</div></div>`;
+  document.body.appendChild(w);
+  const close = () => { w.remove(); document.removeEventListener("keydown", kd); ROI.int = false; }, kd = ev => { if (ev.key === "Escape") close(); };
+  document.addEventListener("keydown", kd);
+  w.addEventListener("click", ev => { const f = ev.target.closest("[data-f]")?.dataset.f; if (ev.target === w || f === "x") close(); else if (f === "print") window.print(); else if (f === "copy") copyTxt(w.querySelector("#roidoc").innerText); });
+  w.addEventListener("change", ev => { if (ev.target.dataset.f === "int") { ROI.int = ev.target.checked; w.querySelector("#roidoc").innerHTML = build(); } });
+}
 const V = {
   rh(sub) {
     sub = RHT[sub] ? sub : "profils"; const t = RHT[sub], D = RHF[t], all = rhOf(t), fl = UI.rhf && UI.rhf[sub] || "all";
@@ -1996,10 +2354,11 @@ const V = {
   },
   strat(sub) {
     sub = sub || "synthese";
-    const T = { synthese: ["Synthèse décisionnelle", "target", "violet", "L'essentiel pour décider, en une page."], marche: ["Marché et benchmark", "eye", "blue", "Moteurs du marché, réglementation et concurrents, mis à jour en continu."], prix: ["Étude des prix", "dollar", "gold", "Tarifs réglementés, prix du marché et corridor de prix proposé."], modele: ["Business model", "brief", "mint", "Qui paie, pour quoi, et pourquoi ce modèle."], plan: ["Business plan", "trend", "coral", "Hypothèses explicites, scénarios et simulateur."], levee: ["Levée de fonds", "dollar", "gold", "De quoi on a besoin, dans quel ordre le financer, et ce qu'il faut avoir avant de lever."], reco: ["Recommandations", "check", "violet", "Ce qu'il faut faire, dans quel ordre, et pourquoi."], sources: ["Sources", "link", "muted", "Toutes les données sont rattachées à une source datée et notée en fiabilité."], docs: ["Documents et sources", "doc", "muted", "Dossiers de travail, puis sources datées et notées en fiabilité."] }[sub] || ["Stratégie", "target", "violet", ""];
+    const T = { synthese: ["Synthèse décisionnelle", "target", "violet", "L'essentiel pour décider, en une page."], marche: ["Marché et benchmark", "eye", "blue", "Moteurs du marché, réglementation et concurrents, mis à jour en continu."], prix: ["Étude des prix", "dollar", "gold", "Tarifs réglementés, prix du marché et corridor de prix proposé."], simu: ["Simulateurs de rentabilité", "dollar", "gold", "Par établissement : ce que le service lui fait gagner, ce qu'il peut payer, ce que CareWay doit couvrir."], modele: ["Business model", "brief", "mint", "Qui paie, pour quoi, et pourquoi ce modèle."], plan: ["Business plan", "trend", "coral", "Hypothèses explicites, scénarios et simulateur."], levee: ["Levée de fonds", "dollar", "gold", "De quoi on a besoin, dans quel ordre le financer, et ce qu'il faut avoir avant de lever."], reco: ["Recommandations", "check", "violet", "Ce qu'il faut faire, dans quel ordre, et pourquoi."], sources: ["Sources", "link", "muted", "Toutes les données sont rattachées à une source datée et notée en fiabilité."], docs: ["Documents et sources", "doc", "muted", "Dossiers de travail, puis sources datées et notées en fiabilité."] }[sub] || ["Stratégie", "target", "violet", ""];
     const head2 = head(T[1], T[2], T[0], T[3]);
     if (sub === "levee") return head2 + leveeHtml();
-    if (sub === "sources" || sub === "docs") { const docs = of("doc").filter(inProj).filter(d => d.data.title && !["reglages-agent", "modele-mail", "guide-mail", "fichier", "agent-file", "memoire", "dossier"].includes(d.data.type)).sort((a, b) => b.ts - a.ts); const GR = [["Comptes rendus et fiches", d => d.data.type === "fiche"], ["Business plan et développement", d => ["business-plan", "instructions-dev"].includes(d.data.type)], ["Autres notes", () => true]]; const used = new Set(); const blocks = GR.map(([h, f]) => { const a = docs.filter(d => !used.has(d.id) && f(d)); a.forEach(d => used.add(d.id)); return a.length ? `<section class="pc dgrp"><h3>${esc(h)} <em>${a.length}</em></h3><ul>${a.map(d => `<li><button type="button" class="dl" data-act="aropen" data-id="${d.id}">${I("doc", 16)}<b>${esc(d.data.title)}</b><small>${esc(fmtD(d.data.meetingDate || d.ts))}</small></button></li>`).join("")}</ul></section>` : ""; }).join(""); return head2 + (blocks ? `<div class="dgrid">${blocks}</div>` : '<div class="empty">Aucun document.</div>') + `<h3 class="grp" style="margin-top:18px">Sources</h3>` + srcTable(); }
+    if (sub === "simu") return head2 + roiPage();
+    if (sub === "sources" || sub === "docs") { const docs = of("doc").filter(inProj).filter(d => d.data.title && !["reglages-agent", "modele-mail", "guide-mail", "fichier", "agent-file", "memoire", "dossier", "simulateur"].includes(d.data.type)).sort((a, b) => b.ts - a.ts); const GR = [["Comptes rendus et fiches", d => d.data.type === "fiche"], ["Business plan et développement", d => ["business-plan", "instructions-dev"].includes(d.data.type)], ["Autres notes", () => true]]; const used = new Set(); const blocks = GR.map(([h, f]) => { const a = docs.filter(d => !used.has(d.id) && f(d)); a.forEach(d => used.add(d.id)); return a.length ? `<section class="pc dgrp"><h3>${esc(h)} <em>${a.length}</em></h3><ul>${a.map(d => `<li><button type="button" class="dl" data-act="aropen" data-id="${d.id}">${I("doc", 16)}<b>${esc(d.data.title)}</b><small>${esc(fmtD(d.data.meetingDate || d.ts))}</small></button></li>`).join("")}</ul></section>` : ""; }).join(""); return head2 + (blocks ? `<div class="dgrid">${blocks}</div>` : '<div class="empty">Aucun document.</div>') + `<h3 class="grp" style="margin-top:18px">Sources</h3>` + srcTable(); }
     const rep = of("strategy").filter(inProj).filter(x => x.data.cat === sub).sort((a, b) => b.ts - a.ts);
     if (sub === "synthese") { const old = of("strategy").filter(inProj).filter(x => !x.data.cat && !x.data.master); return head2 + (rep.length ? syntheseHtml(rep[0], old) + docsSection(rep[0].data) : `<div class="empty">Ce rapport n'est pas encore rédigé. Demandez-le à l'agent dans l'onglet Agent.</div>`); }
     let html = head2 + (rep.length ? rep.map(r => reportHtml(r) + docsSection(r.data)).join("") : `<div class="empty">Ce rapport n'est pas encore rédigé. Demandez-le à l'agent dans l'onglet Agent.</div>`);
@@ -2234,7 +2593,7 @@ const ARM_TREE = [["Concours", ["CRECE 2026", "Pépite 2026", "Étudiant-Créate
 const armIsFile = i => i.data.type === "fichier" || (i.data.type === "fiche" && i.data.meeting);
 const armFolderOf = i => { const d = i.data, t = d.type; if (t === "fiche" && d.meeting) return "Comptes rendus"; if (t === "fichier" || t === "fiche") return d.folder || (t === "fiche" ? "Commercial/Fiches de visio" : "Fichiers reçus"); if (t === "modele-mail" || t === "guide-mail") return "Commercial/Modèles de mails"; if (t === "deck") return "Communication/Supports"; if (t === "post") return "Communication/LinkedIn"; if (t === "procedure") return "Finance/Procédures"; if (t === "decision") return "Stratégie/Décisions"; if (t === "concours") return "Concours et financements"; if (/^rh-/.test(t || "")) return "RH"; if (t === "agent-file") return d.folder || "Fichiers reçus"; if (t === "autre") return d.folder || "Stratégie"; if (t === "revue-securite" || t === "revue-inventaire" || t === "societe") return "Administratif et juridique"; if (t === "canva") return "Communication/Supports"; if (t === "presse" || t === "presse-kit") return "Communication/Presse"; if (["business-plan", "instructions-dev", "financement", "prix-releves"].includes(t)) return d.folder || "Stratégie"; if (t === "veille-reglementaire" || t === "source-sure") return "Veille et réglementaire"; if (t === "historique-prospection") return "Commercial/Prospection"; if (t === "edt") return "Fichiers reçus"; return d.folder || "Fichiers reçus"; };
 /* Fiches techniques de l'application : jamais montrées comme documents */
-const ARM_HIDE = /^(cycle|journal|reglages-agent|sync-status|memoire|consignes-.*|lecons-style|revue-.*|societe|projet|dossier)$/;
+const ARM_HIDE = /^(cycle|journal|simulateur|reglages-agent|sync-status|memoire|consignes-.*|lecons-style|revue-.*|societe|projet|dossier)$/;
 const ARM_KINDS = { fichier: ["Fichier", "doc"], fiche: ["Fiche", "brief"], "modele-mail": ["Modèle de mail", "mail"], "guide-mail": ["Guide de mail", "mail"], deck: ["Support", "doc"], post: ["Publication", "chat"], procedure: ["Procédure", "doc"], concours: ["Concours", "flag"], decision: ["Décision", "flag"], "agent-file": ["Fichier", "doc"] };
 const bytes = n => n > 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(n / 1e3)) + " Ko";
 function armOpenRaw(id) {
@@ -2503,11 +2862,11 @@ function openFicheDoc(id) {
   let x = items.find(i => i.id === id); if (!x) return; if (textBody(x.data)) x = bodyFiche(x); const d = x.data;
   const w = document.createElement("div"); w.className = "pmodal printable";
   if (!document.getElementById("pjs")) document.head.appendChild(Object.assign(document.createElement("link"), { id: "pjs", rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" }));
-  w.innerHTML = `<div class="fiche fd" role="dialog" aria-label="${esc(d.title)}"><div class="fd-bar noprint"><button class="pb pri" data-f="print">${I("print", 15)}Imprimer ou enregistrer en PDF</button><button class="pb" data-f="x">Fermer</button></div><div class="fd-prh"><img src="${SIGLOGO}" alt="CareWay" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'CareWay'}))"><span>Document de travail</span></div>${ficheArticle(x)}</div>`;
+  w.innerHTML = `<div class="fiche fd" role="dialog" aria-label="${esc(d.title)}"><div class="fd-bar noprint"><button class="pb pri" data-f="print">${I("print", 15)}Imprimer ou enregistrer en PDF</button>${d.meeting ? `<button class="pb" data-f="roi">${I("dollar", 15)}Simulateur de rentabilité</button>` : ""}<button class="pb" data-f="x">Fermer</button></div><div class="fd-prh"><img src="${SIGLOGO}" alt="CareWay" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'CareWay'}))"><span>Document de travail</span></div>${ficheArticle(x)}</div>`;
   document.body.appendChild(w);
   const close = () => { w.remove(); document.removeEventListener("keydown", kd); }, kd = e => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", kd);
-  w.addEventListener("click", e => { const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") close(); else if (f === "print") window.print(); });
+  w.addEventListener("click", e => { const f = e.target.closest("[data-f]")?.dataset.f; if (e.target === w || f === "x") close(); else if (f === "print") window.print(); else if (f === "roi") { const g = roiGuess([d.title, d.sub, d.summary, d.org].join(" ")); close(); roiOpen(g ? g.org : "", g ? g.cid : ""); } });
 }
 const CONC = { c: "all", s: "all", g: "all" };
 const CONC_G = { concours: ["Concours", "gold"], appel: ["Appel à projets", "blue"] };
@@ -2558,7 +2917,7 @@ const TABS = [
   { id: "pilot", label: "Pilotage", icon: "home", subs: [["today", "Aujourd'hui"], ["queue", "File d'attente"], ["hz", "Vue d'ensemble"], ["plan", "Planning"], ["dead", "Échéances"], ["journal", "Journal"]] },
   { id: "comm", label: "Commercial", icon: "mail", subs: [["pros", "Mails à valider"], ["pipe", "Pipeline"], ["com", "Communication"], ["dm", "Messages LinkedIn"], ["contacts", "Interlocuteurs"], ["models", "Modèles de mails"], ["veille", "Veille concurrentielle"]] },
   { id: "conc", label: "Concours et appels", icon: "flag", subs: [["conc", "À viser"]] },
-  { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:levee", "Levée de fonds"], ["strat:reco", "Recommandations"], ["strat:docs", "Documents et sources"]] },
+  { id: "strat", label: "Stratégie", icon: "target", subs: [["strat:synthese", "Synthèse"], ["strat:marche", "Marché et benchmark"], ["strat:prix", "Étude des prix"], ["strat:simu", "Simulateurs de rentabilité"], ["strat:modele", "Business model"], ["strat:plan", "Business plan"], ["strat:levee", "Levée de fonds"], ["strat:reco", "Recommandations"], ["strat:docs", "Documents et sources"]] },
   { id: "arm", label: "Documents", icon: "doc", subs: [["arm", "Armoire"]] },
   { id: "sup", label: "Supports", icon: "doc", subs: [["sup:decks", "Mes supports"], ["sup:models", "Modèles"], ["sup:charte", "Charte graphique"]] },
   { id: "fin", label: "Finance", icon: "dollar", subs: [["treso", "Trésorerie"]] },
@@ -3891,7 +4250,7 @@ const dtag = (dt, cl) => dt ? tg(fmtD(dt) + " · " + rel(dt), cl ? cl(dt) : "mut
   w.innerHTML = `<div class="fiche" style="--c:var(--${col})" role="dialog" aria-label="Fiche de ${esc(nm)}">
   <header><span class="av2 big" style="--c:var(--${col})">${esc(initials(isGeneric(d) ? orgShort(d.org) || d.name : d.name))}</span><div class="fh"><h3>${isGeneric(d) ? `<b>${esc(fullName(d))}</b>` : `${esc(fn)} <b>${esc(ln.toUpperCase())}</b>`}</h3><div class="m">${esc(d.role || "Fonction non renseignée")}${d.org ? " · " + esc(d.org) : ""}</div><div class="tags">${tg(CT_GROUPS[g], col)}${d.org ? tg(d.org, "muted", "brief") : ""}${d.source ? tg(d.source.replace(/\s*\(.*\)/, ""), "muted", "link") : ""}</div></div>
   <div class="fx noprint">${safeUrl(d.linkedin) ? `<a class="ib" href="${esc(d.linkedin)}" target="_blank" rel="noopener" title="Voir le profil LinkedIn" aria-label="LinkedIn">${I("linkedin", 16)}</a>` : ""}${ib("print", "f-print", id, "Imprimer la fiche")}${ib("edit", "f-edit", id, "Modifier")}${ib("x", "f-close", id, "Fermer")}</div></header>
-  <div class="fq noprint"><button class="ibc" style="--c:var(--blue)" data-f="draft" data-tip="Écrire un mail" title="Écrire un mail" aria-label="Écrire un mail">${I("mail", 18)}</button>${d.phone ? `<a class="ibc" style="--c:var(--mint)" data-tip="Appeler" title="Appeler" aria-label="Appeler" href="tel:${esc(d.phone)}">${I("phone", 18)}</a>` : ""}<button class="ibc" style="--c:var(--violet)" data-f="rdv" data-tip="Planifier un rendez-vous" title="Planifier un rendez-vous" aria-label="Planifier un rendez-vous">${I("calendar", 18)}</button><button class="ibc" style="--c:var(--warn)" data-f="task" data-tip="Créer une tâche" title="Créer une tâche" aria-label="Créer une tâche">${I("checkc", 18)}</button></div>
+  <div class="fq noprint"><button class="ibc" style="--c:var(--blue)" data-f="draft" data-tip="Écrire un mail" title="Écrire un mail" aria-label="Écrire un mail">${I("mail", 18)}</button>${d.phone ? `<a class="ibc" style="--c:var(--mint)" data-tip="Appeler" title="Appeler" aria-label="Appeler" href="tel:${esc(d.phone)}">${I("phone", 18)}</a>` : ""}<button class="ibc" style="--c:var(--violet)" data-f="rdv" data-tip="Planifier un rendez-vous" title="Planifier un rendez-vous" aria-label="Planifier un rendez-vous">${I("calendar", 18)}</button><button class="ibc" style="--c:var(--warn)" data-f="task" data-tip="Créer une tâche" title="Créer une tâche" aria-label="Créer une tâche">${I("checkc", 18)}</button>${g === "terrain" && d.org ? `<button class="ibc" style="--c:var(--gold)" data-f="roi" data-tip="Simulateur de rentabilité" title="Simulateur de rentabilité" aria-label="Simulateur de rentabilité">${I("dollar", 18)}</button>` : ""}</div>
   ${tabHtml}
   ${P("resume", `${sumHtml}<section><h4>${I("user", 14)}Coordonnées</h4>${kv("Prénom", esc(fn))}${kv("Nom", esc(ln))}${kv("Fonction", esc(d.role))}${kv("Entreprise", esc(d.org))}${kv("E-mail", d.email ? `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : "")}${kv("Téléphone", d.phone ? `<a href="tel:${esc(d.phone)}">${esc(d.phone)}</a>` : "")}${!d.email && !d.phone ? '<div class="m">Aucune coordonnée enregistrée. Utilisez Modifier pour les ajouter.</div>' : ""}</section>
 <section><h4>${I("chat", 14)}Contexte de rencontre</h4>${d.context || d.notes ? sl(d.context || d.notes) : '<p class="m">À renseigner : où, quand et pourquoi vous vous êtes rencontrés.</p>'}</section>
@@ -3923,6 +4282,7 @@ ${d.notes && d.context ? `<section class="wide"><h4>${I("doc", 14)}Notes</h4><p>
     else if (f === "draft") { const m = put("mail", { name: nm, org: d.org || "", to: d.email || "", subject: "", body: "", status: "draft", project: curProj() }); close(); render(true); mailModal(m.id); }
     else if (f === "rdv") { close(); openEditor("event", null, today(), { title: "RDV " + nm }); }
     else if (f === "task") { close(); openEditor("task", null, "", { title: "Relancer " + nm }); }
+    else if (f === "roi") { close(); roiOpen(d.org, id); }
   };
 }
 const noTo = id => !String(items.find(i => i.id === id)?.data.to || "").trim();
@@ -4282,6 +4642,7 @@ pv.addEventListener("click", e => {
   else if (a === "usetpl") { const t = items.find(i => i.id === id); const m = put("mail", { name: "", org: "", to: "", subject: t.data.subject, body: t.data.body, status: "draft", project: curProj(), campaign: "modèle : " + t.data.title }); SEC = "pros"; goSec("pros"); render(true); mailModal(m.id); return; }
   else if (a === "src") { e.preventDefault(); goSec("strat:docs"); render(true); setTimeout(() => { const el = document.getElementById("src-" + b.dataset.id); if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2200); } }, 50); return; }
   else if (a === "simsc") { UI.simSc = b.dataset.v; }
+  else if (a.startsWith("roi")) { if (!roiAct(a, b)) return; }
   else if (a === "simtab") { UI.sim = b.dataset.v; }
   else if (a === "simnew") { const sh = simSheets(), n = { id: uid(), name: "Feuille " + (sh.length + 1), p: JSON.parse(JSON.stringify(simP())) }; delete n.p.sc; sh.push(n); UI.sim = n.id; saveCfg(); toast("Nouvelle feuille créée : copie du scénario affiché"); }
   else if (a === "simdup") { const sh = simSheets(), c = sh.find(x => x.id === id); if (c) { const n = { id: uid(), name: c.name + " (copie)", p: JSON.parse(JSON.stringify(c.p)) }; sh.push(n); UI.sim = n.id; saveCfg(); } }
