@@ -954,3 +954,9 @@ Tant que CareWay n'est pas immatriculée, tout document à signer (convention, d
 
 ## Dossiers et fiches : ne jamais rabaisser la solution (12 décembre 2026)
 Dans les fiches de sollicitation, dossiers de candidature et papiers de présentation, ne pas minorer CareWay volontairement : choisir le stade (TRL) le plus haut que l'état réel du projet justifie, formuler l'état d'avancement positivement et factuellement (par exemple « validé techniquement en environnement de démonstration »), sans rien inventer ni affirmer de résultat non obtenu. Le stade se déduit de l'état d'avancement du Hub (dossier technique). Pour une question hors périmètre technique (dispositif médical, marquage CE, réglementaire, pratique hospitalière), ne pas deviner : l'écrire dans agents/questions-chatgpt.md.
+
+## Pièces jointes d'un mail : fichiers déposés dans le Drive (12 décembre 2026)
+- Un mail reste dans le Hub (statut draft) tant que Romane ne l'a pas validé : aucun brouillon Gmail avant sa validation, même quand le mail est prêt.
+- Une pièce trop lourde pour être stockée dans le Hub (plus de 4 Mo ou fichier produit par un agent) est déposée dans le Drive de carewaypro@gmail.com et listée dans `attachments` du mail avec la source {drive:{fileId}}.
+- Au passage du brouillon validé : pour une pièce {drive:{fileId}}, download_file_content, enregistrer le fichier dans le dossier de travail, puis create_draft avec une référence de fichier (sha256:<empreinte>:<chemin absolu>) et le nom indiqué dans `filename`. Vérifier avec get_draft que la pièce est présente une seule fois, avec la signature Gmail.
+- Romane peut ajouter d'autres pièces (par exemple un accord signé) avec « Joindre un fichier » dans l'éditeur du mail ; elles gardent la source {hub:{docId}}.
