@@ -1005,3 +1005,6 @@ Décision de Romane : l'agent ChatGPT est plus fort sur le fonctionnel (régleme
 - En cas de désaccord entre une information fonctionnelle de ChatGPT et ce que trouve ou suppose un agent Claude, celle de ChatGPT prévaut. L'agent corrige alors le Hub, les fiches, les formules et les dossiers, sans débat, puis le signale à Romane en une ligne.
 - Les choix techniques (structure du code, données, outils, sécurité) restent décidés par Claude ; ChatGPT n'y touche pas.
 - Les validations imposées par Romane restent : mails, juristes, expert-comptable.
+
+## Recherches approfondies déléguées à ChatGPT (12 décembre 2026)
+Les recherches approfondies de niveau fonctionnel, marketing, finance et réglementaire sont déléguées à ChatGPT : l'agent les écrit dans « Questions ouvertes » de agents/questions-chatgpt.md (sans donnée confidentielle, dépôt public), ChatGPT répond par une pull request relevée toutes les 2 heures par la routine. L'agent ne fait pas ces recherches de mémoire et ne retarde pas la tâche : il note dans la tâche concernée que la recherche est déléguée (numéro de la question), avance sur le reste, puis applique la réponse (voir « ChatGPT fait foi sur le fonctionnel »). Les recherches techniques et de veille Hub restent aux agents Claude.

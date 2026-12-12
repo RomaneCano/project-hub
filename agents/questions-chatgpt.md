@@ -6,7 +6,7 @@ Les questions hors périmètre technique (réglementaire, dispositif médical, p
 Ce dépôt est public. Ce fichier ne contient jamais de chiffre propre à CareWay (budget, salaire, trésorerie, prix testés), ni de nom, d'adresse ou de coordonnée de personne. Les questions financières s'y écrivent sous forme de méthode (formule, structure du prévisionnel, dispositif). Les chiffres de CareWay sont transmis à ChatGPT hors du dépôt.
 
 ## Fonctionnement
-1. Un agent ajoute une question dans « Questions ouvertes », avec le contexte utile (état de la plateforme, document concerné).
+1. Un agent ajoute une question ou une recherche approfondie dans « Questions ouvertes », avec le contexte utile (état de la plateforme, document concerné).
 2. ChatGPT consulte les questions et propose les réponses dans une branche dédiée, via une pull request en brouillon. La branche principale reste soumise à validation.
 3. Les agents relisent « Réponses reçues » avant de remplir un document du même sujet, et ne reposent jamais une question déjà répondue.
 
@@ -29,7 +29,12 @@ Créer dans Pro, rubrique Stratégie / Tarification, un simulateur interactif ra
 Critères d'acceptation : aucun montant client confidentiel dans GitHub ; les données du CHU sont renseignées uniquement dans Pro et clairement qualifiées de déclaratives tant que non confirmées ; la licence proposée reste une fourchette conditionnelle et non un prix validé ; aucune économie non démontrée présentée comme acquise. Les agents finance/stratégie maintiennent les hypothèses, l'agent technique réalise l'interface et les tests. À faire valider par un expert-comptable pour le modèle financier.
 
 ## Questions ouvertes
-(aucune pour l'instant)
+Recherches approfondies déléguées à ChatGPT (fonctionnel, marketing, finance, réglementaire), demandées le 12 décembre 2026. Réponse attendue au format des « Réponses reçues » : réponse courte, explication sourcée, niveau de certitude, points à confirmer.
+
+8. Marketing et fonctionnel : face à un pôle innovation de CHU qui dispose déjà d'une solution de coordination des transports depuis peu, quels arguments de complémentarité, quelles objections probables et quelles preuves attendues pour un démonstrateur qui vise à optimiser plutôt qu'à remplacer ?
+9. Fonctionnel : comment un CHU organise-t-il le transport patient programmé (marché public, régulation, prescription, facturation) et quels indicateurs (retards, annulations, temps administratif, transports évitables) observer pendant une visite de service pour cadrer un pilote ?
+10. Finance et marketing : quelles fourchettes publiques de licences annuelles, d'abonnements par véhicule et de freemium médecin pour des logiciels comparables (coordination de transports, logiciels hospitaliers, logiciels pour transporteurs sanitaires), avec sources et niveau de fiabilité ?
+11. Réglementaire : quelles conditions juridiques pour un pilote en établissement public de santé sans donnée réelle (convention de pilote, accord de confidentialité, propriété intellectuelle, RGPD, commande publique en dessous des seuils) et quelles formalités pour protéger le nom CareWay (dépôt de marque, classes) ?
 
 ## Données demandées
 - Grille salariale de référence ingénieur post-master.
