@@ -1040,3 +1040,9 @@ Dans tout mail qui cite des personnes que le destinataire ne connaît pas forcé
 
 ## Chargement au démarrage (12 décembre 2026)
 - À l'ouverture du Hub, une fine barre animée en haut de l'écran et le message « Chargement de vos données… » restent affichés jusqu'à la fin de la première synchro, puis « Tout est à jour » (ou le message d'erreur) avant de disparaître. Romane sait ainsi quand tout est bien remonté.
+
+## Un seul brouillon vivant par destinataire (12 décembre 2026)
+- Avant de créer un mail, chercher les brouillons existants (statut draft ou approved) vers la même adresse ou répondant au même fil Gmail (replyTo). S'il en existe un, le mettre à jour (texte, pièces jointes, note « why ») au lieu d'en créer un second. Valable pour tous les agents, les routines et Claude Code.
+- Si deux brouillons existent déjà pour un destinataire : garder celui lié au fil (replyTo) et à la tâche de réponse, y fusionner le meilleur de l'autre (texte, pièces jointes), puis supprimer l'autre. Ne jamais laisser Romane choisir entre deux versions.
+- Le Hub signale les doublons : mention « doublon possible » dans la carte Mails à valider d'Aujourd'hui, et bandeau rouge en haut du mail avec « Ouvrir l'autre » et « Refuser l'autre ».
+- Un brouillon qui mentionne une pièce jointe affiche cette pièce dans le mail, et la fiche ou le document joint est fourni à Romane dans un format lisible (PDF) quand elle doit le relire.
