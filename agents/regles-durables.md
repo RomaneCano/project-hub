@@ -1037,3 +1037,6 @@ Dans tout mail qui cite des personnes que le destinataire ne connaît pas forcé
 - La page Aujourd'hui affiche une carte « Mails à valider » avec les brouillons de réponse et les mails liés à une tâche, urgents en premier (tâche liée due aujourd'hui ou avant, ou réponse à un mail reçu). Chaque ligne s'ouvre d'un clic sur « Relire et valider », et un bouton mène à la liste complète (Commercial, Mails à valider).
 - Le mail urgent passe en première étape de « Par où commencer ». Fermer une tâche ne doit jamais faire disparaître le brouillon qui en découle : il reste visible tant qu'il n'est pas validé.
 - Les prospections restent dans Commercial, Mails à valider, pour ne pas surcharger Aujourd'hui.
+
+## Chargement au démarrage (12 décembre 2026)
+- À l'ouverture du Hub, une fine barre animée en haut de l'écran et le message « Chargement de vos données… » restent affichés jusqu'à la fin de la première synchro, puis « Tout est à jour » (ou le message d'erreur) avant de disparaître. Romane sait ainsi quand tout est bien remonté.
