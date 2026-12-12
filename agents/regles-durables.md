@@ -968,3 +968,12 @@ Chaque fois que Romane ajoute des notes, une transcription, un résumé ou un co
 - Avant de créer : vérifier qu'une tâche équivalente n'existe pas déjà (pas de doublon, voir aussi la règle des mails), et compléter la tâche existante si besoin.
 - Dans la réponse à Romane, annoncer le nombre de tâches créées et leurs échéances, sans les recopier une à une.
 - Un compte rendu sans aucune action est suspect : relire une seconde fois le contenu avant de conclure qu'il n'y en a pas, puis le dire.
+
+## Tâches : pas de micro-tâches, déléguer, proposer les échéances (12 décembre 2026)
+- Pas de micro-tâches : regrouper en une tâche par vraie action. Avant de créer, vérifier les tâches et délégations existantes ; ce qui est déjà confié à quelqu'un (par exemple statuts et immatriculation, préparés par Léandre et l'équipe juridique du M2 Droit) n'est pas recréé. Au plus une tâche de relecture ou de validation.
+- Les calculs financiers (prévisionnel, seuil de rentabilité, trésorerie, plan de financement, fiche de coût) ne reviennent jamais à Romane : ils sont délégués automatiquement à l'agent concerné (Iris, Dante ou Damien), qui utilise toutes les données du Hub (business plan, modèle financier, comptes rendus). Ne pas lui demander de grille de salaire ni de chiffres : faire des hypothèses sourcées.
+- Levée de fonds et Business Angels : différés tant qu'il n'y a pas la preuve que l'application fonctionne en conditions de test. Aucune tâche de levée de fonds d'ici là.
+- Géosoft et DocaPost : pas de collaboration pour l'instant (décision finale du 12 décembre 2026), mais ils restent dans les collaborations potentielles. Ne pas relancer sans nouvelle décision de Romane.
+- Échéances : toujours proposées par l'agent, selon l'ordre logique des étapes et l'urgence, sans attendre qu'elle les demande. Ordre actuel : conseiller bancaire et expert-comptable (urgent), dépôt du capital, immatriculation, puis rendez-vous avec les établissements, car sans société ils ne sont pas crédibles.
+- Contacts de confiance (expert-comptable, conseiller bancaire, cabinet innovation) : les demander d'abord à la Technopole Castres-Mazamet, qui accompagne des startups.
+- Les appels courts comptent aussi : analyser chaque appel, même de quinze minutes, pour en tirer les actions (voir la règle sur les notes et transcriptions).
