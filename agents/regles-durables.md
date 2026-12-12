@@ -1032,3 +1032,8 @@ Dans tout mail qui cite des personnes que le destinataire ne connaît pas forcé
 ## Recharger le Hub : rapide (12 décembre 2026)
 - Au rechargement, les événements de l'agenda s'affichent tout de suite depuis une copie locale, puis l'agenda est relu en arrière-plan.
 - La synchro garde sur l'appareil son repère de dernière lecture (seulement si les données tiennent dans le stockage local) : au rechargement elle ne lit que ce qui a changé, au lieu de retélécharger tous les éléments (environ 7 Mo). Lecture complète toutes les 5 minutes.
+
+## Mails à valider : visibles dans Aujourd'hui (12 décembre 2026)
+- La page Aujourd'hui affiche une carte « Mails à valider » avec les brouillons de réponse et les mails liés à une tâche, urgents en premier (tâche liée due aujourd'hui ou avant, ou réponse à un mail reçu). Chaque ligne s'ouvre d'un clic sur « Relire et valider », et un bouton mène à la liste complète (Commercial, Mails à valider).
+- Le mail urgent passe en première étape de « Par où commencer ». Fermer une tâche ne doit jamais faire disparaître le brouillon qui en découle : il reste visible tant qu'il n'est pas validé.
+- Les prospections restent dans Commercial, Mails à valider, pour ne pas surcharger Aujourd'hui.
