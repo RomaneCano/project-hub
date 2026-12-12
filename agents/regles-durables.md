@@ -1008,3 +1008,9 @@ Décision de Romane : l'agent ChatGPT est plus fort sur le fonctionnel (régleme
 
 ## Recherches approfondies déléguées à ChatGPT (12 décembre 2026)
 Les recherches approfondies de niveau fonctionnel, marketing, finance et réglementaire sont déléguées à ChatGPT : l'agent les écrit dans « Questions ouvertes » de agents/questions-chatgpt.md (sans donnée confidentielle, dépôt public), ChatGPT répond par une pull request relevée toutes les 2 heures par la routine. L'agent ne fait pas ces recherches de mémoire et ne retarde pas la tâche : il note dans la tâche concernée que la recherche est déléguée (numéro de la question), avance sur le reste, puis applique la réponse (voir « ChatGPT fait foi sur le fonctionnel »). Les recherches techniques et de veille Hub restent aux agents Claude.
+
+## Mails de récap : détaillés mais pas noyés (12 décembre 2026)
+Un mail de récap (à l'équipe juridique, à un partenaire, à un mentor) détaille ce qui va se passer sans noyer le lecteur : les avancées principales dans l'ordre chronologique, une ligne chacune, puis ce que Romane attend de lui. Y rappeler en quelques lignes ce qui est décidé (hypothèses confirmées, modèle économique, stratégie d'entrée) et les prochaines dates. Les chiffres confidentiels n'y figurent que si le destinataire en a besoin. Mail toujours en brouillon dans le Hub, jamais envoyé sans validation.
+
+## Démonstration à un tiers : accord de confidentialité d'abord (12 décembre 2026)
+Avant toute démonstration ou tout partage de contenu non public à un tiers (par exemple un enseignant, un partenaire ou un prestataire), un accord de confidentialité signé est nécessaire, au modèle des étudiants du M2 (voir « Accords de confidentialité »). L'agent le rappelle dans la tâche concernée et ne planifie pas de démonstration avant la signature. Une démonstration sans urgence reste une tâche de fond, sans échéance.
