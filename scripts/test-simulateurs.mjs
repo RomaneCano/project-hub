@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "pro.js"), "utf8");
 const a = src.indexOf("/*ROI-CALC-START*/"), b = src.indexOf("/*ROI-CALC-END*/");
 assert(a > 0 && b > a, "bornes du calcul introuvables dans pro.js");
-const { roiCalc, roiTrust, roiVals, roiEff, ROI_LIST } = new Function(src.slice(a, b) + "\nreturn { roiCalc, roiTrust, roiVals, roiEff, ROI_LIST };")();
+const { roiCalc, roiCalcT, roiCalcM, roiTrust, roiVals, roiEff, ROI_LIST, ROI_RT, ROI_RM } = new Function(src.slice(a, b) + "\nreturn { roiCalc, roiCalcT, roiCalcM, roiTrust, roiVals, roiEff, ROI_LIST, ROI_RT, ROI_RM };")();
 const near = (x, y, m) => assert(Math.abs(x - y) < 1e-6, (m || "") + " : attendu " + y + ", obtenu " + x);
 const warn = (r, re) => r.W.some(x => re.test(x.t));
 
@@ -141,4 +141,111 @@ const t = roiTrust({ licence: { v: 1, st: "mesure" }, adoption: { v: 2, st: "dec
 assert.equal(t.mesure, 1, "les données internes ne comptent pas dans la fiabilité"); assert.equal(t.declare, 1); assert.equal(t.hypothese, 1);
 assert.equal(t.mesure + t.declare + t.hypothese + t.inconnu, ROI_LIST.filter(f => !f.int).length);
 
-console.log("Simulateurs : tous les tests passent (" + ROI_LIST.length + " champs).");
+// ---------------- Phase 2 : simulateur transporteur (par véhicule, par an) ----------------
+const tb = {
+  veh_n: 10, t_courses: 100, t_adopt: 50, t_before: 6, t_after: 3, t_rate: 30, t_overlap: 0,
+  km_before: 1000, km_after: 800, km_cost: 0.5, km_attr: 50, loss_before: 4, loss_after: 2, loss_val: 50, loss_attr: 100,
+  ca_month: 6000, dso_before: 60, dso_after: 30, fin_rate: 5,
+  sub_month: 50, c_setup: 0, c_equip: 0, c_years: 3, c_tva: 0, roi_target: 0,
+  w_support: 100, w_host: 50, w_fixed: 50, w_margin: 20, w_fixed_total: 10000
+};
+const tT = roiCalcT(tb);
+// temps : 100 x 12 x 50 % x 3 min / 60 = 30 h, x 30 = 900
+near(tT.hours, 30, "T heures"); near(tT.timeGross, 900, "T valeur du temps"); near(tT.timeCounted, 900, "T temps compté");
+// kilomètres à vide : 12 x (1000 - 800) x 50 % x 0,5 = 600 ; pertes : 12 x (4 - 2) x 100 % x 50 = 1200
+near(tT.kmSave, 600, "T km à vide évités"); near(tT.lossSave, 1200, "T pertes évitées"); near(tT.direct.v, 1800, "T gains directs");
+// abonnement mensuel x 12, aucune commission, gain net, retour
+near(tT.priceYear, 600, "T abonnement annuel"); near(tT.costAnnual, 600, "T coût annuel"); near(tT.gainNet, 1200, "T gain net"); near(tT.roi, 2, "T retour");
+near(tT.gainEco, 2100, "T gain économique"); near(tT.fleetGain, 12000, "T gain de flotte");
+// trésorerie distincte : 6000 x 12 / 365 x (60 - 30) jours ; absente du gain net
+near(tT.bfr, 6000 * 12 / 365 * 30, "T besoin en fonds de roulement libéré"); near(tT.finGain, 6000 * 12 / 365 * 30 * 0.05, "T coût de financement évité");
+near(roiCalcT({ ...tb, ca_month: 60000 }).gainNet, 1200, "T la trésorerie ne change pas le gain net");
+// abonnement annuel prioritaire sur douze mensualités, avec écart
+r = roiCalcT({ ...tb, sub_year: 500 }); near(r.priceYear, 500, "T annuel retenu"); near(r.subGap, 100, "T écart annuel / mensuel"); assert(warn(r, /prix annuel est retenu/));
+near(r.prepay, 500, "T abonnement annuel payé d'avance");
+r = roiCalcT({ ...tb, sub_month: null, sub_year: 480 }); near(r.priceYear, 480); assert.equal(r.subGap, null);
+// coûts uniques annualisés, TVA, première année et suivantes
+r = roiCalcT({ ...tb, c_setup: 300, c_equip: 60, c_tva: 20 });
+near(r.costAnnual, (600 + 100 + 60) * 1.2, "T coût annuel avec TVA"); near(r.cost1, (600 + 300 + 60) * 1.2); near(r.costNext, (600 + 60) * 1.2); assert(r.roi1 < r.roiNext);
+// prix plafond : retour exact au prix plafond, par véhicule
+for (const [tgt, tva] of [[0, 0], [30, 0], [30, 20], [100, 20]]) {
+  const p = { ...tb, sub_month: null, c_setup: 300, c_equip: 60, c_tva: tva, roi_target: tgt }, c = roiCalcT({ ...p, sub_year: 1 }), c2 = roiCalcT({ ...p, sub_year: c.ceil });
+  near(c2.roi, tgt / 100, "T retour au prix plafond (cible " + tgt + " %, TVA " + tva + " %)");
+}
+near(roiCalcT(tb).ceil, 1800, "T plafond à retour nul = gains directs");
+// rentabilité de CareWay par véhicule : plancher, contribution, marge, seuil en véhicules
+near(tT.fullCost, 200, "T coût complet"); near(tT.floor, 250, "T prix plancher"); near(tT.contrib, 450, "T contribution"); near(tT.margeC, 400, "T marge complète"); assert.equal(tT.breakeven, Math.ceil(10000 / 450));
+assert.equal(tT.interval.s, "viable"); near(tT.interval.lo, 250); near(tT.interval.hi, 1800); assert.equal(tT.interval.pos, "dans"); assert.equal(roiCalcT({ ...tb, sub_month: 10 }).interval.pos, "sous"); assert.equal(roiCalcT({ ...tb, sub_month: 200 }).interval.pos, "au-dessus");
+r = roiCalcT({ ...tb, w_support: 3000 }); assert.equal(r.interval.s, "non-viable"); assert(warn(r, /Offre non viable/)); assert(!("price" in r.interval), "T aucun prix proposé");
+r = roiCalcT({ ...tb, w_margin: 100 }); assert.equal(r.floor, null); assert(r.margeImpossible && warn(r, /Marge impossible/));
+// inconnu = vide, jamais zéro
+r = roiCalcT({}); assert.equal(r.direct.v, null); assert.equal(r.costAnnual, null); assert.equal(r.roi, null); assert.equal(r.ceil, null); assert.equal(r.floor, null); assert.equal(r.bfr, null); assert.equal(r.interval.s, "incomplet");
+assert(warn(r, /Abonnement testé non renseigné/) && warn(r, /Aucune donnée fiable/));
+u = { ...tb }; delete u.km_cost; r = roiCalcT(u); assert(r.direct.partial && r.kmSave === null && near(r.direct.v, 1200) === undefined && warn(r, /partiels/), "T un coût au km inconnu rend la ligne inconnue, pas nulle");
+u = { ...tb }; delete u.ca_month; r = roiCalcT(u); assert.equal(r.bfr, null); assert.equal(r.finGain, null); near(r.gainNet, 1200, "T trésorerie inconnue sans effet sur le gain");
+r = roiCalcT({ ...tb, km_before: 800 }); near(r.kmSave, 0, "T écart nul = économie nulle saisie, pas inconnue");
+r = roiCalcT({ ...tb, km_attr: null }); assert.equal(r.kmSave, null);
+r = roiCalcT({ ...tb, t_overlap: null }); assert.equal(r.timeCounted, null); assert.equal(r.gainEco, null); assert(warn(r, /non comptée ailleurs/));
+r = roiCalcT({ ...tb, t_adopt: 150, km_cost: -1 }); assert.equal(r.v.t_adopt, null); assert.equal(r.v.km_cost, null); assert(warn(r, /hors plage/));
+r = roiCalcT({ ...tb, km_after: 1200 }); assert(r.kmSave < 0 && warn(r, /kilomètres à vide après dépassent/));
+r = roiCalcT({ ...tb, dso_after: 90 }); assert(r.bfr < 0 && warn(r, /augmente/));
+// les coûts internes sont marqués internes (exclus de l'export)
+r = roiCalcT({ ...tb, w_support: 3000 }); assert(r.W.filter(x => /non viable/.test(x.t)).every(x => !x.int), "offre non viable visible dans l'export");
+assert(roiCalcT({ ...tb, w_margin: 100 }).W.find(x => /Marge impossible/.test(x.t)).int, "marge impossible : avertissement interne");
+// avant / après
+near(tT.ba[0].b, 12 * 1000 * 0.5); near(tT.ba[0].a, 12 * 1000 * 0.5 - 600); near(tT.ba[tT.ba.length - 1].a, tT.costAnnual);
+{ const tt = roiTrust({ sub_month: { v: 1, st: "mesure" }, w_margin: { v: 9, st: "mesure" }, km_cost: { v: 2, st: "declare" } }, ROI_RT.L); assert.equal(tt.mesure, 1); assert.equal(tt.declare, 1); assert.equal(tt.mesure + tt.declare + tt.hypothese + tt.inconnu, ROI_RT.L.filter(f => !f.int).length); }
+
+// ---------------- Phase 2 : simulateur médecin (freemium, par médecin et par an) ----------------
+const mb = {
+  m_docs: 100, m_use: 50, m_free: 1, m_prem: 3, m_rate: 60, m_conv: 50,
+  price_month: 50, hosp_share: 0, c_tva: 0, roi_target: 0,
+  ai_unit: 0.1, w_sup: 40, f_ai: 5, f_sup: 5, w_host: 10, w_fixed: 20, w_margin: 20, conv_t: 10, w_fixed_total: 10000
+};
+const mM = roiCalcM(mb);
+// gain incrémental : 100 x 12 x 50 % = 600 dossiers ; (3 - 1) min / 60 = 20 h ; x 60 = 1200 ; x 50 % valorisable = 600
+near(mM.hours, 20, "M heures en plus du gratuit"); near(mM.timeGross, 1200, "M valeur du temps en plus"); near(mM.gain, 600, "M gain incrémental");
+near(mM.price, 600, "M prix annuel"); near(mM.costAnnual, 600, "M coût annuel"); near(mM.gainNet, 0, "M gain net"); near(mM.roi, 0, "M retour");
+near(mM.ba[0].a - mM.ba[0].b, mM.gain, "M avant/après : l'écart est le gain incrémental seul"); near(mM.ba[0].b, 600 * 1 / 60 * 60 * 0.5, "M valeur du temps avec l'offre gratuite");
+near(roiCalcM({ ...mb, roi_target: 20, c_tva: 20 }).ceil, 600 / (1.2 * 1.2), "M plafond avec retour visé et TVA");
+for (const [tgt, tva] of [[0, 0], [30, 0], [30, 20], [100, 20]]) { const p = { ...mb, c_tva: tva, roi_target: tgt }, c = roiCalcM(p), c2 = roiCalcM({ ...p, price_month: c.ceil / 12 }); near(c2.roi, tgt / 100, "M retour au prix plafond"); }
+// coût IA selon l'usage réel : 0,1 x 600 dossiers = 60 ; coûts direct, complet, charge d'un médecin gratuit
+near(mM.aiCost, 60, "M coût IA"); near(roiCalcM({ ...mb, m_use: 100 }).aiCost, 120, "M le coût IA suit l'usage"); near(mM.cPd, 110, "M coût direct"); near(mM.fullCost, 130, "M coût complet"); near(mM.freeCost, 20, "M charge du gratuit");
+// plancher : le premium porte la charge des médecins gratuits qui ne convertissent pas = (130 + 9 x 20) / 0,8
+near(mM.floor, 310 / 0.8, "M prix plancher"); near(roiCalcM({ ...mb, conv_t: 100 }).floor, 130 / 0.8, "M conversion totale : plus de charge gratuite");
+assert(roiCalcM({ ...mb, conv_t: 5 }).floor > mM.floor, "plus la conversion visée est basse, plus le plancher monte");
+// seuil de conversion à un prix donné : à ce prix, la conversion nécessaire est celle du plancher
+near(mM.convMin, 20 / (600 * 0.8 - 130 + 20), "M seuil de conversion");
+{ const f = roiCalcM({ ...mb, price_month: mM.floor / 12 }); near(f.convMin, 0.1, "M au prix plancher, le seuil vaut la conversion visée"); }
+r = roiCalcM({ ...mb, price_month: 5 }); assert.equal(r.convMin, null); assert(r.convImpossible && warn(r, /ne couvre pas son propre coût complet/));
+r = roiCalcM({ ...mb, conv_t: 2 }); assert(warn(r, /inférieur au seuil nécessaire/));
+near(mM.contrib, 490); near(mM.margeC, 470); near(mM.contribNet, 490 - 9 * 20); assert.equal(mM.breakeven, Math.ceil(10000 / 310));
+assert.equal(mM.interval.s, "viable"); near(mM.interval.lo, 387.5); near(mM.interval.hi, 600); assert.equal(mM.interval.pos, "dans"); assert.equal(roiCalcM({ ...mb, price_month: 80 }).interval.pos, "au-dessus"); assert.equal(roiCalcM({ ...mb, price_month: 20 }).interval.pos, "sous");
+r = roiCalcM({ ...mb, w_fixed: 5000 }); assert.equal(r.interval.s, "non-viable"); assert(warn(r, /Offre non viable/));
+r = roiCalcM({ ...mb, w_margin: 100 }); assert.equal(r.floor, null); assert(r.margeImpossible && warn(r, /Marge impossible/));
+assert.equal(roiCalcM({ ...mb, conv_t: 0 }).floor, null, "conversion nulle : pas de plancher");
+// le premium n'apporte rien de plus que le gratuit : aucun prix ne se justifie
+r = roiCalcM({ ...mb, m_prem: 1 }); near(r.gain, 0); near(r.ceil, 0); assert.equal(r.interval.s, "non-viable"); assert(warn(r, /ne fait pas gagner plus de temps/));
+// hospitaliers : avertir, jamais de double facturation avec la licence de l'établissement
+assert(!warn(roiCalcM({ ...mb, hosp_share: 0 }), /hospitaliers/), "aucun hospitalier couvert : pas d'avertissement");
+r = roiCalcM({ ...mb, hosp_share: 30 }); near(r.billable, 0.7); assert(warn(r, /Médecins hospitaliers : le premium individuel n'est facturé qu'aux médecins non couverts/));
+r = roiCalcM({ ...mb, hosp_share: 100 }); assert.equal(r.interval.s, "sans-objet"); near(r.billable, 0); assert(warn(r, /aucun abonnement individuel/));
+r = roiCalcM({ ...mb, hosp_share: null }); assert.equal(r.billable, null); assert(warn(r, /double facturation/));
+// inconnu = vide, jamais zéro
+r = roiCalcM({}); assert.equal(r.gain, null); assert.equal(r.costAnnual, null); assert.equal(r.roi, null); assert.equal(r.ceil, null); assert.equal(r.floor, null); assert.equal(r.convMin, null); assert.equal(r.aiCost, null); assert.equal(r.interval.s, "incomplet");
+assert(warn(r, /Prix du premium testé non renseigné/) && warn(r, /Aucune donnée fiable/));
+r = roiCalcM({ ...mb, m_conv: null }); assert.equal(r.gain, null); assert.equal(r.gainNet, null); assert(warn(r, /réellement valorisable non renseignée/));
+r = roiCalcM({ ...mb, ai_unit: null }); assert.equal(r.aiCost, null); assert.equal(r.floor, null); assert.equal(r.fullCost, null);
+r = roiCalcM({ ...mb, m_use: 0 }); near(r.gain, 0, "M usage nul saisi = gain nul, pas inconnu"); near(r.aiCost, 0);
+r = roiCalcM({ ...mb, m_use: 140, m_rate: -1 }); assert.equal(r.v.m_use, null); assert.equal(r.v.m_rate, null); assert(warn(r, /hors plage/));
+// coûts internes : avertissements internes exclus de l'export
+for (const re of [/Marge impossible/, /propre coût complet/, /inférieur au seuil/]) { const x = re.test("Marge impossible") ? roiCalcM({ ...mb, w_margin: 100 }) : re.test("propre coût complet") ? roiCalcM({ ...mb, price_month: 5 }) : roiCalcM({ ...mb, conv_t: 2 }); assert(x.W.find(y => re.test(y.t)).int, String(re)); }
+{ const tt = roiTrust({ price_month: { v: 1, st: "declare" }, conv_t: { v: 9, st: "mesure" }, m_use: { v: 4, st: "hypothese" } }, ROI_RM.L); assert.equal(tt.declare, 1); assert.equal(tt.hypothese, 1); assert.equal(tt.mesure, 0, "les données internes ne comptent pas"); assert.equal(tt.mesure + tt.declare + tt.hypothese + tt.inconnu, ROI_RM.L.filter(f => !f.int).length); }
+
+// ---------------- garde-fous du dépôt public ----------------
+const ph2 = src.slice(src.indexOf("// --- Phase 2"), src.indexOf("/*ROI-CALC-END*/")) + src.slice(src.indexOf("const ROI_ROWS_T"), src.indexOf("const roiEF = {"));
+assert(!/—|–/.test(ph2), "aucun tiret cadratin dans les textes de la phase 2");
+assert(!/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(ph2), "aucun émoji");
+assert(!/<h\d[^>]*>[^<]*&[^a-z#]/.test(src.slice(src.indexOf("function roiPage"), src.indexOf("function roiAct"))), "pas de « & » dans un titre");
+
+console.log("Simulateurs : tous les tests passent (" + ROI_LIST.length + " champs établissement, " + ROI_RT.L.length + " transporteur, " + ROI_RM.L.length + " médecin).");

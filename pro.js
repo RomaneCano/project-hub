@@ -1817,10 +1817,10 @@ const ROI_G = [
 const ROI_LIST = [], ROI_F = {};
 ROI_G.forEach(g => g[3].forEach(a => { const f = { key: a[0], label: a[1], unit: a[2], kind: a[3], max: a[4], step: a[5], help: a[6], g: g[0], int: g[2] }; ROI_LIST.push(f); ROI_F[f.key] = f; }));
 const roiEff = e => (!e || e.st === "inconnu" || e.v === null || e.v === undefined || e.v === "" || !Number.isFinite(Number(e.v))) ? null : Number(e.v);
-const roiVals = sc => { const o = {}; ROI_LIST.forEach(f => { o[f.key] = roiEff(sc && sc[f.key]); }); return o; };
-function roiTrust(sc) {
+const roiVals = (sc, L) => { const o = {}; (L || ROI_LIST).forEach(f => { o[f.key] = roiEff(sc && sc[f.key]); }); return o; };
+function roiTrust(sc, L) {
   const c = { mesure: 0, declare: 0, hypothese: 0, inconnu: 0 };
-  ROI_LIST.filter(f => !f.int).forEach(f => { const e = sc && sc[f.key]; if (roiEff(e) === null) c.inconnu++; else c[e.st in c ? e.st : "hypothese"]++; });
+  (L || ROI_LIST).filter(f => !f.int).forEach(f => { const e = sc && sc[f.key]; if (roiEff(e) === null) c.inconnu++; else c[e.st in c ? e.st : "hypothese"]++; });
   return c;
 }
 function roiCalc(raw) {
@@ -1925,6 +1925,211 @@ function roiCalc(raw) {
   Object.assign(R, { volA80, volOth, mode: { a80: mA, oth: mO }, inc, incEtab, incAM, reoShare, sw, direct, am, hours, timeGross, timeCounted, unique: unique.v, costPartial, costAnnual, cost1, costNext, gainNet, roi, roi1, roiNext, gainEco, roiEco, ceil, ceilEco, fullCost, floor, margeImpossible, contrib, margeC, margeTaux, breakeven, interval, ba });
   return R;
 }
+// --- Phase 2 : transporteurs (par véhicule) et médecins (par médecin), calculs annuels ---
+const roiReg = G => { const L = [], F = {}; G.forEach(g => g[3].forEach(a => { const f = { key: a[0], label: a[1], unit: a[2], kind: a[3], max: a[4], step: a[5], help: a[6], g: g[0], int: g[2] }; L.push(f); F[f.key] = f; })); return { L, F }; };
+const ROI_GT = [
+  ["flo", "Flotte", false, [
+    ["veh_n", "Véhicules de la flotte étudiée", "véhicules", "y", 500, 1, "Sert seulement au total de flotte. Tous les autres calculs sont par véhicule."]]],
+  ["tps", "Temps administratif", false, [
+    ["t_courses", "Courses par véhicule et par mois", "courses par mois", "n", 400, 5, "Courses réellement traitées, pas la capacité théorique."],
+    ["t_adopt", "Part des courses traitées avec le service", "% des courses", "p", 100, 1, "Adoption effective, pas la part prévue au contrat."],
+    ["t_before", "Minutes administratives par course, avant", "minutes", "n", 120, 0.5, "Saisie, appels, facturation, relances : temps mesuré ou déclaré."],
+    ["t_after", "Minutes administratives par course, après", "minutes", "n", 120, 0.5, "Temps visé ou mesuré avec le service."],
+    ["t_rate", "Coût horaire chargé", "euros par heure", "n", 150, 1, "Salaire chargé du personnel concerné."],
+    ["t_overlap", "Part de ce temps déjà comptée dans une autre ligne", "% de la valeur du temps", "p", 100, 1, "Évite le double comptage. Saisir 0 si rien n'est déjà compté."]]],
+  ["km", "Kilomètres à vide", false, [
+    ["km_before", "Kilomètres à vide par véhicule et par mois, avant", "km par mois", "n", 5000, 25, "Trajets sans patient, mesurés ou déclarés."],
+    ["km_after", "Kilomètres à vide par véhicule et par mois, après", "km par mois", "n", 5000, 25, "Valeur visée ou mesurée avec le service."],
+    ["km_cost", "Coût au kilomètre", "euros par km", "n", 5, 0.05, "Carburant, usure, assurance proportionnelle : coût réellement évitable."],
+    ["km_attr", "Part de l'écart attribuable au service", "% de l'écart", "p", 100, 1, "Seulement ce qui vient du service, pas d'autres changements."]]],
+  ["loss", "Pertes définitives évitées", false, [
+    ["loss_before", "Courses non facturées ou rejetées, par véhicule et par mois, avant", "courses par mois", "n", 100, 0.5, "Pertes définitives, pas les retards de paiement."],
+    ["loss_after", "Courses non facturées ou rejetées, par véhicule et par mois, après", "courses par mois", "n", 100, 0.5, "Valeur visée ou mesurée avec le service."],
+    ["loss_val", "Montant perdu par course, hors taxes", "euros par course", "n", 400, 1, "Montant qui ne sera jamais encaissé."],
+    ["loss_attr", "Part de l'écart attribuable au service", "% de l'écart", "p", 100, 1, "Seulement ce qui vient du service."]]],
+  ["tre", "Trésorerie (distincte du gain)", false, [
+    ["ca_month", "Chiffre d'affaires facturé par véhicule et par mois, hors taxes", "euros par mois", "n", 20000, 100, "Base du besoin en fonds de roulement."],
+    ["dso_before", "Délai de paiement avant", "jours", "n", 180, 1, "Délai moyen entre la course et l'encaissement."],
+    ["dso_after", "Délai de paiement après", "jours", "n", 180, 1, "Délai visé ou mesuré avec le service."],
+    ["fin_rate", "Taux de financement de la trésorerie", "% par an", "n", 30, 0.5, "Sert au coût de financement évité. Laisser vide si inconnu."]]],
+  ["cli", "Abonnement et coûts pour le transporteur", false, [
+    ["sub_month", "Abonnement mensuel par véhicule, hors taxes", "euros par mois", "n", 500, 1, "Fourchette conditionnelle à tester, jamais un prix validé. Sans commission par course."],
+    ["sub_year", "Abonnement annuel par véhicule, hors taxes", "euros par an", "n", 6000, 10, "Si renseigné, il est retenu à la place de douze mensualités."],
+    ["c_setup", "Mise en route par véhicule (coût unique)", "euros par véhicule", "n", 5000, 25, "Formation, paramétrage, équipement initial."],
+    ["c_equip", "Coûts annuels annexes par véhicule", "euros par véhicule et par an", "n", 5000, 25, "Connexion, terminal, maintenance côté transporteur."],
+    ["c_years", "Durée d'amortissement des coûts uniques", "années", "y", 10, 1, "Sert à répartir la mise en route sur la durée du contrat."],
+    ["c_tva", "TVA non récupérable", "% du coût hors taxes", "p", 100, 1, "Part de TVA que le transporteur ne peut pas récupérer."],
+    ["roi_target", "Retour sur investissement direct visé", "%", "n", 300, 5, "Sert à calculer le prix plafond."]]],
+  ["cw", "CareWay : coûts internes", true, [
+    ["w_support", "Coût de support par véhicule et par an", "euros par véhicule et par an", "n", 5000, 10, "Temps de support réellement passé."],
+    ["w_host", "Coût d'hébergement par véhicule et par an", "euros par véhicule et par an", "n", 5000, 10, "Hébergement et services techniques."],
+    ["w_fixed", "Part de coûts fixes allouée par véhicule et par an", "euros par véhicule et par an", "n", 5000, 10, "Allocation documentée : indiquer la règle dans la source."],
+    ["w_margin", "Taux de marge sur vente visé", "% du prix de vente", "p", 100, 1, "Marge sur le prix de vente, pas sur le coût."],
+    ["w_fixed_total", "Coûts fixes annuels de CareWay", "euros par an", "n", 1000000, 1000, "Sert au seuil de rentabilité global, en véhicules."]]]
+];
+const ROI_GM = [
+  ["use", "Usage et temps gagné", false, [
+    ["m_docs", "Dossiers ou consultations par médecin et par mois", "dossiers par mois", "n", 1000, 5, "Volume réel du médecin type étudié."],
+    ["m_use", "Usage réel du premium IA", "% des dossiers", "p", 100, 1, "Part des dossiers où l'IA est réellement utilisée, pas la part possible."],
+    ["m_free", "Minutes gagnées par dossier avec l'offre gratuite", "minutes", "n", 60, 0.5, "Mesuré ou déclaré. Le gain du premium se compte en plus de celui-ci."],
+    ["m_prem", "Minutes gagnées par dossier avec le premium IA", "minutes", "n", 60, 0.5, "Total avec le premium, offre gratuite comprise."],
+    ["m_rate", "Coût horaire du médecin", "euros par heure", "n", 400, 1, "Valeur d'une heure : activité, rémunération ou salaire chargé."],
+    ["m_conv", "Part du temps gagné réellement valorisable", "% du temps gagné", "p", 100, 1, "Temps vraiment réutilisé (patients, activité, repos). Le reste n'est pas un gain."]]],
+  ["off", "Offre premium pour le médecin", false, [
+    ["price_month", "Prix mensuel du premium testé, hors taxes", "euros par mois", "n", 500, 1, "Fourchette conditionnelle à tester, jamais un prix validé."],
+    ["hosp_share", "Part des médecins visés déjà couverts par la licence de leur établissement", "% des médecins visés", "p", 100, 1, "Médecins hospitaliers : le premium est inclus dans la licence de l'établissement, jamais facturé en plus."],
+    ["c_tva", "TVA non récupérable", "% du coût hors taxes", "p", 100, 1, "Part de TVA que le médecin ne peut pas récupérer."],
+    ["roi_target", "Retour sur investissement visé", "%", "n", 300, 5, "Sert à calculer le prix plafond."]]],
+  ["cw", "CareWay : coûts internes", true, [
+    ["ai_unit", "Coût IA par dossier traité", "euros par dossier", "n", 5, 0.01, "Calcul du modèle et services associés, selon l'usage réel."],
+    ["w_sup", "Coût de support d'un médecin premium", "euros par an", "n", 2000, 5, "Temps de support réellement passé."],
+    ["f_ai", "Coût IA d'un médecin gratuit", "euros par an", "n", 2000, 5, "Usage de l'offre gratuite, à la charge de CareWay."],
+    ["f_sup", "Coût de support d'un médecin gratuit", "euros par an", "n", 2000, 5, ""],
+    ["w_host", "Coût d'hébergement par médecin, gratuit ou premium", "euros par an", "n", 2000, 5, ""],
+    ["w_fixed", "Part de coûts fixes allouée à un médecin premium", "euros par an", "n", 5000, 10, "Allocation documentée : indiquer la règle dans la source."],
+    ["w_margin", "Taux de marge sur vente visé", "% du prix de vente", "p", 100, 1, "Marge sur le prix de vente, pas sur le coût."],
+    ["conv_t", "Taux de conversion visé du gratuit vers le premium", "% des médecins gratuits", "p", 100, 0.5, "Sert au prix plancher : plus il est bas, plus le premium porte l'offre gratuite."],
+    ["w_fixed_total", "Coûts fixes annuels de CareWay", "euros par an", "n", 1000000, 1000, "Sert au seuil de rentabilité global, en médecins premium."]]]
+];
+const ROI_RT = roiReg(ROI_GT), ROI_RM = roiReg(ROI_GM);
+// contexte commun : validation des plages, valeurs connues, lignes partielles
+function roiCtx(raw, L, F) {
+  raw = raw || {}; const W = [], v = {}, bad = [];
+  L.forEach(f => { let n = raw[f.key]; n = (n === null || n === undefined || n === "") ? null : Number(n); if (n !== null && !Number.isFinite(n)) n = null; if (n !== null && (n < 0 || (f.kind === "p" && n > 100) || (f.kind === "y" && n <= 0))) { bad.push(f.label); n = null; } v[f.key] = n; });
+  const w = (c, t, i) => W.push({ c, t, int: !!i });
+  if (bad.length) w("bad", "Valeur hors plage ignorée (traitée comme inconnue) : " + bad.join(", ") + ".");
+  const K = (...ks) => ks.every(k => v[k] !== null), lab = k => F[k].label, miss = ks => ks.filter(k => v[k] === null).map(lab);
+  const sumPart = items => { const ok = items.filter(x => x.val !== null); return { v: ok.length ? ok.reduce((a, x) => a + x.val, 0) : null, partial: ok.length < items.length, miss: [].concat(...items.filter(x => x.val === null).map(x => x.need)) }; };
+  const uniq = a => [...new Set(a)];
+  return { v, W, w, K, lab, miss, sumPart, uniq };
+}
+const roiIntervalOf = (floor, ceil) => floor !== null && ceil !== null ? { s: ceil > 0 && floor <= ceil ? "viable" : "non-viable", lo: floor, hi: ceil } : (ceil !== null && ceil <= 0 ? { s: "non-viable", lo: floor, hi: ceil } : { s: "incomplet" });
+function roiCalcT(raw) {
+  const { v, W, w, K, lab, miss, sumPart, uniq } = roiCtx(raw, ROI_RT.L, ROI_RT.F), R = { W, v };
+  // temps administratif : minutes gagnées par course x courses x coût horaire (par véhicule et par an)
+  const hours = K("t_courses", "t_adopt", "t_before", "t_after") ? v.t_courses * 12 * v.t_adopt / 100 * (v.t_before - v.t_after) / 60 : null;
+  const timeGross = hours !== null && v.t_rate !== null ? hours * v.t_rate : null;
+  const timeCounted = timeGross !== null && v.t_overlap !== null ? timeGross * (1 - v.t_overlap / 100) : null;
+  if (K("t_before", "t_after") && v.t_after > v.t_before) w("bad", "Les minutes par course après sont supérieures aux minutes avant : la capacité récupérée est négative.");
+  if (timeGross !== null && v.t_overlap === null) w("gold", "Valeur du temps non comptée ailleurs : part déjà comptée dans une autre ligne non renseignée, gain économique non calculable.");
+  if (timeGross === null) w("blue", "Temps administratif non calculable. Il manque : " + uniq(miss(["t_courses", "t_adopt", "t_before", "t_after", "t_rate"])).join(", ") + ".");
+  // kilomètres à vide évités : (avant - après) x part attribuable x coût au km
+  const kmKs = ["km_before", "km_after", "km_cost", "km_attr"], lossKs = ["loss_before", "loss_after", "loss_val", "loss_attr"];
+  const kmSave = K(...kmKs) ? 12 * (v.km_before - v.km_after) * v.km_attr / 100 * v.km_cost : null;
+  const lossSave = K(...lossKs) ? 12 * (v.loss_before - v.loss_after) * v.loss_attr / 100 * v.loss_val : null;
+  if (K("km_before", "km_after") && v.km_after > v.km_before) w("bad", "Les kilomètres à vide après dépassent ceux d'avant : l'économie est négative. Vérifier les valeurs.");
+  if (K("loss_before", "loss_after") && v.loss_after > v.loss_before) w("bad", "Les pertes après dépassent celles d'avant : l'économie est négative. Vérifier les valeurs.");
+  const direct = sumPart([{ val: kmSave, need: miss(kmKs) }, { val: lossSave, need: miss(lossKs) }]);
+  if (direct.v === null) w("gold", "Gains directs non calculables. Il manque : " + uniq(direct.miss).join(", ") + ".");
+  else if (direct.partial) w("gold", "Gains directs partiels : les lignes inconnues sont exclues, le chiffre est un minimum et non un total. Il manque : " + uniq(direct.miss).join(", ") + ".");
+  // trésorerie, distincte : besoin en fonds de roulement = chiffre d'affaires quotidien x délai de paiement
+  const bfrAt = k => K("ca_month", k) ? v.ca_month * 12 / 365 * v[k] : null, bfrB = bfrAt("dso_before"), bfrA = bfrAt("dso_after");
+  const bfr = bfrB !== null && bfrA !== null ? bfrB - bfrA : null, finGain = bfr !== null && v.fin_rate !== null ? bfr * v.fin_rate / 100 : null;
+  if (K("dso_before", "dso_after") && v.dso_after > v.dso_before) w("bad", "Le délai de paiement après dépasse le délai avant : le besoin en fonds de roulement augmente.");
+  if (bfr === null) w("blue", "Trésorerie non calculable. Il manque : " + uniq(miss(["ca_month", "dso_before", "dso_after"])).join(", ") + ".");
+  else w("blue", "La trésorerie libérée est un effet de financement, comptée à part : elle n'entre ni dans le gain net ni dans le retour sur investissement.");
+  // abonnement : annuel retenu s'il est renseigné, sinon douze mensualités
+  const priceYear = v.sub_year !== null ? v.sub_year : (v.sub_month !== null ? 12 * v.sub_month : null);
+  const subGap = v.sub_year !== null && v.sub_month !== null ? 12 * v.sub_month - v.sub_year : null;
+  if (subGap !== null) w("blue", "Abonnement mensuel et annuel renseignés : le prix annuel est retenu pour le calcul. L'écart avec douze mensualités est indiqué dans les résultats.");
+  const prepay = v.sub_year !== null ? v.sub_year * (1 + (v.c_tva === null ? 0 : v.c_tva / 100)) : null;
+  const U = v.c_setup === null ? 0 : v.c_setup, E = v.c_equip === null ? 0 : v.c_equip, tva = v.c_tva === null ? 0 : v.c_tva / 100, N = v.c_years, L = priceYear;
+  const annU = U === 0 ? 0 : (N !== null ? U / N : null);
+  const costPartial = v.c_setup === null || v.c_equip === null || v.c_tva === null;
+  const costAnnual = L !== null && annU !== null ? (L + annU + E) * (1 + tva) : null, cost1 = L !== null ? (L + U + E) * (1 + tva) : null, costNext = L !== null ? (L + E) * (1 + tva) : null;
+  if (L === null) w("gold", "Abonnement testé non renseigné : coût total, gain et retour sur investissement non calculables.");
+  if (U > 0 && N === null) w("gold", "Durée d'amortissement de la mise en route non renseignée : coût annualisé non calculable.");
+  if (L !== null && costPartial) w("gold", "Coût pour le transporteur partiel (mise en route, coûts annexes ou TVA non renseignés) : le gain et le retour sur investissement peuvent être surestimés.");
+  const pct = (g, c) => g !== null && c !== null && c > 0 ? g / c : null;
+  const gainNet = direct.v !== null && costAnnual !== null ? direct.v - costAnnual : null, roi = pct(gainNet, costAnnual);
+  const roi1 = pct(direct.v !== null && cost1 !== null ? direct.v - cost1 : null, cost1), roiNext = pct(direct.v !== null && costNext !== null ? direct.v - costNext : null, costNext);
+  const gainEco = direct.v !== null && timeCounted !== null && costAnnual !== null ? direct.v + timeCounted - costAnnual : null;
+  const X = annU === null ? null : annU + E, r = v.roi_target === null ? null : v.roi_target / 100;
+  const ceilOf = G => G !== null && r !== null && X !== null ? G / ((1 + r) * (1 + tva)) - X : null;
+  const ceil = ceilOf(direct.v), ceilEco = ceilOf(direct.v !== null && timeCounted !== null ? direct.v + timeCounted : null);
+  if (v.roi_target === null) w("blue", "Retour sur investissement visé non renseigné : prix plafond non calculable.");
+  if (ceil === null && direct.v === null) w("gold", "Aucune donnée fiable ne permet de fixer un prix plafond : gains directs inconnus.");
+  const fleetGain = gainNet !== null && v.veh_n !== null ? gainNet * v.veh_n : null;
+  // rentabilité de CareWay, par véhicule et par an
+  const m = v.w_margin === null ? null : v.w_margin / 100, margeImpossible = m !== null && m >= 1;
+  const dirC = K("w_support", "w_host") ? v.w_support + v.w_host : null, fullCost = dirC !== null && v.w_fixed !== null ? dirC + v.w_fixed : null;
+  const floor = fullCost !== null && m !== null && !margeImpossible ? fullCost / (1 - m) : null;
+  if (margeImpossible) w("bad", "Marge impossible : un taux de marge sur vente de 100 % ou plus ne peut pas être atteint, aucun prix plancher n'existe.", 1);
+  else if (fullCost === null) w("blue", "Prix plancher non calculable. Il manque : " + uniq(miss(["w_support", "w_host", "w_fixed"])).join(", ") + ".", 1);
+  else if (m === null) w("blue", "Taux de marge visé non renseigné : prix plancher non calculable.", 1);
+  const contrib = L !== null && dirC !== null ? L - dirC : null, margeC = L !== null && fullCost !== null ? L - fullCost : null, margeTaux = margeC !== null && L > 0 ? margeC / L : null;
+  const breakeven = contrib !== null && contrib > 0 && v.w_fixed_total !== null ? Math.ceil(v.w_fixed_total / contrib) : null;
+  if (contrib !== null && contrib <= 0) w("bad", "Contribution marginale nulle ou négative : le seuil de rentabilité global n'est jamais atteint à cet abonnement.", 1);
+  const interval = roiIntervalOf(floor, ceil);
+  if (interval.s === "non-viable") w("bad", "Offre non viable à ces hypothèses : la fourchette d'abonnement est vide. Aucun prix n'est proposé.");
+  if (interval.s === "viable" && L !== null) interval.pos = L < interval.lo ? "sous" : L > interval.hi ? "au-dessus" : "dans";
+  // avant / après, par véhicule et par an
+  const sub = (b, e) => b !== null && e !== null ? b - e : null, mul = (...a) => a.every(x => x !== null) ? a.reduce((p, x) => p * x, 1) : null;
+  const bKm = mul(v.km_before, 12, v.km_cost), bLoss = mul(v.loss_before, 12, v.loss_val), bTime = K("t_courses", "t_before", "t_rate") ? v.t_courses * 12 * v.t_before / 60 * v.t_rate : null;
+  const ba = [
+    { l: "Kilomètres à vide (coût)", p: "Transporteur", b: bKm, a: sub(bKm, kmSave) },
+    { l: "Courses non facturées ou rejetées (pertes définitives)", p: "Transporteur", b: bLoss, a: sub(bLoss, lossSave) },
+    { l: "Temps administratif valorisé (capacité, non budgétaire)", p: "Transporteur", b: bTime, a: sub(bTime, timeGross), cap: true },
+    { l: "Besoin en fonds de roulement (trésorerie, non budgétaire)", p: "Transporteur", b: bfrB, a: bfrA, cap: true },
+    { l: "Coût de l'abonnement (abonnement, coûts annualisés, TVA)", p: "Transporteur", b: 0, a: costAnnual }];
+  Object.assign(R, { kmSave, lossSave, direct, hours, timeGross, timeCounted, bfr, bfrB, bfrA, finGain, priceYear, subGap, prepay, costPartial, costAnnual, cost1, costNext, gainNet, roi, roi1, roiNext, gainEco, ceil, ceilEco, fleetGain, fullCost, floor, margeImpossible, contrib, margeC, margeTaux, breakeven, interval, ba });
+  return R;
+}
+function roiCalcM(raw) {
+  const { v, W, w, K, lab, miss, uniq } = roiCtx(raw, ROI_RM.L, ROI_RM.F), R = { W, v };
+  // gain incrémental du premium : dossiers x usage x (minutes premium - minutes gratuit) x coût horaire x part valorisable
+  const vol = K("m_docs", "m_use") ? v.m_docs * 12 * v.m_use / 100 : null;
+  const hours = vol !== null && K("m_free", "m_prem") ? vol * (v.m_prem - v.m_free) / 60 : null;
+  const timeGross = hours !== null && v.m_rate !== null ? hours * v.m_rate : null;
+  const gain = timeGross !== null && v.m_conv !== null ? timeGross * v.m_conv / 100 : null;
+  if (K("m_free", "m_prem") && v.m_prem <= v.m_free) w("bad", "Le premium ne fait pas gagner plus de temps que l'offre gratuite : aucun gain incrémental, aucun prix ne se justifie.");
+  if (timeGross === null) w("blue", "Gain de temps non calculable. Il manque : " + uniq(miss(["m_docs", "m_use", "m_free", "m_prem", "m_rate"])).join(", ") + ".");
+  else if (v.m_conv === null) w("gold", "Part du temps gagné réellement valorisable non renseignée : gain incrémental non calculable. Le temps gagné n'est pas un gain tant qu'il n'est pas réutilisé.");
+  // médecins hospitaliers : jamais de double facturation avec la licence de l'établissement
+  const hs = v.hosp_share, billable = hs === null ? null : 1 - hs / 100;
+  if (hs === null) w("gold", "Part des médecins déjà couverts par une licence d'établissement non renseignée : risque de double facturation pour les médecins hospitaliers.");
+  else if (hs >= 100) w("blue", "Tous les médecins visés sont couverts par la licence de leur établissement : aucun abonnement individuel ne peut leur être facturé.");
+  else if (hs > 0) w("gold", "Médecins hospitaliers : le premium individuel n'est facturé qu'aux médecins non couverts par la licence de leur établissement. Ne jamais facturer deux fois le même accès.");
+  // coût pour le médecin
+  const price = v.price_month === null ? null : 12 * v.price_month, tva = v.c_tva === null ? 0 : v.c_tva / 100, costAnnual = price === null ? null : price * (1 + tva);
+  if (price === null) w("gold", "Prix du premium testé non renseigné : coût, gain net et retour sur investissement non calculables.");
+  if (price !== null && v.c_tva === null) w("gold", "TVA non récupérable non renseignée : le coût pour le médecin peut être sous-estimé.");
+  const gainNet = gain !== null && costAnnual !== null ? gain - costAnnual : null, roi = gainNet !== null && costAnnual > 0 ? gainNet / costAnnual : null;
+  const r = v.roi_target === null ? null : v.roi_target / 100, ceilOf = G => G !== null && r !== null ? G / ((1 + r) * (1 + tva)) : null;
+  const ceil = ceilOf(gain), ceilEco = ceilOf(timeGross);
+  if (v.roi_target === null) w("blue", "Retour sur investissement visé non renseigné : prix plafond non calculable.");
+  if (ceil === null && gain === null) w("gold", "Aucune donnée fiable ne permet de fixer un prix plafond : gain incrémental inconnu.");
+  // coûts de CareWay : coût IA selon l'usage réel, support, hébergement
+  const aiCost = K("ai_unit", "m_docs", "m_use") ? v.ai_unit * v.m_docs * 12 * v.m_use / 100 : null;
+  const cPd = aiCost !== null && K("w_sup", "w_host") ? aiCost + v.w_sup + v.w_host : null, cPf = cPd !== null && v.w_fixed !== null ? cPd + v.w_fixed : null;
+  const cF = K("f_ai", "f_sup", "w_host") ? v.f_ai + v.f_sup + v.w_host : null;
+  const m = v.w_margin === null ? null : v.w_margin / 100, margeImpossible = m !== null && m >= 1, conv = v.conv_t === null ? null : v.conv_t / 100;
+  // prix plancher : le premium couvre son coût complet et la part de l'offre gratuite qui ne convertit pas
+  const floor = cPf !== null && cF !== null && m !== null && !margeImpossible && conv !== null && conv > 0 ? (cPf + (1 - conv) / conv * cF) / (1 - m) : null;
+  if (margeImpossible) w("bad", "Marge impossible : un taux de marge sur vente de 100 % ou plus ne peut pas être atteint, aucun prix plancher n'existe.", 1);
+  else if (conv === 0) w("bad", "Taux de conversion visé nul : aucun médecin ne devient premium, le prix plancher n'existe pas.", 1);
+  else if (floor === null) w("blue", "Prix plancher non calculable. Il manque : " + uniq(miss(["ai_unit", "m_docs", "m_use", "w_sup", "w_host", "w_fixed", "f_ai", "f_sup", "w_margin", "conv_t"])).join(", ") + ".", 1);
+  // seuil de conversion nécessaire au prix testé : part de médecins qui doivent passer au premium pour couvrir l'offre gratuite
+  let convMin = null, convImpossible = false;
+  if (price !== null && cPf !== null && cF !== null && m !== null && !margeImpossible) { const net = price * (1 - m) - cPf; if (net > 0) convMin = cF / (net + cF); else convImpossible = true; }
+  if (convImpossible) w("bad", "À ce prix, le premium ne couvre pas son propre coût complet (marge visée comprise) : aucun taux de conversion ne suffit.", 1);
+  else if (convMin !== null && conv !== null && conv < convMin) w("gold", "Le taux de conversion visé est inférieur au seuil nécessaire à ce prix : le premium ne couvre pas la charge de l'offre gratuite.", 1);
+  const contrib = price !== null && cPd !== null ? price - cPd : null, margeC = price !== null && cPf !== null ? price - cPf : null;
+  const contribNet = contrib !== null && cF !== null && conv !== null && conv > 0 ? contrib - (1 - conv) / conv * cF : null;
+  const breakeven = contribNet !== null && contribNet > 0 && v.w_fixed_total !== null ? Math.ceil(v.w_fixed_total / contribNet) : null;
+  if (contribNet !== null && contribNet <= 0) w("bad", "Contribution nette de l'offre gratuite nulle ou négative : le seuil de rentabilité global n'est jamais atteint à ce prix.", 1);
+  let interval = roiIntervalOf(floor, ceil);
+  if (billable === 0) interval = { s: "sans-objet" };
+  if (interval.s === "non-viable") w("bad", "Offre non viable à ces hypothèses : la fourchette de prix du premium est vide. Aucun prix n'est proposé.");
+  if (interval.s === "viable" && price !== null) interval.pos = price < interval.lo ? "sous" : price > interval.hi ? "au-dessus" : "dans";
+  // avant (offre gratuite) / après (premium) : temps gagné valorisable et coût pour le médecin
+  const valAt = k => vol !== null && K(k, "m_rate", "m_conv") ? vol * v[k] / 60 * v.m_rate * v.m_conv / 100 : null;
+  const ba = [
+    { l: "Temps gagné valorisable (capacité, non budgétaire) : offre gratuite puis premium", p: "Médecin", b: valAt("m_free"), a: valAt("m_prem"), cap: true },
+    { l: "Coût de l'offre pour le médecin (gratuit puis premium, TVA comprise)", p: "Médecin", b: 0, a: costAnnual }];
+  Object.assign(R, { hours, timeGross, gain, billable, price, costAnnual, gainNet, roi, ceil, ceilEco, aiCost, cPd, fullCost: cPf, freeCost: cF, floor, margeImpossible, convMin, convImpossible, contrib, margeC, contribNet, breakeven, interval, ba });
+  return R;
+}
 /*ROI-CALC-END*/
 // --- Interface des simulateurs ---
 const ROI_ROWS = [
@@ -1945,22 +2150,79 @@ const ROI_ROWS = [
   ["Marge complète par client et par an", r => r.margeC, "e", null, 1],
   ["Seuil de rentabilité global, en clients", r => r.breakeven, "n", null, 1]];
 const ROI_EX = { vol_amb_a80: 120, vol_vsl_a80: 300, vol_taxi_a80: 80, vol_amb_oth: 200, vol_vsl_oth: 500, vol_taxi_oth: 150, cost_amb: 160, cost_vsl: 70, cost_taxi: 45, reo_amb_vsl: 10, reo_vsl_taxi: 15, adoption: 60, inc_n: 400, inc_red: 30, inc_indem: 50, inc_cost: 55, t_dossiers: 9000, t_before: 12, t_after: 8, t_rate: 35, t_overlap: 20, sw_cost: 20000, sw_share: 50, licence: 10000, c_integ: 15000, c_train: 4000, c_other: 3000, c_maint: 2000, c_years: 3, c_tva: 20, roi_target: 10, w_direct: 3000, w_fixed: 2500, w_setup_cost: 12000, w_setup_price: 10000, w_margin: 30, w_fixed_total: 150000 };
+const ROI_ROWS_T = [
+  ["Gains directs par véhicule (kilomètres à vide et pertes évitées)", r => r.direct.v, "e", r => r.direct.partial],
+  ["dont kilomètres à vide évités", r => r.kmSave, "e"],
+  ["dont pertes définitives évitées", r => r.lossSave, "e"],
+  ["Capacité récupérée par véhicule, en heures par an (non budgétaire)", r => r.hours, "n"],
+  ["Valeur du temps non comptée ailleurs", r => r.timeCounted, "e"],
+  ["Coût total annuel de l'abonnement par véhicule", r => r.costAnnual, "e", r => r.costPartial],
+  ["Gain net direct par véhicule", r => r.gainNet, "e"],
+  ["Gain économique net par véhicule", r => r.gainEco, "e"],
+  ["Retour sur investissement direct", r => r.roi, "p"],
+  ["Retour la première année", r => r.roi1, "p"],
+  ["Retour les années suivantes", r => r.roiNext, "p"],
+  ["Prix plafond de l'abonnement par véhicule et par an", r => r.ceil, "e"],
+  ["Prix plafond, par véhicule et par mois", r => r.ceil === null ? null : r.ceil / 12, "e"],
+  ["Prix plafond, approche économique, par véhicule et par an", r => r.ceilEco, "e"],
+  ["Gain net direct, toute la flotte, par an", r => r.fleetGain, "e"],
+  ["Trésorerie libérée par véhicule (besoin en fonds de roulement), à part du gain", r => r.bfr, "e"],
+  ["Coût de financement évité par véhicule et par an, à part du gain", r => r.finGain, "e"],
+  ["Prix plancher de l'abonnement par véhicule et par an", r => r.floor, "e", null, 1],
+  ["Prix plancher, par véhicule et par mois", r => r.floor === null ? null : r.floor / 12, "e", null, 1],
+  ["Contribution marginale par véhicule et par an", r => r.contrib, "e", null, 1],
+  ["Marge complète par véhicule et par an", r => r.margeC, "e", null, 1],
+  ["Seuil de rentabilité global, en véhicules", r => r.breakeven, "n", null, 1]];
+const ROI_ROWS_M = [
+  ["Temps gagné de plus que l'offre gratuite, en heures par an (non budgétaire)", r => r.hours, "n"],
+  ["Gain incrémental du premium (temps valorisable), par an", r => r.gain, "e"],
+  ["Coût annuel du premium pour le médecin", r => r.costAnnual, "e"],
+  ["Gain net du médecin, par an", r => r.gainNet, "e"],
+  ["Retour sur investissement", r => r.roi, "p"],
+  ["Prix plafond du premium, par an", r => r.ceil, "e"],
+  ["Prix plafond du premium, par mois", r => r.ceil === null ? null : r.ceil / 12, "e"],
+  ["Prix plafond si tout le temps gagné est valorisé, par an", r => r.ceilEco, "e"],
+  ["Coût IA d'un médecin premium selon son usage, par an", r => r.aiCost, "e", null, 1],
+  ["Coût direct d'un médecin premium (IA, support, hébergement), par an", r => r.cPd, "e", null, 1],
+  ["Coût complet d'un médecin premium, par an", r => r.fullCost, "e", null, 1],
+  ["Charge d'un médecin gratuit pour CareWay, par an", r => r.freeCost, "e", null, 1],
+  ["Prix plancher du premium, par an", r => r.floor, "e", null, 1],
+  ["Prix plancher du premium, par mois", r => r.floor === null ? null : r.floor / 12, "e", null, 1],
+  ["Seuil de conversion nécessaire à ce prix", r => r.convMin, "p", null, 1],
+  ["Contribution par médecin premium, par an", r => r.contrib, "e", null, 1],
+  ["Marge complète par médecin premium, par an", r => r.margeC, "e", null, 1],
+  ["Seuil de rentabilité global, en médecins premium", r => r.breakeven, "n", null, 1]];
+// Exemples fictifs (jamais des chiffres réels) pour les profils transporteur et médecin
+const ROI_EX_T = { veh_n: 40, t_courses: 120, t_adopt: 70, t_before: 6, t_after: 3, t_rate: 28, t_overlap: 10, km_before: 900, km_after: 700, km_cost: 0.45, km_attr: 50, loss_before: 4, loss_after: 2, loss_val: 55, loss_attr: 60, ca_month: 6000, dso_before: 60, dso_after: 40, fin_rate: 6, sub_month: 55, c_setup: 300, c_equip: 120, c_years: 3, c_tva: 20, roi_target: 20, w_support: 150, w_host: 90, w_fixed: 100, w_margin: 30, w_fixed_total: 60000 };
+const ROI_EX_M = { m_docs: 200, m_use: 60, m_free: 1, m_prem: 3, m_rate: 80, m_conv: 40, price_month: 85, hosp_share: 20, c_tva: 0, roi_target: 20, ai_unit: 0.08, w_sup: 60, f_ai: 12, f_sup: 10, w_host: 15, w_fixed: 40, w_margin: 30, conv_t: 8, w_fixed_total: 80000 };
+const ROI_INTRO = "Une réorientation de transport ne se décide jamais pour le seul motif financier. ";
+const ROI_PROF = {
+  etab: { k: "etab", name: "Établissements", G: ROI_G, L: ROI_LIST, F: ROI_F, calc: roiCalc, rows: ROI_ROWS, ex: ROI_EX, up: ["reo_amb_vsl", "reo_vsl_taxi", "adoption", "inc_red", "sw_share"], dn: ["t_after"], noun: "licence", tested: "La licence testée", per: "par an", perHead: "par an", nameLabel: "Nom de l'établissement", newLabel: "Nouvel établissement", def: "CHU de Toulouse", title: "Simulateur de rentabilité",
+    intro: "La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est acquise. " + ROI_INTRO, nego: "La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est présentée comme acquise. Aucune réorientation de transport n'est proposée pour le seul motif financier." },
+  transp: { k: "transp", name: "Transporteurs", G: ROI_GT, L: ROI_RT.L, F: ROI_RT.F, calc: roiCalcT, rows: ROI_ROWS_T, ex: ROI_EX_T, up: ["t_adopt", "km_attr", "loss_attr"], dn: ["t_after", "km_after", "loss_after", "dso_after"], noun: "abonnement", tested: "L'abonnement testé", per: "par véhicule et par an", perHead: "par véhicule et par an", mo: 1, nameLabel: "Nom du transporteur ou du cas étudié", newLabel: "Nouveau transporteur", def: "Transporteur type", title: "Simulateur transporteur",
+    intro: "L'abonnement par véhicule, sans commission sur les courses, est une fourchette conditionnelle, jamais un prix validé. Aucun gain non démontré n'est acquis. La trésorerie est comptée à part du gain. ", nego: "L'abonnement par véhicule, sans commission sur les courses, est une fourchette conditionnelle, jamais un prix validé. Aucun gain non démontré n'est présenté comme acquis. La trésorerie est comptée à part du gain." },
+  med: { k: "med", name: "Médecins", G: ROI_GM, L: ROI_RM.L, F: ROI_RM.F, calc: roiCalcM, rows: ROI_ROWS_M, ex: ROI_EX_M, up: ["m_use", "m_conv", "conv_t"], dn: [], noun: "premium IA", tested: "Le prix testé", per: "par médecin et par an", perHead: "par médecin et par an", mo: 1, nameLabel: "Nom du cas de médecin étudié", newLabel: "Nouveau cas", def: "Médecin type", title: "Simulateur médecin",
+    intro: "L'offre gratuite reste gratuite : seul le gain du premium en plus d'elle compte. Le prix du premium est une fourchette conditionnelle, jamais un prix validé. Un médecin hospitalier déjà couvert par la licence de son établissement ne paie jamais deux fois. ", nego: "L'offre gratuite reste gratuite : seul le gain du premium en plus d'elle est compté. Le prix du premium est une fourchette conditionnelle, jamais un prix validé. Un médecin hospitalier couvert par la licence de son établissement n'est jamais facturé deux fois." }
+};
+const roiP = () => ROI_PROF[ROI.profil] || ROI_PROF.etab;
 const roiEF = { e: n => n == null || !Number.isFinite(n) ? "Non renseigné" : Math.round(n).toLocaleString("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }), p: n => n == null || !Number.isFinite(n) ? "Non renseigné" : (n * 100).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " %", n: n => n == null || !Number.isFinite(n) ? "Non renseigné" : Math.round(n).toLocaleString("fr-FR") };
-const ROI = { key: null, org: "", cid: "", sc: "central", int: false, work: null, t: null };
+const ROI = { profil: "etab", key: null, org: "", cid: "", sc: "central", int: false, work: null, t: null };
 const roiKey = o => nrm(orgShort(o)).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const roiDocs = () => of("doc").filter(d => d.data.type === "simulateur" && inProj(d));
+const roiDocs = p => of("doc").filter(d => d.data.type === "simulateur" && inProj(d) && (!p || (d.data.profil || "etab") === p));
+const roiKeyP = (p, o) => p === "etab" ? roiKey(o) : p + ":" + nrm(String(o || "").trim()).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const roiSc = (d, k) => (d.sc && d.sc[k]) || {};
-const roiBlank = (key, org, cid) => ({ type: "simulateur", title: "Simulateur de rentabilité : " + org, org, orgKey: key, contactId: cid || "", project: curProj(), sc: { prudent: {}, central: {}, ambitieux: {} }, ver: 0, versions: [] });
-function roiEtabs() {
-  const m = new Map(), add = (org, cid, doc) => { const k = roiKey(org); if (!k) return; const e = m.get(k) || { key: k, org: orgShort(org), cid: "", doc: null }; if (cid && !e.cid) e.cid = cid; if (doc) e.doc = doc; m.set(k, e); };
-  add("CHU de Toulouse");
-  roiDocs().forEach(d => add(d.data.org, d.data.contactId, d));
-  of("contact").filter(inProj).forEach(c => { if (c.data.org && ctGroup(c) === "terrain" && ["contacte", "relance", "reponse", "rdv", "accord", "pilote", "partenaire"].includes(c.data.stage)) add(c.data.org, c.id); });
+const roiBlank = (key, org, cid) => ({ type: "simulateur", profil: ROI.profil, title: roiP().title + " : " + org, org, orgKey: key, contactId: cid || "", project: curProj(), sc: { prudent: {}, central: {}, ambitieux: {} }, ver: 0, versions: [] });
+function roiEtabs(profil) {
+  profil = profil || "etab"; const m = new Map(), P = ROI_PROF[profil];
+  const add = (org, cid, doc) => { const k = doc && doc.data.orgKey ? doc.data.orgKey : roiKeyP(profil, org); if (!k) return; const e = m.get(k) || { key: k, org: profil === "etab" ? orgShort(org) : String(org || "").trim(), cid: "", doc: null }; if (cid && !e.cid) e.cid = cid; if (doc) e.doc = doc; m.set(k, e); };
+  add(P.def);
+  roiDocs(profil).forEach(d => add(d.data.org, d.data.contactId, d));
+  if (profil === "etab") of("contact").filter(inProj).forEach(c => { if (c.data.org && ctGroup(c) === "terrain" && ["contacte", "relance", "reponse", "rdv", "accord", "pilote", "partenaire"].includes(c.data.stage)) add(c.data.org, c.id); });
   return [...m.values()];
 }
 function roiData() {
-  const ets = roiEtabs();
-  if (!ROI.key) { const d0 = roiDocs().sort((a, b) => b.ts - a.ts)[0]; ROI.key = d0 ? d0.data.orgKey : roiKey("CHU de Toulouse"); }
+  const ets = roiEtabs(ROI.profil);
+  if (!ROI.key) { const d0 = roiDocs(ROI.profil).sort((a, b) => b.ts - a.ts)[0]; ROI.key = d0 ? d0.data.orgKey : roiKeyP(ROI.profil, roiP().def); }
   const e = ets.find(x => x.key === ROI.key) || { key: ROI.key, org: ROI.org || ROI.key, cid: ROI.cid, doc: null };
   if (!ets.includes(e)) ets.push(e);
   if (ROI.work && ROI.work.orgKey === e.key) return { d: ROI.work, e, ets };
@@ -1987,7 +2249,7 @@ function roiFlush() {
 }
 window.addEventListener("pagehide", () => { try { roiFlush(); } catch (e) { /* jamais bloquant */ } });
 function roiOpen(org, cid) {
-  roiFlush(); if (org) { ROI.key = roiKey(org); ROI.org = orgShort(org); ROI.cid = cid || ""; }
+  roiFlush(); if (org) { if (ROI.profil !== "etab") ROI.profil = "etab"; ROI.key = roiKey(org); ROI.org = orgShort(org); ROI.cid = cid || ""; }
   goSec("strat:simu"); render(); const m = $("#pmain"); if (m) m.scrollTop = 0;
 }
 const roiGuess = txt => { const t = nrm(txt); const e = roiEtabs().find(x => t.includes(nrm(x.org))); return e || null; };
@@ -2000,42 +2262,54 @@ function roiRow(d, f) {
   <details class="roid"><summary>Source, date, périmètre</summary><div class="roig2"><label>Source<input type="text" ${a("src")} value="${esc(e.src || "")}" placeholder="Non renseigné"></label><label>Date<input type="date" ${a("date")} value="${esc(e.date || "")}"></label><label>Périmètre<input type="text" ${a("per")} value="${esc(e.per || "")}" placeholder="Non renseigné"></label></div></details></div></div>`;
 }
 function roiPage() {
-  const { d, e, ets } = roiData(), top = roiKey("CHU de Toulouse"), shown = ets.filter(x => x.doc || x.key === e.key || x.key === top), others = ets.filter(x => !shown.includes(x));
-  const tabs = `<div class="vei-bar simtabs noprint" role="tablist" aria-label="Établissements">${shown.map(x => `<button type="button" class="cfl${x.key === e.key ? " on" : ""}" style="--c:var(--blue)" data-act="roisel" data-v="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</button>`).join("")}${others.length ? `<select class="roiadd" data-roi-add aria-label="Ajouter un établissement connu"><option value="">Ajouter un établissement connu</option>${others.map(x => `<option value="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</option>`).join("")}</select>` : ""}<button type="button" class="cfl" style="--c:var(--mint)" data-act="roinew">${I("plus", 14)}Nouvel établissement</button></div>`;
+  const P = roiP(), PROF = [["etab", "Établissements"], ["transp", "Transporteurs"], ["med", "Médecins"], ["pat", "Patients et aidants"]];
+  const profs = `<div class="vei-bar roiprof noprint" role="tablist" aria-label="Profils">${PROF.map(([k, l]) => `<button type="button" class="cfl${ROI.profil === k ? " on" : ""}" style="--c:var(--violet)" role="tab" aria-selected="${ROI.profil === k}" data-act="roiprof" data-v="${k}">${l}</button>`).join("")}</div>`;
+  if (ROI.profil === "pat") return `<div class="roi">${profs}<div class="callout" style="--c:var(--mint)">${I("check", 16)}<div><b>Patients et aidants : gratuit.</b> L'offre reste gratuite pour eux, aucun prix n'est testé et aucun calcul n'est proposé ici.</div></div></div>`;
+  const { d, e, ets } = roiData(), top = roiKeyP(ROI.profil, P.def), shown = ets.filter(x => x.doc || x.key === e.key || x.key === top), others = ets.filter(x => !shown.includes(x));
+  const tabs = `<div class="vei-bar simtabs noprint" role="tablist" aria-label="${esc(P.name)}">${shown.map(x => `<button type="button" class="cfl${x.key === e.key ? " on" : ""}" style="--c:var(--blue)" data-act="roisel" data-v="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</button>`).join("")}${others.length ? `<select class="roiadd" data-roi-add aria-label="Ajouter un établissement connu"><option value="">Ajouter un établissement connu</option>${others.map(x => `<option value="${x.key}" data-o="${esc(x.org)}" data-c="${x.cid || ""}">${esc(x.org)}</option>`).join("")}</select>` : ""}<button type="button" class="cfl" style="--c:var(--mint)" data-act="roinew">${I("plus", 14)}${esc(P.newLabel)}</button></div>`;
   const bar = `<div class="bar noprint roibar"><b>Scénario</b>${ROI_SC.map(([k, l]) => `<button type="button" class="pb${ROI.sc === k ? " pri" : ""}" data-act="roisc" data-v="${k}" aria-pressed="${ROI.sc === k}">${l}</button>`).join("")}<span style="flex:1"></span>${ib("copy", "roicopy", "", "Copier les valeurs du scénario central dans ce scénario")}${ib("clock", "roiver", "", "Enregistrer une version")}${ib("eye", "roiex", "", "Remplir avec un exemple fictif")}${e.doc ? ib("trash", "roidel", e.doc.id, "Supprimer cette simulation") : ""}${ib("trend", "roijump", "", "Aller aux résultats", "roijump")}<button type="button" class="pb pri" data-act="roinego">${I("print", 15)}Fiche de négociation</button></div>`;
   const vers = (d.versions || []).slice().reverse();
-  const groups = ROI_G.map(g => { const fs = ROI_LIST.filter(f => f.g === g[0]), n = fs.filter(f => roiEff(roiSc(d, ROI.sc)[f.key]) !== null).length; return `<details class="pc roig" open${g[2] ? ' style="--c:var(--coral)"' : ""}><summary>${esc(g[1])}</summary><div class="m">${n} sur ${fs.length} renseignées pour le scénario ${esc(ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase())}${g[2] ? " · données internes à CareWay, jamais exportées par défaut" : ""}</div>${fs.map(f => roiRow(d, f)).join("")}</details>`; }).join("");
-  return `<div class="roi"><div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Valeurs déclaratives tant qu'elles ne sont pas confirmées.</b> La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est acquise. Une réorientation de transport ne se décide jamais pour le seul motif financier. Les données restent dans Pro, jamais dans le code public.</div></div>
-  ${tabs}${bar}
+  const groups = P.G.map(g => { const fs = P.L.filter(f => f.g === g[0]), n = fs.filter(f => roiEff(roiSc(d, ROI.sc)[f.key]) !== null).length; return `<details class="pc roig" open${g[2] ? ' style="--c:var(--coral)"' : ""}><summary>${esc(g[1])}</summary><div class="m">${n} sur ${fs.length} renseignées pour le scénario ${esc(ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase())}${g[2] ? " · données internes à CareWay, jamais exportées par défaut" : ""}</div>${fs.map(f => roiRow(d, f)).join("")}</details>`; }).join("");
+  return `<div class="roi"><div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Valeurs déclaratives tant qu'elles ne sont pas confirmées.</b> ${esc(P.intro)}Les données restent dans Pro, jamais dans le code public.</div></div>
+  ${profs}${tabs}${bar}
   <div class="roiw"><div class="roiin">${groups}
   <details class="pc roig"><summary>Versions enregistrées</summary><div class="m">${vers.length ? vers.length + " version" + (vers.length > 1 ? "s" : "") + " (15 au plus)." : "Aucune version. Une version automatique est gardée avant la première modification du jour."}</div>${vers.map(x => `<div class="row roiver"><div class="t"><b>Version ${x.n}</b><span class="m">${esc(x.label || "")} · ${esc(new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }))} à ${esc(fmtT(x.at))}</span></div>${ib("undo", "roirest", String(x.n), "Restaurer cette version")}</div>`).join("")}</details></div>
   <aside class="roires" id="roires" aria-live="polite">${roiResultsHtml(d)}</aside></div></div>`;
 }
 const roiW = { bad: ["Problème", "bad"], gold: ["Attention", "gold"], blue: ["À savoir", "blue"] };
 function roiRowsHtml(R, inc) {
-  return ROI_ROWS.filter(x => inc || !x[4]).map(x => `<tr${x[4] ? ' class="roint"' : ""}><td>${esc(x[0])}${x[4] ? ` ${tg("Interne", "coral")}` : ""}</td>${ROI_SC.map(([k]) => { const val = x[1](R[k]), part = x[3] && val !== null && x[3](R[k]); return `<td class="n${k === ROI.sc ? " on" : ""}${typeof val === "number" && val < 0 ? " neg" : ""}">${roiEF[x[2]](val)}${part ? " <small>partiel</small>" : ""}</td>`; }).join("")}</tr>`).join("");
+  return roiP().rows.filter(x => inc || !x[4]).map(x => `<tr${x[4] ? ' class="roint"' : ""}><td>${esc(x[0])}${x[4] ? ` ${tg("Interne", "coral")}` : ""}</td>${ROI_SC.map(([k]) => { const val = x[1](R[k]), part = x[3] && val !== null && x[3](R[k]); return `<td class="n${k === ROI.sc ? " on" : ""}${typeof val === "number" && val < 0 ? " neg" : ""}">${roiEF[x[2]](val)}${part ? " <small>partiel</small>" : ""}</td>`; }).join("")}</tr>`).join("");
 }
 function roiIntervalHtml(r, inc) {
-  const i = r.interval, E = roiEF.e;
-  if (i.s === "viable") return `<div class="callout" style="--c:var(--mint)">${I("check", 16)}<div><b>Fourchette conditionnelle de licence : ${inc ? `de ${E(i.lo)} à ${E(i.hi)}` : `jusqu'à ${E(i.hi)}`} par an, hors taxes.</b> Ce n'est pas un prix validé : elle dépend de données à confirmer.${i.pos ? ` La licence testée est ${i.pos === "dans" ? "dans la fourchette" : i.pos === "sous" ? "sous le prix plancher" : "au-dessus du prix plafond"}.` : ""}</div></div>`;
-  if (i.s === "non-viable") return `<div class="callout" style="--c:var(--bad)">${I("alert", 16)}<div><b>Offre non viable à ces hypothèses.</b> ${i.hi <= 0 ? "Aucune licence positive ne respecte le retour visé." : inc ? `Le prix plancher (${E(i.lo)}) dépasse le prix plafond (${E(i.hi)}).` : "La fourchette de licence est vide."} Aucun prix n'est proposé : revoir les hypothèses, pas le prix.</div></div>`;
-  return `<div class="callout" style="--c:var(--blue)">${I("info", 16)}<div><b>Fourchette non calculable.</b> ${r.ceil === null ? "Le prix plafond manque (économies directes ou retour visé inconnus)." : "Le prix plancher manque (coûts internes ou marge visée inconnus)."} Aucun prix n'est proposé.</div></div>`;
+  const i = r.interval, E = roiEF.e, P = roiP(), mo = P.mo ? (inc ? ` (soit de ${E(i.lo / 12)} à ${E(i.hi / 12)} par mois)` : ` (soit jusqu'à ${E(i.hi / 12)} par mois)`) : "";
+  if (i.s === "sans-objet") return `<div class="callout" style="--c:var(--blue)">${I("info", 16)}<div><b>Aucun prix individuel à proposer.</b> Tous les médecins visés sont couverts par la licence de leur établissement : leur facturer le premium reviendrait à facturer deux fois.</div></div>`;
+  if (i.s === "viable") return `<div class="callout" style="--c:var(--mint)">${I("check", 16)}<div><b>Fourchette conditionnelle de ${esc(P.noun)} : ${inc ? `de ${E(i.lo)} à ${E(i.hi)}` : `jusqu'à ${E(i.hi)}`} ${esc(P.per)}, hors taxes${mo}.</b> Ce n'est pas un prix validé : elle dépend de données à confirmer.${i.pos ? ` ${esc(P.tested)} est ${i.pos === "dans" ? "dans la fourchette" : i.pos === "sous" ? "sous le prix plancher" : "au-dessus du prix plafond"}.` : ""}</div></div>`;
+  if (i.s === "non-viable") return `<div class="callout" style="--c:var(--bad)">${I("alert", 16)}<div><b>Offre non viable à ces hypothèses.</b> ${i.hi <= 0 ? "Aucun prix positif ne respecte le retour visé." : inc ? `Le prix plancher (${E(i.lo)}) dépasse le prix plafond (${E(i.hi)}).` : "La fourchette de prix est vide."} Aucun prix n'est proposé : revoir les hypothèses, pas le prix.</div></div>`;
+  return `<div class="callout" style="--c:var(--blue)">${I("info", 16)}<div><b>Fourchette non calculable.</b> ${r.ceil === null ? "Le prix plafond manque (gains ou retour visé inconnus)." : "Le prix plancher manque (coûts internes ou marge visée inconnus)."} Aucun prix n'est proposé.</div></div>`;
 }
 function roiResultsHtml(d) {
-  const R = {}; ROI_SC.forEach(([k]) => { R[k] = roiCalc(roiVals(roiSc(d, k))); });
-  const r = R[ROI.sc], tr = roiTrust(roiSc(d, ROI.sc)), E = roiEF.e, tot = tr.mesure + tr.declare + tr.hypothese;
-  const trust = `<div class="tags">${ROI_ST.map(s => tg(s[1] + " : " + tr[s[0]], s[2])).join("")}</div>${tot === 0 ? `<p class="m">Aucune valeur saisie dans ce scénario : aucun résultat.</p>` : tr.mesure === 0 ? `<div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Aucune valeur mesurée.</b> Tous les résultats sont déclaratifs ou des hypothèses. Rien n'est acquis tant que l'établissement ne l'a pas confirmé.</div></div>` : ""}`;
-  const cmp = `<section class="pc"><h3>Comparaison des scénarios, par an</h3>${trust}<div class="tscroll"><table class="roit"><thead><tr><th>Résultat</th>${ROI_SC.map(([k, l]) => `<th class="n${k === ROI.sc ? " on" : ""}">${l}</th>`).join("")}</tr></thead><tbody>${roiRowsHtml(R, true)}</tbody></table></div></section>`;
+  const P = roiP(), R = {}; ROI_SC.forEach(([k]) => { R[k] = P.calc(roiVals(roiSc(d, k), P.L)); });
+  const r = R[ROI.sc], tr = roiTrust(roiSc(d, ROI.sc), P.L), E = roiEF.e, tot = tr.mesure + tr.declare + tr.hypothese;
+  const trust = `<div class="tags">${ROI_ST.map(s => tg(s[1] + " : " + tr[s[0]], s[2])).join("")}</div>${tot === 0 ? `<p class="m">Aucune valeur saisie dans ce scénario : aucun résultat.</p>` : tr.mesure === 0 ? `<div class="callout" style="--c:var(--gold)">${I("alert", 16)}<div><b>Aucune valeur mesurée.</b> Tous les résultats sont déclaratifs ou des hypothèses. Rien n'est acquis tant que ces valeurs ne sont pas confirmées.</div></div>` : ""}`;
+  const cmp = `<section class="pc"><h3>Comparaison des scénarios, ${esc(P.perHead)}</h3>${trust}<div class="tscroll"><table class="roit"><thead><tr><th>Résultat</th>${ROI_SC.map(([k, l]) => `<th class="n${k === ROI.sc ? " on" : ""}">${l}</th>`).join("")}</tr></thead><tbody>${roiRowsHtml(R, true)}</tbody></table></div></section>`;
   const ivl = roiIntervalHtml(r, true);
   const ba = r.ba, budget = ba.filter(x => !x.cap), allK = budget.every(x => x.b !== null && x.a !== null), sum = k => budget.reduce((a, x) => a + x[k], 0);
-  const avap = `<section class="pc"><h3>Avant et après, par an</h3><div class="tscroll"><table class="roit"><thead><tr><th>Poste</th><th class="n">Avant</th><th class="n">Après</th><th class="n">Écart</th></tr></thead><tbody>${ba.map(x => `<tr><td>${esc(x.l)}<small class="m"> · ${esc(x.p)}</small></td><td class="n">${E(x.b)}</td><td class="n">${E(x.a)}</td><td class="n${x.a !== null && x.b !== null && x.a - x.b < 0 ? " neg" : ""}">${x.a !== null && x.b !== null ? E(x.a - x.b) : "Non renseigné"}</td></tr>`).join("")}<tr class="tot"><td>Total budgétaire, capacité exclue</td><td class="n">${allK ? E(sum("b")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a") - sum("b")) : "Non renseigné"}</td></tr></tbody></table></div></section>`;
-  const pay = `<section class="pc"><h3>Ventilation par payeur, par an</h3><div class="tscroll"><table class="roit"><thead><tr><th>Payeur</th><th class="n">Économies</th><th class="n">Coût</th><th class="n">Net</th></tr></thead><tbody>
+  const avap = `<section class="pc"><h3>Avant et après, ${esc(P.perHead)}</h3><div class="tscroll"><table class="roit"><thead><tr><th>Poste</th><th class="n">Avant</th><th class="n">Après</th><th class="n">Écart</th></tr></thead><tbody>${ba.map(x => `<tr><td>${esc(x.l)}<small class="m"> · ${esc(x.p)}</small></td><td class="n">${E(x.b)}</td><td class="n">${E(x.a)}</td><td class="n${x.a !== null && x.b !== null && x.a - x.b < 0 ? " neg" : ""}">${x.a !== null && x.b !== null ? E(x.a - x.b) : "Non renseigné"}</td></tr>`).join("")}<tr class="tot"><td>Total budgétaire, capacité exclue</td><td class="n">${allK ? E(sum("b")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a")) : "Non renseigné"}</td><td class="n">${allK ? E(sum("a") - sum("b")) : "Non renseigné"}</td></tr></tbody></table></div>${P.k === "med" ? `<p class="m">Avant : offre gratuite. Après : offre premium.</p>` : ""}</section>`;
+  const pay = P.k === "transp" ? roiTresoHtml(r) : P.k === "med" ? roiMedHtml(r) : `<section class="pc"><h3>Ventilation par payeur, par an</h3><div class="tscroll"><table class="roit"><thead><tr><th>Payeur</th><th class="n">Économies</th><th class="n">Coût</th><th class="n">Net</th></tr></thead><tbody>
   <tr><td>Établissement : budget (article 80, incidents, logiciel)</td><td class="n">${E(r.direct.v)}</td><td class="n">${E(r.costAnnual)}</td><td class="n${r.gainNet < 0 ? " neg" : ""}">${E(r.gainNet)}</td></tr>
   <tr><td>Assurance Maladie et autres payeurs</td><td class="n">${E(r.am.v)}</td><td class="n">Aucun</td><td class="n">${E(r.am.v)}</td></tr>
   <tr><td>Établissement : capacité récupérée (non budgétaire)</td><td class="n">${E(r.timeCounted)}</td><td class="n">Aucun</td><td class="n">${E(r.timeCounted)}</td></tr></tbody></table></div><p class="m">Les trois lignes ne s'additionnent pas : seules les économies du budget de l'établissement sont comparées à son coût.</p></section>`;
   const ws = r.W.slice().sort((a, b) => ["bad", "gold", "blue"].indexOf(a.c) - ["bad", "gold", "blue"].indexOf(b.c));
   const warn = `<section class="pc"><h3>Avertissements (${esc(ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase())})</h3>${ws.length ? `<ul class="roiwl">${ws.map(x => `<li style="--c:var(--${roiW[x.c][1]})"><b>${roiW[x.c][0]} : </b>${esc(x.t)}</li>`).join("")}</ul>` : `<p class="m">Aucun avertissement.</p>`}</section>`;
-  return cmp + `<section class="pc"><h3>Fourchette de licence</h3>${ivl}</section>` + avap + pay + warn;
+  return cmp + `<section class="pc"><h3>Fourchette de ${esc(P.noun)}</h3>${ivl}</section>` + avap + pay + warn;
+}
+function roiTresoHtml(r) {
+  const E = roiEF.e, row = (l, v) => `<tr><td>${esc(l)}</td><td class="n">${E(v)}</td></tr>`;
+  return `<section class="pc"><h3>Trésorerie, distincte du gain, par véhicule</h3><div class="tscroll"><table class="roit"><tbody>${row("Besoin en fonds de roulement avant", r.bfrB)}${row("Besoin en fonds de roulement après", r.bfrA)}${row("Trésorerie libérée (une fois)", r.bfr)}${row("Coût de financement évité, par an", r.finGain)}${row("Abonnement annuel payé d'avance, TVA comprise", r.prepay)}${row("Écart : douze mensualités moins le prix annuel", r.subGap)}</tbody></table></div><p class="m">Ces lignes décrivent un effet de financement : elles ne s'ajoutent pas au gain net et ne servent pas au retour sur investissement.</p></section>`;
+}
+function roiMedHtml(r) {
+  const p = n => n == null ? "Non renseigné" : roiEF.p(n);
+  return `<section class="pc"><h3>Médecins hospitaliers et offre gratuite</h3><div class="tscroll"><table class="roit"><tbody><tr><td>Part facturable en individuel (hors licence d'établissement)</td><td class="n">${p(r.billable)}</td></tr><tr><td>Coût IA d'un médecin premium selon son usage, par an</td><td class="n">${roiEF.e(r.aiCost)}</td></tr><tr><td>Charge d'un médecin gratuit pour CareWay, par an</td><td class="n">${roiEF.e(r.freeCost)}</td></tr></tbody></table></div><p class="m">Le premium d'un médecin couvert par la licence de son établissement n'est jamais facturé en plus. Lignes internes : jamais exportées par défaut.</p></section>`;
 }
 function roiAfter() { clearTimeout(ROI.t); ROI.t = setTimeout(roiFlush, 600); const r = document.getElementById("roires"); if (r) { const s = r.scrollTop; r.innerHTML = roiResultsHtml(roiData().d); r.scrollTop = s; } }
 function roiInput(e) {
@@ -2044,7 +2318,7 @@ function roiInput(e) {
   if (f === "v" || f === "s") {
     let n = t.value === "" ? null : parseFloat(String(t.value).replace(",", ".")); if (n !== null && !Number.isFinite(n)) n = null;
     en.v = n; if (n === null) en.st = "inconnu"; else if (en.st === "inconnu") en.st = "hypothese";
-    if (row) { const num = row.querySelector('[data-rf="v"]'), rg = row.querySelector('[data-rf="s"]'), sel = row.querySelector('[data-rf="st"]'); if (f === "s" && num) num.value = n === null ? "" : n; if (f === "v" && rg && n !== null) { rg.max = Math.max(ROI_F[k].max, n); rg.value = n; } if (sel) sel.value = en.st; roiRowColor(row, en); }
+    if (row) { const num = row.querySelector('[data-rf="v"]'), rg = row.querySelector('[data-rf="s"]'), sel = row.querySelector('[data-rf="st"]'); if (f === "s" && num) num.value = n === null ? "" : n; if (f === "v" && rg && n !== null) { rg.max = Math.max(roiP().F[k].max, n); rg.value = n; } if (sel) sel.value = en.st; roiRowColor(row, en); }
   } else en[f] = t.value;
   roiAfter();
 }
@@ -2060,14 +2334,15 @@ function roiChange(e) {
 }
 pv.addEventListener("input", roiInput); pv.addEventListener("change", roiChange);
 function roiExample(w) {
-  const up = ["reo_amb_vsl", "reo_vsl_taxi", "adoption", "inc_red", "sw_share"], today0 = today(), f = { prudent: [0.6, 1.25], central: [1, 1], ambitieux: [1.4, 0.75] };
-  ROI_SC.forEach(([k]) => { w.sc[k] = {}; ROI_LIST.forEach(fl => { let v = ROI_EX[fl.key]; if (v === undefined) return; if (up.includes(fl.key)) v = Math.min(100, v * f[k][0]); else if (fl.key === "t_after") v = v * f[k][1]; w.sc[k][fl.key] = { v: Math.round(v * 10) / 10, st: "hypothese", src: "Exemple fictif, à effacer", date: today0, per: "" }; }); });
+  const P = roiP(), today0 = today(), f = { prudent: [0.6, 1.25], central: [1, 1], ambitieux: [1.4, 0.75] };
+  ROI_SC.forEach(([k]) => { w.sc[k] = {}; P.L.forEach(fl => { let v = P.ex[fl.key]; if (v === undefined) return; if (P.up.includes(fl.key)) v = Math.min(100, v * f[k][0]); else if (P.dn.includes(fl.key)) v = v * f[k][1]; w.sc[k][fl.key] = { v: Math.round(v * 100) / 100, st: "hypothese", src: "Exemple fictif, à effacer", date: today0, per: "" }; }); });
 }
 function roiAct(a, b) {
   roiFlush();
+  if (a === "roiprof") { ROI.profil = b.dataset.v; ROI.key = null; ROI.work = null; return true; }
   if (a === "roisel") { ROI.key = b.dataset.v; ROI.org = b.dataset.o; ROI.cid = b.dataset.c || ""; return true; }
   if (a === "roisc") { ROI.sc = b.dataset.v; return true; }
-  if (a === "roinew") { const f0 = ARM.f; ARM.f = ""; askName("Nouvel établissement", "Nom de l'établissement", nm => { ROI.key = roiKey(nm); ROI.org = orgShort(nm); ROI.cid = ""; render(true); }); ARM.f = f0; return false; }
+  if (a === "roinew") { const f0 = ARM.f; ARM.f = ""; const P = roiP(); askName(P.newLabel, P.nameLabel, nm => { ROI.key = roiKeyP(P.k, nm); ROI.org = P.k === "etab" ? orgShort(nm) : String(nm).trim(); ROI.cid = ""; render(true); }); ARM.f = f0; return false; }
   if (a === "roicopy") { if (ROI.sc === "central") { toast("Choisissez le scénario prudent ou ambitieux, puis copiez le central."); return false; } ask("Remplacer les valeurs du scénario " + ROI_SC.find(s => s[0] === ROI.sc)[1].toLowerCase() + " par celles du central ?", () => { const w = roiWork(); w.sc[ROI.sc] = JSON.parse(JSON.stringify(w.sc.central)); roiFlush(); render(true); }, "Copier"); return false; }
   if (a === "roiver") { const w = roiWork(); roiSnap(w, "Version enregistrée"); roiFlush(); toast("Version enregistrée"); return true; }
   if (a === "roirest") { const n = +b.dataset.id, cur = roiData().d, v = (cur.versions || []).find(x => x.n === n); if (!v) return false; ask("Restaurer la version " + n + " ? Les valeurs actuelles sont d'abord gardées comme nouvelle version.", () => { const w = roiWork(); roiSnap(w, "Avant restauration de la version " + n); w.sc = JSON.parse(JSON.stringify(v.sc)); ROI_SC.forEach(([k]) => { w.sc[k] = w.sc[k] || {}; }); roiFlush(); render(true); }, "Restaurer"); return false; }
@@ -2078,20 +2353,20 @@ function roiAct(a, b) {
   return false;
 }
 function roiNego() {
-  const { d, e } = roiData(), SCN = ROI_SC.find(s => s[0] === ROI.sc)[1], E = roiEF.e, R = {}; ROI.int = false;
-  ROI_SC.forEach(([k]) => { R[k] = roiCalc(roiVals(roiSc(d, k))); });
+  const { d, e } = roiData(), P = roiP(), SCN = ROI_SC.find(s => s[0] === ROI.sc)[1], E = roiEF.e, R = {}; ROI.int = false;
+  ROI_SC.forEach(([k]) => { R[k] = P.calc(roiVals(roiSc(d, k), P.L)); });
   const build = () => {
     const inc = ROI.int, r = R[ROI.sc], sc = roiSc(d, ROI.sc), ws = r.W.filter(x => inc || !x.int);
-    const known = ROI_LIST.filter(f => (inc || !f.int) && roiEff(sc[f.key]) !== null), unk = ROI_LIST.filter(f => (inc || !f.int) && roiEff(sc[f.key]) === null);
+    const known = P.L.filter(f => (inc || !f.int) && roiEff(sc[f.key]) !== null), unk = P.L.filter(f => (inc || !f.int) && roiEff(sc[f.key]) === null);
     const stn = k => (ROI_ST.find(s => s[0] === k) || ROI_ST[2])[1];
     const th = ROI_SC.map(([k, l]) => `<th class="n">${l}</th>`).join("");
     return `<article class="fd-doc fd-live roinego"><div class="roiti noprint">Fiche de négociation : ${esc(e.org)}</div><header><h2>Fiche de négociation : ${esc(e.org)}</h2><p class="fd-sub">Document de travail du ${esc(new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }))} · scénario ${esc(SCN.toLowerCase())} · version ${d.ver || 0}</p></header>
-    <div class="fd-c fd-sum"><span>À lire d'abord</span>Ces valeurs sont déclaratives tant que l'établissement ne les a pas confirmées. La licence est une fourchette conditionnelle, jamais un prix validé. Aucune économie non démontrée n'est présentée comme acquise. Aucune réorientation de transport n'est proposée pour le seul motif financier.</div>
-    <section><h3>Résultats annuels par scénario</h3><table class="roit"><thead><tr><th>Résultat</th>${th}</tr></thead><tbody>${roiRowsHtml(R, inc)}</tbody></table></section>
-    <section><h3>Fourchette de licence (${esc(SCN.toLowerCase())})</h3>${roiIntervalHtml(r, inc)}</section>
+    <div class="fd-c fd-sum"><span>À lire d'abord</span>Ces valeurs sont déclaratives tant qu'elles ne sont pas confirmées. ${esc(P.nego)}</div>
+    <section><h3>Résultats annuels par scénario (${esc(P.perHead)})</h3><table class="roit"><thead><tr><th>Résultat</th>${th}</tr></thead><tbody>${roiRowsHtml(R, inc)}</tbody></table></section>
+    <section><h3>Fourchette de ${esc(P.noun)} (${esc(SCN.toLowerCase())})</h3>${roiIntervalHtml(r, inc)}</section>
     <section><h3>Données retenues (${esc(SCN.toLowerCase())})</h3>${known.length ? `<table class="roit"><thead><tr><th>Donnée</th><th class="n">Valeur</th><th>Statut</th><th>Source</th><th>Date</th><th>Périmètre</th></tr></thead><tbody>${known.map(f => { const x = sc[f.key]; return `<tr><td>${esc(f.label)}</td><td class="n">${esc(Number(x.v).toLocaleString("fr-FR", { maximumFractionDigits: 2 }))} <small>${esc(f.unit)}</small></td><td>${esc(stn(x.st))}</td><td>${esc(x.src || "Non renseigné")}</td><td>${x.date ? esc(fmtD(x.date)) : "Non renseigné"}</td><td>${esc(x.per || "Non renseigné")}</td></tr>`; }).join("")}</tbody></table>` : `<p>Aucune donnée saisie.</p>`}</section>
     <section><h3>Points à confirmer</h3>${ws.length ? `<ul>${ws.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul>` : ""}${unk.length ? `<p><b>Données inconnues, laissées vides :</b> ${unk.map(f => esc(f.label)).join(" ; ")}.</p>` : ""}</section>
-    ${inc ? `<section><h3>Données internes, confidentielles</h3><p>À ne pas transmettre à l'établissement : coût complet, prix plancher, marge et seuil de rentabilité.</p></section>` : ""}
+    ${inc ? `<section><h3>Données internes, confidentielles</h3><p>À ne pas transmettre : coût complet, prix plancher, marge, seuil de conversion et seuil de rentabilité.</p></section>` : ""}
     <footer>Document de travail CareWay · ${inc ? "avec données internes, confidentiel" : "sans coûts internes"}</footer></article>`;
   };
   const w = document.createElement("div"); w.className = "pmodal printable";
@@ -2354,7 +2629,7 @@ const V = {
   },
   strat(sub) {
     sub = sub || "synthese";
-    const T = { synthese: ["Synthèse décisionnelle", "target", "violet", "L'essentiel pour décider, en une page."], marche: ["Marché et benchmark", "eye", "blue", "Moteurs du marché, réglementation et concurrents, mis à jour en continu."], prix: ["Étude des prix", "dollar", "gold", "Tarifs réglementés, prix du marché et corridor de prix proposé."], simu: ["Simulateurs de rentabilité", "dollar", "gold", "Par établissement : ce que le service lui fait gagner, ce qu'il peut payer, ce que CareWay doit couvrir."], modele: ["Business model", "brief", "mint", "Qui paie, pour quoi, et pourquoi ce modèle."], plan: ["Business plan", "trend", "coral", "Hypothèses explicites, scénarios et simulateur."], levee: ["Levée de fonds", "dollar", "gold", "De quoi on a besoin, dans quel ordre le financer, et ce qu'il faut avoir avant de lever."], reco: ["Recommandations", "check", "violet", "Ce qu'il faut faire, dans quel ordre, et pourquoi."], sources: ["Sources", "link", "muted", "Toutes les données sont rattachées à une source datée et notée en fiabilité."], docs: ["Documents et sources", "doc", "muted", "Dossiers de travail, puis sources datées et notées en fiabilité."] }[sub] || ["Stratégie", "target", "violet", ""];
+    const T = { synthese: ["Synthèse décisionnelle", "target", "violet", "L'essentiel pour décider, en une page."], marche: ["Marché et benchmark", "eye", "blue", "Moteurs du marché, réglementation et concurrents, mis à jour en continu."], prix: ["Étude des prix", "dollar", "gold", "Tarifs réglementés, prix du marché et corridor de prix proposé."], simu: ["Simulateurs de rentabilité", "dollar", "gold", "Par établissement, transporteur ou médecin : ce que le service fait gagner, ce que chacun peut payer, ce que CareWay doit couvrir."], modele: ["Business model", "brief", "mint", "Qui paie, pour quoi, et pourquoi ce modèle."], plan: ["Business plan", "trend", "coral", "Hypothèses explicites, scénarios et simulateur."], levee: ["Levée de fonds", "dollar", "gold", "De quoi on a besoin, dans quel ordre le financer, et ce qu'il faut avoir avant de lever."], reco: ["Recommandations", "check", "violet", "Ce qu'il faut faire, dans quel ordre, et pourquoi."], sources: ["Sources", "link", "muted", "Toutes les données sont rattachées à une source datée et notée en fiabilité."], docs: ["Documents et sources", "doc", "muted", "Dossiers de travail, puis sources datées et notées en fiabilité."] }[sub] || ["Stratégie", "target", "violet", ""];
     const head2 = head(T[1], T[2], T[0], T[3]);
     if (sub === "levee") return head2 + leveeHtml();
     if (sub === "simu") return head2 + roiPage();
