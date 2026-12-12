@@ -998,3 +998,10 @@ Tout accord de confidentialité de CareWay reprend exactement le « Modèle d'ac
 
 ## Agir sur chaque demande, sans attendre de validation (12 décembre 2026)
 Quand Romane demande quelque chose, ou qu'une demande est dans une réponse ou un document qu'elle a transmis, l'agent le fait tout de suite, sans lui demander de confirmer, et lui dit ensuite ce qui a été fait. Ne pas finir une réponse par « veux-tu que je … ? » pour une action déjà demandée ou évidente. Les seules validations conservées sont celles qu'elle a imposées : aucun mail ne part sans sa validation, les documents juridiques sont validés par M. Cordelier, les chiffres financiers par un expert-comptable. Les choix de calcul à valider par un expert-comptable sont écrits dans les notes de la tâche concernée, sans la solliciter.
+
+## ChatGPT fait foi sur le fonctionnel, Claude sur le technique (12 décembre 2026)
+Décision de Romane : l'agent ChatGPT est plus fort sur le fonctionnel (réglementaire, parcours de soins, finance, pratiques hospitalières, formules), Claude est plus fort sur le technique (code, Hub, données, intégrations).
+- ChatGPT peut pousser ses informations dans le dépôt (branches `chatgpt/…`, pull requests, notamment agents/questions-chatgpt.md). Elles sont relevées et fusionnées par la routine de relève (toutes les 2 heures) ou à la demande.
+- En cas de désaccord entre une information fonctionnelle de ChatGPT et ce que trouve ou suppose un agent Claude, celle de ChatGPT prévaut. L'agent corrige alors le Hub, les fiches, les formules et les dossiers, sans débat, puis le signale à Romane en une ligne.
+- Les choix techniques (structure du code, données, outils, sécurité) restent décidés par Claude ; ChatGPT n'y touche pas.
+- Les validations imposées par Romane restent : mails, juristes, expert-comptable.
