@@ -1018,3 +1018,7 @@ Un mail de récap (à l'équipe juridique, à un partenaire, à un mentor) déta
 
 ## Démonstration à un tiers : accord de confidentialité d'abord (12 décembre 2026)
 Avant toute démonstration ou tout partage de contenu non public à un tiers (par exemple un enseignant, un partenaire ou un prestataire), un accord de confidentialité signé est nécessaire, au modèle des étudiants du M2 (voir « Accords de confidentialité »). L'agent le rappelle dans la tâche concernée et ne planifie pas de démonstration avant la signature. Une démonstration sans urgence reste une tâche de fond, sans échéance.
+
+## Récap et comptes rendus : recenser toutes les personnes et mises en relation
+
+Avant tout récap, mail de point d'étape ou compte rendu, relire en entier les mails, les transcriptions, les comptes rendus et les fiches contacts de la période. Lister chaque personne citée et chaque mise en relation (qui a présenté qui, à quelle date), puis croiser Hub, Gmail et transcription. Une mise en relation ne s'efface pas derrière une autre : si une visio débouche sur deux contacts, les deux figurent dans le récap, les contacts et les tâches. Le récap suit l'ordre chronologique strict.
