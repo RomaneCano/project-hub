@@ -3756,7 +3756,9 @@ function heroToday(steps) {
   const f = steps[0], rest = steps.slice(1, 3), tgt = x => x.go ? `data-go="${x.go}"` : `data-act="${x.act}" data-id="${x.id}"`;
   return `<section class="hero"><div class="hero-t"><p class="hero-hi">${esc(hi)}</p><p class="hero-d">${esc(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }))}</p>${f ? `<div class="hero-f" style="--c:var(--${f.c})"><span class="hero-k">À faire en premier</span><b>${esc(f.t)}</b><span class="m">${esc(f.s)}</span><button class="pb pri" ${tgt(f)}>${esc(f.l || "Ouvrir")}${I("chevr", 14)}</button></div>` : '<div class="hero-f"><b>Rien d\'urgent aujourd\'hui</b><span class="m">Profitez-en pour avancer sur ce qui compte.</span></div>'}${rest.length ? `<div class="hero-n"><span class="hero-k">Ensuite</span><div class="hero-l">${rest.map((x, n) => `<button type="button" class="hero-c" style="--c:var(--${x.c})" ${tgt(x)}><i>${n + 2}</i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span>${I("chevr", 14)}</button>`).join("")}</div></div>` : ""}</div><div class="hero-i">${HERO_SVG.replace("<svg ", '<svg preserveAspectRatio="xMidYMax slice" ')}</div></section>`;
 }
+// Agenda : les derniers événements connus s'affichent tout de suite au rechargement (cache local), puis l'agenda est relu en arrière-plan.
 let ICS_EVENTS = [], ICS_AT = 0, ICS_ERR = "", ICS_BUSY = false;
+try { const c = JSON.parse(localStorage.getItem("rph.ics2") || "null"); if (c && Array.isArray(c.ev)) { ICS_EVENTS = c.ev; ICS_AT = Number(c.at) || 0; } } catch { /* cache indisponible */ }
 function parseIcs(txt, from, to) {
   const lines = String(txt).replace(/\r/g, "").replace(/\n[ \t]/g, "").split("\n"), out = []; let cur = null;
   const unesc = v => String(v || "").replace(/\\n/gi, "\n").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
@@ -3780,8 +3782,8 @@ function parseIcs(txt, from, to) {
 async function loadIcs(force) {
   const url = String(agentCfg().icsUrl || "").trim().replace(/^webcal:/i, "https:"); if (!/^https:\/\//i.test(url)) { ICS_EVENTS = []; return; }
   if (ICS_BUSY || (!force && Date.now() - ICS_AT < 300000)) return; ICS_BUSY = true;
-  try { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("http " + r.status); const t = await r.text(); const from = new Date(); from.setDate(from.getDate() - 14); const to = new Date(); to.setDate(to.getDate() + 120); ICS_EVENTS = parseIcs(t, from, to); ICS_ERR = ""; ICS_AT = Date.now(); try { sessionStorage.setItem("rph.ics", JSON.stringify(ICS_EVENTS)); } catch { /* cache indisponible */ } }
-  catch (e) { ICS_ERR = String(e.message || e); ICS_AT = Date.now() - 240000; try { ICS_EVENTS = JSON.parse(sessionStorage.getItem("rph.ics") || "[]"); } catch { ICS_EVENTS = []; } }
+  try { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("http " + r.status); const t = await r.text(); const from = new Date(); from.setDate(from.getDate() - 14); const to = new Date(); to.setDate(to.getDate() + 120); const nv = parseIcs(t, from, to), chg = JSON.stringify(nv) !== JSON.stringify(ICS_EVENTS); ICS_EVENTS = nv; ICS_ERR = ""; ICS_AT = Date.now(); try { localStorage.setItem("rph.ics2", JSON.stringify({ at: ICS_AT, ev: nv })); } catch { /* cache indisponible */ } if (!chg) { ICS_BUSY = false; return; } }
+  catch (e) { ICS_ERR = String(e.message || e); ICS_AT = Date.now() - 240000; /* les événements en cache restent affichés */ }
   ICS_BUSY = false; render(true, true);
 }
 const allEvents = () => { const mine = of("event").filter(inProj), seen = new Set(mine.map(e => (e.data.title || "").toLowerCase() + String(e.data.start || "").slice(0, 16))); return [...mine, ...ICS_EVENTS.filter(x => !HIDDEN.has(x.id) && !seen.has(x.title.toLowerCase() + x.start.slice(0, 16))).map(x => ({ id: x.id, kind: "event", ts: 0, data: x }))]; };
