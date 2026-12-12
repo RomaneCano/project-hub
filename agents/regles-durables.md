@@ -977,3 +977,6 @@ Chaque fois que Romane ajoute des notes, une transcription, un résumé ou un co
 - Échéances : toujours proposées par l'agent, selon l'ordre logique des étapes et l'urgence, sans attendre qu'elle les demande. Ordre actuel : conseiller bancaire et expert-comptable (urgent), dépôt du capital, immatriculation, puis rendez-vous avec les établissements, car sans société ils ne sont pas crédibles.
 - Contacts de confiance (expert-comptable, conseiller bancaire, cabinet innovation) : les demander d'abord à la Technopole Castres-Mazamet, qui accompagne des startups.
 - Les appels courts comptent aussi : analyser chaque appel, même de quinze minutes, pour en tirer les actions (voir la règle sur les notes et transcriptions).
+
+## CareWay n'est pas un dispositif médical (12 décembre 2026)
+Décision de Romane : la question est déjà validée, CareWay n'est pas un dispositif médical et n'en fera pas (les assistants IA restent administratifs et logistiques, sans diagnostic ni décision clinique). Dans les fiches et dossiers : dispositif médical « non », marquage CE « non applicable ». Ne plus poser la question à ChatGPT, ne pas la présenter comme « à confirmer », et ne pas ajouter de fonction à visée médicale sans en parler à Romane.
