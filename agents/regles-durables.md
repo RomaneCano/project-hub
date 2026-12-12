@@ -951,3 +951,6 @@ Remerciement global (jamais un établissement après l'autre), une phrase sur l'
 
 ## Signature des documents : société en formation (11 décembre 2026)
 Tant que CareWay n'est pas immatriculée, tout document à signer (convention, devis, lettre d'engagement, contrat) se signe : « Romane Cano, agissant au nom et pour le compte de la société en formation CareWay ». Ne pas écrire « Fondatrice de CareWay » seule sur un engagement. La signature des mails reste celle de Gmail. Les documents à portée juridique restent validés par M. Cordelier. Source : appel avec Léandre du 11 décembre.
+
+## Dossiers et fiches : ne jamais rabaisser la solution (12 décembre 2026)
+Dans les fiches de sollicitation, dossiers de candidature et papiers de présentation, ne pas minorer CareWay volontairement : choisir le stade (TRL) le plus haut que l'état réel du projet justifie, formuler l'état d'avancement positivement et factuellement (par exemple « validé techniquement en environnement de démonstration »), sans rien inventer ni affirmer de résultat non obtenu. Le stade se déduit de l'état d'avancement du Hub (dossier technique). Pour une question hors périmètre technique (dispositif médical, marquage CE, réglementaire, pratique hospitalière), ne pas deviner : l'écrire dans agents/questions-chatgpt.md.
