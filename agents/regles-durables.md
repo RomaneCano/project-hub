@@ -578,7 +578,7 @@ Différences entre ma version et la sienne, à reproduire dans tous les récaps 
 - Quand un agent prépare un brouillon pour une tâche, il renseigne taskId (et replyTo si c'est une réponse) pour que le lien soit exact.
 
 ## Choix d'un créneau ou d'une réponse : jamais de tâche fermée en silence
-- Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche se ferme aussitôt (12 décembre 2026, remplace l'ancienne règle « la tâche reste ouverte ») : son choix est fait, elle n'a plus à la voir dans Aujourd'hui. Le choix reste rappelé sur la tâche fermée, et le brouillon de réponse l'attend dans « Mails à valider » (compteur et rappel inclus). L'agent ne rouvre jamais la tâche : il ne touche pas à `done` ni à `awaitDraft`.
+- Quand Romane clique sur une proposition d'une tâche (accepter un créneau, etc.), la tâche « choisir » est réglée : elle devient « Valider le mail de réponse : … » (même échéance, même priorité) et reste dans Mes tâches d'Aujourd'hui jusqu'à la validation du brouillon, qui la ferme (12 décembre 2026, précise l'ancienne règle). Elle n'affiche plus de choix à faire, seulement l'étape suivante.
 - La fiche s'ouvre aussitôt sur cet état. Tant que le brouillon n'existe pas, elle dit que l'agent le rédige ; dès qu'il existe, un bouton « Voir le brouillon de réponse » y mène directement.
 - Pour cela, l'agent enregistre le brouillon avec taskId = id de la tâche et replyTo = fil Gmail de la tâche.
 
